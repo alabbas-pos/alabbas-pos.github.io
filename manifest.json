@@ -1,7 +1,7 @@
 {
   "name": "POS SMART",
   "short_name": "POS SMART",
-  "description": "نظام ERP بالقيد المزدوج • الفروع • المخزون • التصنيع",
+  "description": "نظام ERP متكامل • الفروع • المخزون • التصنيع",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#e3f2ed",

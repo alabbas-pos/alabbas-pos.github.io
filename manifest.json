@@ -1,26 +1,25 @@
 {
   "name": "POS SMART",
   "short_name": "POS SMART",
-  "start_url": "/",
-  "scope": "/",
+  "description": "نظام ERP بالقيد المزدوج • الفروع • المخزون • التصنيع",
+  "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#e3f2ed",
   "theme_color": "#0f766e",
-  "lang": "ar",
   "dir": "rtl",
+  "lang": "ar",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

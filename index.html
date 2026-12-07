@@ -2001,7 +2001,7 @@
             <div class="tile-sub">مفرق وجملة PDF لنقاط البيع</div>
           </button>
 
-          <button type="button" id="own-tile-price-audit" class="tile-btn" onclick="openOwnerReport('own-panel-price-audit', 'رقابة مبيعات الفروع والأسعار')">
+          <button type="button" id="own-tile-price-audit" class="tile-btn" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="21" cy="21" r="12" fill="#0f766e" fill-opacity="0.15" stroke="#0f766e" stroke-width="3"/>
       <path d="M30 30L40 40" stroke="#115e59" stroke-width="3.6" stroke-linecap="round"/>
@@ -4222,7 +4222,7 @@
               <div class="tile-sub">السيولة • الربحية • الدوران • الانكشاف</div>
             </button>
 
-            <button type="button" class="tile-btn" onclick="openOwnerReport('own-panel-price-audit', 'رقابة مبيعات الفروع والأسعار')">
+            <button type="button" class="tile-btn" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
               <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <circle cx="21" cy="21" r="12" fill="#0f766e" fill-opacity="0.15" stroke="#0f766e" stroke-width="3"/>
         <path d="M30 30L40 40" stroke="#115e59" stroke-width="3.6" stroke-linecap="round"/>
@@ -5891,196 +5891,253 @@
           </div>
         </div>
 
-        <!-- Panel 4: Branch Sales & Price Override Audit (رقابة تعديلات الأسعار) -->
+        <!-- Panel 4: Audit Hub (3 Dedicated Icon Cards: Price Overrides • Settlement Discounts • Approved Bad Debts) -->
         <div id="own-panel-price-audit" class="own-sub-panel hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>🔍 رقابة مبيعات الفروع وتعديلات الأسعار اليدوية</span>
-              <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" class="btn-outline btn-sm" onclick="fetchSalesPriceAudit()">🔄 تحديث</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="exportSalesPriceAuditPdf()">📄 تصدير PDF</button>
-                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('price_audit')">📥 تصدير Excel</button>
-              </div>
-            </div>
 
-            <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
-              <div>
-                <label>من تاريخ</label>
-                <input type="date" id="own-aud-from" onchange="fetchSalesPriceAudit()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
-              </div>
-              <div>
-                <label>إلى تاريخ</label>
-                <input type="date" id="own-aud-to" onchange="fetchSalesPriceAudit()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
-              </div>
-              <div>
-                <label>الفرع</label>
-                <select id="own-aud-branch" onchange="fetchSalesPriceAudit()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
-              </div>
-              <div>
-                <label>نطاق العرض</label>
-                <select id="own-aud-mode" onchange="fetchSalesPriceAudit()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="overrides">⚠️ المعدّلة أسعارها يدوياً فقط</option>
-                  <option value="all">📋 كافة سطور المبيعات</option>
-                </select>
-              </div>
-            </div>
+          <!-- Step A: 3-Tile Audit Hub Menu -->
+          <div id="aud-hub-menu" class="home-grid">
+            <button type="button" class="tile-btn" onclick="openAuditSubPanel('aud-sub-prices', 'تعديلات أسعار البيع')">
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="21" cy="21" r="12" fill="#0f766e" fill-opacity="0.15" stroke="#0f766e" stroke-width="3"/>
+                <path d="M30 30L40 40" stroke="#115e59" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M16 21H26M21 16V26" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+              </svg></div>
+              <div class="tile-title">تعديلات أسعار البيع</div>
+              <div class="tile-sub">كشف الفواتير المعدّلة أسعارها يدوياً</div>
+            </button>
 
-            <div class="flex gap-1 flex-wrap mb-2">
-              <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('today')">اليوم</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('week')">آخر 7 أيام</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('month')">هذا الشهر</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('all')">الكل</button>
-            </div>
+            <button type="button" class="tile-btn" onclick="openAuditSubPanel('aud-sub-discounts', 'رقابة حسومات السداد')">
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="#d97706" fill-opacity="0.18" stroke="#b45309" stroke-width="2.8" stroke-linejoin="round"/>
+                <circle cx="32.5" cy="13.5" r="2.5" fill="#b45309"/>
+                <path d="M18 25L25 18" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="18.5" cy="18.5" r="1.7" fill="#15803d"/>
+                <circle cx="24.5" cy="24.5" r="1.7" fill="#15803d"/>
+              </svg></div>
+              <div class="tile-title">حسومات السداد</div>
+              <div class="tile-sub">حسومات الزبائن والموردين عند السداد</div>
+            </button>
 
-            <div class="grid grid-4 mb-2" style="gap:8px;">
-              <div class="stat-box" style="padding:8px 10px;">
-                <div class="stat-label">إجمالي سطور المبيعات</div>
-                <div class="stat-val num" id="aud-kpi-total" style="font-size:15.5px;">0</div>
-              </div>
-              <div class="stat-box" style="padding:8px 10px;background:#fef3c7;border-color:#d97706;">
-                <div class="stat-label" style="color:#92400e;">بنود معدّلة السعر</div>
-                <div class="stat-val num" id="aud-kpi-ov" style="font-size:15.5px;color:#92400e;">0</div>
-              </div>
-              <div class="stat-box" style="padding:8px 10px;background:#fee2e2;border-color:#dc2626;">
-                <div class="stat-label" style="color:#991b1b;">بيع بأقل من الرسمي ⬇️</div>
-                <div class="stat-val num" id="aud-kpi-lower" style="font-size:15.5px;color:#991b1b;">0</div>
-              </div>
-              <div class="stat-box" style="padding:8px 10px;background:var(--primary-light);border-color:var(--primary);">
-                <div class="stat-label" style="color:var(--primary-dark);">صافي أثر فروقات السعر ($)</div>
-                <div class="stat-val num" id="aud-kpi-diff" style="font-size:15.5px;color:var(--primary-dark);">$0.000</div>
-              </div>
-            </div>
-
-            <!-- Per-branch override summary -->
-            <div class="table-wrap mb-2">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الفرع</th>
-                    <th>إجمالي السطور</th>
-                    <th>عدد التعديلات</th>
-                    <th>بيع بأقل من الرسمي ⬇️</th>
-                    <th>بيع بأعلى من الرسمي ⬆️</th>
-                    <th>صافي فرق السعر ($)</th>
-                  </tr>
-                </thead>
-                <tbody id="aud-branch-sum-body">
-                  <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد بيانات</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="mb-2">
-              <input type="text" id="own-aud-search" placeholder="🔍 ابحث بالمادة أو رقم الفاتورة أو الزبون..." oninput="renderSalesPriceAuditTable();renderOwnerDiscountsAndBadDebts();" style="min-height:38px;padding:6px 10px;font-size:13px;" />
-            </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>التاريخ</th>
-                    <th>الفاتورة</th>
-                    <th id="aud-th-br">الفرع</th>
-                    <th>المادة</th>
-                    <th>الفئة</th>
-                    <th>الكمية</th>
-                    <th>السعر الرسمي</th>
-                    <th>سعر البيع الفعلي</th>
-                    <th>إجمالي الفرق</th>
-                    <th>التقييم</th>
-                  </tr>
-                </thead>
-                <tbody id="aud-lines-body">
-                  <tr><td colspan="10" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
-                </tbody>
-              </table>
-            </div>
+            <button type="button" class="tile-btn" onclick="openAuditSubPanel('aud-sub-bad-debts', 'سجل الديون المعدومة المعتمدة')">
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 7H36V41L30 37.5L24 41L18 37.5L12 41V7Z" fill="#dc2626" fill-opacity="0.13" stroke="#b91c1c" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M19 19L29 29M29 19L19 29" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+              </svg></div>
+              <div class="tile-title">الديون المعدومة المعتمدة</div>
+              <div class="tile-sub">سجل الديون المعدومة المعتمدة وأسبابها</div>
+            </button>
           </div>
 
-          <!-- Card 2: Settlement Discounts Audit (Customers 41300 & Suppliers 42400) -->
-          <div class="card" style="border-right:4px solid #d97706;">
-            <div class="card-title">
-              <span>🏷️ رقابة حسومات السداد (سندات قبض الزبائن ودفع الموردين)</span>
-              <button type="button" class="btn-secondary btn-sm" onclick="exportDiscountsAndBadDebtsPdf()">📄 تصدير PDF (الحسومات والديون)</button>
-            </div>
-            <div class="grid grid-4 mb-2" style="gap:8px;">
-              <div class="stat-box" style="padding:8px 10px;background:#fef3c7;border-color:#d97706;">
-                <div class="stat-label" style="color:#92400e;">حسومات للزبائن [41300]</div>
-                <div class="stat-val num" id="aud-cdisc-cnt" style="font-size:15px;color:#92400e;">0</div>
-              </div>
-              <div class="stat-box" style="padding:8px 10px;background:#fffbeb;border-color:#fcd34d;">
-                <div class="stat-label" style="color:#92400e;">إجمالي حسومات الزبائن ($)</div>
-                <div class="stat-val num" id="aud-cdisc-usd" style="font-size:15px;color:#b45309;">$0.000</div>
-              </div>
-              <div class="stat-box" style="padding:8px 10px;background:#dcfce7;border-color:#15803d;">
-                <div class="stat-label" style="color:#14532d;">حسومات مكتسبة [42400]</div>
-                <div class="stat-val num" id="aud-sdisc-cnt" style="font-size:15px;color:#14532d;">0</div>
-              </div>
-              <div class="stat-box" style="padding:8px 10px;background:#f0fdf4;border-color:#86efac;">
-                <div class="stat-label" style="color:#166534;">إجمالي المكتسب من الموردين ($)</div>
-                <div class="stat-val num" id="aud-sdisc-usd" style="font-size:15px;color:#15803d;">$0.000</div>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>التاريخ</th>
-                    <th>السند</th>
-                    <th>النوع</th>
-                    <th>الفرع / الصندوق</th>
-                    <th>الطرف</th>
-                    <th>المقبوض / المدفوع نقداً</th>
-                    <th>قيمة الحسم</th>
-                    <th>إجمالي المنزّل</th>
-                    <th>الملاحظات</th>
-                  </tr>
-                </thead>
-                <tbody id="aud-discounts-body">
-                  <tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد حسومات سداد في هذه الفترة ✓</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <!-- Step B: Dedicated Audit Sub-Panel View -->
+          <div id="aud-detail-wrap" class="hidden">
 
-          <!-- Card 3: Approved Bad Debts Audit -->
-          <div class="card" style="border-right:4px solid #dc2626;">
-            <div class="card-title">
-              <span>⚠️ سجل الديون المعدومة المعتمدة [52800]</span>
-              <span class="badge badge-danger num" id="aud-bd-count-badge">0 ديون معدومة</span>
-            </div>
-            <div class="grid grid-3 mb-2" style="gap:8px;">
-              <div class="stat-box" style="padding:8px 10px;background:#fef2f2;border-color:#fca5a5;">
-                <div class="stat-label" style="color:#991b1b;">ديون معدومة (ل.س)</div>
-                <div class="stat-val num" id="aud-bd-syp" style="font-size:15px;color:#991b1b;">0</div>
+            <!-- Shared Compact Date, Branch & Search Filter Card -->
+            <div class="card" style="padding:12px 14px;">
+              <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
+                <div>
+                  <label>من تاريخ</label>
+                  <input type="date" id="own-aud-from" onchange="refreshActiveAuditPanel()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+                </div>
+                <div>
+                  <label>إلى تاريخ</label>
+                  <input type="date" id="own-aud-to" onchange="refreshActiveAuditPanel()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+                </div>
+                <div>
+                  <label>الفرع</label>
+                  <select id="own-aud-branch" onchange="refreshActiveAuditPanel()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+                </div>
+                <div id="own-aud-mode-wrap">
+                  <label>نطاق العرض</label>
+                  <select id="own-aud-mode" onchange="refreshActiveAuditPanel()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                    <option value="overrides">⚠️ المعدّلة أسعارها يدوياً فقط</option>
+                    <option value="all">📋 كافة سطور المبيعات</option>
+                  </select>
+                </div>
               </div>
-              <div class="stat-box" style="padding:8px 10px;background:#fef2f2;border-color:#fca5a5;">
-                <div class="stat-label" style="color:#991b1b;">ديون معدومة ($)</div>
-                <div class="stat-val num" id="aud-bd-usd" style="font-size:15px;color:#991b1b;">$0.000</div>
+
+              <div class="flex gap-1 flex-wrap mb-2">
+                <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('today')">اليوم</button>
+                <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('week')">آخر 7 أيام</button>
+                <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('month')">هذا الشهر</button>
+                <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('all')">الكل</button>
               </div>
-              <div class="stat-box" style="padding:8px 10px;background:#fee2e2;border-color:#dc2626;">
-                <div class="stat-label" style="color:#991b1b;">الإجمالي المعادل ($)</div>
-                <div class="stat-val num" id="aud-bd-all-usd" style="font-size:15.5px;color:#991b1b;">$0.000</div>
+
+              <div>
+                <input type="text" id="own-aud-search" placeholder="🔍 ابحث بالمادة أو رقم الفاتورة أو الزبون..." oninput="renderActiveAuditSearch()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
               </div>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>التاريخ</th>
-                    <th>الرقم</th>
-                    <th>الفرع</th>
-                    <th>الزبون</th>
-                    <th>المبلغ المعدوم</th>
-                    <th>المعادل ($)</th>
-                    <th>السبب وملاحظة المحاسب</th>
-                  </tr>
-                </thead>
-                <tbody id="aud-bad-debts-body">
-                  <tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد ديون معدومة معتمدة في هذه الفترة ✓</td></tr>
-                </tbody>
-              </table>
+
+            <!-- Sub-Panel 1: Price Overrides Audit -->
+            <div id="aud-sub-prices" class="aud-sub-panel hidden">
+              <div class="card">
+                <div class="card-title">
+                  <span>🔍 رقابة مبيعات الفروع وتعديلات الأسعار اليدوية</span>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" class="btn-outline btn-sm" onclick="fetchSalesPriceAudit()">🔄 تحديث</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="exportSalesPriceAuditPdf()">📄 تصدير PDF</button>
+                    <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('price_audit')">📥 تصدير Excel</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-4 mb-2" style="gap:8px;">
+                  <div class="stat-box" style="padding:8px 10px;">
+                    <div class="stat-label">إجمالي سطور المبيعات</div>
+                    <div class="stat-val num" id="aud-kpi-total" style="font-size:15.5px;">0</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#fef3c7;border-color:#d97706;">
+                    <div class="stat-label" style="color:#92400e;">بنود معدّلة السعر</div>
+                    <div class="stat-val num" id="aud-kpi-ov" style="font-size:15.5px;color:#92400e;">0</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#fee2e2;border-color:#dc2626;">
+                    <div class="stat-label" style="color:#991b1b;">بيع بأقل من الرسمي ⬇️</div>
+                    <div class="stat-val num" id="aud-kpi-lower" style="font-size:15.5px;color:#991b1b;">0</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:var(--primary-light);border-color:var(--primary);">
+                    <div class="stat-label" style="color:var(--primary-dark);">صافي أثر فروقات السعر ($)</div>
+                    <div class="stat-val num" id="aud-kpi-diff" style="font-size:15.5px;color:var(--primary-dark);">$0.000</div>
+                  </div>
+                </div>
+
+                <!-- Per-branch override summary -->
+                <div class="table-wrap mb-2">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>الفرع</th>
+                        <th>إجمالي السطور</th>
+                        <th>عدد التعديلات</th>
+                        <th>بيع بأقل من الرسمي ⬇️</th>
+                        <th>بيع بأعلى من الرسمي ⬆️</th>
+                        <th>صافي فرق السعر ($)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-branch-sum-body">
+                      <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد بيانات</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>التاريخ</th>
+                        <th>الفاتورة</th>
+                        <th id="aud-th-br">الفرع</th>
+                        <th>المادة</th>
+                        <th>الفئة</th>
+                        <th>الكمية</th>
+                        <th>السعر الرسمي</th>
+                        <th>سعر البيع الفعلي</th>
+                        <th>إجمالي الفرق</th>
+                        <th>التقييم</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-lines-body">
+                      <tr><td colspan="10" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
+
+            <!-- Sub-Panel 2: Settlement Discounts Audit (Customers 41300 & Suppliers 42400) -->
+            <div id="aud-sub-discounts" class="aud-sub-panel hidden">
+              <div class="card" style="border-right:4px solid #d97706;">
+                <div class="card-title">
+                  <span>🏷️ رقابة حسومات السداد (سندات قبض الزبائن ودفع الموردين)</span>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" class="btn-outline btn-sm" onclick="fetchOwnerDiscountsAndBadDebts()">🔄 تحديث</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="exportDiscountsAndBadDebtsPdf('discounts')">📄 تصدير PDF</button>
+                  </div>
+                </div>
+                <div class="grid grid-4 mb-2" style="gap:8px;">
+                  <div class="stat-box" style="padding:8px 10px;background:#fef3c7;border-color:#d97706;">
+                    <div class="stat-label" style="color:#92400e;">حسومات للزبائن [41300]</div>
+                    <div class="stat-val num" id="aud-cdisc-cnt" style="font-size:15px;color:#92400e;">0</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#fffbeb;border-color:#fcd34d;">
+                    <div class="stat-label" style="color:#92400e;">إجمالي حسومات الزبائن ($)</div>
+                    <div class="stat-val num" id="aud-cdisc-usd" style="font-size:15px;color:#b45309;">$0.000</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#dcfce7;border-color:#15803d;">
+                    <div class="stat-label" style="color:#14532d;">حسومات مكتسبة [42400]</div>
+                    <div class="stat-val num" id="aud-sdisc-cnt" style="font-size:15px;color:#14532d;">0</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#f0fdf4;border-color:#86efac;">
+                    <div class="stat-label" style="color:#166534;">إجمالي المكتسب من الموردين ($)</div>
+                    <div class="stat-val num" id="aud-sdisc-usd" style="font-size:15px;color:#15803d;">$0.000</div>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>التاريخ</th>
+                        <th>السند</th>
+                        <th>النوع</th>
+                        <th>الفرع / الصندوق</th>
+                        <th>الطرف</th>
+                        <th>المقبوض / المدفوع نقداً</th>
+                        <th>قيمة الحسم</th>
+                        <th>إجمالي المنزّل</th>
+                        <th>الملاحظات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-discounts-body">
+                      <tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد حسومات سداد في هذه الفترة ✓</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-Panel 3: Approved Bad Debts Audit -->
+            <div id="aud-sub-bad-debts" class="aud-sub-panel hidden">
+              <div class="card" style="border-right:4px solid #dc2626;">
+                <div class="card-title">
+                  <span>⚠️ سجل الديون المعدومة المعتمدة [52800]</span>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="badge badge-danger num" id="aud-bd-count-badge">0 ديون معدومة</span>
+                    <button type="button" class="btn-outline btn-sm" onclick="fetchOwnerDiscountsAndBadDebts()">🔄 تحديث</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="exportDiscountsAndBadDebtsPdf('bad_debts')">📄 تصدير PDF</button>
+                  </div>
+                </div>
+                <div class="grid grid-3 mb-2" style="gap:8px;">
+                  <div class="stat-box" style="padding:8px 10px;background:#fef2f2;border-color:#fca5a5;">
+                    <div class="stat-label" style="color:#991b1b;">ديون معدومة (ل.س)</div>
+                    <div class="stat-val num" id="aud-bd-syp" style="font-size:15px;color:#991b1b;">0</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#fef2f2;border-color:#fca5a5;">
+                    <div class="stat-label" style="color:#991b1b;">ديون معدومة ($)</div>
+                    <div class="stat-val num" id="aud-bd-usd" style="font-size:15px;color:#991b1b;">$0.000</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#fee2e2;border-color:#dc2626;">
+                    <div class="stat-label" style="color:#991b1b;">الإجمالي المعادل ($)</div>
+                    <div class="stat-val num" id="aud-bd-all-usd" style="font-size:15.5px;color:#991b1b;">$0.000</div>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>التاريخ</th>
+                        <th>الرقم</th>
+                        <th>الفرع</th>
+                        <th>الزبون</th>
+                        <th>المبلغ المعدوم</th>
+                        <th>المعادل ($)</th>
+                        <th>السبب وملاحظة المحاسب</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-bad-debts-body">
+                      <tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد ديون معدومة معتمدة في هذه الفترة ✓</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
 
@@ -6301,7 +6358,7 @@
           <span>الرئيسية</span>
         </button>
 
-        <button type="button" class="bnav-btn" id="bnav-own-audit" onclick="openOwnerReport('own-panel-price-audit', 'رقابة مبيعات الفروع والأسعار')">
+        <button type="button" class="bnav-btn" id="bnav-own-audit" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5"/>
             <path d="M15.5 15.5L21 21"/>
@@ -7351,8 +7408,14 @@
         }
       }
 
-      if (!document.getElementById('sec-owner')?.classList.contains('hidden') && isAdmin && typeof subScreenParentAction === 'function') {
-        subScreenParentAction(); return;
+      if (!document.getElementById('sec-owner')?.classList.contains('hidden')) {
+        if (!document.getElementById('own-panel-price-audit')?.classList.contains('hidden')
+            && !document.getElementById('aud-detail-wrap')?.classList.contains('hidden')) {
+          backToAuditHubMenu(); return;
+        }
+        if (isAdmin && typeof subScreenParentAction === 'function') {
+          subScreenParentAction(); return;
+        }
       }
 
       // 3) Top-level section -> Home screen
@@ -7749,7 +7812,7 @@
           if (!document.getElementById('own-panel-exec')?.classList.contains('hidden')) fetchOwnerFinancialCockpit();
           else if (!document.getElementById('own-panel-wholesale')?.classList.contains('hidden')) renderWholesalePriceList();
           else if (!document.getElementById('own-panel-branch-prices')?.classList.contains('hidden')) renderBranchPriceList();
-          else if (!document.getElementById('own-panel-price-audit')?.classList.contains('hidden')) fetchSalesPriceAudit();
+          else if (!document.getElementById('own-panel-price-audit')?.classList.contains('hidden') && !document.getElementById('aud-detail-wrap')?.classList.contains('hidden')) refreshActiveAuditPanel();
           else if (ownLiqOpen) fetchOwnerDistAndBranches();
         }
       } catch (err) {
@@ -13597,7 +13660,7 @@
       if (panelId === 'own-panel-exec') fetchOwnerFinancialCockpit();
       else if (panelId === 'own-panel-wholesale') renderWholesalePriceList();
       else if (panelId === 'own-panel-branch-prices') renderBranchPriceList();
-      else if (panelId === 'own-panel-price-audit') fetchSalesPriceAudit();
+      else if (panelId === 'own-panel-price-audit') backToAuditHubMenu(true);
       else if (panelId === 'own-panel-liquidity') fetchOwnerDistAndBranches();
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -14347,12 +14410,60 @@
       });
     }
 
-    // --- 4) Branch Sales & Price Override Audit Report ---
+    // --- 4) Audit Hub (3 Dedicated Sub-Panels: Price Overrides • Settlement Discounts • Approved Bad Debts) ---
+    let activeAuditSubPanel = 'aud-sub-prices';
+    let cachedOwnerDiscBd = null;
+
+    function backToAuditHubMenu(silent = false) {
+      document.getElementById('aud-detail-wrap')?.classList.add('hidden');
+      document.getElementById('aud-hub-menu')?.classList.remove('hidden');
+      document.querySelectorAll('#own-panel-price-audit .aud-sub-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('sub-screen-title').textContent = 'رقابة الأسعار والحسومات';
+      if (!silent) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAuditSubPanel(subId, titleText, skipPush = false) {
+      activeAuditSubPanel = subId;
+      document.getElementById('aud-hub-menu')?.classList.add('hidden');
+      document.getElementById('aud-detail-wrap')?.classList.remove('hidden');
+      document.querySelectorAll('#own-panel-price-audit .aud-sub-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(subId)?.classList.remove('hidden');
+      document.getElementById('own-aud-mode-wrap')?.classList.toggle('hidden', subId !== 'aud-sub-prices');
+      document.getElementById('sub-screen-title').textContent = titleText;
+
+      const sInp = document.getElementById('own-aud-search');
+      if (sInp) {
+        sInp.value = '';
+        sInp.placeholder = subId === 'aud-sub-prices'
+          ? '🔍 ابحث بالمادة أو رقم الفاتورة أو الزبون...'
+          : (subId === 'aud-sub-discounts'
+            ? '🔍 ابحث باسم الزبون أو المورد أو رقم السند أو الفرع...'
+            : '🔍 ابحث باسم الزبون أو رقم الدين المعدوم أو الفرع...');
+      }
+
+      refreshActiveAuditPanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory(subId);
+    }
+
+    function refreshActiveAuditPanel() {
+      if (activeAuditSubPanel === 'aud-sub-prices') {
+        fetchSalesPriceAudit();
+      } else {
+        fetchOwnerDiscountsAndBadDebts();
+      }
+    }
+
+    function renderActiveAuditSearch() {
+      if (activeAuditSubPanel === 'aud-sub-prices') renderSalesPriceAuditTable();
+      else renderOwnerDiscountsAndBadDebts();
+    }
+
     function setPriceAuditRange(mode) {
       const r = getDateRangePreset(mode);
       document.getElementById('own-aud-from').value = r.from;
       document.getElementById('own-aud-to').value = r.to;
-      fetchSalesPriceAudit();
+      refreshActiveAuditPanel();
     }
 
     async function fetchSalesPriceAudit() {
@@ -14375,19 +14486,28 @@
       }
       cachedSalesPriceAudit = data;
       renderSalesPriceAuditTable();
-      fetchOwnerDiscountsAndBadDebts(dateFrom, dateTo, pBr);
     }
 
-    let cachedOwnerDiscBd = null;
-
-    async function fetchOwnerDiscountsAndBadDebts(dateFrom, dateTo, pBr) {
+    async function fetchOwnerDiscountsAndBadDebts(dateFromArg = undefined, dateToArg = undefined, pBrArg = undefined) {
       const dBody = document.getElementById('aud-discounts-body');
       const bBody = document.getElementById('aud-bad-debts-body');
       if (!dBody || !bBody) return;
+      const dateFrom = dateFromArg !== undefined ? dateFromArg : ((document.getElementById('own-aud-from')?.value || '').trim() || null);
+      const dateTo = dateToArg !== undefined ? dateToArg : ((document.getElementById('own-aud-to')?.value || '').trim() || null);
+      const brVal = document.getElementById('own-aud-branch')?.value || 'all';
+      const pBr = pBrArg !== undefined ? pBrArg : (brVal === 'all' ? null : Number(brVal));
+
+      if (activeAuditSubPanel === 'aud-sub-discounts') {
+        dBody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">جاري تحميل حسومات السداد...</td></tr>`;
+      } else if (activeAuditSubPanel === 'aud-sub-bad-debts') {
+        bBody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">جاري تحميل سجل الديون المعدومة...</td></tr>`;
+      }
+
       const { data, error } = await sb.rpc('rpc_get_owner_discounts_and_bad_debts', {
         p_date_from: dateFrom, p_date_to: dateTo, p_branch_id: pBr
       });
       if (error) {
+        toast('خطأ في جلب البيانات: ' + error.message, 'error');
         dBody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">تعذر تحميل الحسومات</td></tr>`;
         bBody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">تعذر تحميل الديون المعدومة</td></tr>`;
         return;
@@ -14457,61 +14577,105 @@
       }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد ديون معدومة معتمدة في هذه الفترة ✓</td></tr>`;
     }
 
-    function exportDiscountsAndBadDebtsPdf() {
+    function exportDiscountsAndBadDebtsPdf(scope = 'all') {
       const d = cachedOwnerDiscBd;
-      if (!d || (!(d.discount_rows || []).length && !(d.bad_debt_rows || []).length)) {
-        toast('لا توجد حسومات سداد أو ديون معدومة للتصدير في هذه الفترة', 'info');
-        return;
-      }
-      const s = d.summary || {};
       const dateFrom = document.getElementById('own-aud-from')?.value || 'البداية';
       const dateTo = document.getElementById('own-aud-to')?.value || 'اليوم';
       const brVal = document.getElementById('own-aud-branch')?.value || 'all';
       const scopeName = brVal === 'all' ? 'كافة الفروع' : getBranchName(Number(brVal));
+      const s = d?.summary || {};
 
+      if (scope === 'discounts') {
+        const list = d?.discount_rows || [];
+        if (!list.length) { toast('لا توجد حسومات سداد للتصدير في هذه الفترة', 'info'); return; }
+        const rowsHtml = list.map((r, i) => {
+          const dec = r.currency === 'SYP' ? 0 : 3;
+          const isCust = r.voucher_type === 'receipt_customer';
+          return `<tr>
+            <td class="center num">${i + 1}</td>
+            <td class="num">${escapeHtmlText(r.voucher_date)}</td>
+            <td class="num bold">${escapeHtmlText(r.doc_no)}</td>
+            <td class="bold">${isCust ? 'حسم سداد لزبون' : 'حسم مكتسب من مورد'}</td>
+            <td>${escapeHtmlText(r.branch_name)}</td>
+            <td class="bold">${escapeHtmlText(r.party_name)}</td>
+            <td class="num bold">${fmt(r.discount_amount, dec)} ${r.currency}</td>
+            <td class="num bold">$${fmt(r.discount_usd, 3)}</td>
+            <td>${escapeHtmlText(r.notes || '-')}</td>
+          </tr>`;
+        }).join('');
+        openStyledPrintPdf({
+          reportTitle: 'تقرير رقابة حسومات السداد (الزبائن والموردون)',
+          metaItems: [{ label: 'الفترة', value: `${dateFrom} ← ${dateTo}` }, { label: 'النطاق', value: scopeName }],
+          summaryBoxes: [
+            { label: 'حسومات للزبائن ($)', value: `$${fmt(s.cust_disc_all_usd || 0, 3)} (${s.cust_disc_count || 0})`, num: true },
+            { label: 'حسومات من الموردين ($)', value: `$${fmt(s.supp_disc_all_usd || 0, 3)} (${s.supp_disc_count || 0})`, num: true, accent: true }
+          ],
+          headers: ['#', 'التاريخ', 'السند', 'النوع', 'الفرع', 'الطرف', 'قيمة الحسم', 'المعادل ($)', 'الملاحظات'],
+          rowsHtml,
+          footerNote: 'تقرير حسومات السداد صادر عن ' + getCompanyName()
+        });
+        return;
+      }
+
+      if (scope === 'bad_debts') {
+        const list = d?.bad_debt_rows || [];
+        if (!list.length) { toast('لا توجد ديون معدومة معتمدة للتصدير في هذه الفترة', 'info'); return; }
+        const rowsHtml = list.map((r, i) => {
+          const dec = r.currency === 'SYP' ? 0 : 3;
+          return `<tr class="row-return">
+            <td class="center num">${i + 1}</td>
+            <td class="num">${escapeHtmlText(r.writeoff_date)}</td>
+            <td class="num bold">${escapeHtmlText(r.doc_no)}</td>
+            <td>${escapeHtmlText(r.branch_name)}</td>
+            <td class="bold">${escapeHtmlText(r.party_name)}</td>
+            <td class="num bold">${fmt(r.amount, dec)} ${r.currency}</td>
+            <td class="num bold">$${fmt(r.amount_usd, 3)}</td>
+            <td>${escapeHtmlText(r.reason || '-')}${r.review_notes ? ' — ' + escapeHtmlText(r.review_notes) : ''}</td>
+          </tr>`;
+        }).join('');
+        openStyledPrintPdf({
+          reportTitle: 'تقرير سجل الديون المعدومة المعتمدة',
+          metaItems: [{ label: 'الفترة', value: `${dateFrom} ← ${dateTo}` }, { label: 'النطاق', value: scopeName }],
+          summaryBoxes: [
+            { label: 'عدد الديون المعدومة', value: fmt(s.bad_debt_count || 0, 0), num: true },
+            { label: 'بالليرة السورية', value: `${fmt(s.bad_debt_syp || 0, 0)} ل.س`, num: true },
+            { label: 'الإجمالي المعادل ($)', value: `$${fmt(s.bad_debt_all_usd || 0, 3)}`, num: true, accent: true }
+          ],
+          headers: ['#', 'التاريخ', 'الرقم', 'الفرع', 'الزبون', 'المبلغ المعدوم', 'المعادل ($)', 'السبب والملاحظات'],
+          rowsHtml,
+          footerNote: 'سجل الديون المعدومة صادر عن ' + getCompanyName()
+        });
+        return;
+      }
+
+      if (!d || (!(d.discount_rows || []).length && !(d.bad_debt_rows || []).length)) {
+        toast('لا توجد حسومات سداد أو ديون معدومة للتصدير في هذه الفترة', 'info');
+        return;
+      }
       const combinedRows = [
         ...(d.discount_rows || []).map(r => ({
-          date: r.voucher_date,
-          doc: r.doc_no,
+          date: r.voucher_date, doc: r.doc_no,
           kind: r.voucher_type === 'receipt_customer' ? 'حسم سداد لزبون' : 'حسم مكتسب من مورد',
-          branch: r.branch_name,
-          party: r.party_name,
+          branch: r.branch_name, party: r.party_name,
           amt: `${fmt(r.discount_amount, r.currency === 'SYP' ? 0 : 3)} ${r.currency}`,
-          usd: `$${fmt(r.discount_usd, 3)}`,
-          note: r.notes || '-',
-          cls: ''
+          usd: `$${fmt(r.discount_usd, 3)}`, note: r.notes || '-', cls: ''
         })),
         ...(d.bad_debt_rows || []).map(r => ({
-          date: r.writeoff_date,
-          doc: r.doc_no,
-          kind: 'دين معدوم معتمد',
-          branch: r.branch_name,
-          party: r.party_name,
+          date: r.writeoff_date, doc: r.doc_no, kind: 'دين معدوم معتمد',
+          branch: r.branch_name, party: r.party_name,
           amt: `${fmt(r.amount, r.currency === 'SYP' ? 0 : 3)} ${r.currency}`,
-          usd: `$${fmt(r.amount_usd, 3)}`,
-          note: r.reason || '-',
-          cls: 'class="row-return"'
+          usd: `$${fmt(r.amount_usd, 3)}`, note: r.reason || '-', cls: 'class="row-return"'
         }))
       ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-
       const rowsHtml = combinedRows.map((r, i) => `<tr ${r.cls}>
-        <td class="center num">${i + 1}</td>
-        <td class="num">${escapeHtmlText(r.date)}</td>
-        <td class="num bold">${escapeHtmlText(r.doc)}</td>
-        <td class="bold">${escapeHtmlText(r.kind)}</td>
-        <td>${escapeHtmlText(r.branch)}</td>
-        <td class="bold">${escapeHtmlText(r.party)}</td>
-        <td class="num bold">${r.amt}</td>
-        <td class="num bold">${r.usd}</td>
-        <td>${escapeHtmlText(r.note)}</td>
+        <td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(r.date)}</td>
+        <td class="num bold">${escapeHtmlText(r.doc)}</td><td class="bold">${escapeHtmlText(r.kind)}</td>
+        <td>${escapeHtmlText(r.branch)}</td><td class="bold">${escapeHtmlText(r.party)}</td>
+        <td class="num bold">${r.amt}</td><td class="num bold">${r.usd}</td><td>${escapeHtmlText(r.note)}</td>
       </tr>`).join('');
-
       openStyledPrintPdf({
         reportTitle: 'تقرير رقابة حسومات السداد والديون المعدومة',
-        metaItems: [
-          { label: 'الفترة', value: `${dateFrom} ← ${dateTo}` },
-          { label: 'النطاق', value: scopeName }
-        ],
+        metaItems: [{ label: 'الفترة', value: `${dateFrom} ← ${dateTo}` }, { label: 'النطاق', value: scopeName }],
         summaryBoxes: [
           { label: 'حسومات للزبائن ($)', value: `$${fmt(s.cust_disc_all_usd || 0, 3)} (${s.cust_disc_count || 0})`, num: true },
           { label: 'حسومات من الموردين ($)', value: `$${fmt(s.supp_disc_all_usd || 0, 3)} (${s.supp_disc_count || 0})`, num: true },

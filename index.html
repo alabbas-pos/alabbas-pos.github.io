@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json?v=25" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=25" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=25" />
   <title>POS SMART</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6659,6 +6659,9 @@
       s = s.replace(/^قبض من\s+/g, 'سند قبض من ');
       s = s.replace(/^دفع (?:إلى|لـ)\s*/g, 'سند دفع إلى ');
 
+      // 6.5) Strip accounting chart codes like [52100] for branch & purchasing users
+      s = s.replace(/\[\d{4,6}\]\s*/g, '');
+
       // 7) Accounting jargon cleanup
       s = s.replace(/قيد عكسي\s*(?:لـ|ل)?/g, 'إلغاء حركة ');
       s = s.replace(/عكس قيد\s*(?:لـ|ل)?/g, 'إلغاء حركة ');
@@ -9024,7 +9027,8 @@
         return vType === 'payment' ? [1, 2, 3, 5].includes(Number(a.group_no)) : [1, 2, 3, 4].includes(Number(a.group_no));
       });
       const sel = document.getElementById('vch-account');
-      if (sel) sel.innerHTML = valid.length ? valid.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('') : `<option value="">لا توجد حسابات مناسبة</option>`;
+      const showAccCode = role === 'admin';
+      if (sel) sel.innerHTML = valid.length ? valid.map(a => `<option value="${a.id}">${showAccCode ? `[${a.code}] ` : ''}${a.name}</option>`).join('') : `<option value="">لا توجد حسابات مناسبة</option>`;
     }
 
     function onVoucherModeChange() {

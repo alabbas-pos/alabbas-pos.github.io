@@ -1420,6 +1420,166 @@
       100% { transform: translateX(-220%); }
     }
 
+    /* =====================================================================
+       3-CARD SEPARATED INVOICE EDITOR (Header / Items Body / Financial Footer)
+       ===================================================================== */
+    .inv-stage-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .inv-stage-card {
+      border-radius: 15px;
+      padding: 14px 15px;
+      margin-bottom: 0;
+      box-shadow: 0 3px 12px rgba(15, 41, 38, 0.07);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .inv-stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid rgba(15, 41, 38, 0.08);
+    }
+    .inv-stage-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .inv-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* Card 1: Invoice Header (Cool Slate-Blue Accent) */
+    .inv-sec-header {
+      background: #f1f7fa;
+      border: 1.5px solid #b9d7e6;
+      border-right: 5px solid #0284c7;
+    }
+    .inv-sec-header .inv-step-num { background: #0284c7; }
+    .inv-sec-header.is-collapsed {
+      padding-bottom: 11px;
+    }
+    .inv-sec-header.is-collapsed .inv-stage-head {
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+    }
+    .inv-hdr-toggle-btn {
+      background: #ffffff;
+      color: #0369a1;
+      border: 1.5px solid #93c5fd;
+      padding: 5px 10px;
+      font-size: 12px;
+      min-height: 34px;
+      border-radius: 8px;
+    }
+    .inv-hdr-toggle-btn:hover {
+      background: #e0f2fe;
+      border-color: #0284c7;
+    }
+    .inv-hdr-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px dashed #7dd3fc;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .inv-hdr-summary:hover {
+      background: #e0f2fe;
+    }
+    .inv-hdr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    .inv-hdr-chip.chip-party {
+      background: #f0fdfa;
+      color: #115e59;
+      border: 1px solid #99d1bf;
+    }
+    .inv-hdr-chip.chip-wh {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* Card 2: Invoice Items Body (Pure Crisp White Focal Zone) */
+    .inv-sec-body {
+      background: #ffffff;
+      border: 1.5px solid #99d1bf;
+      border-right: 5px solid #0f766e;
+      box-shadow: 0 5px 16px rgba(15, 118, 110, 0.09);
+    }
+    .inv-sec-body .inv-step-num { background: #0f766e; }
+    .inv-add-item-box {
+      background: #f4faf8;
+      padding: 12px;
+      border-radius: 11px;
+      border: 1.5px dashed #99d1bf;
+      margin-bottom: 13px;
+    }
+    .inv-lines-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      padding: 4px 2px;
+    }
+
+    /* Card 3: Financial Footer & Settlement (Soft Emerald-Mint Financial Zone) */
+    .inv-sec-footer {
+      background: linear-gradient(180deg, #f0faf4 0%, #e6f5ec 100%);
+      border: 1.5px solid #86cfa8;
+      border-right: 5px solid #15803d;
+    }
+    .inv-sec-footer .inv-step-num { background: #15803d; }
+    .inv-payment-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 11px;
+      border: 1.5px solid #b7e2c9;
+      margin-bottom: 12px;
+    }
+    .inv-net-highlight {
+      background: #dcfce7;
+      border: 1.5px solid #15803d;
+    }
+    @media (max-width: 720px) {
+      .inv-stage-stack { gap: 11px; }
+      .inv-stage-card { padding: 12px 11px; }
+      .inv-stage-title { font-size: 14.5px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2238,151 +2398,193 @@
           </button>
         </div>
 
-        <!-- Step B: Dedicated Single-Type Invoice Form (shown only after picking an icon) -->
+        <!-- Step B: Dedicated Single-Type Invoice Form (3 Distinct Cards: Header / Items / Financial Footer) -->
         <div id="inv-editor-wrap" class="hidden">
-          <div class="card">
-            <div class="card-title">
-              <span id="inv-active-form-title">فاتورة</span>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="badge badge-info" id="draft-saved-badge">مسودة محفوظة تلقائياً</span>
-                <button type="button" class="btn-danger btn-sm" onclick="discardCurrentInvoiceDraft()">🗑️ حذف كامل الفاتورة</button>
-              </div>
-            </div>
+          <div class="inv-stage-stack">
 
-            <div id="inv-price-tier-wrap" class="mb-2 hidden" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1.5px solid #b7dcd0;">
-              <input type="hidden" id="inv-price-tier" value="retail" />
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <div class="font-bold text-sm" style="color:var(--secondary);">🏷️ نظام تسعير الفاتورة:</div>
-                <div class="flex items-center gap-2" style="flex:1;max-width:300px;">
-                  <button type="button" id="btn-inv-tier-retail" class="btn-primary btn-sm" style="flex:1;" onclick="setInvoicePriceTier('retail')">🛒 مفرق</button>
-                  <button type="button" id="btn-inv-tier-wholesale" class="btn-outline btn-sm" style="flex:1;" onclick="setInvoicePriceTier('wholesale')">📦 جملة</button>
+            <!-- CARD 1: INVOICE HEADER (الترويسة القابلة للطي) -->
+            <div id="inv-card-header" class="card inv-stage-card inv-sec-header">
+              <div class="inv-stage-head">
+                <div class="inv-stage-title">
+                  <span class="inv-step-num">1</span>
+                  <span id="inv-active-form-title">فاتورة</span>
+                  <span class="badge badge-info" id="draft-saved-badge" style="font-size:11px;">مسودة محفوظة</span>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" id="btn-toggle-inv-header" class="inv-hdr-toggle-btn" onclick="toggleInvoiceHeaderCollapse()">▲ طي الترويسة</button>
+                  <button type="button" class="btn-danger btn-sm" style="min-height:34px;padding:5px 10px;font-size:12px;" onclick="discardCurrentInvoiceDraft()">🗑️ حذف</button>
+                </div>
+              </div>
+
+              <!-- Compact Summary Strip (Shown when header is collapsed; click to expand) -->
+              <div id="inv-header-summary" class="inv-hdr-summary hidden" onclick="toggleInvoiceHeaderCollapse(false)" title="اضغط لفتح الترويسة وتعديل البيانات"></div>
+
+              <!-- Collapsible Header Fields -->
+              <div id="inv-header-body">
+                <div id="inv-price-tier-wrap" class="mb-2 hidden" style="background:#ffffff;padding:9px 11px;border-radius:10px;border:1.5px solid #b9d7e6;">
+                  <input type="hidden" id="inv-price-tier" value="retail" />
+                  <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="font-bold text-sm" style="color:var(--secondary);">🏷️ نظام تسعير الفاتورة:</div>
+                    <div class="flex items-center gap-2" style="flex:1;max-width:300px;">
+                      <button type="button" id="btn-inv-tier-retail" class="btn-primary btn-sm" style="flex:1;" onclick="setInvoicePriceTier('retail')">🛒 مفرق</button>
+                      <button type="button" id="btn-inv-tier-wholesale" class="btn-outline btn-sm" style="flex:1;" onclick="setInvoicePriceTier('wholesale')">📦 جملة</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-4">
+                  <div id="inv-branch-wrap" class="admin-or-purch">
+                    <label id="inv-branch-label">الفرع / المستودع</label>
+                    <select id="inv-branch" onchange="onInvoiceBranchChange()"></select>
+                  </div>
+                  <div id="inv-cash-branch-wrap" class="hidden">
+                    <label>صندوق الدفع (للشراء)</label>
+                    <select id="inv-cash-branch" onchange="updateInvoiceHeaderSummary()"></select>
+                  </div>
+                  <div>
+                    <label>عملة الفاتورة</label>
+                    <select id="inv-currency" onchange="onInvoiceCurrencyChange()">
+                      <option value="SYP">ليرة سورية (SYP)</option>
+                      <option value="USD">دولار أمريكي (USD)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label id="inv-party-label">الزبون (اختياري للنقدي)</label>
+                    <input type="text" id="inv-party-search" placeholder="🔍 بحث سريع..." oninput="filterInvParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                    <select id="inv-party" onchange="onInvPartyChange()"></select>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="grid grid-4 mb-2">
-              <div id="inv-branch-wrap" class="admin-or-purch">
-                <label id="inv-branch-label">الفرع / المستودع</label>
-                <select id="inv-branch" onchange="onInvoiceBranchChange()"></select>
+            <!-- CARD 2: INVOICE BODY — ITEMS & LINES (جسم الفاتورة والمواد) -->
+            <div id="inv-card-body" class="card inv-stage-card inv-sec-body">
+              <div class="inv-stage-head">
+                <div class="inv-stage-title">
+                  <span class="inv-step-num">2</span>
+                  <span>المواد والبنود</span>
+                </div>
+                <span class="badge badge-info num" id="inv-body-count-badge">0 مواد</span>
               </div>
-              <div id="inv-cash-branch-wrap" class="hidden">
-                <label>صندوق الدفع (للشراء)</label>
-                <select id="inv-cash-branch"></select>
+
+              <!-- Add Item Bar -->
+              <div class="inv-add-item-box">
+                <div class="mb-2">
+                  <label>اختر المادة</label>
+                  <input type="text" id="inv-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterInvItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;background:#ffffff;" />
+                  <select id="inv-item-select" onchange="onInvItemSelect()" style="background:#ffffff;"></select>
+                </div>
+                <div class="grid grid-3 items-center">
+                  <div>
+                    <label>الكمية <span id="inv-item-stock-hint" class="text-xs text-muted"></span></label>
+                    <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." oninput="onInvQtyInput()" style="background:#ffffff;" />
+                  </div>
+                  <div>
+                    <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>)</label>
+                    <input type="text" id="inv-item-price" inputmode="decimal" dir="ltr" placeholder="0" oninput="onInvPriceInput()" style="background:#ffffff;" />
+                  </div>
+                  <div>
+                    <label>الإجمالي (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
+                    <input type="text" id="inv-item-line-total" inputmode="decimal" dir="ltr" placeholder="أدخل المبلغ لحساب الكمية..." oninput="onInvLineTotalInput()" style="background:#ffffff;" />
+                  </div>
+                </div>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-xs text-muted" id="inv-item-type-hint"></span>
+                  <button type="button" class="btn-primary btn-sm" onclick="addInvoiceLine()">+ إضافة للفاتورة</button>
+                </div>
               </div>
-              <div>
-                <label>عملة الفاتورة</label>
-                <select id="inv-currency" onchange="onInvoiceCurrencyChange()">
-                  <option value="SYP">ليرة سورية (SYP)</option>
-                  <option value="USD">دولار أمريكي (USD)</option>
-                </select>
+
+              <div class="inv-lines-divider">
+                <span>📋 البنود المضافة في الفاتورة</span>
+                <span class="text-xs text-muted" id="inv-lines-sub-hint">أضف المواد من الأعلى</span>
               </div>
-              <div>
-                <label id="inv-party-label">الزبون (اختياري للنقدي)</label>
-                <input type="text" id="inv-party-search" placeholder="🔍 بحث سريع..." oninput="filterInvParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                <select id="inv-party" onchange="onInvPartyChange()"></select>
+
+              <div class="table-wrap inv-desktop-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:46px;text-align:center;">#</th>
+                      <th>المادة</th>
+                      <th>الكمية</th>
+                      <th>سعر الوحدة</th>
+                      <th>الإجمالي</th>
+                      <th style="width:68px;text-align:center;">حذف</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inv-lines-body">
+                    <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
+                  </tbody>
+                </table>
               </div>
+              <div id="inv-lines-mobile-body" class="inv-mobile-list"></div>
             </div>
 
-            <!-- Add Item Bar -->
-            <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
-              <div class="mb-2">
-                <label>اختر المادة</label>
-                <input type="text" id="inv-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterInvItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                <select id="inv-item-select" onchange="onInvItemSelect()"></select>
+            <!-- CARD 3: FINANCIAL FOOTER & POSTING (التذييل المالي والتسديد والترحيل) -->
+            <div id="inv-card-footer" class="card inv-stage-card inv-sec-footer">
+              <div class="inv-stage-head">
+                <div class="inv-stage-title">
+                  <span class="inv-step-num">3</span>
+                  <span>الحساب والتسديد والترحيل</span>
+                </div>
+                <span class="badge badge-gray" id="inv-footer-status-badge">فاتورة فارغة</span>
               </div>
-              <div class="grid grid-3 items-center">
+
+              <div class="grid grid-3 mb-2">
+                <div class="stat-box" style="background:#ffffff;">
+                  <div class="stat-label">المجموع الفرعي</div>
+                  <div class="stat-val num" id="inv-subtotal">0</div>
+                </div>
                 <div>
-                  <label>الكمية <span id="inv-item-stock-hint" class="text-xs text-muted"></span></label>
-                  <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." oninput="onInvQtyInput()" />
+                  <label>قيمة الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
+                  <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
                 </div>
-                <div>
-                  <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>)</label>
-                  <input type="text" id="inv-item-price" inputmode="decimal" dir="ltr" placeholder="0" oninput="onInvPriceInput()" />
-                </div>
-                <div>
-                  <label>الإجمالي (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
-                  <input type="text" id="inv-item-line-total" inputmode="decimal" dir="ltr" placeholder="أدخل المبلغ لحساب الكمية..." oninput="onInvLineTotalInput()" />
+                <div class="stat-box inv-net-highlight">
+                  <div class="stat-label" style="color:#14532d;">الصافي المطلوب</div>
+                  <div class="stat-val num" style="color:#14532d;" id="inv-net-total">0</div>
                 </div>
               </div>
-              <div class="flex justify-between items-center mt-2">
-                <span class="text-xs text-muted" id="inv-item-type-hint"></span>
-                <button type="button" class="btn-primary btn-sm" onclick="addInvoiceLine()">+ إضافة للفاتورة</button>
+
+              <div class="inv-payment-box">
+                <div class="font-bold text-sm mb-2" style="color:var(--secondary);">💵 التسديد والدفع (ليرة + دولار)</div>
+                <div id="inv-purch-cash-note" class="text-xs badge badge-info mb-2 hidden">💡 الدفع النقدي يُخصم تلقائياً من صندوق المشتريات (العهدة)، وتدخل البضاعة للمستودع المستلم المختار.</div>
+                <div class="grid grid-4">
+                  <div>
+                    <label>المدفوع بالليرة (SYP)</label>
+                    <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
+                  </div>
+                  <div>
+                    <label>المدفوع بالدولار (USD)</label>
+                    <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
+                  </div>
+                  <div>
+                    <label>سعر صرف الدولار المدفوع</label>
+                    <input type="number" id="inv-paid-usd-rate" min="1" step="any" oninput="recalcInvoiceTotals()" />
+                  </div>
+                  <div>
+                    <label>الباقي المرجع للزبون (SYP)</label>
+                    <input type="number" id="inv-change-syp" value="0" min="0" step="any" readonly style="background:#eef2ff;font-weight:700;" />
+                  </div>
+                </div>
+                <div class="flex justify-between items-center flex-wrap gap-2 mt-2 text-sm" style="padding-top:8px;border-top:1px dashed #c5e3d9;">
+                  <span>المتبقي ذمة (آجل): <strong class="num" id="inv-credit-rem">0</strong></span>
+                  <button type="button" class="btn-outline btn-sm" onclick="fillExactCash()">💵 تسديد كامل نقداً</button>
+                </div>
               </div>
+
+              <div class="grid grid-2 mb-2">
+                <div id="inv-return-reason-wrap" class="hidden">
+                  <label>سبب المرتجع (إلزامي)</label>
+                  <input type="text" id="inv-return-reason" placeholder="اذكر سبب الإرجاع..." oninput="saveInvoiceDraft()" style="background:#ffffff;" />
+                </div>
+                <div>
+                  <label>ملاحظات الفاتورة</label>
+                  <input type="text" id="inv-notes" placeholder="ملاحظات إضافية (اختياري)" oninput="saveInvoiceDraft()" style="background:#ffffff;" />
+                </div>
+              </div>
+
+              <button type="button" id="btn-post-invoice" class="btn-primary" style="width:100%;" onclick="submitInvoice()">✅ ترحيل الفاتورة</button>
             </div>
 
-            <div class="table-wrap mb-2 inv-desktop-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th style="width:46px;text-align:center;">#</th>
-                    <th>المادة</th>
-                    <th>الكمية</th>
-                    <th>سعر الوحدة</th>
-                    <th>الإجمالي</th>
-                    <th style="width:68px;text-align:center;">حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="inv-lines-body">
-                  <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div id="inv-lines-mobile-body" class="inv-mobile-list mb-2"></div>
-
-            <div class="grid grid-3 mb-2">
-              <div class="stat-box">
-                <div class="stat-label">المجموع الفرعي</div>
-                <div class="stat-val num" id="inv-subtotal">0</div>
-              </div>
-              <div>
-                <label>قيمة الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
-                <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
-              </div>
-              <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-                <div class="stat-label" style="color:var(--primary-dark);">الصافي المطلوب</div>
-                <div class="stat-val num" style="color:var(--primary-dark);" id="inv-net-total">0</div>
-              </div>
-            </div>
-
-            <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #e2e8f0;" class="mb-2">
-              <div class="font-bold text-sm mb-2">التسديد والدفع (ليرة + دولار)</div>
-              <div id="inv-purch-cash-note" class="text-xs badge badge-info mb-2 hidden">💡 الدفع النقدي يُخصم تلقائياً من صندوق المشتريات (العهدة)، وتدخل البضاعة للمستودع المستلم المختار.</div>
-              <div class="grid grid-4">
-                <div>
-                  <label>المدفوع بالليرة (SYP)</label>
-                  <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
-                </div>
-                <div>
-                  <label>المدفوع بالدولار (USD)</label>
-                  <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
-                </div>
-                <div>
-                  <label>سعر صرف الدولار المدفوع</label>
-                  <input type="number" id="inv-paid-usd-rate" min="1" step="any" oninput="recalcInvoiceTotals()" />
-                </div>
-                <div>
-                  <label>الباقي المرجع للزبون (SYP)</label>
-                  <input type="number" id="inv-change-syp" value="0" min="0" step="any" readonly style="background:#eef2ff;font-weight:700;" />
-                </div>
-              </div>
-              <div class="flex justify-between items-center mt-2 text-sm">
-                <span>المتبقي ذمة (آجل): <strong class="num" id="inv-credit-rem">0</strong></span>
-                <button type="button" class="btn-outline btn-sm" onclick="fillExactCash()">تسديد كامل نقداً</button>
-              </div>
-            </div>
-
-            <div class="grid grid-2 mb-2">
-              <div id="inv-return-reason-wrap" class="hidden">
-                <label>سبب المرتجع (إلزامي)</label>
-                <input type="text" id="inv-return-reason" placeholder="اذكر سبب الإرجاع..." oninput="saveInvoiceDraft()" />
-              </div>
-              <div>
-                <label>ملاحظات الفاتورة</label>
-                <input type="text" id="inv-notes" placeholder="ملاحظات إضافية (اختياري)" oninput="saveInvoiceDraft()" />
-              </div>
-            </div>
-
-            <button type="button" id="btn-post-invoice" class="btn-primary" style="width:100%;" onclick="submitInvoice()">✅ ترحيل الفاتورة</button>
           </div>
         </div>
 
@@ -6511,6 +6713,7 @@
       });
       document.getElementById('inv-change-syp').value = 0;
       renderInvoiceLines();
+      updateInvoiceHeaderSummary();
       toast('تم حذف الفاتورة والمسودة بنجاح', 'success');
     }
 
@@ -6916,6 +7119,8 @@
       document.getElementById('inv-cash-branch-wrap')?.classList.toggle('hidden', !showCashBr);
       onInvoiceTypeChange();
       applyTypeDraftToForm(type);
+      toggleInvoiceHeaderCollapse(false);
+      updateInvoiceHeaderSummary();
       saveInvoiceDraft();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory('inv-' + type);
@@ -7713,6 +7918,51 @@
     // =========================================================================
     // 1. INVOICES & POS
     // =========================================================================
+    function toggleInvoiceHeaderCollapse(forceState) {
+      const card = document.getElementById('inv-card-header');
+      const body = document.getElementById('inv-header-body');
+      const sum = document.getElementById('inv-header-summary');
+      const btn = document.getElementById('btn-toggle-inv-header');
+      if (!card || !body || !sum || !btn) return;
+      const shouldCollapse = typeof forceState === 'boolean' ? forceState : !card.classList.contains('is-collapsed');
+      card.classList.toggle('is-collapsed', shouldCollapse);
+      body.classList.toggle('hidden', shouldCollapse);
+      sum.classList.toggle('hidden', !shouldCollapse);
+      btn.textContent = shouldCollapse ? '▼ فتح الترويسة' : '▲ طي الترويسة';
+      if (shouldCollapse) updateInvoiceHeaderSummary();
+    }
+
+    function updateInvoiceHeaderSummary() {
+      const sum = document.getElementById('inv-header-summary');
+      if (!sum) return;
+      const type = document.getElementById('inv-type')?.value || 'sale';
+      const isSale = type.startsWith('sale');
+      const curr = document.getElementById('inv-currency')?.value || 'SYP';
+      const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+      const partySel = document.getElementById('inv-party');
+      const partyTxt = (partySel && partySel.value && partySel.selectedOptions[0])
+        ? partySel.selectedOptions[0].textContent.trim()
+        : 'نقدي مباشر';
+
+      const chips = [];
+      if (isSale) {
+        chips.push(`<span class="inv-hdr-chip ${tier === 'wholesale' ? 'chip-wh' : ''}">${tier === 'wholesale' ? '📦 جملة' : '🛒 مفرق'}</span>`);
+      }
+      const brWrap = document.getElementById('inv-branch-wrap');
+      const brSel = document.getElementById('inv-branch');
+      if (brWrap && !brWrap.classList.contains('hidden') && brSel && brSel.selectedOptions[0]) {
+        chips.push(`<span class="inv-hdr-chip">🏪 ${brSel.selectedOptions[0].textContent.trim()}</span>`);
+      }
+      const cashBrWrap = document.getElementById('inv-cash-branch-wrap');
+      const cashBrSel = document.getElementById('inv-cash-branch');
+      if (cashBrWrap && !cashBrWrap.classList.contains('hidden') && cashBrSel && cashBrSel.selectedOptions[0]) {
+        chips.push(`<span class="inv-hdr-chip">💵 ${cashBrSel.selectedOptions[0].textContent.trim()}</span>`);
+      }
+      chips.push(`<span class="inv-hdr-chip num">💱 ${curr}</span>`);
+      chips.push(`<span class="inv-hdr-chip chip-party">${isSale ? '👤' : '🤝'} ${partyTxt}</span>`);
+      sum.innerHTML = chips.join('');
+    }
+
     function setInvoicePriceTier(tier, opts = {}) {
       const normTier = tier === 'wholesale' ? 'wholesale' : 'retail';
       const tierInput = document.getElementById('inv-price-tier');
@@ -7740,6 +7990,7 @@
         }
       }
       onInvItemSelect();
+      updateInvoiceHeaderSummary();
       if (!opts.skipSave) saveInvoiceDraft();
     }
 
@@ -7757,6 +8008,7 @@
       } else {
         saveInvoiceDraft();
       }
+      updateInvoiceHeaderSummary();
     }
 
     function filterInvParties() {
@@ -7796,13 +8048,14 @@
       filterInvItems();
       onInvoiceCurrencyChange();
     }
-    function onInvoiceBranchChange() { onInvItemSelect(); }
+    function onInvoiceBranchChange() { onInvItemSelect(); updateInvoiceHeaderSummary(); }
     function onInvoiceCurrencyChange() {
       const curr = document.getElementById('inv-currency').value;
       document.getElementById('inv-price-curr').textContent = curr;
       document.querySelectorAll('.inv-curr-lbl').forEach(el => el.textContent = curr);
       onInvItemSelect();
       recalcInvoiceTotals();
+      updateInvoiceHeaderSummary();
     }
 
     function getItemEffectivePrices(item, tier = 'retail') {
@@ -7936,14 +8189,46 @@
       const paidSyp = parseFormattedNum(document.getElementById('inv-paid-syp').value);
       const paidUsd = parseFormattedNum(document.getElementById('inv-paid-usd').value);
       const usdRate = Math.max(1, Number(document.getElementById('inv-paid-usd-rate').value || state.settings.exchange_rate || 15000));
+      let remCredit = 0;
+      let totPaidEq = 0;
       if (curr === 'SYP') {
-        const totPaid = paidSyp + (paidUsd * usdRate);
-        document.getElementById('inv-change-syp').value = Math.round(Math.max(0, totPaid - net));
-        document.getElementById('inv-credit-rem').textContent = `${fmt(Math.max(0, net - totPaid), 0)} SYP`;
+        totPaidEq = paidSyp + (paidUsd * usdRate);
+        remCredit = Math.max(0, net - totPaidEq);
+        document.getElementById('inv-change-syp').value = Math.round(Math.max(0, totPaidEq - net));
+        document.getElementById('inv-credit-rem').textContent = `${fmt(remCredit, 0)} SYP`;
       } else {
-        const totPaid = paidUsd + (paidSyp / usdRate);
+        totPaidEq = paidUsd + (paidSyp / usdRate);
+        remCredit = Math.max(0, net - totPaidEq);
         document.getElementById('inv-change-syp').value = 0;
-        document.getElementById('inv-credit-rem').textContent = `${fmt(Math.max(0, net - totPaid), 3)} USD`;
+        document.getElementById('inv-credit-rem').textContent = `${fmt(remCredit, 3)} USD`;
+      }
+
+      const bodyBadge = document.getElementById('inv-body-count-badge');
+      const linesHint = document.getElementById('inv-lines-sub-hint');
+      if (bodyBadge) {
+        const cnt = invLines.length;
+        const cntLabel = cnt === 1 ? 'مادة واحدة' : cnt === 2 ? 'مادتان' : `${cnt} مواد`;
+        bodyBadge.textContent = cnt > 0 ? `${cntLabel} • ${fmt(subtotal, curr === 'SYP' ? 0 : 3)} ${curr}` : '0 مواد';
+      }
+      if (linesHint) {
+        linesHint.textContent = invLines.length ? `الإجمالي الفرعي: ${fmt(subtotal, curr === 'SYP' ? 0 : 3)} ${curr}` : 'أضف المواد من الأعلى';
+      }
+
+      const footBadge = document.getElementById('inv-footer-status-badge');
+      if (footBadge) {
+        if (!invLines.length || net <= 0) {
+          footBadge.className = 'badge badge-gray';
+          footBadge.textContent = 'فاتورة فارغة';
+        } else if (remCredit <= (curr === 'SYP' ? 0.5 : 0.001)) {
+          footBadge.className = 'badge badge-success';
+          footBadge.textContent = 'مسدّدة نقداً ✓';
+        } else if (totPaidEq > 0) {
+          footBadge.className = 'badge badge-warning';
+          footBadge.textContent = 'دفع جزئي + ذمة';
+        } else {
+          footBadge.className = 'badge badge-info';
+          footBadge.textContent = 'على الحساب (ذمة)';
+        }
       }
     }
 
@@ -7997,6 +8282,7 @@
       ['inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-notes', 'inv-return-reason'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('inv-change-syp').value = 0;
       renderInvoiceLines();
+      updateInvoiceHeaderSummary();
       await refreshPartialData({ cash: true, stock: true });
     }
 

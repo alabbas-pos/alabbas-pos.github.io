@@ -1801,9 +1801,58 @@
     #pdf-a4-sheet .sum-accent { background: #dcfce7; border-color: #15803d; }
     #pdf-a4-sheet .sum-lbl { font-size: 11px; color: #4b6b66; font-weight: 700; }
     #pdf-a4-sheet .sum-val {
-      font-size: 14.5px; font-weight: 800; color: #0f2926; margin-top: 2px;
-      white-space: nowrap !important; word-break: normal !important;
+      font-size: 13.8px; font-weight: 800; color: #0f2926; margin-top: 2px;
+      line-height: 1.35; white-space: normal; word-break: normal; overflow-wrap: break-word;
     }
+    #pdf-a4-sheet .sum-val.num {
+      white-space: nowrap !important;
+    }
+    .ps-items-detail {
+      margin-top: 5px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #eef8f4;
+      border: 1px dashed #99d1bf;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: right;
+    }
+    .ps-item-line {
+      font-size: 11.8px;
+      color: #134e4a;
+      line-height: 1.45;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      border-bottom: 1px dashed rgba(15, 118, 110, 0.14);
+      padding-bottom: 2px;
+    }
+    .ps-item-line:last-child { border-bottom: none; padding-bottom: 0; }
+    #pdf-a4-sheet tr.ps-pdf-detail-row td {
+      background: #f8fdfb !important;
+      text-align: right !important;
+      padding: 5px 10px !important;
+      border-top: none !important;
+      font-size: 11.2px;
+      color: #134e4a;
+    }
+    #pdf-a4-sheet .ps-pdf-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #pdf-a4-sheet .ps-pdf-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 2px 0;
+      border-bottom: 1px dotted #cde4dc;
+    }
+    #pdf-a4-sheet .ps-pdf-item-row:last-child { border-bottom: none; }
     #pdf-a4-sheet .sum-accent .sum-val { color: #14532d; }
 
     /* Scoped A4 Table Rules — Immune to Mobile Card Rules & Zero Mid-Number Break */
@@ -2974,7 +3023,6 @@
 
               <div class="inv-payment-box">
                 <div class="font-bold text-sm mb-2" style="color:var(--secondary);">💵 التسديد والدفع (ليرة + دولار)</div>
-                <div id="inv-purch-cash-note" class="text-xs badge badge-info mb-2 hidden">💡 الدفع النقدي يُخصم تلقائياً من صندوق المشتريات (العهدة)، وتدخل البضاعة للمستودع المستلم المختار.</div>
                 <div class="grid grid-4">
                   <div>
                     <label>المدفوع بالليرة (SYP)</label>
@@ -3190,9 +3238,7 @@
 
               <!-- Dual-Currency Settlement Box for Customers & Suppliers -->
               <div id="vch-party-dual-wrap" class="hidden mb-2" style="background:#eaf5f1;border:1.5px solid #b7dcd0;border-radius:12px;padding:12px;">
-                <div id="vch-party-curr-banner" class="text-xs font-bold mb-2" style="color:#115e59;line-height:1.55;">
-                  💳 يمكنك القبض/الدفع بالليرة فقط، أو الدولار فقط، أو بكليهما معاً في سند واحد.
-                </div>
+                <div id="vch-party-curr-banner" class="text-xs font-bold mb-2 hidden" style="color:#115e59;line-height:1.45;"></div>
 
                 <div class="grid grid-2 mb-2" style="gap:10px;">
                   <div>
@@ -3251,8 +3297,7 @@
                 </div>
               </div>
               <div id="vch-fx-hint-box" class="hidden mb-2" style="background:#eaf5f1;border:1px solid #c5e3d9;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#115e59;line-height:1.55;">
-                <div>💡 أدخل <strong>المبلغ الخارج + سعر الصرف</strong> لحساب المقابل، أو أدخل <strong>المبلغ الخارج + المقابل الفعلي</strong> (بعد حذف الفراطة) ليحسب سعر الصرف تلقائياً.</div>
-                <div id="vch-fx-diff-line" class="mt-1 font-bold"></div>
+                <div id="vch-fx-diff-line" class="font-bold"></div>
               </div>
 
               <div class="mb-2">
@@ -3906,9 +3951,6 @@
               <span>📦 المواد — تحديد الحد الأدنى لفرعك</span>
               <button type="button" class="btn-outline btn-sm" onclick="openWarehouseSubPanel('wh-low-stock', 'تقرير المواد المنخفضة')">⚠️ عرض المنخفضة</button>
             </div>
-            <div class="text-xs mb-2" style="background:#eaf5f1;padding:9px 11px;border-radius:10px;border:1px solid #b7dcd0;color:#115e59;font-weight:700;line-height:1.55;">
-              💡 أدخل <strong>الحد الأدنى الاختياري</strong> لأي مادة في فرعك واضغط «حفظ»؛ عند هبوط الرصيد لهذا الحد أو أقل سيظهر تنبيه أحمر تلقائياً للفرع وللمشتريات والإدارة. اترك الخانة <strong>0</strong> لإلغاء التنبيه عن المادة.
-            </div>
             <div class="grid grid-3 mb-2" style="gap:8px;">
               <div>
                 <label>بحث بالاسم</label>
@@ -3989,9 +4031,6 @@
               </div>
             </div>
 
-            <div id="low-mode-hint" class="text-xs mb-2 admin-or-purch" style="background:#eaf5f1;padding:8px 11px;border-radius:10px;border:1px solid #b7dcd0;color:#115e59;font-weight:700;line-height:1.55;">
-              💡 في وضع «كافة الفروع» يجمع النظام أرصدة الشركة كاملة مقابل مجموع الحدود الدنيا لتمييز <strong>طلب الشراء</strong> عن <strong>التحويل الداخلي</strong>.
-            </div>
 
             <div class="grid grid-4 mb-2" style="gap:8px;">
               <div class="stat-box" style="padding:8px 10px;">
@@ -4136,7 +4175,6 @@
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <div class="font-bold text-sm" style="color:var(--primary-dark);">🏛️ الخزينة المركزية (الإدارة — HQ)</div>
-                  <div class="text-xs text-muted">سجل مركزي للإقفال والشركاء والصندوق الرئيسي — مُخفى عن نقاط البيع والمشتريات</div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="badge badge-info num" id="hq-sum-syp">0 SYP</span>
@@ -4215,9 +4253,6 @@
           <div id="br-sub-owners" class="br-sub-panel hidden">
             <div class="card" style="border:1.5px solid #b45309;background:#fffdf7;">
               <div class="card-title"><span>👑 إضافة حساب لمالك / شريك (تقارير فقط — قراءة فقط)</span></div>
-              <div class="text-xs text-muted mb-2" style="background:#fef3c7;color:#92400e;padding:8px 11px;border-radius:10px;line-height:1.55;">
-                🛡️ يمكنك فتح حساب مستقل لكل مالك أو شريك في رأس المال. كافة حسابات المالكين محمية على مستوى قاعدة البيانات <strong>للقراءة والتقارير التنفيذية فقط</strong> ولا تملك صلاحية إدخال أو تعديل أي بيانات أو إدارة المستخدمين.
-              </div>
               <div class="grid grid-3 mb-2">
                 <div>
                   <label>اسم المالك / الشريك</label>
@@ -4381,9 +4416,6 @@
                 <button type="button" id="btn-party-reset" class="btn-outline btn-sm hidden" onclick="resetPartyForm()">جديد / إلغاء التعديل</button>
               </div>
               <input type="hidden" id="party-edit-id" value="" />
-              <div id="party-branch-badge-wrap" class="hidden mb-2" style="background:#eaf5f1;padding:8px 11px;border-radius:10px;border:1px solid #b7dcd0;font-size:12.5px;color:#115e59;font-weight:700;">
-                🏪 يُضاف الزبون تلقائياً على فرعك فقط • العملة: ليرة سورية (SYP) • إضافة فقط (التعديل والحذف للمحاسب الرئيسي)
-              </div>
               <div class="grid grid-2 mb-2" style="gap:10px;">
                 <div id="party-type-wrap">
                   <label>النوع</label>
@@ -4419,11 +4451,6 @@
                 <div id="party-branch-wrap">
                   <label>الفرع (اتركه فارغاً ليكون مشتركاً لكل الفروع)</label>
                   <select id="party-branch"></select>
-                </div>
-                <div class="admin-only" style="display:flex;align-items:flex-end;">
-                  <div class="text-xs text-muted" style="background:#eaf5f1;padding:8px 10px;border-radius:10px;border:1px solid #c5e3d9;width:100%;">
-                    💡 لتثبيت رصيد افتتاحي رسمي بقيد مزدوج، استخدم تبويب <strong>الأرصدة الافتتاحية</strong> داخل «قيود التسوية والإقفال».
-                  </div>
                 </div>
               </div>
               <div id="party-dup-warning" class="hidden mb-2" style="border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;"></div>
@@ -4477,9 +4504,6 @@
               <div class="card-title">
                 <span id="bd-form-heading">⚠️ إعدام دين معدوم لزبون</span>
                 <span class="badge badge-danger" id="bd-form-badge">قيد غير نقدي (52800 / 11601)</span>
-              </div>
-              <div id="bd-branch-info" class="text-xs mb-2 hidden" style="background:#fef3c7;color:#92400e;padding:8px 11px;border-radius:10px;border:1px solid #fcd34d;font-weight:700;line-height:1.55;">
-                🛡️ يُرفع الطلب للمحاسب الرئيسي للمراجعة والاعتماد؛ ولا يتغير رصيد الزبون أو الأرباح إلا بعد اعتماد المحاسب الرئيسي.
               </div>
               <div class="grid grid-3 mb-2">
                 <div>
@@ -5236,9 +5260,6 @@
                 <div class="card-title">
                   <span>🏁 قيد رصيد افتتاحي مزدوج (مقابل رأس المال 31000)</span>
                 </div>
-                <div class="text-xs text-muted mb-2" style="background:#eaf5f1;padding:9px 12px;border-radius:10px;border:1px solid #c5e3d9;">
-                  💡 لتثبيت رصيد أول المدة <strong>للمخزون</strong>، استخدم شاشة <strong>المخزن ← التسويات والافتتاحي</strong>. أما هنا فتُثبّت أرصدة <strong>الصناديق والزبائن والموردين والأصول الثابتة والالتزامات</strong> بقيد مزدوج مقابل رأس المال (`31000`).
-                </div>
                 <div class="grid grid-3 mb-2">
                   <div>
                     <label>تاريخ الافتتاحي</label>
@@ -5304,9 +5325,6 @@
                 <div class="card-title">
                   <span>💱 إعادة تقييم أرصدة الليرة السورية (الصناديق • الذمم • بالطريق)</span>
                   <span class="badge badge-info">لا يغيّر رصيد الليرة الفعلي</span>
-                </div>
-                <div class="text-xs text-muted mb-2" style="background:#eaf5f1;padding:9px 12px;border-radius:10px;border:1px solid #c5e3d9;line-height:1.6;">
-                  💡 مع تقلّب سعر الصرف اليومي، تقوم هذه الأداة بمطابقة القيمة الدفترية بالدولار لكافة <strong>صناديق الليرة</strong> و<strong>ذمم الزبائن والموردين بالليرة</strong> و<strong>النقدية بالطريق</strong> مع سعر الصرف الفعلي، وترحيل الفرق تلقائياً إلى <strong>42300 أرباح صرف</strong> أو <strong>52900 خسائر صرف</strong> (كما تعمل تلقائياً عند كل تعديل لسعر الصرف إذا كان الخيار مفعّلاً في الإعدادات).
                 </div>
                 <div class="grid grid-3 mb-2" style="align-items:end;">
                   <div>
@@ -5455,6 +5473,11 @@
               <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('month')">هذا الشهر</button>
               <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('all')">الكل</button>
             </div>
+          </div>
+          <div class="flex items-center gap-2 mb-2" id="rep-ps-mode-bar">
+            <input type="hidden" id="rep-ps-view-mode" value="summary" />
+            <button type="button" id="btn-ps-mode-summary" class="btn-primary btn-sm" style="flex:1;" onclick="setPartyStatementViewMode('summary')">📋 كشف إجمالي</button>
+            <button type="button" id="btn-ps-mode-detailed" class="btn-outline btn-sm" style="flex:1;" onclick="setPartyStatementViewMode('detailed')">📦 كشف تفصيلي (بالمواد)</button>
           </div>
           <div id="rep-party-summary" class="grid grid-3 mb-2 hidden">
             <div class="stat-box">
@@ -5632,9 +5655,6 @@
             <div class="card-title">
               <span>💵 تسجيل حركة مالية مع شريك (سحب • إيداع • رأس مال)</span>
               <span class="badge badge-info">تُثبّت بالدولار بسعر صرف اليوم</span>
-            </div>
-            <div class="text-xs text-muted mb-2" style="background:#eaf5f1;padding:8px 11px;border-radius:10px;border:1px solid #c5e3d9;">
-              💡 أي سحب بالليرة السورية يُقيّد على جاري الشريك بقيمته الحقيقية بالدولار بسعر صرف يوم السحب (دون إعادة تقييم لاحقة) ضماناً للعدالة بين الشركاء. وعند الصرف من صندوق أي فرع يُوسّط النظام «جاري الفروع 11900» تلقائياً.
             </div>
             <div class="grid grid-3 mb-2">
               <div>
@@ -5956,15 +5976,11 @@
             <span>🛡️ النسخ الاحتياطي والاستعادة الكاملة لقاعدة البيانات</span>
             <span class="badge badge-info">JSON ذري ومتوازن 100%</span>
           </div>
-          <div class="text-xs text-muted mb-2" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1px solid #c5e3d9;line-height:1.65;">
-            💡 يحفظ هذا القسم نسخة احتياطية كاملة لجميع بيانات شركتك (الإعدادات، الفروع، الشجرة، المواد، الزبائن والموردين، الشركاء، الفواتير، السندات، التحويلات، التصنيع، المخزون، الصناديق، ودفتر اليومية بالكامل) على جهازك بصيغة <strong>JSON</strong>، مع الحفاظ الكامل على حسابات وكلمات مرور المستخدمين عند الاستعادة.
-          </div>
 
           <div class="grid grid-2 mb-2" style="gap:10px;">
             <div style="background:#f7fcfa;border:1.5px solid #b7dcd0;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
               <div>
                 <div class="font-bold text-sm" style="color:var(--primary-dark);">📥 1) تحميل نسخة احتياطية كاملة</div>
-                <div class="text-xs text-muted mt-1">يُنصح بأخذ نسخة أسبوعياً (وقبل أي إقفال أو تعديل كبير) والاحتفاظ بها في جهازك أو Google Drive.</div>
               </div>
               <button type="button" id="btn-export-backup" class="btn-primary" style="width:100%;" onclick="downloadFullBackupJson()">💾 تحميل نسخة احتياطية الآن (JSON)</button>
             </div>
@@ -5972,7 +5988,6 @@
             <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
               <div>
                 <div class="font-bold text-sm" style="color:#92400e;">♻️ 2) استعادة نسخة احتياطية سابقة</div>
-                <div class="text-xs mt-1" style="color:#92400e;">اختر ملف النسخة (.json) لمعاينة محتواه قبل الاستعادة. سيحفظ النظام نسخة أمان تلقائية للوضع الحالي قبل الاستبدال.</div>
               </div>
               <input type="file" id="backup-restore-file" accept=".json,application/json" onchange="onBackupFileSelected(event)" style="padding:7px;min-height:40px;font-size:13px;background:#fff;" />
             </div>
@@ -6243,9 +6258,6 @@
                 <button type="button" class="btn-primary btn-sm" onclick="exportWholesalePriceListPdf()">📄 تصدير PDF للواتساب</button>
               </div>
             </div>
-            <div class="text-xs mb-2" style="background:#eaf5f1;padding:9px 11px;border-radius:10px;border:1px solid #b7dcd0;color:#115e59;font-weight:700;">
-              💡 تعرض هذه النشرة <strong>كافة المواد التجارية والمُصنّعة الفعّالة</strong> بأسعار الجملة فقط، وتلوّن تلقائياً المواد التي تغيّر سعرها عن آخر نشرة مثبّتة (<span style="background:#fef3c7;padding:1px 5px;border-radius:4px;color:#92400e;">⬆️ ارتفع</span> • <span style="background:#dcfce7;padding:1px 5px;border-radius:4px;color:#166534;">⬇️ انخفض</span> • <span style="background:#e0f2fe;padding:1px 5px;border-radius:4px;color:#075985;">جديد</span>).
-            </div>
 
             <div id="own-wh-snap-bar" class="pl-snap-bar">
               <span id="own-wh-snap-info" class="text-muted font-bold">لم يتم تثبيت نشرة مرجعية بعد — اضغط «تثبيت كآخر نشرة مرسلة» للبدء بمراقبة تغيّر الأسعار.</span>
@@ -6314,9 +6326,6 @@
                 <button type="button" id="btn-pin-bp-snap" class="btn-outline btn-sm" onclick="savePriceListSnapshot('branch')">📌 تثبيت كآخر نشرة مرسلة</button>
                 <button type="button" class="btn-primary btn-sm" onclick="exportBranchPriceListPdf()">📄 تصدير PDF للواتساب</button>
               </div>
-            </div>
-            <div class="text-xs mb-2" style="background:#eaf5f1;padding:9px 11px;border-radius:10px;border:1px solid #b7dcd0;color:#115e59;font-weight:700;">
-              💡 تعرض هذه النشرة <strong>كافة المواد التجارية والمُصنّعة الفعّالة</strong> بسعر المفرق والجملة، وتلوّن تلقائياً المواد التي تغيّر سعرها عن آخر نشرة مرسلة للمحلات (<span style="background:#fef3c7;padding:1px 5px;border-radius:4px;color:#92400e;">⬆️ ارتفع</span> • <span style="background:#dcfce7;padding:1px 5px;border-radius:4px;color:#166534;">⬇️ انخفض</span> • <span style="background:#e0f2fe;padding:1px 5px;border-radius:4px;color:#075985;">جديد</span>).
             </div>
 
             <div id="own-bp-snap-bar" class="pl-snap-bar">
@@ -7386,13 +7395,50 @@
         lines: invLines.map(x => ({ ...x }))
       };
     }
+    function resetInvoiceFormToDefaults(typeKey = currentInvTypeKey) {
+      invEditLineIdx = null;
+      if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
+      invLines = [];
+      clearInvoiceDraft(typeKey);
+      ['inv-party-search', 'inv-item-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-return-reason', 'inv-notes'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      const chgEl = document.getElementById('inv-change-syp');
+      if (chgEl) chgEl.value = 0;
+      if (String(typeKey || '').startsWith('sale')) {
+        const currEl = document.getElementById('inv-currency');
+        if (currEl) currEl.value = 'SYP';
+      }
+      filterInvParties();
+      filterInvItems();
+      const partyEl = document.getElementById('inv-party');
+      if (partyEl) partyEl.value = '';
+      setInvoicePriceTier('retail', { silent: true, skipReprice: true, skipSave: true });
+      onInvoiceCurrencyChange();
+      renderInvoiceLines();
+      updateInvoiceHeaderSummary();
+    }
     function applyTypeDraftToForm(typeKey) {
       const d = invDraftsByType[typeKey] || { currency: 'SYP', priceTier: 'retail', partyId: '', discount: '', paidSyp: '', paidUsd: '', returnReason: '', notes: '', lines: [] };
+      const hasLines = Array.isArray(d.lines) && d.lines.length > 0;
+      const partySearchEl = document.getElementById('inv-party-search');
+      if (partySearchEl) partySearchEl.value = '';
+      const itemSearchEl = document.getElementById('inv-item-search');
+      if (itemSearchEl) itemSearchEl.value = '';
+      filterInvParties();
+      filterInvItems();
+
+      // في فاتورة البيع: إن لم تكن هناك مواد محفوظة في المسودة يُعاد الضبط دائماً على «مفرق» و«نقدي مباشر»
+      if (typeKey === 'sale' && !hasLines) {
+        resetInvoiceFormToDefaults(typeKey);
+        return;
+      }
+
       const activeTier = typeKey.startsWith('sale') ? (d.priceTier === 'wholesale' ? 'wholesale' : 'retail') : 'retail';
       const activeCurr = d.currency || 'SYP';
       invEditLineIdx = null;
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
-      invLines = Array.isArray(d.lines) ? d.lines.map(x => ({ ...x })) : [];
+      invLines = hasLines ? d.lines.map(x => ({ ...x })) : [];
       document.getElementById('inv-currency').value = activeCurr;
       setInvoicePriceTier(activeTier, { silent: true, skipReprice: true, skipSave: true });
       onInvoiceCurrencyChange();
@@ -7425,21 +7471,14 @@
       } catch {}
     }
     async function discardCurrentInvoiceDraft() {
-      const hasAny = invLines.length > 0 || document.getElementById('inv-notes')?.value?.trim();
+      const hasAny = invLines.length > 0
+        || document.getElementById('inv-notes')?.value?.trim()
+        || document.getElementById('inv-party')?.value
+        || (document.getElementById('inv-price-tier')?.value === 'wholesale');
       if (!hasAny) { toast('الفاتورة فارغة بالفعل', 'info'); return; }
-      if (!(await uiConfirm('هل أنت متأكد من حذف كامل الفاتورة والمسودة؟', 'حذف الفاتورة', 'حذف'))) return;
-      invEditLineIdx = null;
-      if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
-      invLines = [];
-      clearInvoiceDraft(currentInvTypeKey);
-      setInvoicePriceTier('retail', { silent: true, skipReprice: true, skipSave: true });
-      ['inv-party', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-return-reason', 'inv-notes'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.value = '';
-      });
-      document.getElementById('inv-change-syp').value = 0;
-      renderInvoiceLines();
-      updateInvoiceHeaderSummary();
-      toast('تم حذف الفاتورة والمسودة بنجاح', 'success');
+      if (!(await uiConfirm('هل أنت متأكد من حذف كامل الفاتورة وإعادة الضبط؟', 'حذف الفاتورة', 'حذف'))) return;
+      resetInvoiceFormToDefaults(currentInvTypeKey);
+      toast('تم حذف الفاتورة وإعادة الضبط بنجاح', 'success');
     }
 
     // =========================================================================
@@ -8085,7 +8124,6 @@
         document.getElementById('party-name').placeholder = 'الاسم الكامل للزبون...';
         document.getElementById('party-phone-label').textContent = 'رقم الهاتف (إلزامي لمنع التكرار)';
         document.getElementById('btn-save-party').textContent = '💾 إضافة الزبون';
-        document.getElementById('party-branch-badge-wrap').classList.remove('hidden');
         document.getElementById('party-type-wrap').classList.add('hidden');
         document.getElementById('party-currency-wrap').classList.add('hidden');
         document.getElementById('party-branch-row').classList.add('hidden');
@@ -9101,16 +9139,7 @@
       if (error) { toast('خطأ في الترحيل: ' + error.message, 'error'); return; }
 
       toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(data?.doc_no, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${data?.doc_no || ''} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
-      invEditLineIdx = null;
-      if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
-      invLines = [];
-      clearInvoiceDraft();
-      setInvoicePriceTier('retail', { silent: true, skipReprice: true, skipSave: true });
-      const invPartySel = document.getElementById('inv-party'); if (invPartySel) invPartySel.value = '';
-      ['inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-notes', 'inv-return-reason'].forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('inv-change-syp').value = 0;
-      renderInvoiceLines();
-      updateInvoiceHeaderSummary();
+      resetInvoiceFormToDefaults(invType);
       await refreshPartialData({ cash: true, stock: true });
     }
 
@@ -9639,7 +9668,7 @@
         document.getElementById('vch-single-row')?.classList.remove('hidden');
         document.getElementById('vch-fx-rate-wrap').classList.remove('hidden');
         document.getElementById('vch-fx-target-wrap').classList.remove('hidden');
-        document.getElementById('vch-fx-hint-box')?.classList.remove('hidden');
+        document.getElementById('vch-fx-hint-box')?.classList.add('hidden');
         document.getElementById('vch-custom-rate').value = state.settings.exchange_rate || 15000;
         onVoucherCurrChange();
       } else {
@@ -9673,10 +9702,14 @@
 
       const banner = document.getElementById('vch-party-curr-banner');
       if (banner) {
-        const currAr = curr === 'USD' ? 'دولار أمريكي (USD)' : 'ليرة سورية (SYP)';
-        const actAr = vType === 'receipt' ? 'القبض' : 'الدفع';
-        const partyAr = p ? escapeHtmlText(p.name) : (vType === 'receipt' ? 'الزبون' : 'المورد');
-        banner.innerHTML = `💳 بطاقة <strong>${partyAr}</strong> بعملة <strong>${currAr}</strong> — يمكنك ${actAr} بالليرة فقط، أو الدولار فقط، أو بكليهما معاً.`;
+        const currAr = curr === 'USD' ? 'دولار ($)' : 'ليرة سورية (ل.س)';
+        if (p) {
+          banner.innerHTML = `💳 <strong>${escapeHtmlText(p.name)}</strong> • العملة: <strong>${currAr}</strong>`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.innerHTML = '';
+          banner.classList.add('hidden');
+        }
       }
       const settledLbl = document.getElementById('vch-settled-curr-lbl');
       if (settledLbl) settledLbl.textContent = curr === 'USD' ? '$ USD' : 'ل.س SYP';
@@ -9889,14 +9922,16 @@
     }
     function updateVoucherFxDiffPreview() {
       const el = document.getElementById('vch-fx-diff-line');
+      const box = document.getElementById('vch-fx-hint-box');
       if (!el) return;
-      if (document.getElementById('vch-type').value !== 'exchange') { el.textContent = ''; return; }
+      if (document.getElementById('vch-type').value !== 'exchange') { el.textContent = ''; box?.classList.add('hidden'); return; }
       const curr = document.getElementById('vch-currency').value;
       const amt = parseFormattedNum(document.getElementById('vch-amount').value);
       const targetAmt = parseFormattedNum(document.getElementById('vch-target-amount').value);
       const rawRate = Number(document.getElementById('vch-custom-rate')?.value || 0);
       const officialRate = Math.max(1, Number(state.settings.exchange_rate || 15000));
-      if (amt <= 0 || targetAmt <= 0) { el.textContent = ''; return; }
+      if (amt <= 0 || targetAmt <= 0) { el.textContent = ''; box?.classList.add('hidden'); return; }
+      box?.classList.remove('hidden');
       const outUsd = curr === 'USD' ? amt : (amt / officialRate);
       const inUsd = curr === 'USD' ? (targetAmt / officialRate) : targetAmt;
       const diffUsd = Number((inUsd - outUsd).toFixed(3));
@@ -11919,6 +11954,222 @@
       document.getElementById('rep-ps-date-to').value = r.to;
       fetchPartyStatement();
     }
+    let cachedPartyStmtInvMap = {};
+    let cachedPartyStmtInvPartyId = null;
+
+    function getPartyStmtInvoiceKey(r) {
+      const code = extractRealDocCode(r.doc_no, r.description);
+      if (code && ['SL', 'SR', 'PU', 'PUR', 'PR', 'PRR', 'PRT', 'RP'].includes(code.prefix)) {
+        return code.raw.toUpperCase();
+      }
+      return null;
+    }
+
+    function formatCleanPartyStmtDesc(r, isSupp, psHint = {}) {
+      const raw = String(r.description || '').trim();
+      const st = String(r.source_type || '').toLowerCase();
+      const code = extractRealDocCode(r.doc_no, raw);
+      const invCodeInDesc = extractRealDocCode('', raw);
+      const refNum = code?.num || invCodeInDesc?.num || '';
+
+      // 1) حسم عند السداد
+      if (/حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(raw)) {
+        return isSupp ? 'حسم مكتسب عند السداد' : 'حسم ممنوح عند السداد';
+      }
+      // 2) دين معدوم
+      if (st === 'bad_debt' || /إعدام دين معدوم/.test(raw)) {
+        return /عكس|إلغاء/.test(raw) ? 'إلغاء إعدام دين معدوم' : 'إعدام دين معدوم';
+      }
+      // 3) رصيد افتتاحي
+      if (st === 'opening' || /افتتاحي/.test(raw)) {
+        return 'رصيد افتتاحي';
+      }
+      // 4) قيود الإلغاء العكسي
+      if (st === 'reversal' || code?.prefix === 'REV' || /^عكس|^إلغاء/.test(raw)) {
+        const inner = invCodeInDesc || code;
+        const innerNum = inner?.num || '';
+        const numSuffix = innerNum ? ` رقم ${innerNum}` : '';
+        if (isPurchaseReturnHint(r.doc_no, raw, psHint)) return `إلغاء مرتجع مشتريات${numSuffix}`;
+        if (/مرتجع\s*(?:بيع|مبيعات)|SR-\d+/i.test(raw)) return `إلغاء مرتجع مبيعات${numSuffix}`;
+        if (/مشتريات|شراء|(?:PU|PUR|PR)-\d+/i.test(raw)) return `إلغاء فاتورة مشتريات${numSuffix}`;
+        if (/مبيعات|بيع|SL-\d+/i.test(raw)) return `إلغاء فاتورة مبيعات${numSuffix}`;
+        if (/سند|قبض|دفع|(?:VCH|RC|PY)-\d+/i.test(raw)) {
+          return isSupp ? `إلغاء سند دفع${numSuffix}` : `إلغاء سند قبض${numSuffix}`;
+        }
+        return `إلغاء حركة${numSuffix}`;
+      }
+      // 5) الفواتير (بيع / شراء / مرتجعات) — بيان صافٍ بدون مبالغ أو تفاصيل مشوّشة
+      if (st === 'invoice' || (code && ['SL', 'SR', 'PU', 'PUR', 'PR', 'PRR', 'PRT', 'RP'].includes(code.prefix))) {
+        const numSuffix = refNum ? ` رقم ${refNum}` : '';
+        if (code?.prefix === 'SR' || /مرتجع\s*(?:بيع|مبيعات)/.test(raw)) return `مرتجع مبيعات${numSuffix}`;
+        if (isPurchaseReturnHint(r.doc_no, raw, psHint)) return `مرتجع مشتريات${numSuffix}`;
+        if (isSupp || (code && ['PU', 'PUR', 'PR'].includes(code.prefix)) || /شراء|مشتريات/.test(raw)) {
+          return `فاتورة مشتريات${numSuffix}`;
+        }
+        return `فاتورة مبيعات${numSuffix}`;
+      }
+      // 6) السندات النقدية (قبض / دفع) — بيان صافٍ بدون تكرار المبلغ والعملة
+      if (st === 'voucher' || (code && ['VCH', 'RC', 'PY'].includes(code.prefix)) || /سند\s*(?:قبض|دفع|صرف)/.test(raw)) {
+        const numSuffix = refNum ? ` رقم ${refNum}` : '';
+        if (isSupp) {
+          return (Number(r.credit_native || 0) > 0 && Number(r.debit_native || 0) === 0)
+            ? `سند قبض من المورد${numSuffix}`
+            : `سند دفع للمورد${numSuffix}`;
+        }
+        return (Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0)
+          ? `سند دفع للزبون${numSuffix}`
+          : `سند قبض من الزبون${numSuffix}`;
+      }
+
+      // 7) fallback: إزالة أي مبالغ أو عملات مكررة
+      const cleaned = formatFriendlyMemo(raw, st, r.doc_no, 'cash', psHint)
+        .replace(/\s*[—\-]\s*صافي الفاتورة:.*$/i, '')
+        .replace(/\s*\(مدفوع نقداً:.*?\)/gi, '')
+        .replace(/\s*[—\-]\s*[\d,]+(?:\.\d+)?\s*(?:ل\.س|دولار|SYP|USD|\$)\s*/gi, '')
+        .trim();
+      return cleaned || 'حركة مالية';
+    }
+
+    async function loadPartyStatementInvoiceDetails(partyId, rows) {
+      if (!partyId || !rows?.length) return;
+      const docNos = [...new Set(
+        rows
+          .filter(r => r.source_type === 'invoice')
+          .map(r => getPartyStmtInvoiceKey(r))
+          .filter(Boolean)
+      )];
+      if (!docNos.length) return;
+      const missing = docNos.filter(dn => !cachedPartyStmtInvMap[dn]);
+      if (!missing.length && cachedPartyStmtInvPartyId === partyId) return;
+
+      try {
+        const { data: invs, error: invErr } = await sb
+          .from('invoices')
+          .select('id, doc_no, currency, subtotal, discount_amount, net_total, invoice_type')
+          .eq('party_id', partyId)
+          .in('doc_no', missing);
+        if (invErr || !invs?.length) return;
+
+        const invIds = invs.map(x => x.id);
+        const { data: items, error: itErr } = await sb
+          .from('invoice_items')
+          .select('invoice_id, item_id, qty, unit_price, line_total')
+          .in('invoice_id', invIds)
+          .order('id');
+        if (itErr) return;
+
+        const byInvId = {};
+        (items || []).forEach(li => {
+          if (!byInvId[li.invoice_id]) byInvId[li.invoice_id] = [];
+          byInvId[li.invoice_id].push({
+            name: getItemName(li.item_id),
+            qty: Number(li.qty || 0),
+            unit_price: Number(li.unit_price || 0),
+            line_total: Number(li.line_total || 0)
+          });
+        });
+        invs.forEach(inv => {
+          const key = String(inv.doc_no || '').toUpperCase();
+          if (key) {
+            cachedPartyStmtInvMap[key] = {
+              id: inv.id,
+              doc_no: inv.doc_no,
+              currency: inv.currency,
+              discount_amount: Number(inv.discount_amount || 0),
+              net_total: Number(inv.net_total || 0),
+              lines: byInvId[inv.id] || []
+            };
+          }
+        });
+        cachedPartyStmtInvPartyId = partyId;
+      } catch (e) {
+        console.warn('loadPartyStatementInvoiceDetails:', e);
+      }
+    }
+
+    async function setPartyStatementViewMode(mode) {
+      const norm = mode === 'detailed' ? 'detailed' : 'summary';
+      const inp = document.getElementById('rep-ps-view-mode');
+      if (inp) inp.value = norm;
+      const btnSum = document.getElementById('btn-ps-mode-summary');
+      const btnDet = document.getElementById('btn-ps-mode-detailed');
+      if (btnSum) btnSum.className = norm === 'summary' ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+      if (btnDet) btnDet.className = norm === 'detailed' ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+
+      if (cachedPartyStmt) {
+        if (norm === 'detailed') {
+          const partyId = Number(document.getElementById('rep-party-select')?.value || 0);
+          await loadPartyStatementInvoiceDetails(partyId, cachedPartyStmt.rows || []);
+        }
+        renderPartyStatementTable();
+      }
+    }
+
+    function renderPartyStatementTable() {
+      const data = cachedPartyStmt;
+      const tbody = document.getElementById('rep-party-body');
+      if (!data || !tbody) return;
+      const friendly = isNonAdminFriendlyUI();
+      const dec = data.currency === 'SYP' ? 0 : 3;
+      const priceDec = data.currency === 'SYP' ? 0 : 4;
+      const currUnit = data.currency === 'SYP' ? 'ل.س' : '$';
+      const isSupp = data.party_type === 'supplier';
+      const isDetailed = (document.getElementById('rep-ps-view-mode')?.value || 'summary') === 'detailed';
+      const fmtDir = (v) => formatPartyDirLabel(v, data.party_type, data.currency);
+
+      const distinctBrs = [...new Set((data.rows || []).map(r => (r.branch_name || '').trim()).filter(Boolean))];
+      const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
+      document.getElementById('rep-ps-th-br')?.classList.toggle('hidden', !showBranchCol);
+
+      renderCappedTableRows({
+        tbodyId: 'rep-party-body',
+        rows: data.rows || [],
+        colspan: 7,
+        emptyText: 'لا توجد حركات في هذه الفترة',
+        expandKey: 'party_stmt',
+        renderRow: r => {
+          const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
+          const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
+          const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
+          const rawDesc = String(r.description || '');
+          const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
+          const isBdRow = r.source_type === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
+          const rowBg = isBdRow ? 'background:#fef2f2;' : (isDiscRow ? 'background:#fffbeb;' : '');
+          const tagHtml = isBdRow
+            ? '<span class="badge badge-danger" style="margin-left:4px;">دين معدوم</span>'
+            : (isDiscRow ? '<span class="badge badge-warning" style="margin-left:4px;">حسم سداد</span>' : '');
+
+          let detailHtml = '';
+          if (isDetailed && r.source_type === 'invoice') {
+            const invKey = getPartyStmtInvoiceKey(r);
+            const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
+            if (det && det.lines?.length) {
+              const itemsMarkup = det.lines.map(li => `
+                <div class="ps-item-line">
+                  <span>• <strong>${escapeHtmlText(li.name)}</strong></span>
+                  <span style="white-space:nowrap;"><span class="num">${fmt(li.qty, 4)}</span> × <span class="num">${fmt(li.unit_price, priceDec)}</span> = <strong class="num">${fmt(li.line_total, dec)}</strong> ${currUnit}</span>
+                </div>`).join('');
+              const discMarkup = det.discount_amount > 0
+                ? `<div class="ps-item-line" style="color:#b45309;"><span>• حسم على الفاتورة</span><span class="num">-${fmt(det.discount_amount, dec)} ${currUnit}</span></div>`
+                : '';
+              detailHtml = `<div class="ps-items-detail">${itemsMarkup}${discMarkup}</div>`;
+            }
+          }
+
+          return `
+        <tr style="${rowBg}">
+          <td class="text-xs num">${r.entry_date}</td>
+          <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
+          <td class="${showBranchCol ? '' : 'hidden'}">${escapeHtmlText(r.branch_name || '')}</td>
+          <td class="text-xs" style="white-space:normal;">${tagHtml}<span class="font-bold">${escapeHtmlText(descDisp)}</span>${detailHtml}</td>
+          <td class="num font-bold" style="color:#b91c1c;">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td>
+          <td class="num font-bold" style="color:#15803d;">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td>
+          <td class="num font-bold">${fmtDir(r.balance_native)}</td>
+        </tr>`;
+        }
+      });
+    }
+
     async function fetchPartyStatement() {
       const partyId = Number(document.getElementById('rep-party-select')?.value || 0);
       const tbody = document.getElementById('rep-party-body');
@@ -11935,6 +12186,11 @@
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       cachedPartyStmt = data;
+      if (cachedPartyStmtInvPartyId !== partyId) {
+        cachedPartyStmtInvMap = {};
+        cachedPartyStmtInvPartyId = partyId;
+      }
+
       const dec = data.currency === 'SYP' ? 0 : 3;
       const isSupp = data.party_type === 'supplier';
       const drLbl = !friendly ? 'مدين (عليه)' : (isSupp ? 'دفعنا له' : 'عليه (مبيعات)');
@@ -11957,77 +12213,80 @@
       document.getElementById('rep-ps-final-lbl').textContent = `صافي الرصيد النهائي (${fmtFriendlyCurr(data.currency)})`;
       document.getElementById('rep-ps-final').textContent = fmtDir(data.ending_native);
 
-      const distinctBrs = [...new Set((data.rows || []).map(r => (r.branch_name || '').trim()).filter(Boolean))];
-      const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
-      document.getElementById('rep-ps-th-br')?.classList.toggle('hidden', !showBranchCol);
-
-      renderCappedTableRows({
-        tbodyId: 'rep-party-body',
-        rows: data.rows || [],
-        colspan: 7,
-        emptyText: 'لا توجد حركات في هذه الفترة',
-        expandKey: 'party_stmt',
-        renderRow: r => {
-          const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
-          const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
-          const descDisp = formatFriendlyMemo(r.description, r.source_type || '', r.doc_no, 'cash', psHint);
-          const rawDesc = String(r.description || '');
-          const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
-          const isBdRow = r.source_type === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
-          const rowBg = isBdRow ? 'background:#fef2f2;' : (isDiscRow ? 'background:#fffbeb;' : '');
-          const tagHtml = isBdRow
-            ? '<span class="badge badge-danger" style="margin-left:4px;">دين معدوم</span>'
-            : (isDiscRow ? '<span class="badge badge-warning" style="margin-left:4px;">حسم سداد</span>' : '');
-          return `
-        <tr style="${rowBg}">
-          <td class="text-xs num">${r.entry_date}</td>
-          <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
-          <td class="${showBranchCol ? '' : 'hidden'}">${escapeHtmlText(r.branch_name || '')}</td>
-          <td class="text-xs">${tagHtml}${escapeHtmlText(descDisp)}</td>
-          <td class="num font-bold" style="color:#b91c1c;">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td>
-          <td class="num font-bold" style="color:#15803d;">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td>
-          <td class="num font-bold">${fmtDir(r.balance_native)}</td>
-        </tr>`;
-        }
-      });
+      if ((document.getElementById('rep-ps-view-mode')?.value || 'summary') === 'detailed') {
+        await loadPartyStatementInvoiceDetails(partyId, data.rows || []);
+      }
+      renderPartyStatementTable();
     }
 
-    function exportPartyStatementPdf() {
+    async function exportPartyStatementPdf() {
       if (!cachedPartyStmt || !(cachedPartyStmt.rows || []).length) { toast('لا توجد حركات للتصدير', 'error'); return; }
       const d = cachedPartyStmt;
       const dec = d.currency === 'SYP' ? 0 : 3;
+      const priceDec = d.currency === 'SYP' ? 0 : 4;
+      const currUnit = d.currency === 'SYP' ? 'ل.س' : 'دولار';
       const friendly = isNonAdminFriendlyUI();
       const isSupp = d.party_type === 'supplier';
+      const isDetailed = (document.getElementById('rep-ps-view-mode')?.value || 'summary') === 'detailed';
+
+      if (isDetailed) {
+        const partyId = Number(document.getElementById('rep-party-select')?.value || 0);
+        await loadPartyStatementInvoiceDetails(partyId, d.rows || []);
+      }
+
       const drHdr = !friendly ? 'مدين' : (isSupp ? 'دفعنا له' : 'عليه (مبيعات)');
       const crHdr = !friendly ? 'دائن' : (isSupp ? 'له (مشترياتنا)' : 'دفع لنا');
       const fmtDir = (v) => formatPartyDirLabel(v, d.party_type, d.currency);
       const distinctBrs = [...new Set((d.rows || []).map(r => (r.branch_name || '').trim()).filter(Boolean))];
       const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
+      const colSpanAll = showBranchCol ? 8 : 7;
+
       const rowsHtml = d.rows.map((r, i) => {
         const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
-        const descDisp = formatFriendlyMemo(r.description, r.source_type || '', r.doc_no, 'cash', psHint);
-        return `
-        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(r.entry_date)}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td>${escapeHtmlText(descDisp)}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
+        const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
+        let mainTr = `
+        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(r.entry_date)}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td class="bold" style="text-align:right;">${escapeHtmlText(descDisp)}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
+
+        if (isDetailed && r.source_type === 'invoice') {
+          const invKey = getPartyStmtInvoiceKey(r);
+          const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
+          if (det && det.lines?.length) {
+            const subLines = det.lines.map(li => `
+              <div class="ps-pdf-item-row">
+                <span>• <strong>${escapeHtmlText(li.name)}</strong></span>
+                <span><span class="num">${fmt(li.qty, 4)}</span> × <span class="num">${fmt(li.unit_price, priceDec)}</span> = <strong class="num">${fmt(li.line_total, dec)}</strong> ${currUnit}</span>
+              </div>`).join('');
+            const discLine = det.discount_amount > 0
+              ? `<div class="ps-pdf-item-row" style="color:#b45309;"><span>• حسم على الفاتورة</span><span><strong class="num">-${fmt(det.discount_amount, dec)}</strong> ${currUnit}</span></div>`
+              : '';
+            mainTr += `<tr class="ps-pdf-detail-row"><td colspan="${colSpanAll}"><div class="ps-pdf-items-list">${subLines}${discLine}</div></td></tr>`;
+          }
+        }
+        return mainTr;
       }).join('');
+
       const metaItems = [
         { label: 'الاسم', value: d.party_name },
         ...(!showBranchCol && distinctBrs.length === 1 ? [{ label: 'الفرع', value: distinctBrs[0] }] : []),
-        { label: 'العملة', value: fmtFriendlyCurr(d.currency) }
+        { label: 'العملة', value: fmtFriendlyCurr(d.currency) },
+        { label: 'نوع الكشف', value: isDetailed ? 'تفصيلي (بالمواد)' : 'إجمالي' }
       ];
       const headers = showBranchCol
         ? ['#', 'التاريخ', 'المرجع', 'الفرع', 'البيان', drHdr, crHdr, 'الرصيد']
         : ['#', 'التاريخ', 'المرجع', 'البيان', drHdr, crHdr, 'الرصيد'];
       openStyledPrintPdf({
-        reportTitle: isSupp ? 'كشف حساب مورد' : 'كشف حساب زبون',
+        reportTitle: `${isSupp ? 'كشف حساب مورد' : 'كشف حساب زبون'} — ${isDetailed ? 'تفصيلي' : 'إجمالي'}`,
         metaItems,
         summaryBoxes: [
           { label: 'رصيد سابق', value: fmtDir(d.opening_native) },
-          { label: 'حركة الفترة', value: `${drHdr}: ${fmt(d.period_debit_native, dec)} / ${crHdr}: ${fmt(d.period_credit_native, dec)}` },
+          { label: drHdr, value: `${fmt(d.period_debit_native, dec)} ${currUnit}` },
+          { label: crHdr, value: `${fmt(d.period_credit_native, dec)} ${currUnit}` },
           { label: 'الرصيد النهائي', value: fmtDir(d.ending_native), accent: true }
         ],
         headers,
-        rowsHtml, footerNote: (friendly ? 'كشف حساب — ' : 'كشف حساب مطابق لدفتر الأستاذ — ') + getCompanyName()
+        rowsHtml,
+        footerNote: (friendly ? 'كشف حساب — ' : 'كشف حساب مطابق لدفتر الأستاذ — ') + getCompanyName()
       });
     }
 

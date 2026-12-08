@@ -1603,8 +1603,7 @@
       font-size: 12.5px;
       font-weight: 700;
       color: var(--muted);
-      direction: ltr;
-      unicode-bidi: embed;
+      direction: rtl;
       text-align: right;
     }
     .inv-line-row-actions {
@@ -2200,7 +2199,7 @@
         <div class="hdr-stats" id="hdr-stats-strip">
           <div class="hdr-stat-card" id="hdr-card-syp">
             <div class="hdr-stat-lbl">💵 صندوق الليرة</div>
-            <div class="hdr-stat-val num" id="hdr-cash-syp">0 ل.س</div>
+            <div class="hdr-stat-val" id="hdr-cash-syp"><span class="num">0</span> ل.س</div>
           </div>
           <div class="hdr-stat-card" id="hdr-card-usd">
             <div class="hdr-stat-lbl">💲 صندوق الدولار</div>
@@ -3051,7 +3050,7 @@
               </div>
               <div class="stat-box" style="padding:8px 10px;">
                 <div class="stat-label">إجمالي الفترة (ل.س)</div>
-                <div class="stat-val num" id="inv-hist-total-syp" style="font-size:15px;">0</div>
+                <div class="stat-val" id="inv-hist-total-syp" style="font-size:15px;"><span class="num">0</span> ل.س</div>
               </div>
               <div class="stat-box" style="padding:8px 10px;background:var(--primary-light);border-color:var(--primary);">
                 <div class="stat-label" style="color:var(--primary-dark);">إجمالي الفترة ($ USD)</div>
@@ -3340,7 +3339,7 @@
               <div id="cb-st-summary" class="grid grid-3 mb-2">
                 <div class="stat-box">
                   <div class="stat-label" id="cb-st-opening-lbl">الرصيد المدوّر السابق</div>
-                  <div class="stat-val num" id="cb-st-opening" style="font-size:15px;">0</div>
+                  <div class="stat-val" id="cb-st-opening" style="font-size:15px;">0</div>
                 </div>
                 <div class="stat-box">
                   <div class="stat-label" id="cb-st-io-lbl">حركة الفترة (وارد / صادر)</div>
@@ -3348,7 +3347,7 @@
                 </div>
                 <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
                   <div class="stat-label" id="cb-st-final-lbl" style="color:var(--primary-dark);">الرصيد النهائي</div>
-                  <div class="stat-val num" id="cb-st-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
+                  <div class="stat-val" id="cb-st-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
                 </div>
               </div>
 
@@ -3654,7 +3653,7 @@
                 </div>
                 <div class="stat-box">
                   <div class="stat-label">تكلفة الوحدة (ل.س)</div>
-                  <div class="stat-val num" id="mfg-unit-syp">0</div>
+                  <div class="stat-val" id="mfg-unit-syp"><span class="num">0</span> ل.س</div>
                 </div>
               </div>
 
@@ -4804,14 +4803,14 @@
                 </div>
                 <div class="stat-box" style="background:#f0fdf4;border-color:#86efac;text-align:center;">
                   <div class="stat-label" style="color:#166534;font-size:13px;">المعادل بالليرة السورية (بسعر الصرف الحالي)</div>
-                  <div class="stat-val num" style="color:#166534;font-size:20px;" id="rep-profit-syp">0 ل.س</div>
+                  <div class="stat-val" style="color:#166534;font-size:20px;" id="rep-profit-syp"><span class="num">0</span> ل.س</div>
                 </div>
               </div>
 
               <div class="grid grid-4">
                 <div class="stat-box rep-sales-box" style="background:#f0fdf4;border-color:#bbf7d0;">
                   <div class="stat-label" style="color:#166534;">صافي المبيعات (ل.س)</div>
-                  <div class="stat-val num" style="color:#166534;" id="rep-sales-syp">0</div>
+                  <div class="stat-val" style="color:#166534;" id="rep-sales-syp"><span class="num">0</span> ل.س</div>
                 </div>
                 <div class="stat-box rep-sales-box" style="background:#f0fdf4;border-color:#bbf7d0;">
                   <div class="stat-label" style="color:#166534;">صافي المبيعات ($)</div>
@@ -4819,7 +4818,7 @@
                 </div>
                 <div class="stat-box admin-or-purch">
                   <div class="stat-label">صافي المشتريات (ل.س)</div>
-                  <div class="stat-val num" id="rep-purch-syp">0</div>
+                  <div class="stat-val" id="rep-purch-syp"><span class="num">0</span> ل.س</div>
                 </div>
                 <div class="stat-box admin-or-purch">
                   <div class="stat-label">صافي المشتريات ($)</div>
@@ -6046,7 +6045,7 @@
                 </div>
                 <div class="liq-eq-foot">
                   <span>رأس المال المدفوع [31xxx]</span>
-                  <span class="text-xs num" id="ck-cap-rate">صرف: 15,000</span>
+                  <span class="text-xs" id="ck-cap-rate">صرف: <span class="num">15,000</span> ل.س</span>
                 </div>
               </div>
 
@@ -6572,7 +6571,7 @@
                 <div class="grid grid-3 mb-2" style="gap:8px;">
                   <div class="stat-box" style="padding:8px 10px;background:#fef2f2;border-color:#fca5a5;">
                     <div class="stat-label" style="color:#991b1b;">ديون معدومة (ل.س)</div>
-                    <div class="stat-val num" id="aud-bd-syp" style="font-size:15px;color:#991b1b;">0</div>
+                    <div class="stat-val" id="aud-bd-syp" style="font-size:15px;color:#991b1b;"><span class="num">0</span> ل.س</div>
                   </div>
                   <div class="stat-box" style="padding:8px 10px;background:#fef2f2;border-color:#fca5a5;">
                     <div class="stat-label" style="color:#991b1b;">ديون معدومة ($)</div>
@@ -6917,12 +6916,26 @@
       const step = Number(state.settings?.rounding_step || 1);
       return step <= 1 ? Math.round(amount) : Math.round(amount / step) * step;
     };
+    const fmtSypText = (val, dec = 0) => {
+      const n = Number(val || 0);
+      return `\u2067\u2066${n < 0 ? '-' : ''}${fmt(Math.abs(n), dec)}\u2069 ل.س\u2069`;
+    };
+    const fmtSypHtml = (val, dec = 0) => {
+      const n = Number(val || 0);
+      return `<span class="num">${n < 0 ? '-' : ''}${fmt(Math.abs(n), dec)}</span> ل.س`;
+    };
+    const fmtAmtHtml = (val, curr = 'SYP', dec = null) => {
+      const n = Number(val || 0);
+      const d = dec !== null ? dec : (curr === 'SYP' ? 0 : 3);
+      if (curr === 'SYP') return `<span class="num">${n < 0 ? '-' : ''}${fmt(Math.abs(n), d)}</span> ل.س`;
+      return `<span class="num">${n < 0 ? '-' : ''}$${fmt(Math.abs(n), d)}</span>`;
+    };
     const fmtMoney = (usdVal, curr = 'USD', rate = null) => {
       const r = Math.max(1, Number(rate || state.settings?.exchange_rate || 15000));
       const v = Number(usdVal || 0);
       if (curr === 'SYP') {
         const syp = roundSyp(v * r);
-        return `${syp < 0 ? '-' : ''}${fmt(Math.abs(syp), 0)} ل.س`;
+        return fmtSypText(syp, 0);
       }
       return `${v < 0 ? '-' : ''}$${fmt(Math.abs(v), 3)}`;
     };
@@ -7097,7 +7110,7 @@
     function extractRealDocCode(docNo, memo) {
       const d = String(docNo || '').trim();
       const m = String(memo || '').trim();
-      const codeRe = /\b(SL|SR|PU|PUR|PR|RC|PY|VCH|TRF|MFG|ADJ|OPN|REV|FXR|DST)-(\d+)\b/i;
+      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|RP|PR|RC|PY|VCH|TRF|MFG|ADJ|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
       if (d && !/^JE-\d+$/i.test(d)) {
         const md = d.match(codeRe);
         if (md) return { prefix: md[1].toUpperCase(), num: md[2], raw: d };
@@ -7109,75 +7122,95 @@
       return null;
     }
 
-    function formatFriendlyDocNo(docNo, sourceType = '', memo = '') {
+    function isPurchaseReturnHint(rawDoc = '', memo = '', hint = {}) {
+      if (hint && hint.invoiceType === 'purchase_return') return true;
+      if (hint && hint.invoiceType === 'purchase') return false;
+      if (hint && hint.isPurchaseReturn === true) return true;
+      if (hint && hint.isPurchaseReturn === false) return false;
+      const joined = `${rawDoc || ''} ${memo || ''}`;
+      if (/\b(?:PRR|PRT|RP)-\d+\b/i.test(joined)) return true;
+      if (/مرتجع\s*(?:شراء|مشتريات)|قبض\s+مرتجع|استرداد\s+نقدي/i.test(joined)) return true;
+      return false;
+    }
+
+    function formatFriendlyDocNo(docNo, sourceType = '', memo = '', hint = {}) {
       const raw = String(docNo || '').trim() || '-';
       if (!isNonAdminFriendlyUI()) return raw;
       const code = extractRealDocCode(raw, memo);
       if (!code) return raw;
       const p = code.prefix;
       const n = code.num;
+      const tag = `\u2066#${n}\u2069`;
       const m = String(memo || '');
-      if (p === 'SL') return `مبيعات #${n}`;
-      if (p === 'SR') return `مرتجع بيع #${n}`;
-      if (p === 'PU' || p === 'PUR') return `شراء #${n}`;
-      if (p === 'PR') return `مرتجع شراء #${n}`;
-      if (p === 'RC') return `قبض #${n}`;
-      if (p === 'PY') return `دفع #${n}`;
-      if (p === 'TRF') return `تحويل #${n}`;
-      if (p === 'MFG') return `تصنيع #${n}`;
-      if (p === 'ADJ') return `تسوية #${n}`;
-      if (p === 'OPN') return `افتتاحي #${n}`;
-      if (p === 'REV') return `إلغاء #${n}`;
-      if (p === 'BD') return `دين معدوم #${n}`;
+      if (hint && hint.invoiceType) {
+        if (hint.invoiceType === 'sale') return `مبيعات ${tag}`;
+        if (hint.invoiceType === 'sale_return') return `مرتجع بيع ${tag}`;
+        if (hint.invoiceType === 'purchase') return `شراء ${tag}`;
+        if (hint.invoiceType === 'purchase_return') return `مرتجع شراء ${tag}`;
+      }
+      if (p === 'SL') return `مبيعات ${tag}`;
+      if (p === 'SR') return `مرتجع بيع ${tag}`;
+      if (p === 'PU' || p === 'PUR') return `شراء ${tag}`;
+      if (p === 'PRR' || p === 'PRT' || p === 'RP') return `مرتجع شراء ${tag}`;
+      if (p === 'PR') return isPurchaseReturnHint(raw, m, hint) ? `مرتجع شراء ${tag}` : `شراء ${tag}`;
+      if (p === 'RC') return `قبض ${tag}`;
+      if (p === 'PY') return `دفع ${tag}`;
+      if (p === 'TRF') return `تحويل ${tag}`;
+      if (p === 'MFG') return `تصنيع ${tag}`;
+      if (p === 'ADJ') return `تسوية ${tag}`;
+      if (p === 'OPN') return `افتتاحي ${tag}`;
+      if (p === 'REV') return `إلغاء ${tag}`;
+      if (p === 'BD') return `دين معدوم ${tag}`;
       if (p === 'VCH') {
-        if (/تصريف/.test(m)) return `تصريف #${n}`;
-        if (/قبض/.test(m)) return `قبض #${n}`;
-        return `صرف #${n}`;
+        if (/تصريف/.test(m)) return `تصريف ${tag}`;
+        if (/قبض/.test(m)) return `قبض ${tag}`;
+        return `صرف ${tag}`;
       }
       if (p === 'JE') {
-        if (sourceType === 'opening') return `رصيد بداية #${n}`;
-        if (sourceType === 'reversal') return `إلغاء #${n}`;
-        if (sourceType === 'bad_debt') return `دين معدوم #${n}`;
-        return `حركة #${n}`;
+        if (sourceType === 'opening') return `رصيد بداية ${tag}`;
+        if (sourceType === 'reversal') return `إلغاء ${tag}`;
+        if (sourceType === 'bad_debt') return `دين معدوم ${tag}`;
+        return `حركة ${tag}`;
       }
       return raw;
     }
 
-    function formatFriendlyMemo(memo, sourceType = '', docNo = '', context = 'cash') {
+    function formatFriendlyMemo(memo, sourceType = '', docNo = '', context = 'cash', hint = {}) {
       const raw = String(memo || '').trim();
       if (!isNonAdminFriendlyUI()) return raw || '-';
       let s = raw;
+      const prIsRet = isPurchaseReturnHint(docNo, raw, hint);
 
       // 1) Cashbox / Invoice / Return specific friendly rewrites
-      s = s.replace(/قبض نقدي\s+SL-(\d+)/gi, 'فاتورة مبيعات نقدية (#$1)');
-      s = s.replace(/رد نقدي\s+SR-(\d+)/gi, 'مرتجع مبيعات — رد نقدي (#$1)');
-      s = s.replace(/دفع نقدي\s+PU(?:R)?-(\d+)/gi, 'فاتورة مشتريات نقدية (#$1)');
-      s = s.replace(/(?:رد نقدي|قبض مرتجع|قبض نقدي)\s+PR-(\d+)/gi, 'مرتجع مشتريات — استرداد نقدي (#$1)');
+      s = s.replace(/قبض نقدي\s+SL-(\d+)/gi, 'فاتورة مبيعات نقدية (\u2066#$1\u2069)');
+      s = s.replace(/رد نقدي\s+SR-(\d+)/gi, 'مرتجع مبيعات — رد نقدي (\u2066#$1\u2069)');
+      s = s.replace(/دفع نقدي\s+(?:PU(?:R)?|PR)-(\d+)/gi, 'فاتورة مشتريات نقدية (\u2066#$1\u2069)');
+      s = s.replace(/(?:رد نقدي|قبض مرتجع|قبض نقدي)\s+(?:PRR|PRT|RP|PR)-(\d+)/gi, 'مرتجع مشتريات — استرداد نقدي (\u2066#$1\u2069)');
 
       // 2) Party & Stock Invoice patterns
-      s = s.replace(/(?:فاتورة بيع|مبيع آجل|مبيعات)\s+SL-(\d+)/gi, 'فاتورة مبيعات (#$1)');
-      s = s.replace(/(?:فاتورة شراء|شراء آجل|مشتريات)\s+PU(?:R)?-(\d+)/gi, 'فاتورة مشتريات (#$1)');
-      s = s.replace(/مرتجع بيع\s+SR-(\d+)/gi, 'مرتجع مبيعات (#$1)');
-      s = s.replace(/مرتجع شراء\s+PR-(\d+)/gi, 'مرتجع مشتريات (#$1)');
+      s = s.replace(/(?:فاتورة بيع|مبيع آجل|مبيعات)\s+SL-(\d+)/gi, 'فاتورة مبيعات (\u2066#$1\u2069)');
+      s = s.replace(/(?:فاتورة شراء|شراء آجل|مشتريات)\s+(?:PU(?:R)?|PR)-(\d+)/gi, 'فاتورة مشتريات (\u2066#$1\u2069)');
+      s = s.replace(/مرتجع بيع\s+SR-(\d+)/gi, 'مرتجع مبيعات (\u2066#$1\u2069)');
+      s = s.replace(/مرتجع شراء\s+(?:PRR|PRT|RP|PR)-(\d+)/gi, 'مرتجع مشتريات (\u2066#$1\u2069)');
 
       // 3) Currency Exchange vouchers
-      s = s.replace(/تصريف خارج\s+VCH-(\d+)/gi, 'تصريف عملة — صادر من الصندوق (#$1)');
-      s = s.replace(/تصريف (?:داخل|وارد)\s+VCH-(\d+)/gi, 'تصريف عملة — وارد للصندوق (#$1)');
+      s = s.replace(/تصريف خارج\s+VCH-(\d+)/gi, 'تصريف عملة — صادر من الصندوق (\u2066#$1\u2069)');
+      s = s.replace(/تصريف (?:داخل|وارد)\s+VCH-(\d+)/gi, 'تصريف عملة — وارد للصندوق (\u2066#$1\u2069)');
       s = s.replace(/تصريف خارج\b/g, 'تصريف عملة — صادر من الصندوق');
       s = s.replace(/تصريف (?:داخل|وارد)\b/g, 'تصريف عملة — وارد للصندوق');
 
       // 4) Transfers (cash vs stock)
       const trfWord = context === 'stock' ? 'تحويل بضاعة' : 'تحويل نقدي';
-      s = s.replace(/تحويل صادر\s+TRF-(\d+)/gi, `${trfWord} صادر (#$1)`);
-      s = s.replace(/تحويل وارد\s+TRF-(\d+)/gi, `${trfWord} وارد (#$1)`);
-      s = s.replace(/رفض تحويل\s+TRF-(\d+)/gi, `إرجاع ${trfWord} مرفوض (#$1)`);
-      s = s.replace(/إرسال تحويل\s+TRF-(\d+)/gi, `${trfWord} صادر (#$1)`);
-      s = s.replace(/استلام تحويل\s+TRF-(\d+)/gi, `${trfWord} وارد (#$1)`);
+      s = s.replace(/تحويل صادر\s+TRF-(\d+)/gi, `${trfWord} صادر (\u2066#$1\u2069)`);
+      s = s.replace(/تحويل وارد\s+TRF-(\d+)/gi, `${trfWord} وارد (\u2066#$1\u2069)`);
+      s = s.replace(/رفض تحويل\s+TRF-(\d+)/gi, `إرجاع ${trfWord} مرفوض (\u2066#$1\u2069)`);
+      s = s.replace(/إرسال تحويل\s+TRF-(\d+)/gi, `${trfWord} صادر (\u2066#$1\u2069)`);
+      s = s.replace(/استلام تحويل\s+TRF-(\d+)/gi, `${trfWord} وارد (\u2066#$1\u2069)`);
 
       // 5) Manufacturing & Stock adjustments
-      s = s.replace(/(?:إنتاج|سند تصنيع|تصنيع)\s+MFG-(\d+)/gi, 'إنتاج وتصنيع (#$1)');
-      s = s.replace(/سحب (?:مواد )?للتصنيع\s+MFG-(\d+)/gi, 'سحب مواد للتصنيع (#$1)');
-      s = s.replace(/تسوية مخزنية\s+ADJ-(\d+)/gi, 'تسوية جرد (#$1)');
+      s = s.replace(/(?:إنتاج|سند تصنيع|تصنيع)\s+MFG-(\d+)/gi, 'إنتاج وتصنيع (\u2066#$1\u2069)');
+      s = s.replace(/سحب (?:مواد )?للتصنيع\s+MFG-(\d+)/gi, 'سحب مواد للتصنيع (\u2066#$1\u2069)');
+      s = s.replace(/تسوية مخزنية\s+ADJ-(\d+)/gi, 'تسوية جرد (\u2066#$1\u2069)');
 
       // 6) Dual-currency receipts/payments: "قبض من أبو أحمد (ليرة) — RC-6"
       s = s.replace(/^قبض من\s+/g, 'سند قبض من ');
@@ -7192,12 +7225,20 @@
       s = s.replace(/رصيد افتتاحي أول المدة/g, 'رصيد بداية المدة');
       s = s.replace(/رصيد افتتاحي/g, 'رصيد بداية المدة');
 
-      // 8) Replace any remaining raw English prefixes cleanly
-      s = s.replace(/(?:\s*[—–-]\s*)?\bSL-(\d+)\b/gi, ' (فاتورة مبيعات #$1)');
-      s = s.replace(/(?:\s*[—–-]\s*)?\bSR-(\d+)\b/gi, ' (مرتجع مبيعات #$1)');
-      s = s.replace(/(?:\s*[—–-]\s*)?\bPU(?:R)?-(\d+)\b/gi, ' (فاتورة مشتريات #$1)');
-      s = s.replace(/(?:\s*[—–-]\s*)?\bPR-(\d+)\b/gi, ' (مرتجع مشتريات #$1)');
-      s = s.replace(/(?:\s*[—–-]\s*)?\b(?:VCH|RC|PY|TRF|MFG|ADJ|OPN|REV|JE)-(\d+)\b/gi, ' (#$1)');
+      // 8) Replace leading raw doc codes cleanly without awkward outer parentheses
+      s = s.replace(/^SL-(\d+)\b/i, 'فاتورة مبيعات (\u2066#$1\u2069)');
+      s = s.replace(/^SR-(\d+)\b/i, 'مرتجع مبيعات (\u2066#$1\u2069)');
+      s = s.replace(/^PU(?:R)?-(\d+)\b/i, 'فاتورة مشتريات (\u2066#$1\u2069)');
+      s = s.replace(/^(?:PRR|PRT|RP)-(\d+)\b/i, 'مرتجع مشتريات (\u2066#$1\u2069)');
+      s = s.replace(/^PR-(\d+)\b/i, prIsRet ? 'مرتجع مشتريات (\u2066#$1\u2069)' : 'فاتورة مشتريات (\u2066#$1\u2069)');
+
+      // 8.5) Replace any remaining raw English prefixes in middle of text
+      s = s.replace(/(?:\s*[—–-]\s*)?\bSL-(\d+)\b/gi, ' (فاتورة مبيعات \u2066#$1\u2069)');
+      s = s.replace(/(?:\s*[—–-]\s*)?\bSR-(\d+)\b/gi, ' (مرتجع مبيعات \u2066#$1\u2069)');
+      s = s.replace(/(?:\s*[—–-]\s*)?\bPU(?:R)?-(\d+)\b/gi, ' (فاتورة مشتريات \u2066#$1\u2069)');
+      s = s.replace(/(?:\s*[—–-]\s*)?\b(?:PRR|PRT|RP)-(\d+)\b/gi, ' (مرتجع مشتريات \u2066#$1\u2069)');
+      s = s.replace(/(?:\s*[—–-]\s*)?\bPR-(\d+)\b/gi, prIsRet ? ' (مرتجع مشتريات \u2066#$1\u2069)' : ' (فاتورة مشتريات \u2066#$1\u2069)');
+      s = s.replace(/(?:\s*[—–-]\s*)?\b(?:VCH|RC|PY|TRF|MFG|ADJ|OPN|REV|JE|BD)-(\d+)\b/gi, ' (\u2066#$1\u2069)');
 
       // 9) Friendly currency units inside text
       s = s.replace(/\bSYP\b/g, 'ل.س').replace(/\bUSD\b/g, 'دولار');
@@ -7238,9 +7279,11 @@
       }
       const txt = `${r.doc_no || ''} ${r.memo || ''}`;
       if (st === 'invoice') {
-        if (/\bSR-\d+|مرتجع بيع|رد نقدي/i.test(txt)) return '<span class="badge badge-warning">مرتجع مبيعات</span>';
-        if (/\bPR-\d+|مرتجع شراء/i.test(txt)) return '<span class="badge badge-warning">مرتجع مشتريات</span>';
-        if (/\bPU(?:R)?-\d+|شراء|دفع نقدي/i.test(txt)) return '<span class="badge badge-info">فاتورة مشتريات</span>';
+        const isPurchRet = /\b(?:PRR|PRT|RP)-\d+|مرتجع شراء|مرتجع مشتريات/i.test(txt)
+          || (/\bPR-\d+/i.test(txt) && Number(r.amt_in || 0) > 0 && Number(r.amt_out || 0) === 0);
+        if (/\bSR-\d+|مرتجع بيع|رد نقدي/i.test(txt) && !isPurchRet) return '<span class="badge badge-warning">مرتجع مبيعات</span>';
+        if (isPurchRet) return '<span class="badge badge-warning">مرتجع مشتريات</span>';
+        if (/\b(?:PU(?:R)?|PR)-\d+|شراء|دفع نقدي/i.test(txt)) return '<span class="badge badge-info">فاتورة مشتريات</span>';
         return '<span class="badge badge-success">فاتورة مبيعات</span>';
       }
       if (st === 'voucher') {
@@ -7265,9 +7308,11 @@
       }
       const txt = `${r.doc_no || ''} ${r.notes || ''}`;
       if (st === 'invoice') {
+        const isPurchRet = /\b(?:PRR|PRT|RP)-\d+|مرتجع شراء|مرتجع مشتريات/i.test(txt)
+          || (/\bPR-\d+/i.test(txt) && Number(r.qty_out || 0) > 0 && Number(r.qty_in || 0) === 0);
         if (/\bSR-\d+|مرتجع بيع/i.test(txt)) return 'مرتجع مبيعات';
-        if (/\bPR-\d+|مرتجع شراء/i.test(txt)) return 'مرتجع مشتريات';
-        if (/\bPU(?:R)?-\d+|شراء/i.test(txt)) return 'فاتورة مشتريات';
+        if (isPurchRet) return 'مرتجع مشتريات';
+        if (/\b(?:PU(?:R)?|PR)-\d+|شراء/i.test(txt)) return 'فاتورة مشتريات';
         if (/\bSL-\d+|بيع/i.test(txt)) return 'فاتورة مبيعات';
         return Number(r.qty_in || 0) > 0 ? 'إدخال فاتورة' : 'فاتورة مبيعات';
       }
@@ -8135,7 +8180,7 @@
         const cbs = targetBr ? state.cashboxes.filter(c => c.branch_id === targetBr) : state.cashboxes;
         const sumSyp = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0);
         const sumUsd = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
-        document.getElementById('hdr-cash-syp').textContent = `${fmt(sumSyp, 0)} ل.س`;
+        document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(sumSyp, 0);
         document.getElementById('hdr-cash-usd').textContent = `$${fmt(sumUsd, 3)}`;
       }
       document.getElementById('hdr-rate').textContent = `${fmt(state.settings.exchange_rate, 0)}`;
@@ -8443,7 +8488,7 @@
       const cbs = targetBr ? state.cashboxes.filter(c => c.branch_id === targetBr) : state.cashboxes;
       const sumSyp = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0);
       const sumUsd = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
-      document.getElementById('hdr-cash-syp').textContent = `${fmt(sumSyp, 0)} ل.س`;
+      document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(sumSyp, 0);
       document.getElementById('hdr-cash-usd').textContent = `$${fmt(sumUsd, 3)}`;
       document.getElementById('hdr-rate').textContent = `${fmt(state.settings.exchange_rate, 0)}`;
 
@@ -8924,16 +8969,18 @@
             </td>
           </tr>`).join('');
         mobileBox.innerHTML = invLines.map((l, idx) => {
-          const totalTxt = curr === 'SYP' ? `${fmt(l.qty * l.unit_price, dec)} ل.س` : `$${fmt(l.qty * l.unit_price, dec)}`;
-          const priceTxt = curr === 'SYP' ? `${fmt(l.unit_price, priceDec)} ل.س` : `$${fmt(l.unit_price, priceDec)}`;
+          const totalHtml = fmtAmtHtml(l.qty * l.unit_price, curr, dec);
+          const subHtml = curr === 'SYP'
+            ? `<span class="num">${fmt(l.qty, 4)} × ${fmt(l.unit_price, priceDec)}</span> ل.س`
+            : `<span class="num">${fmt(l.qty, 4)} × $${fmt(l.unit_price, priceDec)}</span>`;
           return `
           <div class="inv-line-row-card ${idx === invEditLineIdx ? 'is-editing' : ''}">
             <div class="inv-line-row-info">
               <div class="inv-line-row-title">${idx + 1}. ${escapeHtmlText(l.name)}</div>
-              <div class="inv-line-row-sub">${fmt(l.qty, 4)} × ${priceTxt}</div>
+              <div class="inv-line-row-sub">${subHtml}</div>
             </div>
             <div class="inv-line-row-actions">
-              <span class="inv-line-row-total num">${totalTxt}</span>
+              <span class="inv-line-row-total">${totalHtml}</span>
               <button type="button" class="inv-act-ico-btn inv-act-edit" onclick="editInvoiceLine(${idx})" title="تعديل السطر" aria-label="تعديل">${editSvg}</button>
               <button type="button" class="inv-act-ico-btn inv-act-del" onclick="removeInvoiceLine(${idx})" title="حذف السطر" aria-label="حذف">${delSvg}</button>
             </div>
@@ -9038,7 +9085,7 @@
       btn.disabled = false; btn.textContent = '✅ ترحيل الفاتورة';
       if (error) { toast('خطأ في الترحيل: ' + error.message, 'error'); return; }
 
-      toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل الفاتورة ${data?.doc_no || ''} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
+      toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(data?.doc_no, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${data?.doc_no || ''} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
       invEditLineIdx = null;
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
       invLines = [];
@@ -9107,7 +9154,7 @@
 
       const posted = filtered.filter(i => i.status === 'posted');
       document.getElementById('inv-hist-count').textContent = fmt(posted.length, 0);
-      document.getElementById('inv-hist-total-syp').textContent = `${fmt(posted.filter(i => i.currency === 'SYP').reduce((s, i) => s + Number(i.net_total || 0), 0), 0)} ل.س`;
+      document.getElementById('inv-hist-total-syp').innerHTML = fmtSypHtml(posted.filter(i => i.currency === 'SYP').reduce((s, i) => s + Number(i.net_total || 0), 0), 0);
       document.getElementById('inv-hist-total-usd').textContent = `$${fmt(posted.filter(i => i.currency === 'USD').reduce((s, i) => s + Number(i.net_total || 0), 0), 3)}`;
 
       const friendly = isNonAdminFriendlyUI();
@@ -9120,7 +9167,7 @@
         const stBadge = inv.status === 'posted'
           ? '<span class="badge badge-success">مرحّلة</span>'
           : `<span class="badge badge-danger">${friendly ? 'ملغاة' : 'ملغاة عكسياً'}</span>`;
-        const docDisp = formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '');
+        const docDisp = formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '', { invoiceType: inv.invoice_type });
         return `
           <tr style="cursor:pointer;${inv.status !== 'posted' ? 'opacity:0.6;' : ''}" onclick="openInvoiceDetailModal(${inv.id})">
             <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
@@ -9230,7 +9277,7 @@
         const dec = inv.currency === 'SYP' ? 0 : 3;
         const tierTxt = inv.invoice_type?.startsWith('sale') ? (inv.price_tier === 'wholesale' ? ' (جملة)' : ' (مفرق)') : '';
         const stTxt = inv.status === 'posted' ? 'مرحّلة' : (friendly ? 'ملغاة' : 'ملغاة عكسياً');
-        const docDisp = formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '');
+        const docDisp = formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '', { invoiceType: inv.invoice_type });
         const isRetOrVoid = inv.status !== 'posted' || String(inv.invoice_type || '').endsWith('return');
         return `<tr ${isRetOrVoid ? 'class="row-return"' : ''}>
           <td class="center num">${idx + 1}</td>
@@ -9365,6 +9412,19 @@
     function togglePdfPreviewZoom() {
       pdfPreviewZoom100 = !pdfPreviewZoom100;
       updatePdfPreviewScale();
+      const stage = document.getElementById('pdf-preview-stage');
+      if (stage) {
+        if (pdfPreviewZoom100) {
+          requestAnimationFrame(() => {
+            stage.scrollLeft = 0;
+            if (stage.scrollWidth > stage.clientWidth && getComputedStyle(stage).direction === 'rtl') {
+              stage.scrollLeft = 0;
+            }
+          });
+        } else {
+          stage.scrollLeft = 0;
+        }
+      }
     }
 
     function closePdfPreview() {
@@ -9428,7 +9488,7 @@
           ${summaryBoxes.map(b => `
             <div class="sum-box ${b.accent ? 'sum-accent' : ''}">
               <div class="sum-lbl">${escapeHtmlText(b.label)}</div>
-              <div class="sum-val ${b.num ? 'num' : ''}">${escapeHtmlText(b.value)}</div>
+              <div class="sum-val ${(b.num && !/[\u0600-\u06FF]/.test(String(b.value || ''))) ? 'num' : ''}">${escapeHtmlText(b.value)}</div>
             </div>
           `).join('')}
         </div>
@@ -9463,6 +9523,15 @@
           <div>اعتماد المحاسب الرئيسي<div class="sig-line"></div></div>
         </div>` : ''}
       `;
+
+      sheet.querySelectorAll('td.num, .sum-val.num, div.num, span.num').forEach(el => {
+        if (/[\u0600-\u06FF]/.test(el.textContent || '')) {
+          el.classList.remove('num');
+          el.style.direction = 'rtl';
+          el.style.unicodeBidi = 'isolate';
+          el.style.whiteSpace = 'nowrap';
+        }
+      });
 
       pdfPreviewOrigTitle = document.title || 'POS SMART';
       document.title = `${getCompanyName()} - ${reportTitle}`;
@@ -10039,10 +10108,10 @@
       document.getElementById('cb-st-opening-lbl').textContent = dateFrom
         ? (friendly ? `الرصيد السابق قبل ${dateFrom}` : `الرصيد المدوّر قبل ${dateFrom}`)
         : `رصيد البداية (${currLbl})`;
-      document.getElementById('cb-st-opening').textContent = `${fmt(data.opening, dec)} ${unit}`;
+      document.getElementById('cb-st-opening').innerHTML = fmtAmtHtml(data.opening, curr, dec);
       document.getElementById('cb-st-io').innerHTML = `<span style="color:#15803d;font-weight:800;">وارد: ${fmt(data.total_in, dec)}</span> • <span style="color:#b91c1c;font-weight:800;">صادر: ${fmt(data.total_out, dec)}</span>`;
       document.getElementById('cb-st-final-lbl').textContent = `الرصيد النهائي (${currLbl})`;
-      document.getElementById('cb-st-final').textContent = `${fmt(data.ending, dec)} ${unit}`;
+      document.getElementById('cb-st-final').innerHTML = fmtAmtHtml(data.ending, curr, dec);
 
       const showBrPrefix = !friendly && brVal === 'all';
       renderCappedTableRows({
@@ -10052,8 +10121,9 @@
         emptyText: 'لا توجد حركات مسجلة في الفترة المحددة',
         expandKey: 'cashbox_stmt',
         renderRow: r => {
-          const docDisp = formatFriendlyDocNo(r.doc_no || r.journal_doc_no, r.source_type, r.memo);
-          const memoDisp = formatFriendlyMemo(r.memo, r.source_type, r.doc_no || r.journal_doc_no, 'cash');
+          const cbHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.amt_in || 0) > 0 && Number(r.amt_out || 0) === 0 } : {};
+          const docDisp = formatFriendlyDocNo(r.doc_no || r.journal_doc_no, r.source_type, r.memo, cbHint);
+          const memoDisp = formatFriendlyMemo(r.memo, r.source_type, r.doc_no || r.journal_doc_no, 'cash', cbHint);
           const cancelLbl = friendly ? 'إلغاء' : 'إلغاء عكسي';
           return `
         <tr>
@@ -10077,8 +10147,9 @@
       const currLbl = fmtFriendlyCurr(d.currency);
       const showBranchCol = d.scopeName === 'كافة الصناديق';
       const rowsHtml = d.rows.map((r, i) => {
-        const docDisp = formatFriendlyDocNo(r.doc_no || r.journal_doc_no, r.source_type, r.memo);
-        const memoDisp = formatFriendlyMemo(r.memo, r.source_type, r.doc_no || r.journal_doc_no, 'cash');
+        const cbHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.amt_in || 0) > 0 && Number(r.amt_out || 0) === 0 } : {};
+        const docDisp = formatFriendlyDocNo(r.doc_no || r.journal_doc_no, r.source_type, r.memo, cbHint);
+        const memoDisp = formatFriendlyMemo(r.memo, r.source_type, r.doc_no || r.journal_doc_no, 'cash', cbHint);
         return `
         <tr>
           <td class="center num">${i + 1}</td>
@@ -10162,8 +10233,8 @@
         const pRet = getItemEffectivePrices(r, 'retail');
         const pWh = getItemEffectivePrices(r, 'wholesale');
         const currBadge = r.item_type === 'raw' ? '<span class="badge badge-gray">-</span>' : (r.price_currency === 'SYP' ? '<span class="badge badge-warning">ل.س ثابت</span>' : '<span class="badge badge-info">$ متغير</span>');
-        const retCell = r.item_type === 'raw' ? '—' : `<div class="num font-bold">${fmt(pRet.syp, 0)} ل.س</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
-        const whCell = r.item_type === 'raw' ? '—' : `<div class="num font-bold" style="color:#b45309;">${fmt(pWh.syp, 0)} ل.س</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
+        const retCell = r.item_type === 'raw' ? '—' : `<div class="font-bold">${fmtSypHtml(pRet.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
+        const whCell = r.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
         return `
           <tr style="cursor:pointer;" onclick="openItemMovementPanel(${r.item_id})">
             <td class="font-bold" style="color:var(--primary-dark);">${r.name}</td>
@@ -10683,8 +10754,9 @@
         emptyText: 'لا توجد حركات لهذه المادة',
         expandKey: 'item_movement',
         renderRow: r => {
-          const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes);
-          const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock');
+          const imHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.qty_out || 0) > 0 && Number(r.qty_in || 0) === 0 } : {};
+          const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
+          const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
           const typeDisp = getItemMoveSourceBadgeText(r);
           return `
         <tr>
@@ -10704,8 +10776,9 @@
       const d = cachedItemMovement;
       const showWhCol = d.isAllWh === true;
       const rowsHtml = d.rows.map((r, i) => {
-        const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes);
-        const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock');
+        const imHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.qty_out || 0) > 0 && Number(r.qty_in || 0) === 0 } : {};
+        const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
+        const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
         return `
         <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(r.entry_date)}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showWhCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td>${escapeHtmlText(noteDisp)}</td><td class="num bold">${r.qty_in > 0 ? fmt(r.qty_in, 3) : '—'}</td><td class="num bold">${r.qty_out > 0 ? fmt(r.qty_out, 3) : '—'}</td><td class="num bold">${fmt(r.balance_qty, 3)}</td></tr>`;
       }).join('');
@@ -10775,7 +10848,7 @@
       const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
       document.getElementById('mfg-total-usd').textContent = `$${fmt(totalUsd, 4)}`;
       document.getElementById('mfg-unit-usd').textContent = `$${fmt(unitUsd, 4)}`;
-      document.getElementById('mfg-unit-syp').textContent = `${fmt(roundSyp(unitUsd * rate), 0)} ل.س`;
+      document.getElementById('mfg-unit-syp').innerHTML = fmtSypHtml(roundSyp(unitUsd * rate), 0);
     }
     async function submitManufacturing() {
       const docDate = document.getElementById('mfg-date').value;
@@ -11840,8 +11913,9 @@
         emptyText: 'لا توجد حركات في هذه الفترة',
         expandKey: 'party_stmt',
         renderRow: r => {
-          const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description);
-          const descDisp = formatFriendlyMemo(r.description, r.source_type || '', r.doc_no, 'cash');
+          const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
+          const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
+          const descDisp = formatFriendlyMemo(r.description, r.source_type || '', r.doc_no, 'cash', psHint);
           const rawDesc = String(r.description || '');
           const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
           const isBdRow = r.source_type === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
@@ -11875,8 +11949,9 @@
       const distinctBrs = [...new Set((d.rows || []).map(r => (r.branch_name || '').trim()).filter(Boolean))];
       const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
       const rowsHtml = d.rows.map((r, i) => {
-        const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description);
-        const descDisp = formatFriendlyMemo(r.description, r.source_type || '', r.doc_no, 'cash');
+        const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
+        const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
+        const descDisp = formatFriendlyMemo(r.description, r.source_type || '', r.doc_no, 'cash', psHint);
         return `
         <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(r.entry_date)}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td>${escapeHtmlText(descDisp)}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
       }).join('');
@@ -12409,9 +12484,9 @@
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       cachedDashboardSummary = { ...data, ...f };
-      if (data.net_sales_syp !== null) document.getElementById('rep-sales-syp').textContent = `${fmt(data.net_sales_syp, 0)} ل.س`;
+      if (data.net_sales_syp !== null) document.getElementById('rep-sales-syp').innerHTML = fmtSypHtml(data.net_sales_syp, 0);
       if (data.net_sales_usd !== null) document.getElementById('rep-sales-usd').textContent = `$${fmt(data.net_sales_usd, 3)}`;
-      if (data.net_purch_syp !== null) document.getElementById('rep-purch-syp').textContent = `${fmt(data.net_purch_syp, 0)} ل.س`;
+      if (data.net_purch_syp !== null) document.getElementById('rep-purch-syp').innerHTML = fmtSypHtml(data.net_purch_syp, 0);
       if (data.net_purch_usd !== null) document.getElementById('rep-purch-usd').textContent = `$${fmt(data.net_purch_usd, 3)}`;
       if (userProfile.role === 'admin') {
         const pUsd = Number(data.net_profit_usd || 0);
@@ -12419,7 +12494,7 @@
         const uEl = document.getElementById('rep-profit-usd');
         const sEl = document.getElementById('rep-profit-syp');
         uEl.textContent = `${pUsd < 0 ? '-' : ''}$${fmt(Math.abs(pUsd), 3)}`;
-        sEl.textContent = `${pSyp < 0 ? '-' : ''}${fmt(Math.abs(pSyp), 0)} ل.س`;
+        sEl.innerHTML = fmtSypHtml(pSyp, 0);
         uEl.style.color = pUsd >= 0 ? '#14532d' : '#b91c1c';
         sEl.style.color = pSyp >= 0 ? '#14532d' : '#b91c1c';
       }
@@ -12865,7 +12940,7 @@
       document.getElementById('an-fx-exposure-grid').innerHTML = [
         mkCard({
           name: 'صافي المركز المكشوف بالليرة السورية',
-          val: `${netSyp < 0 ? '-' : ''}${fmt(Math.abs(netSyp), 0)} ل.س`,
+          val: fmtSypText(netSyp, 0),
           badgeText: expPct == null ? '—' : `${expPct}% من الأصول`,
           status: expStatus,
           desc: `المعادل: ${netSypUsd < 0 ? '-' : ''}$${fmt(Math.abs(netSypUsd), 3)} (كاش ليرة: ${fmt(fx.syp_cash_native, 0)} + ذمم زبائن: ${fmt(fx.syp_ar_native, 0)} − موردين: ${fmt(fx.syp_ap_native, 0)})`
@@ -13153,7 +13228,7 @@
           <tr>
             <td>${r.branch_name}</td>
             <td class="font-bold">${label}</td>
-            <td class="num">${fmt(r.net_syp, 0)} ل.س</td>
+            <td>${fmtSypHtml(r.net_syp, 0)}</td>
             <td class="num">$${fmt(r.book_usd, 3)}</td>
             <td class="num">$${fmt(r.target_usd, 3)}</td>
             <td class="num font-bold" style="color:${d >= 0 ? '#15803d' : '#b91c1c'};">${d >= 0 ? '+' : '-'}$${fmt(Math.abs(d), 3)}</td>
@@ -13921,8 +13996,8 @@
         const unit = state.units.find(u => u.id === it.unit_id)?.name || '-';
         const pRet = getItemEffectivePrices(it, 'retail');
         const pWh = getItemEffectivePrices(it, 'wholesale');
-        const retCell = it.item_type === 'raw' ? '—' : `<div class="num font-bold">${fmt(pRet.syp, 0)} ل.س</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
-        const whCell = it.item_type === 'raw' ? '—' : `<div class="num font-bold" style="color:#b45309;">${fmt(pWh.syp, 0)} ل.س</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
+        const retCell = it.item_type === 'raw' ? '—' : `<div class="font-bold">${fmtSypHtml(pRet.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
+        const whCell = it.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
         return `<tr><td class="font-bold">${it.name}</td><td>${typeBadges[it.item_type] || it.item_type}</td><td>${cat}</td><td>${unit}</td><td>${it.price_currency === 'SYP' ? 'ل.س ثابت' : '$ متغير'}</td><td>${retCell}</td><td>${whCell}</td><td><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td></tr>`;
       }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد</td></tr>`;
     }
@@ -14110,7 +14185,7 @@
       if (!error && data) {
         cachedOwnerLiquidity = data;
         const cb = getFilteredOwnerCashboxes(data);
-        document.getElementById('hdr-cash-syp').textContent = `${fmt(cb.totalSyp, 0)} ل.س`;
+        document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(cb.totalSyp, 0);
         document.getElementById('hdr-cash-usd').textContent = `$${fmt(cb.totalUsd, 3)}`;
       }
     }
@@ -14291,7 +14366,7 @@
 
       // Sync Owner top header strip when viewing full company & liquidity is allowed
       if (userProfile?.role === 'owner' && !isBranchScope && d.show_liquidity !== false) {
-        document.getElementById('hdr-cash-syp').textContent = `${fmt(d.cash_syp, 0)} ل.س`;
+        document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(d.cash_syp, 0);
         document.getElementById('hdr-cash-usd').textContent = `$${fmt(d.cash_usd, 3)}`;
       }
 
@@ -14303,7 +14378,7 @@
       const capSyp = Number(d.basic_capital_syp || roundSyp(capUsd * rate));
       document.getElementById('ck-cap-usd').textContent = `${capUsd < 0 ? '-' : ''}$${fmt(Math.abs(capUsd), 3)}`;
       document.getElementById('ck-cap-syp').textContent = `${capSyp < 0 ? '-' : ''}${fmt(Math.abs(capSyp), 0)}`;
-      document.getElementById('ck-cap-rate').textContent = `صرف: ${fmt(rate, 0)} ل.س`;
+      document.getElementById('ck-cap-rate').innerHTML = `صرف: ${fmtSypHtml(rate, 0)}`;
 
       // Cards 2, 3, 4: Liquidity & Balances
       const showLiq = d.show_liquidity !== false;
@@ -14775,7 +14850,7 @@
               <td class="num font-bold" style="text-align:center;">${seq}</td>
               <td class="font-bold">${escapeHtmlText(r.name)}${r.chg.badgeHtml}</td>
               <td>${escapeHtmlText(r.unit_name)}</td>
-              <td class="num font-bold own-wh-col-syp" style="color:var(--primary-dark);">${fmt(r.wh_syp, 0)} ل.س</td>
+              <td class="font-bold own-wh-col-syp" style="color:var(--primary-dark);">${fmtSypHtml(r.wh_syp, 0)}</td>
               <td class="num font-bold own-wh-col-usd" style="color:#15803d;">$${fmt(r.wh_usd, 3)}</td>
             </tr>`);
         }
@@ -14809,7 +14884,7 @@
             <td class="center num">${seq}</td>
             <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}${r.chg.pdfBadge}</td>
             <td>${escapeHtmlText(r.unit_name)}</td>
-            ${showSyp ? `<td class="num bold">${fmt(r.wh_syp, 0)} ل.س</td>` : ''}
+            ${showSyp ? `<td class="bold">${fmtSypHtml(r.wh_syp, 0)}</td>` : ''}
             ${showUsd ? `<td class="num bold">$${fmt(r.wh_usd, 3)}</td>` : ''}
           </tr>`;
         }).join('');
@@ -14859,9 +14934,9 @@
               <td class="num font-bold" style="text-align:center;">${seq}</td>
               <td class="font-bold">${escapeHtmlText(r.name)}${r.chg.badgeHtml}</td>
               <td>${escapeHtmlText(r.unit_name)}</td>
-              <td class="num font-bold" style="color:var(--primary-dark);">${fmt(r.ret_syp, 0)} ل.س</td>
+              <td class="font-bold" style="color:var(--primary-dark);">${fmtSypHtml(r.ret_syp, 0)}</td>
               <td class="num">$${fmt(r.ret_usd, 3)}</td>
-              <td class="num font-bold" style="color:#b45309;">${fmt(r.wh_syp, 0)} ل.س</td>
+              <td class="font-bold" style="color:#b45309;">${fmtSypHtml(r.wh_syp, 0)}</td>
               <td class="num" style="color:#b45309;">$${fmt(r.wh_usd, 3)}</td>
             </tr>`);
         }
@@ -15052,7 +15127,7 @@
             <td>${isCust ? '<span class="badge badge-warning">حسم لزبون</span>' : '<span class="badge badge-success">حسم من مورد</span>'}</td>
             <td>${escapeHtmlText(r.branch_name)}</td>
             <td class="font-bold">${escapeHtmlText(r.party_name)}</td>
-            <td class="num text-xs">${cashParts.join(' + ') || '—'}</td>
+            <td class="text-xs">${cashParts.join(' + ') || '—'}</td>
             <td class="num font-bold" style="color:${isCust ? '#b45309' : '#15803d'};">${fmt(r.discount_amount, dec)} ${r.currency} <span class="text-xs text-muted">($${fmt(r.discount_usd, 3)})</span></td>
             <td class="num font-bold">${fmt(r.settled_amount, dec)} ${r.currency}</td>
             <td class="text-xs text-muted">${escapeHtmlText(r.notes || '—')}</td>
@@ -15065,7 +15140,7 @@
         || (r.branch_name || '').toLowerCase().includes(q));
 
       document.getElementById('aud-bd-count-badge').textContent = `${fmt(s.bad_debt_count || 0, 0)} ديون معدومة`;
-      document.getElementById('aud-bd-syp').textContent = `${fmt(s.bad_debt_syp || 0, 0)} ل.س`;
+      document.getElementById('aud-bd-syp').innerHTML = fmtSypHtml(s.bad_debt_syp || 0, 0);
       document.getElementById('aud-bd-usd').textContent = `$${fmt(s.bad_debt_usd || 0, 3)}`;
       document.getElementById('aud-bd-all-usd').textContent = `$${fmt(s.bad_debt_all_usd || 0, 3)}`;
 
@@ -15349,7 +15424,7 @@
 
       // Update Owner top header strip in sync with non-HQ cashboxes
       if (userProfile?.role === 'owner') {
-        document.getElementById('hdr-cash-syp').textContent = `${fmt(cb.totalSyp, 0)} ل.س`;
+        document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(cb.totalSyp, 0);
         document.getElementById('hdr-cash-usd').textContent = `$${fmt(cb.totalUsd, 3)}`;
       }
 
@@ -15400,13 +15475,13 @@
         <tr>
           <td class="center num">${i + 1}</td>
           <td class="bold">${escapeHtmlText(c.branch_name)}${c.branch_type === 'purchasing' ? ' (مشتريات)' : ''}</td>
-          <td class="num bold">${fmt(c.syp_balance, 0)} ل.س</td>
+          <td class="bold">${fmtSypHtml(c.syp_balance, 0)}</td>
           <td class="num bold">$${fmt(c.usd_balance, 3)}</td>
           <td class="num bold">$${fmt(c.total_usd_equiv, 3)}</td>
         </tr>`).join('') + `
         <tr style="background:#dcfce7;font-weight:800;">
           <td colspan="2" class="bold">الإجمالي الفعلي للصناديق</td>
-          <td class="num bold">${fmt(cb.totalSyp, 0)} ل.س</td>
+          <td class="bold">${fmtSypHtml(cb.totalSyp, 0)}</td>
           <td class="num bold">$${fmt(cb.totalUsd, 3)}</td>
           <td class="num bold">$${fmt(cb.totalUsdEquiv, 3)}</td>
         </tr>`;

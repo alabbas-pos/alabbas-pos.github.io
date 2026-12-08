@@ -742,7 +742,7 @@
       right: 16px;
       max-width: 480px;
       margin: 0 auto;
-      z-index: 9999;
+      z-index: 10200;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -769,7 +769,7 @@
     .custom-modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 10000;
+      z-index: 10100;
       background: rgba(15, 41, 38, 0.45);
       backdrop-filter: blur(2px);
       display: flex;
@@ -1725,6 +1725,13 @@
       box-shadow: 0 2px 8px rgba(16, 185, 129, 0.32);
     }
     .pdf-btn-save:hover { background: #059669; }
+    .pdf-btn-danger {
+      background: #dc2626;
+      border-color: #f87171;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.3);
+    }
+    .pdf-btn-danger:hover { background: #b91c1c; }
     .pdf-btn-close {
       background: #f2faf7;
       border-color: #b7dcd0;
@@ -2132,6 +2139,13 @@
             <rect x="6" y="14" width="12" height="8"/>
           </svg>
           <span>حفظ PDF</span>
+        </button>
+        <button type="button" id="pdf-reverse-btn" class="pdf-bar-btn pdf-btn-danger hidden" onclick="reverseActiveInvoice()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 14 4 9 9 4"/>
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+          </svg>
+          <span>إلغاء عكسي</span>
         </button>
         <button type="button" id="pdf-close-btn" class="pdf-bar-btn pdf-btn-close" onclick="closePdfPreview()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -7868,15 +7882,15 @@
       const isAdmin = userProfile?.role === 'admin';
       if (fromPopstate) navGuardNeedsReprime = true;
 
-      // 1) Close PDF Preview or any open modal first
-      const pdfOverlay = document.getElementById('pdf-preview-overlay');
-      if (pdfOverlay && !pdfOverlay.classList.contains('hidden')) {
-        closePdfPreview();
-        return;
-      }
+      // 1) Close confirmation modal first, then PDF Preview or any detail modal
       const cModal = document.getElementById('custom-modal-backdrop');
       if (cModal && !cModal.classList.contains('hidden')) {
         document.getElementById('cmodal-cancel-btn')?.click();
+        return;
+      }
+      const pdfOverlay = document.getElementById('pdf-preview-overlay');
+      if (pdfOverlay && !pdfOverlay.classList.contains('hidden')) {
+        closePdfPreview();
         return;
       }
       const invModal = document.getElementById('inv-detail-modal');
@@ -9179,7 +9193,7 @@
             <td>${fmtFriendlyCurr(inv.currency)}</td>
             <td>${stBadge}</td>
             <td class="text-xs num">${inv.invoice_date || ''}</td>
-            <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">👁️ عرض</button></td>
+            <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">📄 معاينة</button></td>
           </tr>`;
       }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد فواتير</td></tr>`;
     }
@@ -9190,32 +9204,20 @@
       const inv = invoiceHistoryRows.find(x => x.id === invoiceId) || state.invoices.find(x => x.id === invoiceId);
       if (!inv) return;
       activeDetailInvoice = inv;
-      const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
-      const dec = inv.currency === 'SYP' ? 0 : 3;
-      document.getElementById('invd-title').textContent = `فاتورة ${inv.doc_no || inv.id}`;
-      const tierTxt = inv.invoice_type?.startsWith('sale') ? (inv.price_tier === 'wholesale' ? ' • 📦 جملة' : ' • 🛒 مفرق') : '';
-      document.getElementById('invd-meta').textContent = `${getBranchName(inv.branch_id)} • ${party}${tierTxt} • ${inv.invoice_date}`;
-      document.getElementById('invd-discount').textContent = `${fmt(inv.discount_amount || 0, dec)} ${inv.currency}`;
-      document.getElementById('invd-net').textContent = `${fmt(inv.net_total || 0, dec)} ${inv.currency}`;
-      document.getElementById('invd-search').value = '';
-      document.getElementById('invd-reverse-btn').classList.toggle('hidden', !(userProfile.role === 'admin' && inv.status === 'posted'));
+      activeDetailLines = [];
+      exportActiveInvoicePdf({ loading: true });
 
-      const notesBox = document.getElementById('invd-notes-box');
-      const noteText = [inv.return_reason ? `سبب المرتجع: ${inv.return_reason}` : '', inv.notes ? `ملاحظات: ${inv.notes}` : '', inv.void_reason ? `سبب الإلغاء: ${inv.void_reason}` : ''].filter(Boolean).join(' | ');
-      notesBox.textContent = noteText;
-      notesBox.classList.toggle('hidden', !noteText);
-
-      document.getElementById('invd-lines-body').innerHTML = `<tr><td colspan="5" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>`;
-      document.getElementById('inv-detail-modal').classList.remove('hidden');
-      pushNavHistory('modal-inv');
-
-      const { data } = await sb.from('invoice_items').select('*').eq('invoice_id', invoiceId).order('id');
+      const { data, error } = await sb.from('invoice_items').select('*').eq('invoice_id', invoiceId).order('id');
+      if (activeDetailInvoice?.id !== invoiceId) return;
+      if (error) {
+        toast('خطأ في تحميل بنود الفاتورة: ' + error.message, 'error');
+        return;
+      }
       activeDetailLines = (data || []).map((li, i) => ({
         seq: i + 1, name: getItemName(li.item_id), qty: Number(li.qty || 0),
         unit_price: Number(li.unit_price || 0), line_total: Number(li.line_total || 0)
       }));
-      document.getElementById('invd-count').textContent = activeDetailLines.length;
-      filterInvoiceDetailLines();
+      exportActiveInvoicePdf({ loading: false, skipPush: true });
     }
     function filterInvoiceDetailLines() {
       const tbody = document.getElementById('invd-lines-body');
@@ -9244,6 +9246,7 @@
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم إلغاء الفاتورة بالقيد العكسي بنجاح!', 'success');
+      closePdfPreview();
       closeInvoiceDetailModal();
       await refreshPartialData({ cash: true, stock: true });
       fetchInvoicesHistory();
@@ -9316,39 +9319,68 @@
       });
     }
 
-    function exportActiveInvoicePdf() {
+    function exportActiveInvoicePdf(opts = {}) {
       if (!activeDetailInvoice) { toast('لا توجد فاتورة مفتوحة للطباعة', 'error'); return; }
       const inv = activeDetailInvoice;
-      const dec = inv.currency === 'SYP' ? 0 : 3;
-      const priceDec = inv.currency === 'SYP' ? 0 : 4;
+      const isLoading = opts.loading === true;
+      const friendly = isNonAdminFriendlyUI();
+      const curr = inv.currency || 'SYP';
+      const dec = curr === 'SYP' ? 0 : 3;
+      const priceDec = curr === 'SYP' ? 0 : 4;
+      const currUnit = curr === 'SYP' ? 'ل.س' : '$';
+      const fmtValText = (v, d = dec) => curr === 'SYP' ? fmtSypText(v, d) : `$${fmt(v, d)}`;
+      const fmtValHtml = (v, d = dec) => fmtAmtHtml(v, curr, d);
+
       const typeLabels = { sale: 'فاتورة بيع', sale_return: 'مرتجع بيع', purchase: 'فاتورة شراء', purchase_return: 'مرتجع شراء' };
       const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
       const partyLbl = inv.invoice_type?.startsWith('sale') ? 'الزبون' : 'المورد';
       const tierTxt = inv.invoice_type?.startsWith('sale') ? (inv.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : null;
-      const stTxt = inv.status === 'posted' ? 'مرحّلة' : 'ملغاة عكسياً';
+      const stTxt = inv.status === 'posted' ? 'مرحّلة' : (friendly ? 'ملغاة' : 'ملغاة عكسياً');
+      const docDisp = formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '', { invoiceType: inv.invoice_type });
 
-      const rowsHtml = (activeDetailLines || []).map(r => `
+      const rowsHtml = isLoading
+        ? `<tr><td colspan="5" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">جاري تحميل بنود الفاتورة...</td></tr>`
+        : ((activeDetailLines || []).map(r => `
         <tr>
           <td class="center num">${r.seq}</td>
-          <td class="bold">${escapeHtmlText(r.name)}</td>
+          <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
           <td class="num">${fmt(r.qty, 4)}</td>
-          <td class="num">${fmt(r.unit_price, priceDec)}</td>
-          <td class="num bold">${fmt(r.line_total, dec)}</td>
-        </tr>`).join('') || `<tr><td colspan="5" class="center">لا توجد بنود</td></tr>`;
+          <td>${fmtValHtml(r.unit_price, priceDec)}</td>
+          <td class="bold">${fmtValHtml(r.line_total, dec)}</td>
+        </tr>`).join('') || `<tr><td colspan="5" class="center">لا توجد بنود</td></tr>`);
 
+      const paidSypNet = Math.max(0, Number(inv.paid_syp || 0) - Number(inv.change_syp || 0));
+      const paidUsd = Number(inv.paid_usd || 0);
       const paidParts = [];
-      if (Number(inv.paid_syp || 0) > 0) paidParts.push(`${fmt(inv.paid_syp, 0)} ل.س`);
-      if (Number(inv.paid_usd || 0) > 0) paidParts.push(`$${fmt(inv.paid_usd, 3)}`);
-      const paidSummary = paidParts.length ? paidParts.join(' + ') : 'آجل (ذمة)';
+      if (paidSypNet > 0) paidParts.push(fmtSypText(paidSypNet, 0));
+      if (paidUsd > 0) paidParts.push(`$${fmt(paidUsd, 3)}`);
+      const paidSummary = paidParts.length ? paidParts.join(' + ') : '—';
+
+      const exRate = Math.max(1, Number(inv.exchange_rate || state.settings?.exchange_rate || 15000));
+      const netTotal = Number(inv.net_total || 0);
+      const paidEq = curr === 'SYP' ? (paidSypNet + paidUsd * exRate) : (paidUsd + paidSypNet / exRate);
+      let remCredit = (inv.credit_amount !== undefined && inv.credit_amount !== null)
+        ? Math.max(0, Number(inv.credit_amount))
+        : Math.max(0, netTotal - paidEq);
+      if (remCredit < (curr === 'SYP' ? 1 : 0.005)) remCredit = 0;
 
       const metaItems = [
-        { label: 'رقم الفاتورة', value: inv.doc_no || `#${inv.id}` },
+        { label: 'رقم الفاتورة', value: docDisp },
         { label: 'التاريخ', value: inv.invoice_date || '-' },
         { label: 'الفرع / المستودع', value: getBranchName(inv.branch_id) },
         { label: partyLbl, value: party },
-        { label: 'العملة', value: inv.currency || '-' },
+        { label: 'العملة', value: fmtFriendlyCurr(curr) },
         ...(tierTxt ? [{ label: 'التسعير', value: tierTxt }] : []),
         { label: 'الحالة', value: stTxt }
+      ];
+
+      const discountVal = Number(inv.discount_amount || 0);
+      const summaryBoxes = [
+        { label: 'المجموع الفرعي', value: fmtValText(inv.subtotal || netTotal, dec), num: curr === 'USD' },
+        ...(discountVal > 0 ? [{ label: 'قيمة الحسم', value: fmtValText(discountVal, dec), num: curr === 'USD' }] : []),
+        { label: 'صافي الفاتورة', value: fmtValText(netTotal, dec), num: curr === 'USD', accent: true },
+        { label: 'المدفوع نقداً', value: paidSummary },
+        ...(remCredit > 0 ? [{ label: 'المتبقي ذمة (آجل)', value: fmtValText(remCredit, dec), num: curr === 'USD' }] : [])
       ];
 
       const footerNotes = [
@@ -9357,18 +9389,18 @@
         inv.void_reason ? `سبب الإلغاء: ${inv.void_reason}` : ''
       ].filter(Boolean).join(' | ');
 
+      const canReverse = userProfile?.role === 'admin' && inv.status === 'posted';
+      const titleSuffix = friendly ? docDisp : `${typeLabels[inv.invoice_type] || 'فاتورة'} — ${inv.doc_no || inv.id}`;
+
       openStyledPrintPdf({
-        reportTitle: `${typeLabels[inv.invoice_type] || 'فاتورة'} — ${inv.doc_no || inv.id}`,
+        reportTitle: titleSuffix,
         metaItems,
-        summaryBoxes: [
-          { label: 'المجموع الفرعي', value: `${fmt(inv.subtotal || inv.net_total || 0, dec)} ${inv.currency}`, num: true },
-          { label: 'قيمة الحسم', value: `${fmt(inv.discount_amount || 0, dec)} ${inv.currency}`, num: true },
-          { label: 'صافي الفاتورة', value: `${fmt(inv.net_total || 0, dec)} ${inv.currency}`, num: true, accent: true },
-          { label: 'التسديد النقدي', value: paidSummary }
-        ],
-        headers: ['#', 'المادة', 'الكمية', `سعر الوحدة (${inv.currency})`, `الإجمالي (${inv.currency})`],
+        summaryBoxes,
+        headers: ['#', 'المادة', 'الكمية', `سعر الوحدة (${currUnit})`, `الإجمالي (${currUnit})`],
         rowsHtml,
-        footerNote: footerNotes || ('فاتورة صادرة عن ' + getCompanyName())
+        footerNote: footerNotes || ('فاتورة صادرة عن ' + getCompanyName()),
+        showInvoiceReverse: canReverse,
+        skipPush: opts.skipPush === true
       });
     }
 
@@ -9431,6 +9463,7 @@
     function closePdfPreview() {
       const overlay = document.getElementById('pdf-preview-overlay');
       if (overlay) overlay.classList.add('hidden');
+      document.getElementById('pdf-reverse-btn')?.classList.add('hidden');
       document.body.style.overflow = '';
       document.title = pdfPreviewOrigTitle || 'POS SMART';
     }
@@ -9451,7 +9484,7 @@
       }
     });
 
-    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true }) {
+    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, showInvoiceReverse = false, skipPush = false }) {
       const overlay = document.getElementById('pdf-preview-overlay');
       const sheet = document.getElementById('pdf-a4-sheet');
       const barTitle = document.getElementById('pdf-preview-bar-title');
@@ -9538,17 +9571,21 @@
       document.title = `${getCompanyName()} - ${reportTitle}`;
       if (barTitle) barTitle.textContent = `معاينة PDF — ${reportTitle}`;
 
-      pdfPreviewZoom100 = false;
+      const revBtn = document.getElementById('pdf-reverse-btn');
+      if (revBtn) revBtn.classList.toggle('hidden', !(showInvoiceReverse && userProfile?.role === 'admin'));
+
+      const wasHidden = overlay.classList.contains('hidden');
+      if (wasHidden) pdfPreviewZoom100 = false;
       overlay.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
       const stage = document.getElementById('pdf-preview-stage');
-      if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
+      if (stage && wasHidden) { stage.scrollTop = 0; stage.scrollLeft = 0; }
 
       requestAnimationFrame(() => {
         updatePdfPreviewScale();
         setTimeout(updatePdfPreviewScale, 160);
       });
-      pushNavHistory('pdf-preview');
+      if (!skipPush && wasHidden) pushNavHistory('pdf-preview');
     }
 
     // =========================================================================

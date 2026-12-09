@@ -1624,6 +1624,27 @@
     .inv-change-bar .inv-settle-val {
       color: #92400e;
     }
+    .inv-overpay-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fee2e2;
+      border: 1.5px solid #dc2626;
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 11px;
+    }
+    .inv-overpay-bar .inv-settle-info,
+    .inv-overpay-bar .inv-settle-val {
+      color: #991b1b;
+    }
+    .inv-sec-footer input:disabled {
+      background: #edf4f1 !important;
+      color: var(--muted);
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
     .inv-exact-btn {
       background: #f7fcfa;
       color: #115e59;
@@ -3120,7 +3141,7 @@
               <div class="inv-fin-2col">
                 <div>
                   <label>المجموع الفرعي</label>
-                  <div class="inv-sub-pill-box num" id="inv-subtotal">0</div>
+                  <div class="inv-sub-pill-box" id="inv-subtotal"><span class="num">0</span> ل.س</div>
                 </div>
                 <div>
                   <label>الحسم (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
@@ -3131,7 +3152,7 @@
               <!-- الصف الثاني: شريط صافي الفاتورة المطلوب -->
               <div class="inv-net-bar">
                 <span class="inv-net-bar-lbl">صافي الفاتورة المطلوب</span>
-                <span class="inv-net-bar-val num" id="inv-net-total">0</span>
+                <span class="inv-net-bar-val" id="inv-net-total"><span class="num">0</span> ل.س</span>
               </div>
 
               <!-- الصف الثالث: المدفوع بالليرة + المدفوع بالدولار جنباً إلى جنب -->
@@ -3162,18 +3183,27 @@
               <div id="inv-rem-bar" class="inv-settle-bar">
                 <div class="inv-settle-info">
                   <span>المتبقي ذمة (آجل):</span>
-                  <span class="inv-settle-val num" id="inv-credit-rem">0</span>
+                  <span class="inv-settle-val" id="inv-credit-rem"><span class="num">0</span> ل.س</span>
                 </div>
-                <button type="button" class="inv-exact-btn" onclick="fillExactCash()">تسديد كامل نقداً</button>
+                <button type="button" id="btn-inv-exact-cash" class="inv-exact-btn" onclick="fillExactCash()">تسديد كامل نقداً</button>
               </div>
 
-              <!-- بديل تلقائي عند زيادة المدفوع: شريط الفراطة المرجعة للزبون -->
+              <!-- بديل تلقائي عند زيادة المدفوع في البيع بالليرة (أو استرداد باقي ليرة من المورد عند الدفع بالدولار) -->
               <div id="inv-change-bar" class="inv-change-bar hidden">
                 <div class="inv-settle-info">
-                  <span>💵 الفراطة المرجعة:</span>
-                  <span class="inv-settle-val num" id="inv-change-disp">0 ل.س</span>
+                  <span id="inv-change-lbl">💵 الفراطة المرجعة:</span>
+                  <span class="inv-settle-val" id="inv-change-disp"><span class="num">0</span> ل.س</span>
                 </div>
                 <button type="button" class="inv-exact-btn" style="border-color:#f59e0b;color:#92400e;" onclick="fillExactCash()">ضبط مطابق</button>
+              </div>
+
+              <!-- شريط تحذير أحمر عند تجاوز المدفوع لصافي الفاتورة في المشتريات أو المرتجعات أو فواتير الدولار -->
+              <div id="inv-overpay-bar" class="inv-overpay-bar hidden">
+                <div class="inv-settle-info">
+                  <span>⚠️ المدفوع يتجاوز الصافي بمقدار:</span>
+                  <span class="inv-settle-val" id="inv-overpay-disp"><span class="num">0</span> ل.س</span>
+                </div>
+                <button type="button" class="inv-exact-btn" style="border-color:#dc2626;color:#991b1b;background:#ffffff;" onclick="fillExactCash()">ضبط مطابق</button>
               </div>
 
               <!-- الصف الخامس: سبب المرتجع (عند المرتجع فقط) + ملاحظات الفاتورة -->
@@ -9185,21 +9215,65 @@
 
     function recalcInvoiceTotals() {
       const curr = document.getElementById('inv-currency').value;
-      const dec = curr === 'SYP' ? 0 : 3;
-      const fmtInvVal = v => curr === 'SYP' ? `${fmt(v, 0)} ل.س` : `$${fmt(v, 3)}`;
+      const invType = document.getElementById('inv-type')?.value || 'sale';
+      const fmtInvText = v => curr === 'SYP' ? fmtSypText(v, 0) : `$${fmt(v, 3)}`;
+      const cnt = invLines.length;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
-      const discount = parseFormattedNum(document.getElementById('inv-discount').value);
-      const net = Math.max(0, subtotal - discount);
-      document.getElementById('inv-subtotal').textContent = fmtInvVal(subtotal);
-      document.getElementById('inv-net-total').textContent = fmtInvVal(net);
+      const isEmpty = (cnt === 0 || subtotal <= 0);
 
-      const paidSyp = parseFormattedNum(document.getElementById('inv-paid-syp').value);
-      const paidUsd = parseFormattedNum(document.getElementById('inv-paid-usd').value);
-      const officialRate = Math.max(1, Number(state.settings.exchange_rate || 15000));
+      const discEl = document.getElementById('inv-discount');
+      const paidSypEl = document.getElementById('inv-paid-syp');
+      const paidUsdEl = document.getElementById('inv-paid-usd');
+      const exactBtn = document.getElementById('btn-inv-exact-cash');
       const rateEl = document.getElementById('inv-paid-usd-rate');
       const rateWrap = document.getElementById('inv-pay-rate-wrap');
       const rateLbl = document.getElementById('inv-pay-rate-lbl');
       const rateHint = document.getElementById('inv-pay-rate-hint');
+      const remBar = document.getElementById('inv-rem-bar');
+      const chgBar = document.getElementById('inv-change-bar');
+      const overBar = document.getElementById('inv-overpay-bar');
+      const bodyBadge = document.getElementById('inv-body-count-badge');
+      const linesHint = document.getElementById('inv-lines-sub-hint');
+      const footBadge = document.getElementById('inv-footer-status-badge');
+      const postBtn = document.getElementById('btn-post-invoice');
+
+      // قفل حقول الحسم والدفع تلقائياً ما دامت الفاتورة فارغة لمنع أي إدخال غير مقصود
+      if (discEl) discEl.disabled = isEmpty;
+      if (paidSypEl) paidSypEl.disabled = isEmpty;
+      if (paidUsdEl) paidUsdEl.disabled = isEmpty;
+      if (exactBtn) exactBtn.disabled = isEmpty;
+
+      if (isEmpty) {
+        if (discEl && discEl.value) discEl.value = '';
+        if (paidSypEl && paidSypEl.value) paidSypEl.value = '';
+        if (paidUsdEl && paidUsdEl.value) paidUsdEl.value = '';
+        document.getElementById('inv-change-syp').value = 0;
+        document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(0, curr);
+        document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(0, curr);
+        document.getElementById('inv-credit-rem').innerHTML = fmtAmtHtml(0, curr);
+        rateWrap?.classList.add('hidden');
+        rateWrap?.classList.remove('warn');
+        chgBar?.classList.add('hidden');
+        overBar?.classList.add('hidden');
+        remBar?.classList.remove('hidden');
+        if (bodyBadge) bodyBadge.textContent = '0 مواد';
+        if (linesHint) linesHint.textContent = 'أضف المواد من الأعلى';
+        if (footBadge) {
+          footBadge.className = 'badge badge-gray';
+          footBadge.textContent = 'فاتورة فارغة';
+        }
+        if (postBtn && !postBtn.disabled) postBtn.textContent = '✅ ترحيل الفاتورة';
+        return;
+      }
+
+      const discount = parseFormattedNum(discEl.value);
+      const net = Math.max(0, subtotal - discount);
+      document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(subtotal, curr);
+      document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(net, curr);
+
+      const paidSyp = parseFormattedNum(paidSypEl.value);
+      const paidUsd = parseFormattedNum(paidUsdEl.value);
+      const officialRate = Math.max(1, Number(state.settings.exchange_rate || 15000));
 
       const crossCurrPaid = (curr === 'SYP' && paidUsd > 0) || (curr === 'USD' && paidSyp > 0);
       if (rateWrap) {
@@ -9226,61 +9300,72 @@
         const isHighDev = devPct > 0.05;
         rateWrap.classList.toggle('warn', isHighDev);
         const eqTxt = curr === 'SYP'
-          ? `معادل $${fmt(paidUsd, 3)} = ${fmt(Math.round(paidUsd * usdRate), 0)} ل.س`
-          : `معادل ${fmt(paidSyp, 0)} ل.س = $${fmt(paidSyp / usdRate, 3)}`;
+          ? `معادل $${fmt(paidUsd, 3)} = ${fmtSypText(Math.round(paidUsd * usdRate), 0)}`
+          : `معادل ${fmtSypText(paidSyp, 0)} = $${fmt(paidSyp / usdRate, 3)}`;
         const warnTxt = isHighDev ? ` • ⚠️ يختلف بنسبة ${(devPct * 100).toFixed(1)}% عن الرسمي` : '';
-        rateHint.textContent = `${eqTxt} (الرسمي: ${fmt(officialRate, 0)} ل.س)${warnTxt}`;
+        rateHint.textContent = `${eqTxt} (الرسمي: ${fmtSypText(officialRate, 0)})${warnTxt}`;
       }
 
-      let remCredit = 0;
-      let totPaidEq = 0;
-      let changeSyp = 0;
-      if (curr === 'SYP') {
-        totPaidEq = paidSyp + (paidUsd * usdRate);
-        remCredit = Math.max(0, net - totPaidEq);
-        if (remCredit < 1) remCredit = 0;
-        changeSyp = Math.round(Math.max(0, totPaidEq - net));
-      } else {
-        totPaidEq = paidUsd + (paidSyp / usdRate);
-        remCredit = Math.max(0, net - totPaidEq);
-        if (remCredit < 0.001) remCredit = 0;
-        changeSyp = 0;
-      }
+      const tol = curr === 'SYP' ? 1 : 0.005;
+      const totPaidEq = curr === 'SYP'
+        ? (paidSyp + (paidUsd * usdRate))
+        : (paidUsd + (paidSyp / usdRate));
+
+      let remCredit = Math.max(0, net - totPaidEq);
+      if (remCredit < tol) remCredit = 0;
+
+      const overpayAmt = Math.max(0, totPaidEq - net);
+      const hasOverpay = overpayAmt > tol;
+
+      // الفراطة مسموحة فقط في البيع بالليرة، أو كـ «باقي ليرة مسترد من المورد» عند دفع مشتريات الليرة بالدولار فقط
+      const isSaleChange = hasOverpay && invType === 'sale' && curr === 'SYP';
+      const isPurchUsdChange = hasOverpay && invType === 'purchase' && curr === 'SYP' && paidUsd > 0 && paidSyp === 0;
+      const changeSyp = (isSaleChange || isPurchUsdChange) ? Math.round(overpayAmt) : 0;
+      const isOverpayError = hasOverpay && !isSaleChange && !isPurchUsdChange;
 
       document.getElementById('inv-change-syp').value = changeSyp;
-      document.getElementById('inv-credit-rem').textContent = fmtInvVal(remCredit);
-      const chgDisp = document.getElementById('inv-change-disp');
-      if (chgDisp) chgDisp.textContent = `${fmt(changeSyp, 0)} ل.س`;
+      document.getElementById('inv-credit-rem').innerHTML = fmtAmtHtml(remCredit, curr);
 
-      const remBar = document.getElementById('inv-rem-bar');
-      const chgBar = document.getElementById('inv-change-bar');
-      if (changeSyp > 0) {
+      const chgLbl = document.getElementById('inv-change-lbl');
+      const chgDisp = document.getElementById('inv-change-disp');
+      if (chgLbl) chgLbl.textContent = isPurchUsdChange ? '💵 باقي ليرة مسترد من المورد:' : '💵 الفراطة المرجعة:';
+      if (chgDisp) chgDisp.innerHTML = fmtSypHtml(changeSyp, 0);
+
+      const overDisp = document.getElementById('inv-overpay-disp');
+      if (overDisp) overDisp.innerHTML = fmtAmtHtml(overpayAmt, curr);
+
+      if (isOverpayError) {
         remBar?.classList.add('hidden');
+        chgBar?.classList.add('hidden');
+        overBar?.classList.remove('hidden');
+      } else if (changeSyp > 0) {
+        remBar?.classList.add('hidden');
+        overBar?.classList.add('hidden');
         chgBar?.classList.remove('hidden');
       } else {
-        remBar?.classList.remove('hidden');
         chgBar?.classList.add('hidden');
+        overBar?.classList.add('hidden');
+        remBar?.classList.remove('hidden');
       }
 
-      const bodyBadge = document.getElementById('inv-body-count-badge');
-      const linesHint = document.getElementById('inv-lines-sub-hint');
-      const cnt = invLines.length;
       const cntLabel = cnt === 1 ? 'مادة واحدة' : cnt === 2 ? 'مادتان' : `${cnt} مواد`;
       if (bodyBadge) {
-        bodyBadge.textContent = cnt > 0 ? `${cntLabel} • ${fmtInvVal(subtotal)}` : '0 مواد';
+        bodyBadge.textContent = `${cntLabel} • ${fmtInvText(subtotal)}`;
       }
       if (linesHint) {
-        linesHint.textContent = cnt > 0 ? `الإجمالي الفرعي: ${fmtInvVal(subtotal)}` : 'أضف المواد من الأعلى';
+        linesHint.textContent = `الإجمالي الفرعي: ${fmtInvText(subtotal)}`;
       }
 
-      const footBadge = document.getElementById('inv-footer-status-badge');
       if (footBadge) {
-        if (!cnt || net <= 0) {
-          footBadge.className = 'badge badge-gray';
-          footBadge.textContent = 'فاتورة فارغة';
+        if (discount >= subtotal) {
+          footBadge.className = 'badge badge-danger';
+          footBadge.textContent = '⚠️ الحسم يتجاوز الإجمالي';
+        } else if (isOverpayError) {
+          footBadge.className = 'badge badge-danger';
+          footBadge.textContent = '⚠️ المدفوع أكبر من الصافي';
         } else if (changeSyp > 0) {
           footBadge.className = 'badge badge-warning';
-          footBadge.textContent = 'نقدي + فراطة مرجعة';
+          footBadge.textContent = isPurchUsdChange ? 'نقدي + باقي ليرة مسترد' : 'نقدي + فراطة مرجعة';
         } else if (remCredit <= (curr === 'SYP' ? 0.5 : 0.001)) {
           footBadge.className = 'badge badge-success';
           footBadge.textContent = 'مسدّدة نقداً ✓';
@@ -9293,11 +9378,8 @@
         }
       }
 
-      const postBtn = document.getElementById('btn-post-invoice');
       if (postBtn && !postBtn.disabled) {
-        postBtn.textContent = cnt > 0
-          ? `✅ ترحيل الفاتورة (${cntLabel} • ${fmtInvVal(net)})`
-          : '✅ ترحيل الفاتورة';
+        postBtn.textContent = `✅ ترحيل الفاتورة (${cntLabel} • ${fmtInvText(net)})`;
       }
     }
 
@@ -9376,6 +9458,15 @@
     async function submitInvoice() {
       if (!invLines.length) { toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error'); return; }
       const invType = document.getElementById('inv-type').value;
+      const curr = document.getElementById('inv-currency').value;
+      const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
+      const discAmt = parseFormattedNum(document.getElementById('inv-discount').value);
+      if (discAmt >= subtotal) { toast('قيمة الحسم يجب أن تكون أقل من المجموع الفرعي', 'error'); return; }
+      const overBar = document.getElementById('inv-overpay-bar');
+      if (overBar && !overBar.classList.contains('hidden')) {
+        toast('المبلغ المدفوع يتجاوز صافي الفاتورة — اضغط «ضبط مطابق» أو عدّل المبلغ أولاً', 'error');
+        return;
+      }
       const returnReason = document.getElementById('inv-return-reason').value.trim() || null;
       if (invType.endsWith('return') && !returnReason) { toast('يرجى كتابة سبب المرتجع', 'error'); return; }
       const branchId = getActiveBranchId('inv-branch');

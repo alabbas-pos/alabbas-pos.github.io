@@ -1516,23 +1516,133 @@
       padding: 4px 2px;
     }
 
-    /* Card 3: Financial Footer & Settlement (Soft Emerald-Mint Financial Zone) */
+    /* Card 3: Financial Footer & Settlement (Soft Emerald-Mint Financial Zone — Compact 2-Col Mobile Layout) */
     .inv-sec-footer {
-      background: linear-gradient(180deg, #f0faf4 0%, #e6f5ec 100%);
+      background: linear-gradient(180deg, #f2fbf6 0%, #e7f6ed 100%);
       border: 1.5px solid #86cfa8;
       border-right: 5px solid #15803d;
     }
     .inv-sec-footer .inv-step-num { background: #15803d; }
-    .inv-payment-box {
-      background: #ffffff;
-      padding: 12px;
-      border-radius: 11px;
-      border: 1.5px solid #b7e2c9;
-      margin-bottom: 12px;
+    .inv-fin-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: end;
     }
-    .inv-net-highlight {
+    .inv-sub-pill-box {
+      background: #ffffff;
+      border: 1.5px solid #b7dcd0;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .inv-net-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       background: #dcfce7;
       border: 1.5px solid #15803d;
+      border-radius: 11px;
+      padding: 10px 13px;
+      margin-bottom: 11px;
+    }
+    .inv-net-bar-lbl {
+      font-size: 14px;
+      font-weight: 800;
+      color: #14532d;
+    }
+    .inv-net-bar-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #14532d;
+    }
+    .inv-fx-cond-box {
+      background: #f0fdfa;
+      border: 1.5px solid #5eead4;
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-bottom: 11px;
+    }
+    .inv-fx-cond-box.warn {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+    .inv-fx-cond-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: #115e59;
+      margin-top: 5px;
+    }
+    .inv-fx-cond-box.warn .inv-fx-cond-hint {
+      color: #b45309;
+    }
+    .inv-settle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid #b7e2c9;
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 11px;
+    }
+    .inv-settle-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .inv-settle-val {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #115e59;
+    }
+    .inv-change-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 11px;
+    }
+    .inv-change-bar .inv-settle-info,
+    .inv-change-bar .inv-settle-val {
+      color: #92400e;
+    }
+    .inv-exact-btn {
+      background: #f7fcfa;
+      color: #115e59;
+      border: 1.5px solid #99d1bf;
+      border-radius: 9px;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .inv-exact-btn:hover {
+      background: #ccfbf1;
+      border-color: #0f766e;
+    }
+    .inv-footer-actions {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
     }
     @media (max-width: 720px) {
       .inv-stage-stack { gap: 11px; }
@@ -2996,69 +3106,93 @@
               <div id="inv-lines-mobile-body" class="inv-mobile-list"></div>
             </div>
 
-            <!-- CARD 3: FINANCIAL FOOTER & POSTING (التذييل المالي والتسديد والترحيل) -->
+            <!-- CARD 3: FINANCIAL FOOTER & POSTING (البنود المالية والترحيل — تصميم مضغوط مريح) -->
             <div id="inv-card-footer" class="card inv-stage-card inv-sec-footer">
               <div class="inv-stage-head">
                 <div class="inv-stage-title">
                   <span class="inv-step-num">3</span>
-                  <span>الحساب والتسديد والترحيل</span>
+                  <span>البنود المالية والترحيل</span>
                 </div>
                 <span class="badge badge-gray" id="inv-footer-status-badge">فاتورة فارغة</span>
               </div>
 
-              <div class="grid grid-3 mb-2">
-                <div class="stat-box" style="background:#ffffff;">
-                  <div class="stat-label">المجموع الفرعي</div>
-                  <div class="stat-val num" id="inv-subtotal">0</div>
+              <!-- الصف الأول: المجموع الفرعي + الحسم جنباً إلى جنب -->
+              <div class="inv-fin-2col">
+                <div>
+                  <label>المجموع الفرعي</label>
+                  <div class="inv-sub-pill-box num" id="inv-subtotal">0</div>
                 </div>
                 <div>
-                  <label>قيمة الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
+                  <label>الحسم (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
                   <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
                 </div>
-                <div class="stat-box inv-net-highlight">
-                  <div class="stat-label" style="color:#14532d;">الصافي المطلوب</div>
-                  <div class="stat-val num" style="color:#14532d;" id="inv-net-total">0</div>
+              </div>
+
+              <!-- الصف الثاني: شريط صافي الفاتورة المطلوب -->
+              <div class="inv-net-bar">
+                <span class="inv-net-bar-lbl">صافي الفاتورة المطلوب</span>
+                <span class="inv-net-bar-val num" id="inv-net-total">0</span>
+              </div>
+
+              <!-- الصف الثالث: المدفوع بالليرة + المدفوع بالدولار جنباً إلى جنب -->
+              <div class="inv-fin-2col">
+                <div>
+                  <label>المدفوع بالليرة (SYP)</label>
+                  <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
+                </div>
+                <div>
+                  <label>المدفوع بالدولار (USD)</label>
+                  <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
                 </div>
               </div>
 
-              <div class="inv-payment-box">
-                <div class="font-bold text-sm mb-2" style="color:var(--secondary);">💵 التسديد والدفع (ليرة + دولار)</div>
-                <div class="grid grid-4">
-                  <div>
-                    <label>المدفوع بالليرة (SYP)</label>
-                    <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
-                  </div>
-                  <div>
-                    <label>المدفوع بالدولار (USD)</label>
-                    <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" />
-                  </div>
-                  <div>
-                    <label>سعر صرف الدولار المدفوع</label>
-                    <input type="number" id="inv-paid-usd-rate" min="1" step="any" oninput="recalcInvoiceTotals()" />
-                  </div>
-                  <div>
-                    <label>الباقي المرجع للزبون (SYP)</label>
-                    <input type="number" id="inv-change-syp" value="0" min="0" step="any" readonly style="background:#eef2ff;font-weight:700;" />
-                  </div>
+              <!-- حقل شرطي ذكي: يظهر تلقائياً فقط عند الدفع بعملة مخالفة لعملة الفاتورة -->
+              <div id="inv-pay-rate-wrap" class="inv-fx-cond-box hidden">
+                <label id="inv-pay-rate-lbl">💱 سعر صرف الدولار المدفوع (ل.س لكل 1$)</label>
+                <div class="flex gap-1">
+                  <input type="number" id="inv-paid-usd-rate" min="1" step="any" dir="ltr" oninput="recalcInvoiceTotals()" style="flex:1;background:#ffffff;" />
+                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetInvPaidRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
                 </div>
-                <div class="flex justify-between items-center flex-wrap gap-2 mt-2 text-sm" style="padding-top:8px;border-top:1px dashed #c5e3d9;">
-                  <span>المتبقي ذمة (آجل): <strong class="num" id="inv-credit-rem">0</strong></span>
-                  <button type="button" class="btn-outline btn-sm" onclick="fillExactCash()">💵 تسديد كامل نقداً</button>
-                </div>
+                <div id="inv-pay-rate-hint" class="inv-fx-cond-hint"></div>
               </div>
 
-              <div class="grid grid-2 mb-2">
-                <div id="inv-return-reason-wrap" class="hidden">
+              <input type="hidden" id="inv-change-syp" value="0" />
+
+              <!-- الصف الرابع: شريط المتبقي ذمة (آجل) + زر تسديد كامل نقداً -->
+              <div id="inv-rem-bar" class="inv-settle-bar">
+                <div class="inv-settle-info">
+                  <span>المتبقي ذمة (آجل):</span>
+                  <span class="inv-settle-val num" id="inv-credit-rem">0</span>
+                </div>
+                <button type="button" class="inv-exact-btn" onclick="fillExactCash()">تسديد كامل نقداً</button>
+              </div>
+
+              <!-- بديل تلقائي عند زيادة المدفوع: شريط الفراطة المرجعة للزبون -->
+              <div id="inv-change-bar" class="inv-change-bar hidden">
+                <div class="inv-settle-info">
+                  <span>💵 الفراطة المرجعة:</span>
+                  <span class="inv-settle-val num" id="inv-change-disp">0 ل.س</span>
+                </div>
+                <button type="button" class="inv-exact-btn" style="border-color:#f59e0b;color:#92400e;" onclick="fillExactCash()">ضبط مطابق</button>
+              </div>
+
+              <!-- الصف الخامس: سبب المرتجع (عند المرتجع فقط) + ملاحظات الفاتورة -->
+              <div class="mb-2">
+                <div id="inv-return-reason-wrap" class="hidden mb-2">
                   <label>سبب المرتجع (إلزامي)</label>
                   <input type="text" id="inv-return-reason" placeholder="اذكر سبب الإرجاع..." oninput="saveInvoiceDraft()" style="background:#ffffff;" />
                 </div>
                 <div>
-                  <label>ملاحظات الفاتورة</label>
-                  <input type="text" id="inv-notes" placeholder="ملاحظات إضافية (اختياري)" oninput="saveInvoiceDraft()" style="background:#ffffff;" />
+                  <label>ملاحظات الفاتورة <span class="text-xs text-muted">(اختياري)</span></label>
+                  <input type="text" id="inv-notes" placeholder="ملاحظات إضافية..." oninput="saveInvoiceDraft()" style="background:#ffffff;" />
                 </div>
               </div>
 
-              <button type="button" id="btn-post-invoice" class="btn-primary" style="width:100%;" onclick="submitInvoice()">✅ ترحيل الفاتورة</button>
+              <!-- الصف السادس: معاينة PDF + ترحيل الفاتورة جنباً إلى جنب -->
+              <div class="inv-footer-actions">
+                <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:122px;" onclick="previewDraftInvoicePdf()">👁️ معاينة PDF</button>
+                <button type="button" id="btn-post-invoice" class="btn-primary" style="flex:1;" onclick="submitInvoice()">✅ ترحيل الفاتورة</button>
+              </div>
             </div>
 
           </div>
@@ -9043,46 +9177,110 @@
       recalcInvoiceTotals();
     }
 
+    function resetInvPaidRateToOfficial() {
+      const rateEl = document.getElementById('inv-paid-usd-rate');
+      if (rateEl) rateEl.value = state.settings.exchange_rate || 15000;
+      recalcInvoiceTotals();
+    }
+
     function recalcInvoiceTotals() {
       const curr = document.getElementById('inv-currency').value;
+      const dec = curr === 'SYP' ? 0 : 3;
+      const fmtInvVal = v => curr === 'SYP' ? `${fmt(v, 0)} ل.س` : `$${fmt(v, 3)}`;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
       const discount = parseFormattedNum(document.getElementById('inv-discount').value);
       const net = Math.max(0, subtotal - discount);
-      document.getElementById('inv-subtotal').textContent = fmt(subtotal, curr === 'SYP' ? 0 : 3);
-      document.getElementById('inv-net-total').textContent = fmt(net, curr === 'SYP' ? 0 : 3);
+      document.getElementById('inv-subtotal').textContent = fmtInvVal(subtotal);
+      document.getElementById('inv-net-total').textContent = fmtInvVal(net);
+
       const paidSyp = parseFormattedNum(document.getElementById('inv-paid-syp').value);
       const paidUsd = parseFormattedNum(document.getElementById('inv-paid-usd').value);
-      const usdRate = Math.max(1, Number(document.getElementById('inv-paid-usd-rate').value || state.settings.exchange_rate || 15000));
+      const officialRate = Math.max(1, Number(state.settings.exchange_rate || 15000));
+      const rateEl = document.getElementById('inv-paid-usd-rate');
+      const rateWrap = document.getElementById('inv-pay-rate-wrap');
+      const rateLbl = document.getElementById('inv-pay-rate-lbl');
+      const rateHint = document.getElementById('inv-pay-rate-hint');
+
+      const crossCurrPaid = (curr === 'SYP' && paidUsd > 0) || (curr === 'USD' && paidSyp > 0);
+      if (rateWrap) {
+        if (crossCurrPaid) {
+          const wasHidden = rateWrap.classList.contains('hidden');
+          rateWrap.classList.remove('hidden');
+          if ((wasHidden || !rateEl?.value) && rateEl && document.activeElement !== rateEl) {
+            rateEl.value = officialRate;
+          }
+        } else {
+          rateWrap.classList.add('hidden');
+          rateWrap.classList.remove('warn');
+        }
+      }
+
+      const usdRate = crossCurrPaid ? Math.max(1, Number(rateEl?.value || officialRate)) : officialRate;
+      if (crossCurrPaid && rateWrap && rateHint) {
+        if (rateLbl) {
+          rateLbl.textContent = curr === 'SYP'
+            ? '💱 سعر صرف الدولار المدفوع (ل.س لكل 1$)'
+            : '💱 سعر صرف الليرة المدفوعة (ل.س لكل 1$)';
+        }
+        const devPct = Math.abs(usdRate - officialRate) / officialRate;
+        const isHighDev = devPct > 0.05;
+        rateWrap.classList.toggle('warn', isHighDev);
+        const eqTxt = curr === 'SYP'
+          ? `معادل $${fmt(paidUsd, 3)} = ${fmt(Math.round(paidUsd * usdRate), 0)} ل.س`
+          : `معادل ${fmt(paidSyp, 0)} ل.س = $${fmt(paidSyp / usdRate, 3)}`;
+        const warnTxt = isHighDev ? ` • ⚠️ يختلف بنسبة ${(devPct * 100).toFixed(1)}% عن الرسمي` : '';
+        rateHint.textContent = `${eqTxt} (الرسمي: ${fmt(officialRate, 0)} ل.س)${warnTxt}`;
+      }
+
       let remCredit = 0;
       let totPaidEq = 0;
+      let changeSyp = 0;
       if (curr === 'SYP') {
         totPaidEq = paidSyp + (paidUsd * usdRate);
         remCredit = Math.max(0, net - totPaidEq);
-        document.getElementById('inv-change-syp').value = Math.round(Math.max(0, totPaidEq - net));
-        document.getElementById('inv-credit-rem').textContent = `${fmt(remCredit, 0)} SYP`;
+        if (remCredit < 1) remCredit = 0;
+        changeSyp = Math.round(Math.max(0, totPaidEq - net));
       } else {
         totPaidEq = paidUsd + (paidSyp / usdRate);
         remCredit = Math.max(0, net - totPaidEq);
-        document.getElementById('inv-change-syp').value = 0;
-        document.getElementById('inv-credit-rem').textContent = `${fmt(remCredit, 3)} USD`;
+        if (remCredit < 0.001) remCredit = 0;
+        changeSyp = 0;
+      }
+
+      document.getElementById('inv-change-syp').value = changeSyp;
+      document.getElementById('inv-credit-rem').textContent = fmtInvVal(remCredit);
+      const chgDisp = document.getElementById('inv-change-disp');
+      if (chgDisp) chgDisp.textContent = `${fmt(changeSyp, 0)} ل.س`;
+
+      const remBar = document.getElementById('inv-rem-bar');
+      const chgBar = document.getElementById('inv-change-bar');
+      if (changeSyp > 0) {
+        remBar?.classList.add('hidden');
+        chgBar?.classList.remove('hidden');
+      } else {
+        remBar?.classList.remove('hidden');
+        chgBar?.classList.add('hidden');
       }
 
       const bodyBadge = document.getElementById('inv-body-count-badge');
       const linesHint = document.getElementById('inv-lines-sub-hint');
+      const cnt = invLines.length;
+      const cntLabel = cnt === 1 ? 'مادة واحدة' : cnt === 2 ? 'مادتان' : `${cnt} مواد`;
       if (bodyBadge) {
-        const cnt = invLines.length;
-        const cntLabel = cnt === 1 ? 'مادة واحدة' : cnt === 2 ? 'مادتان' : `${cnt} مواد`;
-        bodyBadge.textContent = cnt > 0 ? `${cntLabel} • ${fmt(subtotal, curr === 'SYP' ? 0 : 3)} ${curr}` : '0 مواد';
+        bodyBadge.textContent = cnt > 0 ? `${cntLabel} • ${fmtInvVal(subtotal)}` : '0 مواد';
       }
       if (linesHint) {
-        linesHint.textContent = invLines.length ? `الإجمالي الفرعي: ${fmt(subtotal, curr === 'SYP' ? 0 : 3)} ${curr}` : 'أضف المواد من الأعلى';
+        linesHint.textContent = cnt > 0 ? `الإجمالي الفرعي: ${fmtInvVal(subtotal)}` : 'أضف المواد من الأعلى';
       }
 
       const footBadge = document.getElementById('inv-footer-status-badge');
       if (footBadge) {
-        if (!invLines.length || net <= 0) {
+        if (!cnt || net <= 0) {
           footBadge.className = 'badge badge-gray';
           footBadge.textContent = 'فاتورة فارغة';
+        } else if (changeSyp > 0) {
+          footBadge.className = 'badge badge-warning';
+          footBadge.textContent = 'نقدي + فراطة مرجعة';
         } else if (remCredit <= (curr === 'SYP' ? 0.5 : 0.001)) {
           footBadge.className = 'badge badge-success';
           footBadge.textContent = 'مسدّدة نقداً ✓';
@@ -9094,15 +9292,85 @@
           footBadge.textContent = 'على الحساب (ذمة)';
         }
       }
+
+      const postBtn = document.getElementById('btn-post-invoice');
+      if (postBtn && !postBtn.disabled) {
+        postBtn.textContent = cnt > 0
+          ? `✅ ترحيل الفاتورة (${cntLabel} • ${fmtInvVal(net)})`
+          : '✅ ترحيل الفاتورة';
+      }
     }
 
     function fillExactCash() {
       const curr = document.getElementById('inv-currency').value;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
       const net = Math.max(0, subtotal - parseFormattedNum(document.getElementById('inv-discount').value));
-      if (curr === 'SYP') { document.getElementById('inv-paid-syp').value = net > 0 ? formatNumForInput(net, 0) : ''; document.getElementById('inv-paid-usd').value = ''; }
-      else { document.getElementById('inv-paid-usd').value = net > 0 ? formatNumForInput(net, 3) : ''; document.getElementById('inv-paid-syp').value = ''; }
+      if (net <= 0 && !invLines.length) {
+        toast('أضف مادة واحدة على الأقل أولاً', 'info');
+        return;
+      }
+      if (curr === 'SYP') {
+        document.getElementById('inv-paid-syp').value = net > 0 ? formatNumForInput(net, 0) : '';
+        document.getElementById('inv-paid-usd').value = '';
+      } else {
+        document.getElementById('inv-paid-usd').value = net > 0 ? formatNumForInput(net, 3) : '';
+        document.getElementById('inv-paid-syp').value = '';
+      }
       recalcInvoiceTotals();
+      saveInvoiceDraft();
+    }
+
+    function previewDraftInvoicePdf() {
+      if (!invLines.length) {
+        toast('أضف مادة واحدة على الأقل لمعاينة الفاتورة', 'error');
+        return;
+      }
+      const invType = document.getElementById('inv-type').value;
+      const curr = document.getElementById('inv-currency').value;
+      const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
+      const discount = parseFormattedNum(document.getElementById('inv-discount').value);
+      const net = Math.max(0, subtotal - discount);
+      const paidSyp = parseFormattedNum(document.getElementById('inv-paid-syp').value);
+      const paidUsd = parseFormattedNum(document.getElementById('inv-paid-usd').value);
+      const changeSyp = Number(document.getElementById('inv-change-syp').value || 0);
+      const exRate = Math.max(1, Number(document.getElementById('inv-paid-usd-rate')?.value || state.settings?.exchange_rate || 15000));
+      const branchId = getActiveBranchId('inv-branch');
+
+      const prevInv = activeDetailInvoice;
+      const prevLines = activeDetailLines;
+      try {
+        activeDetailInvoice = {
+          id: 0,
+          doc_no: 'مسودة (قبل الترحيل)',
+          invoice_type: invType,
+          invoice_date: getLocalIsoDate(new Date().toISOString()),
+          branch_id: branchId,
+          party_id: document.getElementById('inv-party').value ? Number(document.getElementById('inv-party').value) : null,
+          price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail',
+          currency: curr,
+          exchange_rate: exRate,
+          subtotal,
+          discount_amount: discount,
+          net_total: net,
+          paid_syp: paidSyp,
+          paid_usd: paidUsd,
+          change_syp: changeSyp,
+          status: 'draft',
+          return_reason: document.getElementById('inv-return-reason')?.value?.trim() || '',
+          notes: document.getElementById('inv-notes')?.value?.trim() || ''
+        };
+        activeDetailLines = invLines.map((l, idx) => ({
+          seq: idx + 1,
+          name: l.name,
+          qty: l.qty,
+          unit_price: l.unit_price,
+          line_total: l.qty * l.unit_price
+        }));
+        exportActiveInvoicePdf();
+      } finally {
+        activeDetailInvoice = prevInv;
+        activeDetailLines = prevLines;
+      }
     }
 
     async function submitInvoice() {

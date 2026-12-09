@@ -7134,7 +7134,7 @@
     function extractRealDocCode(docNo, memo) {
       const d = String(docNo || '').trim();
       const m = String(memo || '').trim();
-      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|RP|PR|RC|PY|VCH|TRF|MFG|ADJ|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
+      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|PT|RP|PR|RC|PY|VCH|TRF|MFG|ADJ|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
       if (d && !/^JE-\d+$/i.test(d)) {
         const md = d.match(codeRe);
         if (md) return { prefix: md[1].toUpperCase(), num: md[2], raw: d };
@@ -7152,7 +7152,7 @@
       if (hint && hint.isPurchaseReturn === true) return true;
       if (hint && hint.isPurchaseReturn === false) return false;
       const joined = `${rawDoc || ''} ${memo || ''}`;
-      if (/\b(?:PRR|PRT|RP)-\d+\b/i.test(joined)) return true;
+      if (/\b(?:PRR|PRT|PT|RP)-\d+\b/i.test(joined)) return true;
       if (/مرتجع\s*(?:شراء|مشتريات)|قبض\s+مرتجع|استرداد\s+نقدي/i.test(joined)) return true;
       return false;
     }
@@ -7175,7 +7175,7 @@
       if (p === 'SL') return `مبيعات ${tag}`;
       if (p === 'SR') return `مرتجع بيع ${tag}`;
       if (p === 'PU' || p === 'PUR') return `شراء ${tag}`;
-      if (p === 'PRR' || p === 'PRT' || p === 'RP') return `مرتجع شراء ${tag}`;
+      if (p === 'PRR' || p === 'PRT' || p === 'PT' || p === 'RP') return `مرتجع شراء ${tag}`;
       if (p === 'PR') return isPurchaseReturnHint(raw, m, hint) ? `مرتجع شراء ${tag}` : `شراء ${tag}`;
       if (p === 'RC') return `قبض ${tag}`;
       if (p === 'PY') return `دفع ${tag}`;
@@ -7209,13 +7209,13 @@
       s = s.replace(/قبض نقدي\s+SL-(\d+)/gi, 'فاتورة مبيعات نقدية (\u2066#$1\u2069)');
       s = s.replace(/رد نقدي\s+SR-(\d+)/gi, 'مرتجع مبيعات — رد نقدي (\u2066#$1\u2069)');
       s = s.replace(/دفع نقدي\s+(?:PU(?:R)?|PR)-(\d+)/gi, 'فاتورة مشتريات نقدية (\u2066#$1\u2069)');
-      s = s.replace(/(?:رد نقدي|قبض مرتجع|قبض نقدي)\s+(?:PRR|PRT|RP|PR)-(\d+)/gi, 'مرتجع مشتريات — استرداد نقدي (\u2066#$1\u2069)');
+      s = s.replace(/(?:رد نقدي|قبض مرتجع|قبض نقدي|استرداد نقدي)\s+(?:PRR|PRT|PT|RP|PR)-(\d+)/gi, 'مرتجع مشتريات — استرداد نقدي (\u2066#$1\u2069)');
 
       // 2) Party & Stock Invoice patterns
       s = s.replace(/(?:فاتورة بيع|مبيع آجل|مبيعات)\s+SL-(\d+)/gi, 'فاتورة مبيعات (\u2066#$1\u2069)');
       s = s.replace(/(?:فاتورة شراء|شراء آجل|مشتريات)\s+(?:PU(?:R)?|PR)-(\d+)/gi, 'فاتورة مشتريات (\u2066#$1\u2069)');
       s = s.replace(/مرتجع بيع\s+SR-(\d+)/gi, 'مرتجع مبيعات (\u2066#$1\u2069)');
-      s = s.replace(/مرتجع شراء\s+(?:PRR|PRT|RP|PR)-(\d+)/gi, 'مرتجع مشتريات (\u2066#$1\u2069)');
+      s = s.replace(/مرتجع شراء\s+(?:PRR|PRT|PT|RP|PR)-(\d+)/gi, 'مرتجع مشتريات (\u2066#$1\u2069)');
 
       // 3) Currency Exchange vouchers
       s = s.replace(/تصريف خارج\s+VCH-(\d+)/gi, 'تصريف عملة — صادر من الصندوق (\u2066#$1\u2069)');
@@ -7253,14 +7253,14 @@
       s = s.replace(/^SL-(\d+)\b/i, 'فاتورة مبيعات (\u2066#$1\u2069)');
       s = s.replace(/^SR-(\d+)\b/i, 'مرتجع مبيعات (\u2066#$1\u2069)');
       s = s.replace(/^PU(?:R)?-(\d+)\b/i, 'فاتورة مشتريات (\u2066#$1\u2069)');
-      s = s.replace(/^(?:PRR|PRT|RP)-(\d+)\b/i, 'مرتجع مشتريات (\u2066#$1\u2069)');
+      s = s.replace(/^(?:PRR|PRT|PT|RP)-(\d+)\b/i, 'مرتجع مشتريات (\u2066#$1\u2069)');
       s = s.replace(/^PR-(\d+)\b/i, prIsRet ? 'مرتجع مشتريات (\u2066#$1\u2069)' : 'فاتورة مشتريات (\u2066#$1\u2069)');
 
       // 8.5) Replace any remaining raw English prefixes in middle of text
       s = s.replace(/(?:\s*[—–-]\s*)?\bSL-(\d+)\b/gi, ' (فاتورة مبيعات \u2066#$1\u2069)');
       s = s.replace(/(?:\s*[—–-]\s*)?\bSR-(\d+)\b/gi, ' (مرتجع مبيعات \u2066#$1\u2069)');
       s = s.replace(/(?:\s*[—–-]\s*)?\bPU(?:R)?-(\d+)\b/gi, ' (فاتورة مشتريات \u2066#$1\u2069)');
-      s = s.replace(/(?:\s*[—–-]\s*)?\b(?:PRR|PRT|RP)-(\d+)\b/gi, ' (مرتجع مشتريات \u2066#$1\u2069)');
+      s = s.replace(/(?:\s*[—–-]\s*)?\b(?:PRR|PRT|PT|RP)-(\d+)\b/gi, ' (مرتجع مشتريات \u2066#$1\u2069)');
       s = s.replace(/(?:\s*[—–-]\s*)?\bPR-(\d+)\b/gi, prIsRet ? ' (مرتجع مشتريات \u2066#$1\u2069)' : ' (فاتورة مشتريات \u2066#$1\u2069)');
       s = s.replace(/(?:\s*[—–-]\s*)?\b(?:VCH|RC|PY|TRF|MFG|ADJ|OPN|REV|JE|BD)-(\d+)\b/gi, ' (\u2066#$1\u2069)');
 
@@ -7303,7 +7303,7 @@
       }
       const txt = `${r.doc_no || ''} ${r.memo || ''}`;
       if (st === 'invoice') {
-        const isPurchRet = /\b(?:PRR|PRT|RP)-\d+|مرتجع شراء|مرتجع مشتريات/i.test(txt)
+        const isPurchRet = /\b(?:PRR|PRT|PT|RP)-\d+|مرتجع شراء|مرتجع مشتريات/i.test(txt)
           || (/\bPR-\d+/i.test(txt) && Number(r.amt_in || 0) > 0 && Number(r.amt_out || 0) === 0);
         if (/\bSR-\d+|مرتجع بيع|رد نقدي/i.test(txt) && !isPurchRet) return '<span class="badge badge-warning">مرتجع مبيعات</span>';
         if (isPurchRet) return '<span class="badge badge-warning">مرتجع مشتريات</span>';
@@ -7332,7 +7332,7 @@
       }
       const txt = `${r.doc_no || ''} ${r.notes || ''}`;
       if (st === 'invoice') {
-        const isPurchRet = /\b(?:PRR|PRT|RP)-\d+|مرتجع شراء|مرتجع مشتريات/i.test(txt)
+        const isPurchRet = /\b(?:PRR|PRT|PT|RP)-\d+|مرتجع شراء|مرتجع مشتريات/i.test(txt)
           || (/\bPR-\d+/i.test(txt) && Number(r.qty_out || 0) > 0 && Number(r.qty_in || 0) === 0);
         if (/\bSR-\d+|مرتجع بيع/i.test(txt)) return 'مرتجع مبيعات';
         if (isPurchRet) return 'مرتجع مشتريات';
@@ -11959,7 +11959,7 @@
 
     function getPartyStmtInvoiceKey(r) {
       const code = extractRealDocCode(r.doc_no, r.description);
-      if (code && ['SL', 'SR', 'PU', 'PUR', 'PR', 'PRR', 'PRT', 'RP'].includes(code.prefix)) {
+      if (code && ['SL', 'SR', 'PU', 'PUR', 'PR', 'PRR', 'PRT', 'PT', 'RP'].includes(code.prefix)) {
         return code.raw.toUpperCase();
       }
       return null;
@@ -11999,7 +11999,7 @@
         return `إلغاء حركة${numSuffix}`;
       }
       // 5) الفواتير (بيع / شراء / مرتجعات) — بيان صافٍ بدون مبالغ أو تفاصيل مشوّشة
-      if (st === 'invoice' || (code && ['SL', 'SR', 'PU', 'PUR', 'PR', 'PRR', 'PRT', 'RP'].includes(code.prefix))) {
+      if (st === 'invoice' || (code && ['SL', 'SR', 'PU', 'PUR', 'PR', 'PRR', 'PRT', 'PT', 'RP'].includes(code.prefix))) {
         const numSuffix = refNum ? ` رقم ${refNum}` : '';
         if (code?.prefix === 'SR' || /مرتجع\s*(?:بيع|مبيعات)/.test(raw)) return `مرتجع مبيعات${numSuffix}`;
         if (isPurchaseReturnHint(r.doc_no, raw, psHint)) return `مرتجع مشتريات${numSuffix}`;

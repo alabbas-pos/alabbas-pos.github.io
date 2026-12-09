@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v25 -->
+<!-- POS SMART HTML Version: v28 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,15 +9,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=27" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=27" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=27" />
+  <link rel="manifest" href="manifest.json?v=28" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=28" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=28" />
   <title>POS SMART</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1" crossorigin="anonymous"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -2362,7 +2362,7 @@
 
         <div class="flex items-center gap-2 mb-2" style="margin-top:6px;">
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;cursor:pointer;" />
-          <label for="remember-creds" style="margin:0;cursor:pointer;font-weight:600;font-size:13px;">حفظ بيانات الدخول على هذا الجهاز تلقائياً</label>
+          <label for="remember-creds" style="margin:0;cursor:pointer;font-weight:600;font-size:13px;">حفظ اسم المستخدم على هذا الجهاز (تبقى الجلسة محفوظة تلقائياً)</label>
         </div>
 
         <button type="submit" id="login-btn" class="btn-primary" style="width:100%;margin-top:8px;">تسجيل الدخول</button>
@@ -2378,7 +2378,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <img src="data:image/webp;base64,UklGRiAIAABXRUJQVlA4IBQIAADQJwCdASpaAFoAPikSh0KhoQnMgyQMAUJYgDSaLnLj8P8gHXPcpeDuORNP2S/nft07ZfmAfqX/h/xg7afmA/hX87/bD3XPRB+s3sAfq11lH7O+wX+rXpn/tJ8Kf7d/tV7Nf/nvSX6P+MfWdeTPWHQJ+cL2H8k/zO53+AF+G/yT+t/l3+RHID5X4On0X/Cfll/b+cnvO/zj/Kfk/zllAD+Pf1P/M/2P8qviy/w/8X+TPtr+e/+V/h/x8+wj+T/0j/X/m7/jPmO9kf7geyJ+zZ+iTIFJzNGtHH4xvzrHdan7zdwFFmrI1R33ucKqf8iOzlFER/U9vJ5Ny6S3V9FQftJHfwBvhynP5XAAEH1pOtjFR/+C3GyaUoaVs+78h+Fqf1Yzaa6SLAn6Y3AmJZZ6ODhDJLKnuLgmRIXWMVsa5NkXWT5jtSCN1lgA/v89WE/MmqRAcdjq2CUEs/W8EXq3/WbGE+dyNHTjwb+59gFoD4dWX6yHOuc11Qou2qeZfCNZvGp6lMGYPIgAI32l+WS85LKcvH4dh61tgh/qVpVsC/9oIGCaBaa2unXkpI8J9N3GnzGrjrVpue2+P1JGdbMHCkenoSEzhNmfdq9FUJ76s4ZJibKcniI29/OGlZ+Gv6bK2yRimDSqfLqeRUTmLYXmn/3j+A8r9j+My2024mTFB/58iZWhVSocAR//+9cCbUjdt2ADYVCee3GqMO90ZC08erAqFSH0A+O64Wpj5K409st/PY97iVlPaUX/MU26t7Y+8wBS4p1Kc6x/ET51/4KNtgkj6bCRyr+ySdlfoXwOfPV/cxEuOdN68xMRzhZM0tqyT1K2MZXIO++mD/5Mu17m/17B2QCGpekzM0GsNuYC/sOAbRBVZoDbMCNOi8mV3URPlE0guv/yQA5WFMKabEexU8+HFJvhYjdZDB9gdoIoz05Ajmxa6fDo9gh7xcVudYk7ZO0efPxwZq2QKW7OZ7AzcNLyq89oM9EC7VdRcnSTdF54rmybzOyvNjpxpyLpiQlN7WrZZRkfv6pnFa7SdVNICegiONqwH1MMWrf9EXjCBA4H9ZVQ+yLHnJQtQfluPM9jB1j5YiNhbBM+nGIf/ND2Sii2nxz5A6rZZuKRhzO4PVuTAyiK0Yl0BDWLrYGd7D15NOVceuHhNMcTCXjgqgs71usIjROOb0f6CD4pcUGrv15g9WQ2YMODZ3TLfkVm1ZAdkAS2rPqmiUeI/pTd/903+knmjjKSLKcj3ZNIx5HMJ4hR8q4ESofnqyL80LP88k7aE46SP21TtMeRUJT8bSD+n6jwtyx6JfJ22OCv/GFAIBw+4zpg5I1NtL/wVCv9/4iY4cDP3kFUjlTSRn9HhGXich4ArZGLXfJfcqqCGDGGBt8MB9MHU6TIoJfNf5WhmaDtZSAjahZheT2Kst39zBi4uKphmlvrKJzEjrbEALOfkR+wLbJLCqZNIR1b/30jVJEv99gEB/d4RNhs+m7X4q4ymjiVe+MAsZ7UL97Fu9QR7NNS02J7XLU83kArgPkuYJQh+kBAh0G7gwoyZU2TUU7wOGFS6R8gFLaEx7dnVzmJiFdXTQfYY/pNDP+Ib9YrXtlLL9DhLyBj/x7JD5CK9wOCd2rU8dgn6NdiY1BaWS2dPyQk7Le6ae7tq1l/2m4hep1bGOwT/SKaRwL6AloeXpvVUuzhMVRczF0DBw+RXpcFbj0GR7Y2gtwQBaf5baJwNhDRfe2lDCMij06V8qdqhuQVsLlzvryCGjJOOePF9WtMX6FV6/7gqMN3/0RfQ47khBOrJc9pT7nMjvCiTxUtyR/G8U7+4Sx3wq3082DdDvOfgE2EjcFTCKg9fZEAyEf+NeTkFZPVLP7mtf4KR/NpIfDJrnFb02pH7dBYumT4L5y09hZd9PKAvlXI05DZKQnZ/X84yDrjr8YvZ5mwjWMDcpzqCYgqk/8WBBNivb5VXkDJeSjOG5eoZd/Rqi8tg9Oxp4m77nt33KYVrwZGQvBUSfpkccdBzHD3JwE5V2v8XlEh5s7rtyb5Q69QnWBFXavEMKMpvgGTBQFIhBXbbUeBmVBk9P/MS/5sWxX53O/hZrWiy1cqbZj4n6Xgyfhg6Ht9/vYlzDJn8Gkj7BUevnvT7IkIR6iJS4VmeaJ+Z6nd2mp9BbILxcfEYORfxOhYeAogxEtUeeaMJ/6HYcb0RnEF8q52A4NzDb//hfPJIFy/P+TH9xOTKtxS7mHeW8YG2PdO2iB4AWBlZmEGqqzmBsX9OlOjXGc4GI3HeI3MXMC6Uf1c9+kaonGgTer1L6c2nQf8Jla0qzSiz47NGNnpyvuRnHD/dlR/R3QxwQ0hRhKKFO3lwlJ0cW9XEKCVe//40EHakZjKZAcINx35SLr+sMfFun8yG494Fw46JDZhNNTNA0QMSywxc+kn5tbCo7zYnOosiNwigzCyjqSwXROoNDLtU4yuBlcP2PDOmFh6G5/J557WTHKm9YaTienUBhvKOvikNbxLJBdtCwd9l1GwdTZh/tgMBDJItnPURZ6FlApb37Ep9t03hK/ntmfU3SkekYqT/51/ThfjAxyWInutMxf8yf/U0GV4pC1KvCWAuZXvnG6X84mF4hg8CvhLYZGQgS2S2aJ8OM03KIVu/8HLvpfLQhAot+Am5yPJW3aYXlY0FBf9+1TDM6kOcK7eOfJkuUUi2BDKWRjoeYCb/Hu7fFKf03AkfoLKTjiRBNkGjvn9gKfAxNQX7fo+TH8ZkD6gAarJacN7u8gZoAAA" alt="POS" style="width:30px;height:30px;object-fit:contain;background:#f2faf7;padding:3px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);box-shadow:0 1px 4px rgba(0,0,0,0.14);flex-shrink:0;" />
-            <span id="hdr-user">POS SMART</span><span style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v27</span>
+            <span id="hdr-user">POS SMART</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v28</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge">
@@ -3504,7 +3504,7 @@
                 <label>ملاحظات التحويل النقدي</label>
                 <input type="text" id="trf-cash-notes" placeholder="مثال: تحويل نقدي أو تسليم عهدة..." />
               </div>
-              <button type="button" class="btn-primary" style="width:100%;" onclick="submitCashTransfer()">🔄 إرسال التحويل النقدي</button>
+              <button type="button" id="btn-post-cash-trf" class="btn-primary" style="width:100%;" onclick="submitCashTransfer()">🔄 إرسال التحويل النقدي</button>
             </div>
 
             <div class="card">
@@ -3855,8 +3855,8 @@
                       <th>المادة المسحوبة</th>
                       <th>المتوفر</th>
                       <th>الكمية المسحوبة</th>
-                      <th>التكلفة ($)</th>
-                      <th>الإجمالي ($)</th>
+                      <th class="admin-only">التكلفة ($)</th>
+                      <th class="admin-only">الإجمالي ($)</th>
                       <th>حذف</th>
                     </tr>
                   </thead>
@@ -3866,7 +3866,7 @@
                 </table>
               </div>
 
-              <div class="grid grid-3 mb-2">
+              <div id="mfg-cost-stats" class="grid grid-3 mb-2 admin-only">
                 <div class="stat-box">
                   <div class="stat-label">إجمالي تكلفة الوجبة ($)</div>
                   <div class="stat-val num" id="mfg-total-usd">$0.000</div>
@@ -3904,8 +3904,8 @@
                     <th class="admin-only">الفرع</th>
                     <th>المنتج التام</th>
                     <th>الكمية</th>
-                    <th>تكلفة الوحدة ($)</th>
-                    <th>الإجمالي ($)</th>
+                    <th class="admin-only">تكلفة الوحدة ($)</th>
+                    <th class="admin-only">الإجمالي ($)</th>
                     <th>الحالة</th>
                     <th>إجراء</th>
                   </tr>
@@ -6017,10 +6017,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num">v25</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v28</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()">🚀 ضبط على v25</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()">🚀 ضبط على v28</button>
               </div>
             </div>
           </div>
@@ -6579,6 +6579,16 @@
               <div class="tile-title">الديون المعدومة المعتمدة</div>
               <div class="tile-sub">سجل الديون المعدومة المعتمدة وأسبابها</div>
             </button>
+
+            <button type="button" class="tile-btn admin-only" onclick="openAuditSubPanel('aud-sub-cancelled', 'السندات والتصنيع الملغى')">
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="24" cy="24" r="16" fill="#dc2626" fill-opacity="0.13" stroke="#b91c1c" stroke-width="2.8"/>
+                <path d="M16 24C16 19.6 19.6 16 24 16C28.4 16 32 19.6 32 24C32 28.4 28.4 32 24 32C21.2 32 18.8 30.6 17.4 28.4" stroke="#b91c1c" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M13 21L16 24.5L19.5 21.5" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg></div>
+              <div class="tile-title">السندات والتصنيع الملغى</div>
+              <div class="tile-sub">رقابة السندات وأوامر التصنيع الملغاة (للمحاسب فقط)</div>
+            </button>
           </div>
 
           <!-- Step B: Dedicated Audit Sub-Panel View -->
@@ -6785,6 +6795,81 @@
                     </thead>
                     <tbody id="aud-bad-debts-body">
                       <tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد ديون معدومة معتمدة في هذه الفترة ✓</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-Panel 4: Cancelled Vouchers & Voided Manufacturing Audit (Admin Only) -->
+            <div id="aud-sub-cancelled" class="aud-sub-panel admin-only hidden">
+              <div class="card" style="border-right:4px solid #b91c1c;">
+                <div class="card-title">
+                  <span>↩️ رقابة السندات والتصنيع الملغى (للمحاسب الرئيسي فقط)</span>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="badge badge-danger num" id="aud-canc-badge">0 ملغيات</span>
+                    <button type="button" class="btn-outline btn-sm" onclick="fetchCancelledAudit()">🔄 تحديث</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="exportCancelledAuditPdf()">📄 تصدير PDF</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-4 mb-2" style="gap:8px;">
+                  <div class="stat-box" style="padding:8px 10px;background:#fef2f2;border-color:#fca5a5;">
+                    <div class="stat-label" style="color:#991b1b;">سندات ملغاة</div>
+                    <div class="stat-val num" id="aud-canc-vch-cnt" style="font-size:15.5px;color:#991b1b;">0</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;">
+                    <div class="stat-label">إجمالي السندات (ل.س)</div>
+                    <div class="stat-val" id="aud-canc-vch-syp" style="font-size:14.5px;"><span class="num">0</span> ل.س</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;">
+                    <div class="stat-label">إجمالي السندات ($)</div>
+                    <div class="stat-val num" id="aud-canc-vch-usd" style="font-size:14.5px;">$0.000</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#fffbeb;border-color:#fcd34d;">
+                    <div class="stat-label" style="color:#92400e;">تصنيع ملغى (عدد / تكلفة)</div>
+                    <div class="stat-val text-xs" id="aud-canc-mfg-sum" style="font-size:13.5px;color:#92400e;">0 • $0.000</div>
+                  </div>
+                </div>
+
+                <div class="font-bold text-sm mb-2" style="color:var(--secondary);">💵 السندات المالية الملغاة</div>
+                <div class="table-wrap mb-2">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>تاريخ الإلغاء</th>
+                        <th>الرقم</th>
+                        <th>الفرع</th>
+                        <th>النوع</th>
+                        <th>الجهة</th>
+                        <th>المبلغ</th>
+                        <th>المنشئ / الملغي</th>
+                        <th>سبب الإلغاء</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-canc-vch-body">
+                      <tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد سندات ملغاة في هذه الفترة ✓</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="font-bold text-sm mb-2 mt-2" style="color:var(--secondary);">🏭 أوامر التصنيع الملغاة</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>تاريخ الإلغاء</th>
+                        <th>الرقم</th>
+                        <th>الفرع</th>
+                        <th>المنتج التام</th>
+                        <th>الكمية</th>
+                        <th>التكلفة ($)</th>
+                        <th>المنشئ / الملغي</th>
+                        <th>سبب الإلغاء</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-canc-mfg-body">
+                      <tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد أوامر تصنيع ملغاة في هذه الفترة ✓</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -7039,7 +7124,60 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 25;
+    const APP_VERSION_NUM = 28;
+
+    // قوائم الأعمدة الآمنة (بلا أعمدة التكلفة) لضمان التوافق مع سحب SELECT عن أعمدة التكلفة
+    const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp';
+    const BRANCH_STOCK_SAFE_COLS = 'branch_id, item_id, qty, updated_at, min_qty';
+    const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price';
+    const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
+    const TRANSFERS_SAFE_COLS = 'id, doc_no, transfer_date, transfer_type, from_branch_id, to_branch_id, currency, amount, exchange_rate, status, notes, reject_reason, send_journal_entry_id, resolve_journal_entry_id, sent_by, resolved_by, sent_at, resolved_at, created_at, transfer_items(id, transfer_id, item_id, qty)';
+
+    // مفاتيح منع التكرار (Idempotency) وأقفال الضغط المزدوج
+    let pendingInvReqId = null;
+    let pendingVchReqId = null;
+    let pendingCashTrfReqId = null;
+    let pendingStockTrfReqId = null;
+    let pendingMfgReqId = null;
+    const submitLocks = { inv: false, vch: false, cashTrf: false, stockTrf: false, mfg: false, badDebt: false };
+    let cachedCancelledAudit = null;
+
+    function genClientReqId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    function applyCostOverlay(overlay) {
+      if (!overlay || !overlay.allowed) return;
+      if (Array.isArray(overlay.items) && state.items.length) {
+        const iMap = new Map(overlay.items.map(x => [Number(x.id), Number(x.avg_cost_usd || 0)]));
+        state.items.forEach(it => {
+          if (iMap.has(Number(it.id))) it.avg_cost_usd = iMap.get(Number(it.id));
+        });
+      }
+      if (Array.isArray(overlay.branch_stock) && state.branchStock.length) {
+        const bMap = new Map(overlay.branch_stock.map(x => [`${x.branch_id}_${x.item_id}`, Number(x.avg_cost_usd || 0)]));
+        state.branchStock.forEach(bs => {
+          const k = `${bs.branch_id}_${bs.item_id}`;
+          if (bMap.has(k)) bs.avg_cost_usd = bMap.get(k);
+        });
+      }
+      if (Array.isArray(overlay.mfg_orders) && state.mfgOrders.length) {
+        const mMap = new Map(overlay.mfg_orders.map(x => [Number(x.id), x]));
+        state.mfgOrders.forEach(m => {
+          const c = mMap.get(Number(m.id));
+          if (c) {
+            m.unit_cost_usd = Number(c.unit_cost_usd || 0);
+            m.total_cost_usd = Number(c.total_cost_usd || 0);
+          }
+        });
+      }
+    }
     let sysStatusPollTimer = null;
     let sysStatusWatcherAttached = false;
 
@@ -7562,6 +7700,7 @@
     function resetInvoiceFormToDefaults(typeKey = currentInvTypeKey) {
       invEditLineIdx = null;
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
+      pendingInvReqId = null;
       invLines = [];
       clearInvoiceDraft(typeKey);
       ['inv-party-search', 'inv-item-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-return-reason', 'inv-notes'].forEach(id => {
@@ -8185,10 +8324,9 @@
     // AUTHENTICATION & BOOT
     // =========================================================================
     function initSupabaseClient() {
+      try { localStorage.removeItem('pos_smart_login_pass'); } catch {}
       const savedEmail = localStorage.getItem('pos_smart_login_email') || '';
-      const savedPass = localStorage.getItem('pos_smart_login_pass') || '';
       document.getElementById('login-email').value = savedEmail;
-      if (savedPass) document.getElementById('login-password').value = savedPass;
       updateConnBadge(navigator.onLine);
       if (window.supabase) {
         sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
@@ -8209,10 +8347,12 @@
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         btn.disabled = false; btn.textContent = 'تسجيل الدخول';
         if (error) { toast('فشل تسجيل الدخول: ' + error.message, 'error'); return; }
+        try { localStorage.removeItem('pos_smart_login_pass'); } catch {}
         if (document.getElementById('remember-creds').checked) {
           localStorage.setItem('pos_smart_login_email', rawEmail);
-          localStorage.setItem('pos_smart_login_pass', password);
-        } else localStorage.removeItem('pos_smart_login_pass');
+        } else {
+          localStorage.removeItem('pos_smart_login_email');
+        }
         await bootApp(data.user);
       } catch (err) {
         btn.disabled = false; btn.textContent = 'تسجيل الدخول';
@@ -8419,22 +8559,28 @@
         if (scopes.cash && !isOwner) addQ('cashboxes', sb.from('cashboxes').select('*').order('id'));
         if (scopes.categories) addQ('categories', sb.from('categories').select('*').order('id'));
         if (scopes.units) addQ('units', sb.from('units').select('*').order('id'));
-        if (scopes.items) addQ('items', sb.from('items').select('*').order('name'));
-        if (scopes.stock) addQ('branchStock', sb.from('branch_stock').select('*'));
+        if (scopes.items) addQ('items', sb.from('items').select(ITEMS_SAFE_COLS).order('name'));
+        if (scopes.stock) addQ('branchStock', sb.from('branch_stock').select(BRANCH_STOCK_SAFE_COLS));
         if (scopes.parties && !isOwner) addQ('parties', sb.from('parties').select('*').order('name'));
         if (scopes.accounts && !isOwner) addQ('accounts', sb.from('accounts').select('*').order('code'));
-        if (scopes.mfg && !isOwner && !isPurch) addQ('mfgOrders', sb.from('manufacturing_orders').select('*, manufacturing_inputs(*)').order('id', { ascending: false }).limit(40));
-        if (scopes.transfers && !isOwner) addQ('transfers', sb.from('transfers').select('*, transfer_items(*)').order('id', { ascending: false }).limit(40));
+        if (scopes.mfg && !isOwner && !isPurch) addQ('mfgOrders', sb.from('manufacturing_orders').select(MFG_ORDERS_SAFE_COLS).order('id', { ascending: false }).limit(40));
+        if (scopes.transfers && !isOwner) addQ('transfers', sb.from('transfers').select(TRANSFERS_SAFE_COLS).order('id', { ascending: false }).limit(40));
         if (scopes.adjustments && isAdmin) addQ('stockAdjustments', sb.from('stock_adjustments').select('*').order('id', { ascending: false }).limit(60));
         if (scopes.profiles && isAdmin) addQ('profiles', sb.from('user_profiles').select('*'));
+        if ((isAdmin || isPurch) && (scopes.items || scopes.stock || scopes.mfg)) {
+          addQ('costOverlay', sb.rpc('rpc_get_cost_overlay'));
+        }
 
         if (!tasks.length) return;
         const results = await Promise.all(tasks);
+        let costOverlayData = null;
         results.forEach((res, idx) => {
           const k = keys[idx];
           if (k === 'settings') { if (res.data) state.settings = res.data; }
+          else if (k === 'costOverlay') { if (!res.error && res.data) costOverlayData = res.data; }
           else if (!res.error) state[k] = res.data || [];
         });
+        if (costOverlayData) applyCostOverlay(costOverlayData);
 
         updateConnBadge(true);
         if (scopes.cash || scopes.settings) updateHeaderCashBalances();
@@ -8479,20 +8625,21 @@
           isOwner ? Promise.resolve({ data: [] }) : sb.from('cashboxes').select('*').order('id'),
           sb.from('categories').select('*').order('id'),
           sb.from('units').select('*').order('id'),
-          sb.from('items').select('*').order('name'),
-          sb.from('branch_stock').select('*'),
+          sb.from('items').select(ITEMS_SAFE_COLS).order('name'),
+          sb.from('branch_stock').select(BRANCH_STOCK_SAFE_COLS),
           isOwner ? Promise.resolve({ data: [] }) : sb.from('parties').select('*').order('name'),
           isOwner ? Promise.resolve({ data: [] }) : sb.from('accounts').select('*').order('code'),
-          (isOwner || isPurch) ? Promise.resolve({ data: [] }) : sb.from('manufacturing_orders').select('*, manufacturing_inputs(*)').order('id', { ascending: false }).limit(40),
-          isOwner ? Promise.resolve({ data: [] }) : sb.from('transfers').select('*, transfer_items(*)').order('id', { ascending: false }).limit(40),
+          (isOwner || isPurch) ? Promise.resolve({ data: [] }) : sb.from('manufacturing_orders').select(MFG_ORDERS_SAFE_COLS).order('id', { ascending: false }).limit(40),
+          isOwner ? Promise.resolve({ data: [] }) : sb.from('transfers').select(TRANSFERS_SAFE_COLS).order('id', { ascending: false }).limit(40),
           isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] }),
           isAdmin ? sb.from('stock_adjustments').select('*').order('id', { ascending: false }).limit(60) : Promise.resolve({ data: [] }),
-          (isAdmin || isOwner) ? sb.from('price_list_snapshots').select('*') : Promise.resolve({ data: [] })
+          (isAdmin || isOwner) ? sb.from('price_list_snapshots').select('*') : Promise.resolve({ data: [] }),
+          (isAdmin || isPurch) ? sb.rpc('rpc_get_cost_overlay') : Promise.resolve({ data: null })
         ];
 
         const [
           resSet, resBr, resCb, resCat, resUnit, resItems, resStock,
-          resParties, resAcc, resMfg, resTrf, resProf, resStockAdj, resPlSnap
+          resParties, resAcc, resMfg, resTrf, resProf, resStockAdj, resPlSnap, resCostOv
         ] = await Promise.all(queries);
 
         if (resSet.data) state.settings = resSet.data;
@@ -8508,6 +8655,7 @@
         state.transfers = resTrf.data || [];
         state.profiles = resProf.data || [];
         state.stockAdjustments = resStockAdj.data || [];
+        if (!resCostOv?.error && resCostOv?.data) applyCostOverlay(resCostOv.data);
         state.priceListSnapshots = {};
         if (!resPlSnap?.error && Array.isArray(resPlSnap?.data)) {
           resPlSnap.data.forEach(row => { state.priceListSnapshots[row.list_type] = row; });
@@ -8719,7 +8867,7 @@
       const visibleActiveBr = isAdmin ? allActiveBr : activeBrNoHq;
       const brOpts = visibleActiveBr.map(b => `<option value="${b.id}">${fmtBranchOpt(b)}</option>`).join('');
       const whOpts = visibleWarehouses.map(b => `<option value="${b.id}">${fmtBranchOpt(b)}</option>`).join('');
-      const whNoHqOpts = warehousesNoHq.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      const whNoHqOpts = warehousesNoHq.map(b => `<option value="${b.id}">${escapeHtmlText(b.name)}</option>`).join('');
 
       // Exclude user's own branch AND HQ cashbox completely from non-admin (branch & purchasing) lists
       const trfCashToList = isAdmin ? allActiveBr : activeBrNoHq.filter(b => b.id !== userProfile.branch_id);
@@ -8755,12 +8903,12 @@
       const trfCashFrom = document.getElementById('trf-cash-from');
       if (trfCashFrom) {
         if (isAdmin) { setMandatory('trf-cash-from', '-- اختر الصندوق المرسل (إلزامي) --', brOpts); trfCashFrom.disabled = false; }
-        else { trfCashFrom.innerHTML = `<option value="${userProfile.branch_id}">${getBranchName(userProfile.branch_id)}</option>`; trfCashFrom.disabled = true; }
+        else { trfCashFrom.innerHTML = `<option value="${userProfile.branch_id}">${escapeHtmlText(getBranchName(userProfile.branch_id))}</option>`; trfCashFrom.disabled = true; }
       }
       const trfStockFrom = document.getElementById('trf-stock-from');
       if (trfStockFrom) {
         if (isAdmin) { setMandatory('trf-stock-from', '-- اختر المستودع المرسل (إلزامي) --', whOpts); trfStockFrom.disabled = false; }
-        else { trfStockFrom.innerHTML = `<option value="${userProfile.branch_id}">${getBranchName(userProfile.branch_id)}</option>`; trfStockFrom.disabled = true; }
+        else { trfStockFrom.innerHTML = `<option value="${userProfile.branch_id}">${escapeHtmlText(getBranchName(userProfile.branch_id))}</option>`; trfStockFrom.disabled = true; }
       }
 
       // Report filters: allow "all"
@@ -8777,7 +8925,7 @@
       setFilter('inv-report-warehouse', 'كافة المستودعات', whOpts);
       setFilter('im-warehouse', 'كافة المستودعات', whOpts);
       setFilter('low-stock-warehouse', 'كافة الفروع (إجمالي الشركة)', whNoHqOpts);
-      const ownBrOpts = activeBrNoHq.map(b => `<option value="${b.id}">${b.branch_type === 'purchasing' ? '🛒 ' + b.name : b.name}</option>`).join('');
+      const ownBrOpts = activeBrNoHq.map(b => `<option value="${b.id}">${b.branch_type === 'purchasing' ? '🛒 ' : ''}${escapeHtmlText(b.name)}</option>`).join('');
       setFilter('own-exec-branch', 'كافة الفروع (إجمالي الشركة)', ownBrOpts);
       setMandatory('bd-branch-select', '-- اختر الفرع --', whNoHqOpts);
       setFilter('bd-branch-filter', 'كافة الفروع', whNoHqOpts);
@@ -8797,9 +8945,9 @@
         if ([...invHistType.options].some(o => o.value === prev)) invHistType.value = prev;
       }
 
-      document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      document.getElementById('item-unit').innerHTML = state.units.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
-      const catOptsHtml = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
+      document.getElementById('item-unit').innerHTML = state.units.map(u => `<option value="${u.id}">${escapeHtmlText(u.name)}</option>`).join('');
+      const catOptsHtml = state.categories.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
       setFilter('inv-report-category', 'الكل', catOptsHtml);
       setFilter('br-min-category', 'الكل', catOptsHtml);
       setFilter('low-stock-category', 'الكل', catOptsHtml);
@@ -8811,7 +8959,7 @@
       const accParentEl = document.getElementById('acc-parent');
       if (accParentEl) {
         const validParents = state.accounts.filter(a => a.is_group && ['12000', '11600', '21000', '21200', '30000', '42000', '52000'].includes(a.code));
-        accParentEl.innerHTML = validParents.map(a => `<option value="${a.id}" data-group="${a.group_no}">[${a.code}] ${a.name}</option>`).join('');
+        accParentEl.innerHTML = validParents.map(a => `<option value="${a.id}" data-group="${a.group_no}">[${escapeHtmlText(a.code)}] ${escapeHtmlText(a.name)}</option>`).join('');
         onAccountParentChange();
       }
 
@@ -8819,11 +8967,11 @@
       filterRepAccounts(false);
 
       const allActiveItems = state.items.filter(i => i.is_active);
-      document.getElementById('adj-item').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
-      document.getElementById('trf-item-select').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+      document.getElementById('adj-item').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${escapeHtmlText(i.name)}</option>`).join('');
+      document.getElementById('trf-item-select').innerHTML = allActiveItems.map(i => `<option value="${i.id}">${escapeHtmlText(i.name)}</option>`).join('');
       const mfgOut = allActiveItems.filter(i => i.item_type === 'manufactured');
       document.getElementById('mfg-output-item').innerHTML = mfgOut.length
-        ? mfgOut.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
+        ? mfgOut.map(i => `<option value="${i.id}">${escapeHtmlText(i.name)}</option>`).join('')
         : `<option value="">لا توجد منتجات مصنّعة</option>`;
       filterMfgInputItems();
       filterItemMovementItems(false);
@@ -8831,11 +8979,11 @@
 
       // Opening balance selectors
       const opnParty = document.getElementById('opn-party');
-      if (opnParty) opnParty.innerHTML = state.parties.map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
+      if (opnParty) opnParty.innerHTML = state.parties.map(p => `<option value="${p.id}">${escapeHtmlText(p.name)} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
       const opnAcc = document.getElementById('opn-account');
       if (opnAcc) {
         const eligible = state.accounts.filter(a => !a.is_group && a.is_active && [1, 2, 3].includes(Number(a.group_no)) && !['cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit', 'ar_control', 'ap_control', 'interbranch', 'capital'].includes(a.account_role));
-        opnAcc.innerHTML = eligible.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('');
+        opnAcc.innerHTML = eligible.map(a => `<option value="${a.id}">[${escapeHtmlText(a.code)}] ${escapeHtmlText(a.name)}</option>`).join('');
       }
 
       const comp = getCompanyProfile();
@@ -8966,7 +9114,7 @@
       sel.innerHTML = `<option value="">-- نقدي مباشر --</option>` +
         valid.map(p => {
           const tierTag = p.party_type === 'customer' && p.price_tier === 'wholesale' ? ' [جملة]' : '';
-          return `<option value="${p.id}">${p.name}${tierTag}${p.phone ? ' • ' + p.phone : ''} (${p.currency})</option>`;
+          return `<option value="${p.id}">${escapeHtmlText(p.name)}${tierTag}${p.phone ? ' • ' + escapeHtmlText(p.phone) : ''} (${p.currency})</option>`;
         }).join('');
       if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
     }
@@ -8977,7 +9125,7 @@
       const q = (document.getElementById('inv-item-search')?.value || '').trim().toLowerCase();
       const valid = state.items.filter(i => i.is_active && (isSale ? i.item_type !== 'raw' : i.item_type !== 'manufactured') && (!q || i.name.toLowerCase().includes(q)));
       document.getElementById('inv-item-select').innerHTML = valid.length
-        ? valid.map(i => `<option value="${i.id}">${i.name}</option>`).join('')
+        ? valid.map(i => `<option value="${i.id}">${escapeHtmlText(i.name)}</option>`).join('')
         : `<option value="">لا توجد مواد مطابقة</option>`;
       onInvItemSelect();
     }
@@ -9456,6 +9604,7 @@
     }
 
     async function submitInvoice() {
+      if (submitLocks.inv) return;
       if (!invLines.length) { toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error'); return; }
       const invType = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-currency').value;
@@ -9473,12 +9622,13 @@
       if (!branchId) { toast('يرجى اختيار الفرع / المستودع أولاً', 'error'); return; }
       const cashBrVal = document.getElementById('inv-cash-branch')?.value || '';
 
+      if (!pendingInvReqId) pendingInvReqId = genClientReqId();
       const payload = {
         p_branch_id: branchId,
         p_invoice_type: invType,
         p_party_id: document.getElementById('inv-party').value ? Number(document.getElementById('inv-party').value) : null,
-        p_currency: document.getElementById('inv-currency').value,
-        p_discount_amount: parseFormattedNum(document.getElementById('inv-discount').value),
+        p_currency: curr,
+        p_discount_amount: discAmt,
         p_paid_syp: parseFormattedNum(document.getElementById('inv-paid-syp').value),
         p_paid_usd: parseFormattedNum(document.getElementById('inv-paid-usd').value),
         p_paid_usd_rate: Number(document.getElementById('inv-paid-usd-rate').value || state.settings.exchange_rate),
@@ -9488,18 +9638,27 @@
         p_items: invLines.map(l => ({ item_id: l.item_id, qty: l.qty, unit_price: l.unit_price })),
         p_invoice_date: getLocalIsoDate(new Date().toISOString()),
         p_cash_branch_id: (userProfile.role === 'admin' && cashBrVal) ? Number(cashBrVal) : null,
-        p_price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail'
+        p_price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail',
+        p_client_request_id: pendingInvReqId
       };
 
       const btn = document.getElementById('btn-post-invoice');
+      submitLocks.inv = true;
       btn.disabled = true; btn.textContent = 'جاري الترحيل وتوليد القيد المزدوج...';
-      const { data, error } = await sb.rpc('rpc_post_invoice', payload);
-      btn.disabled = false; btn.textContent = '✅ ترحيل الفاتورة';
-      if (error) { toast('خطأ في الترحيل: ' + error.message, 'error'); return; }
-
-      toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(data?.doc_no, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${data?.doc_no || ''} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
-      resetInvoiceFormToDefaults(invType);
-      await refreshPartialData({ cash: true, stock: true });
+      try {
+        const { data, error } = await sb.rpc('rpc_post_invoice', payload);
+        if (error) { toast('خطأ في الترحيل: ' + error.message, 'error'); return; }
+        pendingInvReqId = null;
+        toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(data?.doc_no, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${data?.doc_no || ''} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
+        resetInvoiceFormToDefaults(invType);
+        await refreshPartialData({ cash: true, stock: true });
+      } catch (err) {
+        toast('حدث خطأ في الاتصال أثناء الترحيل: ' + (err?.message || err), 'error');
+      } finally {
+        submitLocks.inv = false;
+        btn.disabled = false;
+        recalcInvoiceTotals();
+      }
     }
 
     // Invoice History & Detail Modal + Reverse Invoice
@@ -9595,7 +9754,7 @@
       activeDetailLines = [];
       exportActiveInvoicePdf({ loading: true });
 
-      const { data, error } = await sb.from('invoice_items').select('*').eq('invoice_id', invoiceId).order('id');
+      const { data, error } = await sb.from('invoice_items').select(INVOICE_ITEMS_SAFE_COLS).eq('invoice_id', invoiceId).order('id');
       if (activeDetailInvoice?.id !== invoiceId) return;
       if (error) {
         toast('خطأ في تحميل بنود الفاتورة: ' + error.message, 'error');
@@ -9616,7 +9775,7 @@
       tbody.innerHTML = rows.map(r => `
         <tr>
           <td class="num font-bold" style="text-align:center;">${r.seq}</td>
-          <td class="font-bold">${r.name}</td>
+          <td class="font-bold">${escapeHtmlText(r.name)}</td>
           <td class="num">${fmt(r.qty, 4)}</td>
           <td class="num">${fmt(r.unit_price, dec === 0 ? 0 : 4)}</td>
           <td class="num font-bold" style="color:#14532d;">${fmt(r.line_total, dec)}</td>
@@ -9797,7 +9956,8 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     let pdfPreviewZoom100 = false;
@@ -10046,7 +10206,7 @@
       const sel = document.getElementById('vch-party');
       const prevVal = sel.value;
       sel.innerHTML = list.length
-        ? list.map(p => `<option value="${p.id}">${p.name}${p.phone ? ' • ' + p.phone : ''} (${p.currency})</option>`).join('')
+        ? list.map(p => `<option value="${p.id}">${escapeHtmlText(p.name)}${p.phone ? ' • ' + escapeHtmlText(p.phone) : ''} (${p.currency})</option>`).join('')
         : `<option value="">لا توجد حسابات مطابقة</option>`;
       if (prevVal && list.some(p => String(p.id) === String(prevVal))) sel.value = prevVal;
       onVchPartySelect(true);
@@ -10097,7 +10257,7 @@
       });
       const sel = document.getElementById('vch-account');
       const showAccCode = role === 'admin';
-      if (sel) sel.innerHTML = valid.length ? valid.map(a => `<option value="${a.id}">${showAccCode ? `[${a.code}] ` : ''}${a.name}</option>`).join('') : `<option value="">لا توجد حسابات مناسبة</option>`;
+      if (sel) sel.innerHTML = valid.length ? valid.map(a => `<option value="${a.id}">${showAccCode ? `[${escapeHtmlText(a.code)}] ` : ''}${escapeHtmlText(a.name)}</option>`).join('') : `<option value="">لا توجد حسابات مناسبة</option>`;
     }
 
     function onVoucherModeChange() {
@@ -10419,31 +10579,42 @@
         const discAmt = parseFormattedNum(document.getElementById('vch-discount-amt')?.value);
         if (discAmt < 0) { toast('قيمة الحسم لا يمكن أن تكون سالبة', 'error'); return; }
 
+        if (submitLocks.vch) return;
         const btn = document.getElementById('btn-post-vch');
+        if (!pendingVchReqId) pendingVchReqId = genClientReqId();
+        submitLocks.vch = true;
         btn.disabled = true;
-        const { data, error } = await sb.rpc('rpc_post_party_voucher', {
-          p_branch_id: branchId,
-          p_voucher_type: vType === 'receipt' ? 'receipt_customer' : 'payment_supplier',
-          p_party_id: party.id,
-          p_paid_syp: paidSyp,
-          p_paid_usd: paidUsd,
-          p_deal_rate: hasCross && !vchSettledManualMode ? effRate : null,
-          p_settled_amount: hasCross && vchSettledManualMode ? settledVal : null,
-          p_notes: document.getElementById('vch-notes').value.trim() || null,
-          p_voucher_date: getLocalIsoDate(new Date().toISOString()),
-          p_discount_amount: discAmt
-        });
-        btn.disabled = false;
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        try {
+          const { data, error } = await sb.rpc('rpc_post_party_voucher', {
+            p_branch_id: branchId,
+            p_voucher_type: vType === 'receipt' ? 'receipt_customer' : 'payment_supplier',
+            p_party_id: party.id,
+            p_paid_syp: paidSyp,
+            p_paid_usd: paidUsd,
+            p_deal_rate: hasCross && !vchSettledManualMode ? effRate : null,
+            p_settled_amount: hasCross && vchSettledManualMode ? settledVal : null,
+            p_notes: document.getElementById('vch-notes').value.trim() || null,
+            p_voucher_date: getLocalIsoDate(new Date().toISOString()),
+            p_discount_amount: discAmt,
+            p_client_request_id: pendingVchReqId
+          });
+          if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+          pendingVchReqId = null;
 
-        const fxVal = Number(data?.fx_diff_usd || 0);
-        const fxTag = Math.abs(fxVal) >= 0.001
-          ? ` | فرق صرف: ${fxVal > 0 ? '+' : '-'}$${fmt(Math.abs(fxVal), 3)}`
-          : '';
-        toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!${fxTag}`, 'success');
-        resetPartyDualVoucherFields();
-        document.getElementById('vch-notes').value = '';
-        await refreshPartialData({ cash: true });
+          const fxVal = Number(data?.fx_diff_usd || 0);
+          const fxTag = Math.abs(fxVal) >= 0.001
+            ? ` | فرق صرف: ${fxVal > 0 ? '+' : '-'}$${fmt(Math.abs(fxVal), 3)}`
+            : '';
+          toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!${fxTag}`, 'success');
+          resetPartyDualVoucherFields();
+          document.getElementById('vch-notes').value = '';
+          await refreshPartialData({ cash: true });
+        } catch (err) {
+          toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        } finally {
+          submitLocks.vch = false;
+          btn.disabled = false;
+        }
         return;
       }
 
@@ -10474,29 +10645,40 @@
         rpcType = vType === 'receipt' ? 'revenue' : 'expense';
       }
 
+      if (submitLocks.vch) return;
       const btn = document.getElementById('btn-post-vch');
+      if (!pendingVchReqId) pendingVchReqId = genClientReqId();
+      submitLocks.vch = true;
       btn.disabled = true;
-      const { data, error } = await sb.rpc('rpc_post_voucher', {
-        p_branch_id: branchId,
-        p_voucher_type: rpcType,
-        p_party_id: null,
-        p_account_id: accountId,
-        p_currency: document.getElementById('vch-currency').value,
-        p_amount: amt,
-        p_target_currency: isFx ? (document.getElementById('vch-currency').value === 'SYP' ? 'USD' : 'SYP') : null,
-        p_target_amount: isFx ? parseFormattedNum(document.getElementById('vch-target-amount').value) : null,
-        p_custom_rate: isFx ? fxRateToSend : null,
-        p_notes: document.getElementById('vch-notes').value.trim() || null,
-        p_voucher_date: getLocalIsoDate(new Date().toISOString())
-      });
-      btn.disabled = false;
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`, 'success');
-      document.getElementById('vch-amount').value = '';
-      document.getElementById('vch-target-amount').value = '';
-      document.getElementById('vch-notes').value = '';
-      updateVoucherFxDiffPreview();
-      await refreshPartialData({ cash: true });
+      try {
+        const { data, error } = await sb.rpc('rpc_post_voucher', {
+          p_branch_id: branchId,
+          p_voucher_type: rpcType,
+          p_party_id: null,
+          p_account_id: accountId,
+          p_currency: document.getElementById('vch-currency').value,
+          p_amount: amt,
+          p_target_currency: isFx ? (document.getElementById('vch-currency').value === 'SYP' ? 'USD' : 'SYP') : null,
+          p_target_amount: isFx ? parseFormattedNum(document.getElementById('vch-target-amount').value) : null,
+          p_custom_rate: isFx ? fxRateToSend : null,
+          p_notes: document.getElementById('vch-notes').value.trim() || null,
+          p_voucher_date: getLocalIsoDate(new Date().toISOString()),
+          p_client_request_id: pendingVchReqId
+        });
+        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        pendingVchReqId = null;
+        toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`, 'success');
+        document.getElementById('vch-amount').value = '';
+        document.getElementById('vch-target-amount').value = '';
+        document.getElementById('vch-notes').value = '';
+        updateVoucherFxDiffPreview();
+        await refreshPartialData({ cash: true });
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        submitLocks.vch = false;
+        btn.disabled = false;
+      }
     }
 
     async function cancelVoucher(id, docNo) {
@@ -10583,7 +10765,7 @@
           <td class="num font-bold" style="color:#15803d;">${r.amt_in > 0 ? fmt(r.amt_in, dec) : '—'}</td>
           <td class="num font-bold" style="color:#b91c1c;">${r.amt_out > 0 ? fmt(r.amt_out, dec) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance, dec)}</td>
-          <td>${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" onclick="cancelVoucher(${r.voucher_id}, '${escapeHtmlText(docDisp).replace(/'/g, '')}')">${cancelLbl}</button>` : '—'}</td>
+          <td>${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : '—'}</td>
         </tr>`;
         }
       });
@@ -10629,6 +10811,7 @@
     }
 
     async function submitCashTransfer() {
+      if (submitLocks.cashTrf) return;
       const fromBr = Number(document.getElementById('trf-cash-from').value);
       const toBr = Number(document.getElementById('trf-cash-to').value);
       const curr = document.getElementById('trf-cash-currency').value;
@@ -10636,15 +10819,28 @@
       if (!fromBr || !toBr) { toast('يرجى اختيار المرسل والمستلم', 'error'); return; }
       if (fromBr === toBr) { toast('لا يمكن التحويل إلى نفس الصندوق', 'error'); return; }
       if (!amt || amt <= 0) { toast('أدخل مبلغاً صحيحاً', 'error'); return; }
-      const { error } = await sb.rpc('rpc_send_transfer', {
-        p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'cash',
-        p_currency: curr, p_amount: amt, p_notes: document.getElementById('trf-cash-notes').value.trim() || null, p_items: []
-      });
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast(isNonAdminFriendlyUI() ? 'تم إرسال التحويل النقدي بنجاح (بانتظار الاستلام)' : 'تم إرسال التحويل النقدي (حساب 11300 نقدية بالطريق)', 'success');
-      document.getElementById('trf-cash-amount').value = '';
-      document.getElementById('trf-cash-notes').value = '';
-      await refreshPartialData({ cash: true, transfers: true });
+      const btn = document.getElementById('btn-post-cash-trf');
+      if (!pendingCashTrfReqId) pendingCashTrfReqId = genClientReqId();
+      submitLocks.cashTrf = true;
+      if (btn) btn.disabled = true;
+      try {
+        const { error } = await sb.rpc('rpc_send_transfer', {
+          p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'cash',
+          p_currency: curr, p_amount: amt, p_notes: document.getElementById('trf-cash-notes').value.trim() || null,
+          p_items: [], p_client_request_id: pendingCashTrfReqId
+        });
+        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        pendingCashTrfReqId = null;
+        toast(isNonAdminFriendlyUI() ? 'تم إرسال التحويل النقدي بنجاح (بانتظار الاستلام)' : 'تم إرسال التحويل النقدي (حساب 11300 نقدية بالطريق)', 'success');
+        document.getElementById('trf-cash-amount').value = '';
+        document.getElementById('trf-cash-notes').value = '';
+        await refreshPartialData({ cash: true, transfers: true });
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        submitLocks.cashTrf = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
     // =========================================================================
@@ -10686,7 +10882,7 @@
         const whCell = r.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
         return `
           <tr style="cursor:pointer;" onclick="openItemMovementPanel(${r.item_id})">
-            <td class="font-bold" style="color:var(--primary-dark);">${r.name}</td>
+            <td class="font-bold" style="color:var(--primary-dark);">${escapeHtmlText(r.name)}</td>
             <td>${typeBadges[r.item_type] || r.item_type}</td>
             <td>${r.category_name}</td>
             <td class="num admin-or-purch">${r.avg_cost_usd !== null ? '$' + fmt(r.avg_cost_usd, 4) : '—'}</td>
@@ -10835,7 +11031,7 @@
       tbody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري فحص المواد المنخفضة...</td></tr>`;
       const [rpcRes, stockRes] = await Promise.all([
         sb.rpc('rpc_get_low_stock_report', { p_branch_id: pBranchId }),
-        canFilterAll ? sb.from('branch_stock').select('*') : Promise.resolve({ data: null })
+        canFilterAll ? sb.from('branch_stock').select(BRANCH_STOCK_SAFE_COLS) : Promise.resolve({ data: null })
       ]);
       if (stockRes?.data) state.branchStock = stockRes.data;
 
@@ -11145,7 +11341,7 @@
       const prev = sel.value;
       const q = (document.getElementById('im-item-search')?.value || '').trim().toLowerCase();
       const list = state.items.filter(i => !q || i.name.toLowerCase().includes(q));
-      sel.innerHTML = (q ? '' : `<option value="">-- اختر مادة --</option>`) + list.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+      sel.innerHTML = (q ? '' : `<option value="">-- اختر مادة --</option>`) + list.map(i => `<option value="${i.id}">${escapeHtmlText(i.name)}</option>`).join('');
       if (prev && list.some(i => String(i.id) === String(prev))) sel.value = prev;
       else if (q && list.length) sel.value = String(list[0].id);
       if (autoFetch) fetchItemMovement();
@@ -11257,7 +11453,7 @@
       const outId = Number(document.getElementById('mfg-output-item')?.value || 0);
       const q = (document.getElementById('mfg-in-search')?.value || '').trim().toLowerCase();
       const valid = state.items.filter(i => i.is_active && i.id !== outId && (!q || i.name.toLowerCase().includes(q)));
-      sel.innerHTML = valid.length ? valid.map(i => `<option value="${i.id}">${i.name}</option>`).join('') : `<option value="">لا توجد مواد</option>`;
+      sel.innerHTML = valid.length ? valid.map(i => `<option value="${i.id}">${escapeHtmlText(i.name)}</option>`).join('') : `<option value="">لا توجد مواد</option>`;
       onMfgInSelect();
     }
     function onMfgOutputChange() { filterMfgInputItems(); recalcMfgCost(); }
@@ -11279,15 +11475,16 @@
     }
     function renderMfgInputs() {
       const tbody = document.getElementById('mfg-inputs-body');
+      const isAdmin = userProfile?.role === 'admin';
       tbody.innerHTML = mfgInputs.length ? mfgInputs.map((l, idx) => `
         <tr>
-          <td class="font-bold">${l.name}</td>
+          <td class="font-bold">${escapeHtmlText(l.name)}</td>
           <td class="num">${fmt(getStockQty(userProfile?.branch_id, l.item_id), 3)}</td>
           <td class="num font-bold">${fmt(l.qty, 3)}</td>
-          <td class="num">$${fmt(l.unit_cost_usd, 4)}</td>
-          <td class="num font-bold">$${fmt(l.qty * l.unit_cost_usd, 4)}</td>
+          <td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(l.unit_cost_usd, 4)}</td>
+          <td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(l.qty * l.unit_cost_usd, 4)}</td>
           <td><button type="button" class="btn-danger btn-sm" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button></td>
-        </tr>`).join('') : `<tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>`;
+        </tr>`).join('') : `<tr><td colspan="${isAdmin ? 6 : 4}" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>`;
       recalcMfgCost();
     }
     function recalcMfgCost() {
@@ -11300,19 +11497,33 @@
       document.getElementById('mfg-unit-syp').innerHTML = fmtSypHtml(roundSyp(unitUsd * rate), 0);
     }
     async function submitManufacturing() {
+      if (submitLocks.mfg) return;
       const docDate = document.getElementById('mfg-date').value;
       const outputItemId = Number(document.getElementById('mfg-output-item').value);
       const outputQty = Number(document.getElementById('mfg-output-qty').value);
       if (!docDate || !outputItemId || outputQty <= 0 || !mfgInputs.length) { toast('أكمل بيانات التصنيع أولاً', 'error'); return; }
-      const { data, error } = await sb.rpc('rpc_post_manufacturing', {
-        p_doc_date: docDate, p_output_item_id: outputItemId, p_output_qty: outputQty,
-        p_inputs: mfgInputs.map(l => ({ item_id: l.item_id, qty: l.qty })),
-        p_notes: document.getElementById('mfg-notes').value.trim() || null, p_branch_id: null
-      });
-      if (error) { toast('فشل التصنيع: ' + error.message, 'error'); return; }
-      toast(`تم ترحيل سند التصنيع ${data.doc_no} بنجاح!`, 'success');
-      mfgInputs = []; document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
-      renderMfgInputs(); await refreshPartialData({ stock: true, mfg: true });
+      const btn = document.getElementById('btn-post-mfg');
+      if (!pendingMfgReqId) pendingMfgReqId = genClientReqId();
+      submitLocks.mfg = true;
+      if (btn) btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('rpc_post_manufacturing', {
+          p_doc_date: docDate, p_output_item_id: outputItemId, p_output_qty: outputQty,
+          p_inputs: mfgInputs.map(l => ({ item_id: l.item_id, qty: l.qty })),
+          p_notes: document.getElementById('mfg-notes').value.trim() || null, p_branch_id: null,
+          p_client_request_id: pendingMfgReqId
+        });
+        if (error) { toast('فشل التصنيع: ' + error.message, 'error'); return; }
+        pendingMfgReqId = null;
+        toast(`تم ترحيل سند التصنيع ${data.doc_no} بنجاح!`, 'success');
+        mfgInputs = []; document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
+        renderMfgInputs(); await refreshPartialData({ stock: true, mfg: true });
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        submitLocks.mfg = false;
+        if (btn) btn.disabled = false;
+      }
     }
     async function voidManufacturingOrder(orderId, docNo) {
       const ord = state.mfgOrders.find(x => x.id === orderId);
@@ -11332,7 +11543,7 @@
     function filterTrfItems() {
       const q = (document.getElementById('trf-item-search')?.value || '').trim().toLowerCase();
       const valid = state.items.filter(i => i.is_active && (!q || i.name.toLowerCase().includes(q)));
-      document.getElementById('trf-item-select').innerHTML = valid.length ? valid.map(i => `<option value="${i.id}">${i.name}</option>`).join('') : `<option value="">لا توجد مواد</option>`;
+      document.getElementById('trf-item-select').innerHTML = valid.length ? valid.map(i => `<option value="${i.id}">${escapeHtmlText(i.name)}</option>`).join('') : `<option value="">لا توجد مواد</option>`;
     }
     function getTrfDraftKey() { return `pos_smart_trf_draft_${currentUser?.id || 'guest'}`; }
     function saveTransferDraft() { localStorage.setItem(getTrfDraftKey(), JSON.stringify({ toBr: document.getElementById('trf-stock-to')?.value || '', notes: document.getElementById('trf-stock-notes')?.value || '', lines: trfLines })); }
@@ -11364,7 +11575,7 @@
         tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>`;
         mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة</div>`;
       } else {
-        tbody.innerHTML = trfLines.map((l, i) => `<tr><td class="num font-bold" style="text-align:center;">${i + 1}</td><td class="font-bold">${l.name}</td><td class="num font-bold">${fmt(l.qty, 4)}</td><td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeTransferLine(${i})">حذف</button></td></tr>`).join('');
+        tbody.innerHTML = trfLines.map((l, i) => `<tr><td class="num font-bold" style="text-align:center;">${i + 1}</td><td class="font-bold">${escapeHtmlText(l.name)}</td><td class="num font-bold">${fmt(l.qty, 4)}</td><td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeTransferLine(${i})">حذف</button></td></tr>`).join('');
         mobileBox.innerHTML = trfLines.map((l, i) => `<div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;"><div class="flex items-center justify-between"><div><span class="badge badge-info num">${i + 1}</span> <strong>${l.name}</strong> — <span class="num">${fmt(l.qty, 4)}</span></div><button type="button" class="btn-danger btn-sm" style="min-height:32px;padding:4px 10px;" onclick="removeTransferLine(${i})">حذف</button></div></div>`).join('');
       }
     }
@@ -11383,26 +11594,38 @@
     }
     function filterTransferDetailLines() {
       const q = (document.getElementById('trfd-search').value || '').trim().toLowerCase();
-      document.getElementById('trfd-lines-body').innerHTML = activeDetailTrfLines.filter(r => !q || r.name.toLowerCase().includes(q)).map(r => `<tr><td class="num font-bold" style="text-align:center;">${r.seq}</td><td class="font-bold">${r.name}</td><td class="num font-bold">${fmt(r.qty, 4)}</td></tr>`).join('') || `<tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد بنود</td></tr>`;
+      document.getElementById('trfd-lines-body').innerHTML = activeDetailTrfLines.filter(r => !q || r.name.toLowerCase().includes(q)).map(r => `<tr><td class="num font-bold" style="text-align:center;">${r.seq}</td><td class="font-bold">${escapeHtmlText(r.name)}</td><td class="num font-bold">${fmt(r.qty, 4)}</td></tr>`).join('') || `<tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد بنود</td></tr>`;
     }
     function closeTransferDetailModal() { document.getElementById('trf-detail-modal').classList.add('hidden'); }
     async function submitStockTransfer() {
+      if (submitLocks.stockTrf) return;
       const fromBr = Number(document.getElementById('trf-stock-from').value);
       const toBr = Number(document.getElementById('trf-stock-to').value);
       if (!fromBr || !toBr) { toast('اختر المستودع المرسل والمستلم أولاً', 'error'); return; }
       if (fromBr === toBr) { toast('لا يمكن التحويل لنفس المستودع', 'error'); return; }
       if (!trfLines.length) { toast('أضف مادة واحدة على الأقل', 'error'); return; }
-      const btn = document.getElementById('btn-post-trf'); btn.disabled = true;
-      const { error } = await sb.rpc('rpc_send_transfer', {
-        p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'stock',
-        p_currency: null, p_amount: 0, p_notes: document.getElementById('trf-stock-notes').value.trim() || null,
-        p_items: trfLines.map(l => ({ item_id: l.item_id, qty: l.qty }))
-      });
-      btn.disabled = false;
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast(isNonAdminFriendlyUI() ? 'تم إرسال البضاعة بنجاح (بانتظار استلام الفرع)' : 'تم إرسال البضاعة (حساب 11500 بضاعة بالطريق)', 'success');
-      trfLines = []; document.getElementById('trf-stock-notes').value = ''; localStorage.removeItem(getTrfDraftKey());
-      renderTransferLines(); await refreshPartialData({ stock: true, transfers: true });
+      const btn = document.getElementById('btn-post-trf');
+      if (!pendingStockTrfReqId) pendingStockTrfReqId = genClientReqId();
+      submitLocks.stockTrf = true;
+      if (btn) btn.disabled = true;
+      try {
+        const { error } = await sb.rpc('rpc_send_transfer', {
+          p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'stock',
+          p_currency: null, p_amount: 0, p_notes: document.getElementById('trf-stock-notes').value.trim() || null,
+          p_items: trfLines.map(l => ({ item_id: l.item_id, qty: l.qty })),
+          p_client_request_id: pendingStockTrfReqId
+        });
+        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        pendingStockTrfReqId = null;
+        toast(isNonAdminFriendlyUI() ? 'تم إرسال البضاعة بنجاح (بانتظار استلام الفرع)' : 'تم إرسال البضاعة (حساب 11500 بضاعة بالطريق)', 'success');
+        trfLines = []; document.getElementById('trf-stock-notes').value = ''; localStorage.removeItem(getTrfDraftKey());
+        renderTransferLines(); await refreshPartialData({ stock: true, transfers: true });
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        submitLocks.stockTrf = false;
+        if (btn) btn.disabled = false;
+      }
     }
     async function resolveTransfer(id, action) {
       let reason = null;
@@ -11417,7 +11640,7 @@
     function filterAdjItems() {
       const q = (document.getElementById('adj-item-search')?.value || '').trim().toLowerCase();
       const valid = state.items.filter(i => i.is_active && (!q || i.name.toLowerCase().includes(q)));
-      document.getElementById('adj-item').innerHTML = valid.length ? valid.map(i => `<option value="${i.id}">${i.name}</option>`).join('') : `<option value="">لا توجد مواد</option>`;
+      document.getElementById('adj-item').innerHTML = valid.length ? valid.map(i => `<option value="${i.id}">${escapeHtmlText(i.name)}</option>`).join('') : `<option value="">لا توجد مواد</option>`;
       onAdjItemSelect();
     }
     function onAdjItemSelect() {
@@ -11458,7 +11681,7 @@
         tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>`;
         mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة بعد</div>`;
       } else {
-        tbody.innerHTML = adjLines.map((l, i) => `<tr><td class="num font-bold" style="text-align:center;">${i + 1}</td><td class="font-bold">${l.name}</td><td class="num">${fmt(l.qty, 4)}</td><td class="num">$${fmt(l.cost_usd, 4)}</td><td class="num font-bold">$${fmt(l.qty * l.cost_usd, 3)}</td><td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeAdjustmentLine(${i})">حذف</button></td></tr>`).join('');
+        tbody.innerHTML = adjLines.map((l, i) => `<tr><td class="num font-bold" style="text-align:center;">${i + 1}</td><td class="font-bold">${escapeHtmlText(l.name)}</td><td class="num">${fmt(l.qty, 4)}</td><td class="num">$${fmt(l.cost_usd, 4)}</td><td class="num font-bold">$${fmt(l.qty * l.cost_usd, 3)}</td><td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeAdjustmentLine(${i})">حذف</button></td></tr>`).join('');
         mobileBox.innerHTML = adjLines.map((l, i) => `<div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;"><div class="flex items-center justify-between"><div><strong>${i + 1}. ${l.name}</strong> — <span class="num">${fmt(l.qty, 3)}</span> × <span class="num">$${fmt(l.cost_usd, 3)}</span></div><button type="button" class="btn-danger btn-sm" style="min-height:32px;padding:4px 10px;" onclick="removeAdjustmentLine(${i})">حذف</button></div></div>`).join('');
       }
     }
@@ -12137,6 +12360,7 @@
     }
 
     async function submitBadDebtForm() {
+      if (submitLocks.badDebt) return;
       const isAdmin = userProfile?.role === 'admin';
       const pid = Number(document.getElementById('bd-party-select')?.value || 0);
       const amt = parseFormattedNum(document.getElementById('bd-amount')?.value);
@@ -12160,13 +12384,25 @@
           'نعم، أعدم الدين'
         );
         if (!ok) return;
-        btn.disabled = true;
-        const { data, error } = await sb.rpc('rpc_admin_direct_bad_debt', {
-          p_party_id: pid, p_branch_id: brId, p_amount: amt, p_reason: reason, p_writeoff_date: dt
-        });
-        btn.disabled = false;
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-        toast(`تم إعدام الدين (${data?.doc_no || ''}) وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
+        submitLocks.badDebt = true;
+        if (btn) btn.disabled = true;
+        try {
+          const { data, error } = await sb.rpc('rpc_admin_direct_bad_debt', {
+            p_party_id: pid, p_branch_id: brId, p_amount: amt, p_reason: reason, p_writeoff_date: dt
+          });
+          if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+          toast(`تم إعدام الدين (${data?.doc_no || ''}) وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
+          document.getElementById('bd-amount').value = '';
+          document.getElementById('bd-reason').value = '';
+          await fetchPartyBalances();
+          filterBadDebtCustomers();
+          await fetchBadDebtRequests();
+        } catch (err) {
+          toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        } finally {
+          submitLocks.badDebt = false;
+          if (btn) btn.disabled = false;
+        }
       } else {
         const ok = await uiConfirm(
           `سيتم إرسال طلب إعدام مبلغ ${fmt(amt, dec)} ${p.currency} من حساب الزبون «${p.name}» إلى المحاسب الرئيسي للمراجعة والاعتماد.`,
@@ -12174,20 +12410,26 @@
           'إرسال الطلب'
         );
         if (!ok) return;
-        btn.disabled = true;
-        const { data, error } = await sb.rpc('rpc_request_bad_debt', {
-          p_party_id: pid, p_amount: amt, p_reason: reason, p_branch_id: null
-        });
-        btn.disabled = false;
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-        toast(`تم إرسال طلب إعدام الدين (${data?.doc_no || ''}) للمحاسب الرئيسي بنجاح!`, 'success');
+        submitLocks.badDebt = true;
+        if (btn) btn.disabled = true;
+        try {
+          const { data, error } = await sb.rpc('rpc_request_bad_debt', {
+            p_party_id: pid, p_amount: amt, p_reason: reason, p_branch_id: null
+          });
+          if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+          toast(`تم إرسال طلب إعدام الدين (${data?.doc_no || ''}) للمحاسب الرئيسي بنجاح!`, 'success');
+          document.getElementById('bd-amount').value = '';
+          document.getElementById('bd-reason').value = '';
+          await fetchPartyBalances();
+          filterBadDebtCustomers();
+          await fetchBadDebtRequests();
+        } catch (err) {
+          toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        } finally {
+          submitLocks.badDebt = false;
+          if (btn) btn.disabled = false;
+        }
       }
-
-      document.getElementById('bd-amount').value = '';
-      document.getElementById('bd-reason').value = '';
-      await fetchPartyBalances();
-      filterBadDebtCustomers();
-      await fetchBadDebtRequests();
     }
 
     async function fetchBadDebtRequests() {
@@ -12302,7 +12544,7 @@
       const q = (document.getElementById('rep-party-search')?.value || '').trim();
       const list = state.parties.filter(p => partyMatchesSearch(p, q));
       sel.innerHTML = (q ? '' : `<option value="">-- اختر حساباً --</option>`) +
-        list.map(p => `<option value="${p.id}">${p.name}${p.phone ? ' • ' + p.phone : ''} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
+        list.map(p => `<option value="${p.id}">${escapeHtmlText(p.name)}${p.phone ? ' • ' + escapeHtmlText(p.phone) : ''} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
       if (prev && list.some(p => String(p.id) === String(prev))) sel.value = prev;
       else if (q && list.length) sel.value = String(list[0].id);
       if (autoFetch) fetchPartyStatement();
@@ -12734,10 +12976,8 @@
           toast('تعذر تغيير كلمة المرور: ' + updErr.message, 'error');
           return;
         }
-        // 3) تحديث الكلمة المحفوظة محلياً إذا كان خيار حفظ بيانات الدخول مفعّلاً
-        if (localStorage.getItem('pos_smart_login_pass') !== null) {
-          localStorage.setItem('pos_smart_login_pass', newPass);
-        }
+        // 3) تنظيف أي كلمة مرور نصية قديمة من التخزين المحلي
+        try { localStorage.removeItem('pos_smart_login_pass'); } catch {}
         ['admin-cur-pass', 'admin-new-pass', 'admin-new-pass-confirm'].forEach(id => {
           const el = document.getElementById(id); if (el) el.value = '';
         });
@@ -13139,7 +13379,7 @@
         return `
           <tr style="cursor:pointer;${a.is_group ? 'background:#e6f4ef;font-weight:800;' : ''}" onclick="openAccountStatementPanel(${a.id})">
             <td class="num font-bold">${a.code}</td>
-            <td style="${a.is_group ? 'font-weight:800;color:var(--primary-dark);' : 'padding-right:22px;'}">${a.is_group ? '📂 ' : '↳ '}${a.name}</td>
+            <td style="${a.is_group ? 'font-weight:800;color:var(--primary-dark);' : 'padding-right:22px;'}">${a.is_group ? '📂 ' : '↳ '}${escapeHtmlText(a.name)}</td>
             <td class="text-xs">${grpNames[a.group_no] || a.group_no}</td>
             <td>${a.is_group ? '<span class="badge badge-info">رئيسي</span>' : '<span class="badge badge-gray">فرعي</span>'}</td>
             <td class="text-xs">${perm}</td>
@@ -13202,7 +13442,7 @@
       document.getElementById('tb-list-body').innerHTML = (d.rows || []).map(row => `
         <tr style="cursor:pointer;" onclick="openAccountStatementPanel(${row.account_id})">
           <td class="num font-bold">${row.code}</td>
-          <td class="font-bold" style="color:var(--primary-dark);">${row.name}</td>
+          <td class="font-bold" style="color:var(--primary-dark);">${escapeHtmlText(row.name)}</td>
           <td class="num text-xs">${fVal(row.opening_debit_usd)}</td>
           <td class="num text-xs">${fVal(row.opening_credit_usd)}</td>
           <td class="num">${fVal(row.period_debit_usd)}</td>
@@ -13276,7 +13516,7 @@
         else if (row.style === 'plus') amtColor = '#15803d';
 
         if (row.expandable && expBreak.length) {
-          const subs = expBreak.map(g => `<div class="fin-exp-subrow" style="cursor:pointer;" title="اضغط لعرض كشف حركة الحساب" onclick="openAccountStatementPanel(${g.account_id})"><div><span class="num text-xs text-muted">[${g.code}]</span> <strong style="color:var(--primary-dark);">${g.name}</strong> <span class="text-xs text-muted">(${g.count})</span></div><div class="num font-bold" style="color:#b91c1c;">${fVal(g.amount_usd)}</div></div>`).join('');
+          const subs = expBreak.map(g => `<div class="fin-exp-subrow" style="cursor:pointer;" title="اضغط لعرض كشف حركة الحساب" onclick="openAccountStatementPanel(${g.account_id})"><div><span class="num text-xs text-muted">[${g.code}]</span> <strong style="color:var(--primary-dark);">${escapeHtmlText(g.name)}</strong> <span class="text-xs text-muted">(${g.count})</span></div><div class="num font-bold" style="color:#b91c1c;">${fVal(g.amount_usd)}</div></div>`).join('');
           return `
             <div class="${rowCls} fin-row-clickable" onclick="toggleIncomeExpensesBreakdown()">
               <div class="fin-row-left"><span class="fin-sign ${signCls}">${row.sign}</span><div class="fin-row-title">${row.label} <span class="fin-exp-toggle-pill" id="inc-exp-pill">▾ تفاصيل (${expBreak.length})</span></div></div>
@@ -13665,8 +13905,8 @@
       const subs = state.accounts.filter(a => !q || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
 
       let html = q ? '' : `<option value="">-- اختر حساباً أو مجموعة --</option>`;
-      if (topGroups.length) html += `<optgroup label="📂 المجموعات الرئيسية">` + topGroups.map(g => `<option value="group:${g.no}">${g.name}</option>`).join('') + `</optgroup>`;
-      if (subs.length) html += `<optgroup label="📄 حسابات الشجرة">` + subs.map(a => `<option value="${a.id}">[${a.code}] ${a.name}${a.is_group ? ' (تجميعي)' : ''}</option>`).join('') + `</optgroup>`;
+      if (topGroups.length) html += `<optgroup label="📂 المجموعات الرئيسية">` + topGroups.map(g => `<option value="group:${g.no}">${escapeHtmlText(g.name)}</option>`).join('') + `</optgroup>`;
+      if (subs.length) html += `<optgroup label="📄 حسابات الشجرة">` + subs.map(a => `<option value="${a.id}">[${escapeHtmlText(a.code)}] ${escapeHtmlText(a.name)}${a.is_group ? ' (تجميعي)' : ''}</option>`).join('') + `</optgroup>`;
       sel.innerHTML = html || `<option value="">لا توجد نتائج</option>`;
       const vals = [...sel.options].map(o => o.value).filter(Boolean);
       if (prev && vals.includes(prev)) sel.value = prev;
@@ -13719,9 +13959,9 @@
         <tr>
           <td class="text-xs num">${row.entry_date}</td>
           <td class="num font-bold">${row.doc_no}</td>
-          <td class="${showBranchCol ? '' : 'hidden'}">${row.branch_name}</td>
-          <td class="text-xs">[${row.account_code}] ${row.account_name}</td>
-          <td class="text-xs">${row.memo}${row.party_name ? ' — ' + row.party_name : ''}</td>
+          <td class="${showBranchCol ? '' : 'hidden'}">${escapeHtmlText(row.branch_name)}</td>
+          <td class="text-xs">[${escapeHtmlText(row.account_code)}] ${escapeHtmlText(row.account_name)}</td>
+          <td class="text-xs">${escapeHtmlText(row.memo)}${row.party_name ? ' — ' + escapeHtmlText(row.party_name) : ''}</td>
           <td class="num text-xs">${fmt(row.amount_original, row.currency === 'SYP' ? 0 : 3)} ${row.currency}</td>
           <td class="num font-bold" style="color:#b91c1c;">${row.debit_usd > 0 ? fmtMoney(row.debit_usd, curr, r) : '—'}</td>
           <td class="num font-bold" style="color:#15803d;">${row.credit_usd > 0 ? fmtMoney(row.credit_usd, curr, r) : '—'}</td>
@@ -13763,7 +14003,7 @@
       if (!drSel || !crSel) return;
       const blocked = new Set(['cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit']);
       const leaves = state.accounts.filter(a => a.is_active && !a.is_group && !blocked.has(a.account_role));
-      const mk = (list, empty) => list.length ? list.map(a => `<option value="${a.id}">[${a.code}] ${a.name}</option>`).join('') : `<option value="">${empty}</option>`;
+      const mk = (list, empty) => list.length ? list.map(a => `<option value="${a.id}">[${escapeHtmlText(a.code)}] ${escapeHtmlText(a.name)}</option>`).join('') : `<option value="">${escapeHtmlText(empty)}</option>`;
 
       if (eType === 'accrued_expense') {
         document.getElementById('adj-ent-debit-lbl').textContent = 'من حـ / حساب المصروف (5xxxx)';
@@ -13899,7 +14139,7 @@
         const label = r.party_name ? `[${r.account_code}] ${r.party_name}` : `[${r.account_code}] ${r.account_name}`;
         return `
           <tr>
-            <td>${r.branch_name}</td>
+            <td>${escapeHtmlText(r.branch_name)}</td>
             <td class="font-bold">${label}</td>
             <td>${fmtSypHtml(r.net_syp, 0)}</td>
             <td class="num">$${fmt(r.book_usd, 3)}</td>
@@ -13963,8 +14203,8 @@
         const linesHtml = (je.lines || []).map(l => `
           <tr>
             <td class="num font-bold">${l.account_code}</td>
-            <td>${l.account_name}${l.party_name ? ` <span class="badge badge-gray">${l.party_name}</span>` : ''}</td>
-            <td class="text-xs">${l.branch_name}</td>
+            <td>${escapeHtmlText(l.account_name)}${l.party_name ? ` <span class="badge badge-gray">${escapeHtmlText(l.party_name)}</span>` : ''}</td>
+            <td class="text-xs">${escapeHtmlText(l.branch_name)}</td>
             <td class="num text-xs">${fmt(l.amount_original, l.currency === 'SYP' ? 0 : 3)} ${l.currency}</td>
             <td class="num font-bold" style="color:#b91c1c;">${l.debit_usd > 0 ? '$' + fmt(l.debit_usd, 3) : '—'}</td>
             <td class="num font-bold" style="color:#15803d;">${l.credit_usd > 0 ? '$' + fmt(l.credit_usd, 3) : '—'}</td>
@@ -14671,7 +14911,7 @@
         const pWh = getItemEffectivePrices(it, 'wholesale');
         const retCell = it.item_type === 'raw' ? '—' : `<div class="font-bold">${fmtSypHtml(pRet.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
         const whCell = it.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
-        return `<tr><td class="font-bold">${it.name}</td><td>${typeBadges[it.item_type] || it.item_type}</td><td>${cat}</td><td>${unit}</td><td>${it.price_currency === 'SYP' ? 'ل.س ثابت' : '$ متغير'}</td><td>${retCell}</td><td>${whCell}</td><td><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td></tr>`;
+        return `<tr><td class="font-bold">${escapeHtmlText(it.name)}</td><td>${typeBadges[it.item_type] || escapeHtmlText(it.item_type)}</td><td>${escapeHtmlText(cat)}</td><td>${escapeHtmlText(unit)}</td><td>${it.price_currency === 'SYP' ? 'ل.س ثابت' : '$ متغير'}</td><td>${retCell}</td><td>${whCell}</td><td><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td></tr>`;
       }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد</td></tr>`;
     }
 
@@ -14679,7 +14919,7 @@
       const isAdmin = userProfile.role === 'admin';
       document.getElementById('mfg-orders-body').innerHTML = state.mfgOrders.map(o => {
         const canVoid = o.status === 'posted' && (isAdmin || o.branch_id === userProfile.branch_id);
-        return `<tr><td class="${isAdmin ? 'num font-bold' : 'font-bold text-xs'}">${escapeHtmlText(formatFriendlyDocNo(o.doc_no, 'manufacturing', ''))}</td><td class="text-xs">${o.doc_date}</td><td class="${isAdmin ? '' : 'hidden'}">${escapeHtmlText(getBranchName(o.branch_id))}</td><td class="font-bold">${escapeHtmlText(getItemName(o.output_item_id))}</td><td class="num">${fmt(o.output_qty, 3)}</td><td class="num">$${fmt(o.unit_cost_usd, 4)}</td><td class="num font-bold">$${fmt(o.total_cost_usd, 4)}</td><td>${o.status === 'posted' ? '<span class="badge badge-success">مرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td><td>${canVoid ? `<button type="button" class="btn-danger btn-sm" onclick="voidManufacturingOrder(${o.id}, '${o.doc_no}')">${isAdmin ? 'إلغاء عكسي' : 'إلغاء'}</button>` : '—'}</td></tr>`;
+        return `<tr><td class="${isAdmin ? 'num font-bold' : 'font-bold text-xs'}">${escapeHtmlText(formatFriendlyDocNo(o.doc_no, 'manufacturing', ''))}</td><td class="text-xs">${o.doc_date}</td><td class="${isAdmin ? '' : 'hidden'}">${escapeHtmlText(getBranchName(o.branch_id))}</td><td class="font-bold">${escapeHtmlText(getItemName(o.output_item_id))}</td><td class="num">${fmt(o.output_qty, 3)}</td><td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(o.unit_cost_usd, 4)}</td><td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(o.total_cost_usd, 4)}</td><td>${o.status === 'posted' ? '<span class="badge badge-success">مرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td><td>${canVoid ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(o.doc_no)}" onclick="voidManufacturingOrder(${o.id}, this.dataset.doc)">${isAdmin ? 'إلغاء عكسي' : 'إلغاء'}</button>` : '—'}</td></tr>`;
       }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد سندات تصنيع</td></tr>`;
 
       const renderTrf = (list, isCash) => list.map(t => {
@@ -14688,8 +14928,8 @@
         const detail = isCash ? `${fmt(t.amount, t.currency === 'SYP' ? 0 : 3)} ${t.currency}` : `${(t.transfer_items || []).length} أصناف`;
         const stBadge = isPending ? '<span class="badge badge-warning">بالطريق</span>' : (t.status === 'received' ? '<span class="badge badge-success">مستلم</span>' : '<span class="badge badge-danger">مرفوض</span>');
         const actions = canResolve ? `<div class="flex gap-1"><button type="button" class="btn-success btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id},'receive')">استلام</button><button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();resolveTransfer(${t.id},'reject')">رفض</button></div>` : '—';
-        if (isCash) return `<tr><td class="num font-bold">${t.doc_no}</td><td>${getBranchName(t.from_branch_id)}</td><td>${getBranchName(t.to_branch_id)}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td>${actions}</td></tr>`;
-        return `<tr style="cursor:pointer;" onclick="openTransferDetailModal(${t.id})"><td class="num font-bold">${t.doc_no}</td><td>${getBranchName(t.from_branch_id)}</td><td>${getBranchName(t.to_branch_id)}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">👁️ عرض</button></td><td>${actions}</td></tr>`;
+        if (isCash) return `<tr><td class="num font-bold">${escapeHtmlText(t.doc_no)}</td><td>${escapeHtmlText(getBranchName(t.from_branch_id))}</td><td>${escapeHtmlText(getBranchName(t.to_branch_id))}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td>${actions}</td></tr>`;
+        return `<tr style="cursor:pointer;" onclick="openTransferDetailModal(${t.id})"><td class="num font-bold">${escapeHtmlText(t.doc_no)}</td><td>${escapeHtmlText(getBranchName(t.from_branch_id))}</td><td>${escapeHtmlText(getBranchName(t.to_branch_id))}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">👁️ عرض</button></td><td>${actions}</td></tr>`;
       }).join('') || `<tr><td colspan="${isCash ? 6 : 7}" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
 
       const pendingCash = state.transfers.filter(t => t.transfer_type === 'cash' && t.status === 'in_transit');
@@ -14708,7 +14948,7 @@
           ? `${escapeHtmlText(prof.username)} ${isAct ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}`
           : (b.branch_type === 'hq' ? 'المحاسب الرئيسي' : '—');
         const toggleBtn = prof
-          ? `<button type="button" class="${isAct ? 'btn-danger' : 'btn-success'} btn-sm" onclick="quickToggleUserActive('${prof.id}', ${!isAct}, '${escapeHtmlText(b.name).replace(/'/g, '')}')">${isAct ? '⏸️ إيقاف' : '▶️ تفعيل'}</button>`
+          ? `<button type="button" class="${isAct ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(b.name)}" onclick="quickToggleUserActive('${prof.id}', ${!isAct}, this.dataset.label)">${isAct ? '⏸️ إيقاف' : '▶️ تفعيل'}</button>`
           : '';
         return `<tr style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${escapeHtmlText(b.name)}${b.branch_type === 'hq' ? ' <span class="badge badge-info">مركزي</span>' : ''}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">✏️ تعديل</button>${toggleBtn}</div></td></tr>`;
       };
@@ -14729,7 +14969,7 @@
             <td class="font-bold">👑 ${escapeHtmlText(p.full_name || p.username)}</td>
             <td class="num text-xs">${escapeHtmlText(p.username)}</td>
             <td>${p.is_active ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}</td>
-            <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">✏️ تعديل</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, '${escapeHtmlText(p.full_name || p.username).replace(/'/g, '')}')">${p.is_active ? '⏸️ إيقاف' : '▶️ تفعيل'}</button></div></td>
+            <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">✏️ تعديل</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? '⏸️ إيقاف' : '▶️ تفعيل'}</button></div></td>
           </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا يوجد حسابات لصاحب العمل بعد</td></tr>`;
       }
 
@@ -14761,10 +15001,10 @@
             <tr style="${a.status !== 'posted' ? 'opacity:0.6;' : ''}">
               <td class="num font-bold">${a.doc_no}</td>
               <td class="text-xs num">${a.doc_date}</td>
-              <td>${getBranchName(a.branch_id)}</td>
+              <td>${escapeHtmlText(getBranchName(a.branch_id))}</td>
               <td>${a.adj_type === 'in' ? '<span class="badge badge-success">إدخال (+)</span>' : '<span class="badge badge-danger">إخراج (-)</span>'}</td>
               <td class="num font-bold">$${fmt(a.total_cost_usd, 3)}</td>
-              <td class="text-xs">${a.reason}${a.void_reason ? ' (إلغاء: ' + a.void_reason + ')' : ''}</td>
+              <td class="text-xs">${escapeHtmlText(a.reason)}${a.void_reason ? ' (إلغاء: ' + escapeHtmlText(a.void_reason) + ')' : ''}</td>
               <td>${a.status === 'posted' ? '<span class="badge badge-success">مرحّلة</span>' : '<span class="badge badge-danger">ملغاة عكسياً</span>'}</td>
               <td>${canRev ? `<button type="button" class="btn-danger btn-sm" onclick="reverseStockAdjustment(${a.id}, '${a.doc_no}')">↩️ إلغاء عكسي</button>` : '—'}</td>
             </tr>`;
@@ -15693,7 +15933,9 @@
           ? '🔍 ابحث بالمادة أو رقم الفاتورة أو الزبون...'
           : (subId === 'aud-sub-discounts'
             ? '🔍 ابحث باسم الزبون أو المورد أو رقم السند أو الفرع...'
-            : '🔍 ابحث باسم الزبون أو رقم الدين المعدوم أو الفرع...');
+            : (subId === 'aud-sub-cancelled'
+              ? '🔍 ابحث برقم السند أو التصنيع أو الفرع أو السبب أو المستخدم...'
+              : '🔍 ابحث باسم الزبون أو رقم الدين المعدوم أو الفرع...'));
       }
 
       refreshActiveAuditPanel();
@@ -15704,6 +15946,8 @@
     function refreshActiveAuditPanel() {
       if (activeAuditSubPanel === 'aud-sub-prices') {
         fetchSalesPriceAudit();
+      } else if (activeAuditSubPanel === 'aud-sub-cancelled') {
+        fetchCancelledAudit();
       } else {
         fetchOwnerDiscountsAndBadDebts();
       }
@@ -15711,7 +15955,153 @@
 
     function renderActiveAuditSearch() {
       if (activeAuditSubPanel === 'aud-sub-prices') renderSalesPriceAuditTable();
+      else if (activeAuditSubPanel === 'aud-sub-cancelled') renderCancelledAuditTables();
       else renderOwnerDiscountsAndBadDebts();
+    }
+
+    async function fetchCancelledAudit() {
+      if (userProfile?.role !== 'admin') return;
+      const vBody = document.getElementById('aud-canc-vch-body');
+      const mBody = document.getElementById('aud-canc-mfg-body');
+      if (!vBody || !mBody) return;
+      const dateFrom = (document.getElementById('own-aud-from')?.value || '').trim() || null;
+      const dateTo = (document.getElementById('own-aud-to')?.value || '').trim() || null;
+      const brVal = document.getElementById('own-aud-branch')?.value || 'all';
+      const pBr = brVal === 'all' ? null : Number(brVal);
+
+      vBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري تحميل السندات الملغاة...</td></tr>`;
+      mBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري تحميل التصنيع الملغى...</td></tr>`;
+
+      const { data, error } = await sb.rpc('rpc_admin_get_cancelled_audit', {
+        p_date_from: dateFrom, p_date_to: dateTo, p_branch_id: pBr
+      });
+      if (error) {
+        toast('خطأ في جلب سجل الملغيات: ' + error.message, 'error');
+        vBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">تعذر تحميل السندات الملغاة</td></tr>`;
+        mBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">تعذر تحميل التصنيع الملغى</td></tr>`;
+        return;
+      }
+      cachedCancelledAudit = data;
+      renderCancelledAuditTables();
+    }
+
+    function renderCancelledAuditTables() {
+      const d = cachedCancelledAudit;
+      if (!d) return;
+      const s = d.summary || {};
+      const q = (document.getElementById('own-aud-search')?.value || '').trim().toLowerCase();
+      const totalCnt = Number(s.cancelled_vouchers_count || 0) + Number(s.voided_mfg_count || 0);
+      const badgeEl = document.getElementById('aud-canc-badge');
+      if (badgeEl) badgeEl.textContent = `${fmt(totalCnt, 0)} ملغيات`;
+      document.getElementById('aud-canc-vch-cnt').textContent = fmt(s.cancelled_vouchers_count || 0, 0);
+      document.getElementById('aud-canc-vch-syp').innerHTML = fmtSypHtml(s.cancelled_vouchers_syp || 0, 0);
+      document.getElementById('aud-canc-vch-usd').textContent = `$${fmt(s.cancelled_vouchers_usd || 0, 3)}`;
+      document.getElementById('aud-canc-mfg-sum').textContent = `${fmt(s.voided_mfg_count || 0, 0)} • $${fmt(s.voided_mfg_cost_usd || 0, 3)}`;
+
+      const vTypeMap = {
+        receipt_customer: 'قبض زبون', payment_supplier: 'دفع مورد',
+        expense: 'مصروف', revenue: 'إيراد', fx_exchange: 'تصريف عملة',
+        asset_buy: 'شراء أصل', asset_sell: 'بيع أصل',
+        liability_pay: 'سداد التزام', liability_in: 'التزام وارد',
+        drawings_out: 'مسحوبات', capital_in: 'إيداع رأسمال'
+      };
+
+      const vRows = (d.vouchers || []).filter(r => !q
+        || (r.doc_no || '').toLowerCase().includes(q)
+        || (r.branch_name || '').toLowerCase().includes(q)
+        || (r.target_name || '').toLowerCase().includes(q)
+        || (r.void_reason || '').toLowerCase().includes(q)
+        || (r.reversed_by_name || '').toLowerCase().includes(q)
+        || (r.created_by_name || '').toLowerCase().includes(q));
+
+      document.getElementById('aud-canc-vch-body').innerHTML = vRows.map(r => {
+        const dec = r.currency === 'SYP' ? 0 : 3;
+        const amtHtml = r.currency === 'SYP' ? fmtSypHtml(r.amount, 0) : `<span class="num">$${fmt(r.amount, dec)}</span>`;
+        const dtTxt = r.reversal_date ? `${r.reversal_date} <div class="text-xs text-muted">الأصل: ${r.voucher_date}</div>` : (r.voucher_date || '—');
+        return `<tr style="background:#fffafa;">
+          <td class="text-xs num">${dtTxt}</td>
+          <td class="num font-bold">${escapeHtmlText(r.doc_no || '-')}</td>
+          <td>${escapeHtmlText(r.branch_name || '-')}</td>
+          <td><span class="badge badge-danger">${escapeHtmlText(vTypeMap[r.voucher_type] || r.voucher_type)}</span></td>
+          <td class="font-bold">${escapeHtmlText(r.target_name || '-')}</td>
+          <td class="font-bold" style="color:#991b1b;">${amtHtml}</td>
+          <td class="text-xs"><div>أُنشئ: ${escapeHtmlText(r.created_by_name)}</div><div style="color:#b91c1c;font-weight:700;">أُلغي: ${escapeHtmlText(r.reversed_by_name)}</div></td>
+          <td class="text-xs" style="color:#7f1d1d;">${escapeHtmlText(r.void_reason || '—')}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد سندات ملغاة في هذه الفترة ✓</td></tr>`;
+
+      const mRows = (d.manufacturing || []).filter(r => !q
+        || (r.doc_no || '').toLowerCase().includes(q)
+        || (r.branch_name || '').toLowerCase().includes(q)
+        || (r.output_item_name || '').toLowerCase().includes(q)
+        || (r.void_reason || '').toLowerCase().includes(q)
+        || (r.reversed_by_name || '').toLowerCase().includes(q)
+        || (r.created_by_name || '').toLowerCase().includes(q));
+
+      document.getElementById('aud-canc-mfg-body').innerHTML = mRows.map(r => {
+        const dtTxt = r.reversal_date ? `${r.reversal_date} <div class="text-xs text-muted">الأصل: ${r.doc_date}</div>` : (r.doc_date || '—');
+        return `<tr style="background:#fffdf5;">
+          <td class="text-xs num">${dtTxt}</td>
+          <td class="num font-bold">${escapeHtmlText(r.doc_no || '-')}</td>
+          <td>${escapeHtmlText(r.branch_name || '-')}</td>
+          <td class="font-bold">${escapeHtmlText(r.output_item_name || '-')}</td>
+          <td class="num font-bold">${fmt(r.output_qty, 3)}</td>
+          <td class="num font-bold" style="color:#92400e;">$${fmt(r.total_cost_usd, 3)}</td>
+          <td class="text-xs"><div>أُنشئ: ${escapeHtmlText(r.created_by_name)}</div><div style="color:#b91c1c;font-weight:700;">أُلغي: ${escapeHtmlText(r.reversed_by_name)}</div></td>
+          <td class="text-xs" style="color:#7f1d1d;">${escapeHtmlText(r.void_reason || '—')}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد أوامر تصنيع ملغاة في هذه الفترة ✓</td></tr>`;
+    }
+
+    function exportCancelledAuditPdf() {
+      if (!cachedCancelledAudit) { toast('لا توجد بيانات لتصديرها', 'info'); return; }
+      const d = cachedCancelledAudit;
+      const s = d.summary || {};
+      const fFrom = document.getElementById('own-aud-from')?.value || 'البداية';
+      const fTo = document.getElementById('own-aud-to')?.value || 'اليوم';
+      const brVal = document.getElementById('own-aud-branch')?.value || 'all';
+      const brName = brVal === 'all' ? 'كافة الفروع' : getBranchName(Number(brVal));
+
+      const vRows = (d.vouchers || []).map((r, i) => `
+        <tr>
+          <td class="center num">${i + 1}</td>
+          <td class="num">${escapeHtmlText(r.reversal_date || r.voucher_date)}</td>
+          <td class="num bold">${escapeHtmlText(r.doc_no)}</td>
+          <td>${escapeHtmlText(r.branch_name)}</td>
+          <td class="bold">${escapeHtmlText(r.target_name)}</td>
+          <td class="num bold">${r.currency === 'SYP' ? fmtSypText(r.amount, 0) : '$' + fmt(r.amount, 3)}</td>
+          <td>${escapeHtmlText(r.reversed_by_name)}</td>
+          <td>${escapeHtmlText(r.void_reason || '—')}</td>
+        </tr>`).join('');
+
+      const mRows = (d.manufacturing || []).map((r, i) => `
+        <tr style="background:#fffbeb;">
+          <td class="center num">${(d.vouchers || []).length + i + 1}</td>
+          <td class="num">${escapeHtmlText(r.reversal_date || r.doc_date)}</td>
+          <td class="num bold">${escapeHtmlText(r.doc_no)}</td>
+          <td>${escapeHtmlText(r.branch_name)}</td>
+          <td class="bold">تصنيع: ${escapeHtmlText(r.output_item_name)} (${fmt(r.output_qty, 3)})</td>
+          <td class="num bold">$${fmt(r.total_cost_usd, 3)}</td>
+          <td>${escapeHtmlText(r.reversed_by_name)}</td>
+          <td>${escapeHtmlText(r.void_reason || '—')}</td>
+        </tr>`).join('');
+
+      openStyledPrintPdf({
+        reportTitle: 'تقرير رقابة السندات وأوامر التصنيع الملغاة',
+        metaItems: [
+          { label: 'الفترة', value: `${fFrom} ← ${fTo}` },
+          { label: 'النطاق', value: brName }
+        ],
+        summaryBoxes: [
+          { label: 'السندات الملغاة', value: `${fmt(s.cancelled_vouchers_count || 0, 0)} سند`, num: false },
+          { label: 'إجمالي السندات (ل.س)', value: fmtSypText(s.cancelled_vouchers_syp || 0, 0), num: false },
+          { label: 'إجمالي السندات ($)', value: `$${fmt(s.cancelled_vouchers_usd || 0, 3)}`, num: true },
+          { label: 'التصنيع الملغى', value: `${fmt(s.voided_mfg_count || 0, 0)} • $${fmt(s.voided_mfg_cost_usd || 0, 3)}`, num: false, accent: true }
+        ],
+        headers: ['#', 'تاريخ الإلغاء', 'الرقم', 'الفرع', 'الجهة / المنتج', 'القيمة', 'أُلغي بواسطة', 'سبب الإلغاء'],
+        rowsHtml: (vRows + mRows) || '<tr><td colspan="8" class="center">لا توجد مستندات ملغاة في هذه الفترة ✓</td></tr>',
+        footerNote: 'تقرير رقابي سري — المحاسب الرئيسي فقط'
+      });
     }
 
     function setPriceAuditRange(mode) {

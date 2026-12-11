@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v32 -->
+<!-- POS SMART HTML Version: v33 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=32" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=32" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=32" />
+  <link rel="manifest" href="manifest.json?v=33" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=33" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=33" />
   <title>POS SMART</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1611,14 +1611,84 @@
     }
     .inv-change-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       background: #fef3c7;
       border: 1.5px solid #f59e0b;
       border-radius: 11px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       margin-bottom: 11px;
+    }
+    .inv-change-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .inv-change-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(180, 83, 9, 0.35);
+    }
+    .inv-change-split label {
+      font-size: 11.5px;
+      color: #78350f;
+      margin-bottom: 3px;
+    }
+    .inv-change-split input {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #ffffff;
+      border-color: #f59e0b;
+    }
+    .inv-disc-toggle {
+      display: inline-flex;
+      border: 1.5px solid #99d1bf;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .inv-disc-toggle button {
+      min-height: 24px;
+      padding: 1px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 0;
+      background: transparent;
+      color: var(--secondary);
+    }
+    .inv-disc-toggle button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .inv-purch-exp-box {
+      background: #f0fdfa;
+      border: 1.5px dashed #0f766e;
+      border-radius: 11px;
+      padding: 8px 11px;
+      margin-bottom: 11px;
+    }
+    .inv-purch-exp-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .inv-purch-exp-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #115e59;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .inv-change-bar .inv-settle-info,
     .inv-change-bar .inv-settle-val {
@@ -2405,7 +2475,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <img src="data:image/webp;base64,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" alt="POS" style="width:30px;height:30px;object-fit:contain;background:#f2faf7;padding:3px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);box-shadow:0 1px 4px rgba(0,0,0,0.14);flex-shrink:0;" />
-            <span id="hdr-user">POS SMART</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v32</span>
+            <span id="hdr-user">POS SMART</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v33</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge">
@@ -3187,15 +3257,23 @@
                 <span class="badge badge-gray" id="inv-footer-status-badge">فاتورة فارغة</span>
               </div>
 
-              <!-- الصف الأول: المجموع الفرعي + الحسم جنباً إلى جنب -->
+              <!-- الصف الأول: المجموع الفرعي + الحسم (مبلغ، أو % في المشتريات ومرتجعها) -->
+              <input type="hidden" id="inv-discount-mode" value="amount" />
               <div class="inv-fin-2col">
                 <div>
                   <label>المجموع الفرعي</label>
                   <div class="inv-sub-pill-box" id="inv-subtotal"><span class="num">0</span> ل.س</div>
                 </div>
                 <div>
-                  <label>الحسم (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
+                  <div class="flex items-center justify-between gap-1" style="margin-bottom:4px;">
+                    <label id="inv-disc-label" style="margin:0;">الحسم (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
+                    <div id="inv-disc-mode-toggle" class="inv-disc-toggle hidden">
+                      <button type="button" id="btn-disc-mode-amt" class="active" onclick="setInvDiscountMode('amount')">مبلغ</button>
+                      <button type="button" id="btn-disc-mode-pct" onclick="setInvDiscountMode('percent')">%</button>
+                    </div>
+                  </div>
                   <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
+                  <div id="inv-disc-pct-hint" class="text-xs font-bold hidden" style="color:#115e59;margin-top:3px;"></div>
                 </div>
               </div>
 
@@ -3217,7 +3295,7 @@
                 </div>
               </div>
 
-              <!-- حقل شرطي ذكي: يظهر تلقائياً فقط عند الدفع بعملة مخالفة لعملة الفاتورة -->
+              <!-- حقل شرطي ذكي: يظهر تلقائياً فقط عند الدفع أو الرد بعملة مخالفة لعملة الفاتورة -->
               <div id="inv-pay-rate-wrap" class="inv-fx-cond-box hidden">
                 <label id="inv-pay-rate-lbl">💱 سعر صرف الدولار المدفوع (ل.س لكل 1$)</label>
                 <div class="flex gap-1">
@@ -3228,6 +3306,7 @@
               </div>
 
               <input type="hidden" id="inv-change-syp" value="0" />
+              <input type="hidden" id="inv-change-usd" value="0" />
 
               <!-- الصف الرابع: شريط المتبقي ذمة (آجل) + زر تسديد كامل نقداً -->
               <div id="inv-rem-bar" class="inv-settle-bar">
@@ -3238,22 +3317,68 @@
                 <button type="button" id="btn-inv-exact-cash" class="inv-exact-btn" onclick="fillExactCash()">تسديد كامل نقداً</button>
               </div>
 
-              <!-- بديل تلقائي عند زيادة المدفوع في البيع بالليرة (أو استرداد باقي ليرة من المورد عند الدفع بالدولار) -->
+              <!-- بديل شرطي ذكي عند زيادة المدفوع: يظهر تلقائياً مع تقسيم اختياري (دولار + ليرة) في البيع -->
               <div id="inv-change-bar" class="inv-change-bar hidden">
-                <div class="inv-settle-info">
-                  <span id="inv-change-lbl">💵 الفراطة المرجعة:</span>
-                  <span class="inv-settle-val" id="inv-change-disp"><span class="num">0</span> ل.س</span>
+                <div class="inv-change-top">
+                  <div class="inv-settle-info">
+                    <span id="inv-change-lbl">💵 الباقي المرجع للزبون:</span>
+                    <span class="inv-settle-val" id="inv-change-disp"><span class="num">0</span> ل.س</span>
+                  </div>
+                  <button type="button" class="inv-exact-btn" style="border-color:#f59e0b;color:#92400e;" onclick="fillExactCash()">ضبط مطابق</button>
                 </div>
-                <button type="button" class="inv-exact-btn" style="border-color:#f59e0b;color:#92400e;" onclick="fillExactCash()">ضبط مطابق</button>
+                <div id="inv-change-split-row" class="inv-change-split hidden">
+                  <div>
+                    <label>مرجع بالدولار ($ USD)</label>
+                    <input type="text" id="inv-change-usd-input" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onInvChangeSplitInput('usd');" />
+                  </div>
+                  <div>
+                    <label>مرجع بالليرة (ل.س SYP)</label>
+                    <input type="text" id="inv-change-syp-input" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onInvChangeSplitInput('syp');" />
+                  </div>
+                </div>
+                <div id="inv-change-split-warn" class="text-xs font-bold hidden" style="color:#b91c1c;"></div>
               </div>
 
-              <!-- شريط تحذير أحمر عند تجاوز المدفوع لصافي الفاتورة في المشتريات أو المرتجعات أو فواتير الدولار -->
+              <!-- شريط تحذير أحمر عند تجاوز المدفوع لصافي الفاتورة في الحالات غير المسموحة -->
               <div id="inv-overpay-bar" class="inv-overpay-bar hidden">
                 <div class="inv-settle-info">
                   <span>⚠️ المدفوع يتجاوز الصافي بمقدار:</span>
                   <span class="inv-settle-val" id="inv-overpay-disp"><span class="num">0</span> ل.س</span>
                 </div>
                 <button type="button" class="inv-exact-btn" style="border-color:#dc2626;color:#991b1b;background:#ffffff;" onclick="fillExactCash()">ضبط مطابق</button>
+              </div>
+
+              <!-- شريط مطوي شرطي لفواتير الشراء فقط: مصاريف شراء تُضاف للكلفة وتُدفع من صندوق المشتريات -->
+              <div id="inv-purch-exp-wrap" class="inv-purch-exp-box hidden">
+                <div class="inv-purch-exp-hdr" onclick="togglePurchaseExpensesBox()">
+                  <div class="inv-purch-exp-title">
+                    <span id="inv-purch-exp-arrow">➕</span>
+                    <span>مصاريف شراء تُضاف للكلفة (نقل • تنزيل • تحويل)</span>
+                  </div>
+                  <span id="inv-purch-exp-badge" class="badge badge-info num hidden">+$0.000</span>
+                </div>
+                <div id="inv-purch-exp-body" class="hidden" style="margin-top:9px;padding-top:9px;border-top:1px dashed #99d1bf;">
+                  <div class="inv-fin-2col" style="margin-bottom:8px;">
+                    <div>
+                      <label>مصاريف بالليرة (ل.س SYP)</label>
+                      <input type="text" id="inv-exp-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;min-height:38px;padding:6px 10px;" />
+                    </div>
+                    <div>
+                      <label>مصاريف بالدولار ($ USD)</label>
+                      <input type="text" id="inv-exp-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;min-height:38px;padding:6px 10px;" />
+                    </div>
+                  </div>
+                  <div style="margin-bottom:6px;">
+                    <label>طريقة توزيع مصاريف الشراء على كلفة المواد</label>
+                    <select id="inv-exp-alloc" onchange="recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;min-height:38px;padding:6px 10px;font-size:13px;">
+                      <option value="value">حسب القيمة (الافتراضي — يناسب الوحدات المختلطة)</option>
+                      <option value="qty">حسب الكمية (يناسب الأكياس والأوزان المتماثلة)</option>
+                    </select>
+                  </div>
+                  <div id="inv-exp-summary-hint" class="text-xs font-bold" style="color:#115e59;line-height:1.5;">
+                    تُصرف مباشرةً من صندوق المشتريات وتُضاف إلى كلفة المواد بالمخزون دون التأثير على رصيد المورد.
+                  </div>
+                </div>
               </div>
 
               <!-- الصف الخامس: سبب المرتجع (عند المرتجع فقط) + ملاحظات الفاتورة -->
@@ -6074,10 +6199,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v32</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v33</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()">🚀 ضبط على v32</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()">🚀 ضبط على v33</button>
               </div>
             </div>
           </div>
@@ -7181,7 +7306,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 32;
+    const APP_VERSION_NUM = 33;
 
     // قوائم الأعمدة الآمنة (بلا أعمدة التكلفة) لضمان التوافق مع سحب SELECT عن أعمدة التكلفة
     const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp';
@@ -7189,7 +7314,7 @@
     const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price';
     const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
     const TRANSFERS_SAFE_COLS = 'id, doc_no, transfer_date, transfer_type, from_branch_id, to_branch_id, currency, amount, exchange_rate, status, notes, reject_reason, send_journal_entry_id, resolve_journal_entry_id, sent_by, resolved_by, sent_at, resolved_at, created_at, transfer_items(id, transfer_id, item_id, qty)';
-    const INVOICES_LIST_COLS = 'id, doc_no, invoice_date, branch_id, cash_branch_id, invoice_type, price_tier, party_id, currency, exchange_rate, subtotal, discount_amount, net_total, net_total_usd, paid_syp, paid_usd, paid_usd_rate, change_syp, return_reason, notes, status, void_reason, created_at';
+    const INVOICES_LIST_COLS = 'id, doc_no, invoice_date, branch_id, cash_branch_id, invoice_type, price_tier, party_id, currency, exchange_rate, subtotal, discount_amount, discount_pct, net_total, net_total_usd, paid_syp, paid_usd, paid_usd_rate, change_syp, change_usd, purchase_expense_syp, purchase_expense_usd, purchase_expense_usd_total, expense_alloc_method, return_reason, notes, status, void_reason, created_at';
 
     // خرائط بحث فوري O(1) + كاش ذكي للشاشات المتكررة + تتبّع التحميل الكسول
     const stateMaps = { branches: new Map(), items: new Map(), parties: new Map(), stock: new Map() };
@@ -7831,9 +7956,16 @@
         currency: document.getElementById('inv-currency')?.value || 'SYP',
         priceTier: document.getElementById('inv-price-tier')?.value || 'retail',
         partyId: document.getElementById('inv-party')?.value || '',
+        discountMode: document.getElementById('inv-discount-mode')?.value || 'amount',
         discount: document.getElementById('inv-discount')?.value || '',
         paidSyp: document.getElementById('inv-paid-syp')?.value || '',
         paidUsd: document.getElementById('inv-paid-usd')?.value || '',
+        changeMode: invChangeManualMode || 'auto',
+        changeSypInput: document.getElementById('inv-change-syp-input')?.value || '',
+        changeUsdInput: document.getElementById('inv-change-usd-input')?.value || '',
+        expSyp: document.getElementById('inv-exp-syp')?.value || '',
+        expUsd: document.getElementById('inv-exp-usd')?.value || '',
+        expAlloc: document.getElementById('inv-exp-alloc')?.value || 'value',
         returnReason: document.getElementById('inv-return-reason')?.value || '',
         notes: document.getElementById('inv-notes')?.value || '',
         lines: invLines.map(x => ({ ...x }))
@@ -7841,15 +7973,22 @@
     }
     function resetInvoiceFormToDefaults(typeKey = currentInvTypeKey) {
       invEditLineIdx = null;
+      invChangeManualMode = 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
       pendingInvReqId = null;
       invLines = [];
       clearInvoiceDraft(typeKey);
-      ['inv-party-search', 'inv-item-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-return-reason', 'inv-notes'].forEach(id => {
+      ['inv-party-search', 'inv-item-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-change-syp-input', 'inv-change-usd-input', 'inv-exp-syp', 'inv-exp-usd', 'inv-return-reason', 'inv-notes'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
       const chgEl = document.getElementById('inv-change-syp');
       if (chgEl) chgEl.value = 0;
+      const chgUsdEl = document.getElementById('inv-change-usd');
+      if (chgUsdEl) chgUsdEl.value = 0;
+      const expAllocEl = document.getElementById('inv-exp-alloc');
+      if (expAllocEl) expAllocEl.value = 'value';
+      if (typeof setInvDiscountMode === 'function') setInvDiscountMode('amount', { silent: true });
+      if (typeof togglePurchaseExpensesBox === 'function') togglePurchaseExpensesBox(false);
       if (String(typeKey || '').startsWith('sale')) {
         const currEl = document.getElementById('inv-currency');
         if (currEl) currEl.value = 'SYP';
@@ -7864,7 +8003,7 @@
       updateInvoiceHeaderSummary();
     }
     function applyTypeDraftToForm(typeKey) {
-      const d = invDraftsByType[typeKey] || { currency: 'SYP', priceTier: 'retail', partyId: '', discount: '', paidSyp: '', paidUsd: '', returnReason: '', notes: '', lines: [] };
+      const d = invDraftsByType[typeKey] || { currency: 'SYP', priceTier: 'retail', partyId: '', discountMode: 'amount', discount: '', paidSyp: '', paidUsd: '', changeMode: 'auto', changeSypInput: '', changeUsdInput: '', expSyp: '', expUsd: '', expAlloc: 'value', returnReason: '', notes: '', lines: [] };
       const hasLines = Array.isArray(d.lines) && d.lines.length > 0;
       const partySearchEl = document.getElementById('inv-party-search');
       if (partySearchEl) partySearchEl.value = '';
@@ -7882,10 +8021,13 @@
       const activeTier = typeKey.startsWith('sale') ? (d.priceTier === 'wholesale' ? 'wholesale' : 'retail') : 'retail';
       const activeCurr = d.currency || 'SYP';
       invEditLineIdx = null;
+      invChangeManualMode = (typeKey === 'sale' && ['usd', 'syp'].includes(d.changeMode)) ? d.changeMode : 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
       invLines = hasLines ? d.lines.map(x => ({ ...x })) : [];
       document.getElementById('inv-currency').value = activeCurr;
       setInvoicePriceTier(activeTier, { silent: true, skipReprice: true, skipSave: true });
+      const canPct = typeKey === 'purchase' || typeKey === 'purchase_return';
+      if (typeof setInvDiscountMode === 'function') setInvDiscountMode(canPct && d.discountMode === 'percent' ? 'percent' : 'amount', { silent: true });
       onInvoiceCurrencyChange();
       const partyEl = document.getElementById('inv-party');
       if (d.partyId && [...partyEl.options].some(o => o.value === String(d.partyId))) partyEl.value = String(d.partyId);
@@ -7893,6 +8035,18 @@
       document.getElementById('inv-discount').value = d.discount || '';
       document.getElementById('inv-paid-syp').value = d.paidSyp || '';
       document.getElementById('inv-paid-usd').value = d.paidUsd || '';
+      const chgSypInp = document.getElementById('inv-change-syp-input');
+      const chgUsdInp = document.getElementById('inv-change-usd-input');
+      if (chgSypInp) chgSypInp.value = d.changeSypInput || '';
+      if (chgUsdInp) chgUsdInp.value = d.changeUsdInput || '';
+      const expSypEl = document.getElementById('inv-exp-syp');
+      const expUsdEl = document.getElementById('inv-exp-usd');
+      const expAllocEl = document.getElementById('inv-exp-alloc');
+      if (expSypEl) expSypEl.value = typeKey === 'purchase' ? (d.expSyp || '') : '';
+      if (expUsdEl) expUsdEl.value = typeKey === 'purchase' ? (d.expUsd || '') : '';
+      if (expAllocEl) expAllocEl.value = d.expAlloc === 'qty' ? 'qty' : 'value';
+      const hasExp = typeKey === 'purchase' && (parseFormattedNum(d.expSyp) > 0 || parseFormattedNum(d.expUsd) > 0);
+      if (typeof togglePurchaseExpensesBox === 'function') togglePurchaseExpensesBox(hasExp);
       document.getElementById('inv-return-reason').value = d.returnReason || '';
       document.getElementById('inv-notes').value = d.notes || '';
       renderInvoiceLines();
@@ -9380,8 +9534,14 @@
     function onInvoiceTypeChange() {
       const type = document.getElementById('inv-type').value;
       const isSale = type.startsWith('sale');
+      const isPurchAny = type === 'purchase' || type === 'purchase_return';
       document.getElementById('inv-return-reason-wrap').classList.toggle('hidden', !type.endsWith('return'));
       document.getElementById('inv-price-tier-wrap')?.classList.toggle('hidden', !isSale);
+      document.getElementById('inv-disc-mode-toggle')?.classList.toggle('hidden', !isPurchAny);
+      document.getElementById('inv-purch-exp-wrap')?.classList.toggle('hidden', type !== 'purchase');
+      if (!isPurchAny && typeof setInvDiscountMode === 'function') {
+        setInvDiscountMode('amount', { silent: true });
+      }
       document.getElementById('inv-party-label').textContent = isSale ? 'الزبون (اختياري للنقدي)' : 'المورد (اختياري للنقدي)';
       if (isSale) document.getElementById('inv-currency').value = 'SYP';
       filterInvParties();
@@ -9609,7 +9769,67 @@
       recalcInvoiceTotals();
     }
 
-    function recalcInvoiceTotals() {
+    let invChangeManualMode = 'auto'; // 'auto' | 'usd' | 'syp'
+    let invChangeSplitInvalid = false;
+
+    function getInvoiceDiscountCalc(subtotal, curr) {
+      const invType = document.getElementById('inv-type')?.value || 'sale';
+      const isPurchAny = invType === 'purchase' || invType === 'purchase_return';
+      const mode = (isPurchAny && (document.getElementById('inv-discount-mode')?.value === 'percent')) ? 'percent' : 'amount';
+      const raw = parseFormattedNum(document.getElementById('inv-discount')?.value || '');
+      if (mode === 'percent') {
+        const pct = Math.max(0, raw);
+        const amount = (subtotal > 0 && pct > 0)
+          ? (curr === 'SYP' ? Math.round(subtotal * pct / 100) : Number((subtotal * pct / 100).toFixed(4)))
+          : 0;
+        return { mode: 'percent', pct, amount, invalidPct: pct >= 100 };
+      }
+      return { mode: 'amount', pct: 0, amount: Math.max(0, raw), invalidPct: false };
+    }
+
+    function setInvDiscountMode(mode, opts = {}) {
+      const invType = document.getElementById('inv-type')?.value || 'sale';
+      const isPurchAny = invType === 'purchase' || invType === 'purchase_return';
+      const finalMode = (isPurchAny && mode === 'percent') ? 'percent' : 'amount';
+      const modeEl = document.getElementById('inv-discount-mode');
+      if (modeEl) modeEl.value = finalMode;
+      document.getElementById('btn-disc-mode-amt')?.classList.toggle('active', finalMode === 'amount');
+      document.getElementById('btn-disc-mode-pct')?.classList.toggle('active', finalMode === 'percent');
+
+      const lblEl = document.getElementById('inv-disc-label');
+      const curr = document.getElementById('inv-currency')?.value || 'SYP';
+      if (lblEl) {
+        lblEl.innerHTML = finalMode === 'percent'
+          ? `الحسم (%) <span class="text-xs text-muted">(نسبة على الفاتورة)</span>`
+          : `الحسم (<span class="inv-curr-lbl">${escapeHtmlText(curr)}</span>) <span class="text-xs text-muted">(اختياري)</span>`;
+      }
+      const inp = document.getElementById('inv-discount');
+      if (inp) {
+        inp.placeholder = finalMode === 'percent' ? 'مثال: 10' : '0';
+        if (!opts.silent) inp.value = '';
+      }
+      if (!opts.silent) {
+        recalcInvoiceTotals();
+        saveInvoiceDraft();
+      }
+    }
+
+    function togglePurchaseExpensesBox(forceOpen = null) {
+      const body = document.getElementById('inv-purch-exp-body');
+      const arrow = document.getElementById('inv-purch-exp-arrow');
+      if (!body) return;
+      const open = forceOpen !== null ? Boolean(forceOpen) : body.classList.contains('hidden');
+      body.classList.toggle('hidden', !open);
+      if (arrow) arrow.textContent = open ? '➖' : '➕';
+    }
+
+    function onInvChangeSplitInput(which) {
+      invChangeManualMode = which === 'usd' ? 'usd' : 'syp';
+      recalcInvoiceTotals(which === 'usd' ? 'chg_usd' : 'chg_syp');
+      saveInvoiceDraft();
+    }
+
+    function recalcInvoiceTotals(source = '') {
       const curr = document.getElementById('inv-currency').value;
       const invType = document.getElementById('inv-type')?.value || 'sale';
       const fmtInvText = v => curr === 'SYP' ? fmtSypText(v, 0) : `$${fmt(v, 3)}`;
@@ -9618,8 +9838,14 @@
       const isEmpty = (cnt === 0 || subtotal <= 0);
 
       const discEl = document.getElementById('inv-discount');
+      const discHint = document.getElementById('inv-disc-pct-hint');
       const paidSypEl = document.getElementById('inv-paid-syp');
       const paidUsdEl = document.getElementById('inv-paid-usd');
+      const expSypEl = document.getElementById('inv-exp-syp');
+      const expUsdEl = document.getElementById('inv-exp-usd');
+      const expAllocEl = document.getElementById('inv-exp-alloc');
+      const expBadge = document.getElementById('inv-purch-exp-badge');
+      const expHint = document.getElementById('inv-exp-summary-hint');
       const exactBtn = document.getElementById('btn-inv-exact-cash');
       const rateEl = document.getElementById('inv-paid-usd-rate');
       const rateWrap = document.getElementById('inv-pay-rate-wrap');
@@ -9627,31 +9853,50 @@
       const rateHint = document.getElementById('inv-pay-rate-hint');
       const remBar = document.getElementById('inv-rem-bar');
       const chgBar = document.getElementById('inv-change-bar');
+      const chgSplitRow = document.getElementById('inv-change-split-row');
+      const chgUsdInp = document.getElementById('inv-change-usd-input');
+      const chgSypInp = document.getElementById('inv-change-syp-input');
+      const chgWarnEl = document.getElementById('inv-change-split-warn');
       const overBar = document.getElementById('inv-overpay-bar');
       const bodyBadge = document.getElementById('inv-body-count-badge');
       const linesHint = document.getElementById('inv-lines-sub-hint');
       const footBadge = document.getElementById('inv-footer-status-badge');
       const postBtn = document.getElementById('btn-post-invoice');
 
-      // قفل حقول الحسم والدفع تلقائياً ما دامت الفاتورة فارغة لمنع أي إدخال غير مقصود
+      // قفل حقول الحسم والدفع ومصاريف الشراء تلقائياً ما دامت الفاتورة فارغة لمنع أي إدخال غير مقصود
       if (discEl) discEl.disabled = isEmpty;
       if (paidSypEl) paidSypEl.disabled = isEmpty;
       if (paidUsdEl) paidUsdEl.disabled = isEmpty;
+      if (expSypEl) expSypEl.disabled = isEmpty;
+      if (expUsdEl) expUsdEl.disabled = isEmpty;
+      if (expAllocEl) expAllocEl.disabled = isEmpty;
       if (exactBtn) exactBtn.disabled = isEmpty;
+
+      invChangeSplitInvalid = false;
 
       if (isEmpty) {
         if (discEl && discEl.value) discEl.value = '';
+        if (discHint) { discHint.textContent = ''; discHint.classList.add('hidden'); }
         if (paidSypEl && paidSypEl.value) paidSypEl.value = '';
         if (paidUsdEl && paidUsdEl.value) paidUsdEl.value = '';
+        if (chgSypInp && chgSypInp.value) chgSypInp.value = '';
+        if (chgUsdInp && chgUsdInp.value) chgUsdInp.value = '';
+        if (expSypEl && expSypEl.value) expSypEl.value = '';
+        if (expUsdEl && expUsdEl.value) expUsdEl.value = '';
+        invChangeManualMode = 'auto';
         document.getElementById('inv-change-syp').value = 0;
+        document.getElementById('inv-change-usd').value = 0;
         document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(0, curr);
         document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(0, curr);
         document.getElementById('inv-credit-rem').innerHTML = fmtAmtHtml(0, curr);
         rateWrap?.classList.add('hidden');
         rateWrap?.classList.remove('warn');
         chgBar?.classList.add('hidden');
+        chgSplitRow?.classList.add('hidden');
+        chgWarnEl?.classList.add('hidden');
         overBar?.classList.add('hidden');
         remBar?.classList.remove('hidden');
+        expBadge?.classList.add('hidden');
         if (bodyBadge) bodyBadge.textContent = '0 مواد';
         if (linesHint) linesHint.textContent = 'أضف المواد من الأعلى';
         if (footBadge) {
@@ -9662,18 +9907,113 @@
         return;
       }
 
-      const discount = parseFormattedNum(discEl.value);
+      const discCalc = getInvoiceDiscountCalc(subtotal, curr);
+      const discount = discCalc.amount;
       const net = Math.max(0, subtotal - discount);
       document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(subtotal, curr);
       document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(net, curr);
+
+      if (discHint) {
+        if (discCalc.mode === 'percent' && discCalc.pct > 0) {
+          discHint.textContent = discCalc.invalidPct
+            ? '⚠️ النسبة يجب أن تكون أقل من 100%'
+            : `حسم ${fmt(discCalc.pct, 2)}% = ${fmtInvText(discount)}`;
+          discHint.style.color = discCalc.invalidPct ? '#b91c1c' : '#115e59';
+          discHint.classList.remove('hidden');
+        } else {
+          discHint.textContent = '';
+          discHint.classList.add('hidden');
+        }
+      }
 
       const paidSyp = parseFormattedNum(paidSypEl.value);
       const paidUsd = parseFormattedNum(paidUsdEl.value);
       const officialRate = Math.max(1, Number(state.settings.exchange_rate || 15000));
 
-      const crossCurrPaid = (curr === 'SYP' && paidUsd > 0) || (curr === 'USD' && paidSyp > 0);
+      // تحديد سعر الصرف المؤقت لحساب الفائض (مع مراعاة وجود ردّ بعملة مخالفة أيضاً)
+      const prelimRate = (rateWrap && !rateWrap.classList.contains('hidden') && Number(rateEl?.value || 0) > 0)
+        ? Math.max(1, Number(rateEl.value))
+        : officialRate;
+
+      const tol = curr === 'SYP' ? 1 : 0.005;
+      const totPaidEq = curr === 'SYP'
+        ? (paidSyp + (paidUsd * prelimRate))
+        : (paidUsd + (paidSyp / prelimRate));
+
+      let remCredit = Math.max(0, net - totPaidEq);
+      if (remCredit < tol) remCredit = 0;
+
+      const overpayAmt = Math.max(0, totPaidEq - net);
+      const hasOverpay = overpayAmt > tol;
+
+      // الباقي المرجع مسموح في فواتير البيع (ليرة أو دولار مع تقسيم بالعملتين)، وفي مشتريات الليرة المدفوعة بالدولار فقط
+      const isSaleChange = hasOverpay && invType === 'sale';
+      const isPurchUsdChange = hasOverpay && invType === 'purchase' && curr === 'SYP' && paidUsd > 0 && paidSyp === 0;
+      const isOverpayError = hasOverpay && !isSaleChange && !isPurchUsdChange;
+
+      let changeSyp = 0;
+      let changeUsd = 0;
+      let splitWarnMsg = '';
+
+      if (isSaleChange) {
+        const overpaySyp = curr === 'SYP' ? Math.round(overpayAmt) : Math.round(overpayAmt * prelimRate);
+        const overpayUsd = curr === 'USD' ? Number(overpayAmt.toFixed(4)) : Number((overpayAmt / prelimRate).toFixed(4));
+
+        if (invChangeManualMode === 'usd') {
+          changeUsd = Math.max(0, parseFormattedNum(chgUsdInp?.value || ''));
+          const usedSyp = changeUsd * prelimRate;
+          if (usedSyp > overpaySyp + Math.max(10, prelimRate * 0.01)) {
+            changeSyp = 0;
+            invChangeSplitInvalid = true;
+            splitWarnMsg = `⚠️ المرجع بالدولار ($${fmt(changeUsd, 3)}) يتجاوز الباقي المستحق للزبون ($${fmt(overpayUsd, 3)})`;
+          } else {
+            changeSyp = Math.max(0, Math.round(overpaySyp - usedSyp));
+            if (changeSyp < 1) changeSyp = 0;
+          }
+          if (source !== 'chg_syp' && chgSypInp && document.activeElement !== chgSypInp) {
+            chgSypInp.value = changeSyp > 0 ? formatNumForInput(changeSyp, 0) : '';
+          }
+        } else if (invChangeManualMode === 'syp') {
+          changeSyp = Math.max(0, Math.round(parseFormattedNum(chgSypInp?.value || '')));
+          if (changeSyp > overpaySyp + 10) {
+            changeUsd = 0;
+            invChangeSplitInvalid = true;
+            splitWarnMsg = `⚠️ المرجع بالليرة (${fmtSypText(changeSyp, 0)}) يتجاوز الباقي المستحق للزبون (${fmtSypText(overpaySyp, 0)})`;
+          } else {
+            changeUsd = Math.max(0, Number(((overpaySyp - changeSyp) / prelimRate).toFixed(3)));
+            if (changeUsd < 0.005) changeUsd = 0;
+          }
+          if (source !== 'chg_usd' && chgUsdInp && document.activeElement !== chgUsdInp) {
+            chgUsdInp.value = changeUsd > 0 ? formatNumForInput(changeUsd, 3) : '';
+          }
+        } else {
+          // الوضع الافتراضي التلقائي بدون أي نقرة إضافية
+          if (curr === 'SYP') {
+            changeSyp = overpaySyp;
+            changeUsd = 0;
+          } else {
+            changeUsd = Number(overpayAmt.toFixed(3));
+            changeSyp = 0;
+          }
+          if (chgSypInp && document.activeElement !== chgSypInp) chgSypInp.value = changeSyp > 0 ? formatNumForInput(changeSyp, 0) : '';
+          if (chgUsdInp && document.activeElement !== chgUsdInp) chgUsdInp.value = changeUsd > 0 ? formatNumForInput(changeUsd, 3) : '';
+        }
+      } else if (isPurchUsdChange) {
+        invChangeManualMode = 'auto';
+        changeSyp = Math.round(overpayAmt);
+        changeUsd = 0;
+      } else {
+        invChangeManualMode = 'auto';
+        changeSyp = 0;
+        changeUsd = 0;
+        if (chgSypInp && chgSypInp.value) chgSypInp.value = '';
+        if (chgUsdInp && chgUsdInp.value) chgUsdInp.value = '';
+      }
+
+      // إظهار حقل سعر الصرف المعدّل عند الدفع أو الرد بعملة مخالفة لعملة الفاتورة
+      const crossCurr = (curr === 'SYP' && (paidUsd > 0 || changeUsd > 0)) || (curr === 'USD' && (paidSyp > 0 || changeSyp > 0));
       if (rateWrap) {
-        if (crossCurrPaid) {
+        if (crossCurr) {
           const wasHidden = rateWrap.classList.contains('hidden');
           rateWrap.classList.remove('hidden');
           if ((wasHidden || !rateEl?.value) && rateEl && document.activeElement !== rateEl) {
@@ -9685,47 +10025,53 @@
         }
       }
 
-      const usdRate = crossCurrPaid ? Math.max(1, Number(rateEl?.value || officialRate)) : officialRate;
-      if (crossCurrPaid && rateWrap && rateHint) {
+      const usdRate = crossCurr ? Math.max(1, Number(rateEl?.value || officialRate)) : officialRate;
+      if (crossCurr && rateWrap && rateHint) {
         if (rateLbl) {
           rateLbl.textContent = curr === 'SYP'
-            ? '💱 سعر صرف الدولار المدفوع (ل.س لكل 1$)'
-            : '💱 سعر صرف الليرة المدفوعة (ل.س لكل 1$)';
+            ? '💱 سعر صرف الدولار في هذه الفاتورة (ل.س لكل 1$)'
+            : '💱 سعر صرف الليرة في هذه الفاتورة (ل.س لكل 1$)';
         }
         const devPct = Math.abs(usdRate - officialRate) / officialRate;
         const isHighDev = devPct > 0.05;
         rateWrap.classList.toggle('warn', isHighDev);
+        const netUsdMoved = paidUsd - changeUsd;
+        const netSypMoved = paidSyp - changeSyp;
         const eqTxt = curr === 'SYP'
-          ? `معادل $${fmt(paidUsd, 3)} = ${fmtSypText(Math.round(paidUsd * usdRate), 0)}`
-          : `معادل ${fmtSypText(paidSyp, 0)} = $${fmt(paidSyp / usdRate, 3)}`;
+          ? (paidUsd > 0 && changeUsd > 0
+              ? `صافي الدولار: $${fmt(netUsdMoved, 3)} = ${fmtSypText(Math.round(netUsdMoved * usdRate), 0)}`
+              : (paidUsd > 0
+                  ? `معادل $${fmt(paidUsd, 3)} = ${fmtSypText(Math.round(paidUsd * usdRate), 0)}`
+                  : `معادل المرجع $${fmt(changeUsd, 3)} = ${fmtSypText(Math.round(changeUsd * usdRate), 0)}`))
+          : (paidSyp > 0
+              ? `معادل ${fmtSypText(paidSyp, 0)} = $${fmt(paidSyp / usdRate, 3)}`
+              : `معادل المرجع ${fmtSypText(changeSyp, 0)} = $${fmt(changeSyp / usdRate, 3)}`);
         const warnTxt = isHighDev ? ` • ⚠️ يختلف بنسبة ${(devPct * 100).toFixed(1)}% عن الرسمي` : '';
         rateHint.textContent = `${eqTxt} (الرسمي: ${fmtSypText(officialRate, 0)})${warnTxt}`;
       }
 
-      const tol = curr === 'SYP' ? 1 : 0.005;
-      const totPaidEq = curr === 'SYP'
-        ? (paidSyp + (paidUsd * usdRate))
-        : (paidUsd + (paidSyp / usdRate));
-
-      let remCredit = Math.max(0, net - totPaidEq);
-      if (remCredit < tol) remCredit = 0;
-
-      const overpayAmt = Math.max(0, totPaidEq - net);
-      const hasOverpay = overpayAmt > tol;
-
-      // الفراطة مسموحة فقط في البيع بالليرة، أو كـ «باقي ليرة مسترد من المورد» عند دفع مشتريات الليرة بالدولار فقط
-      const isSaleChange = hasOverpay && invType === 'sale' && curr === 'SYP';
-      const isPurchUsdChange = hasOverpay && invType === 'purchase' && curr === 'SYP' && paidUsd > 0 && paidSyp === 0;
-      const changeSyp = (isSaleChange || isPurchUsdChange) ? Math.round(overpayAmt) : 0;
-      const isOverpayError = hasOverpay && !isSaleChange && !isPurchUsdChange;
-
       document.getElementById('inv-change-syp').value = changeSyp;
+      document.getElementById('inv-change-usd').value = changeUsd;
       document.getElementById('inv-credit-rem').innerHTML = fmtAmtHtml(remCredit, curr);
 
       const chgLbl = document.getElementById('inv-change-lbl');
       const chgDisp = document.getElementById('inv-change-disp');
-      if (chgLbl) chgLbl.textContent = isPurchUsdChange ? '💵 باقي ليرة مسترد من المورد:' : '💵 الفراطة المرجعة:';
-      if (chgDisp) chgDisp.innerHTML = fmtSypHtml(changeSyp, 0);
+      if (chgLbl) chgLbl.textContent = isPurchUsdChange ? '💵 باقي ليرة مسترد من المورد:' : '💵 الباقي المرجع للزبون:';
+      if (chgDisp) {
+        if (isSaleChange) {
+          const eqAlt = curr === 'SYP'
+            ? `<span class="text-xs" style="opacity:0.85;">(يعادل <span class="num">$${fmt(overpayAmt / usdRate, 3)}</span>)</span>`
+            : `<span class="text-xs" style="opacity:0.85;">(يعادل ${fmtSypHtml(Math.round(overpayAmt * usdRate), 0)})</span>`;
+          chgDisp.innerHTML = `${fmtAmtHtml(overpayAmt, curr)} ${eqAlt}`;
+        } else {
+          chgDisp.innerHTML = fmtSypHtml(changeSyp, 0);
+        }
+      }
+      chgSplitRow?.classList.toggle('hidden', !isSaleChange);
+      if (chgWarnEl) {
+        chgWarnEl.textContent = splitWarnMsg;
+        chgWarnEl.classList.toggle('hidden', !splitWarnMsg);
+      }
 
       const overDisp = document.getElementById('inv-overpay-disp');
       if (overDisp) overDisp.innerHTML = fmtAmtHtml(overpayAmt, curr);
@@ -9734,7 +10080,7 @@
         remBar?.classList.add('hidden');
         chgBar?.classList.add('hidden');
         overBar?.classList.remove('hidden');
-      } else if (changeSyp > 0) {
+      } else if (isSaleChange || isPurchUsdChange) {
         remBar?.classList.add('hidden');
         overBar?.classList.add('hidden');
         chgBar?.classList.remove('hidden');
@@ -9742,6 +10088,29 @@
         chgBar?.classList.add('hidden');
         overBar?.classList.add('hidden');
         remBar?.classList.remove('hidden');
+      }
+
+      // حساب مصاريف الشراء المرسملة (في فاتورة الشراء فقط)
+      const expSyp = invType === 'purchase' ? Math.max(0, parseFormattedNum(expSypEl?.value || '')) : 0;
+      const expUsd = invType === 'purchase' ? Math.max(0, parseFormattedNum(expUsdEl?.value || '')) : 0;
+      const expTotalUsd = Number((expUsd + (expSyp / officialRate)).toFixed(4));
+      if (expBadge) {
+        if (expTotalUsd > 0) {
+          expBadge.textContent = `+$${fmt(expTotalUsd, 3)}`;
+          expBadge.classList.remove('hidden');
+        } else {
+          expBadge.classList.add('hidden');
+        }
+      }
+      if (expHint) {
+        if (expTotalUsd > 0) {
+          const netUsdApprox = curr === 'USD' ? net : (net / officialRate);
+          const totalCapUsd = netUsdApprox + expTotalUsd;
+          const allocTxt = (expAllocEl?.value === 'qty') ? 'حسب الكمية' : 'حسب القيمة';
+          expHint.textContent = `إجمالي مصاريف الشراء المرسملة: $${fmt(expTotalUsd, 3)} (${allocTxt}) — تُصرف من صندوق المشتريات ولا تؤثر على رصيد المورد • إجمالي كلفة المخزون: $${fmt(totalCapUsd, 3)}`;
+        } else {
+          expHint.textContent = 'تُصرف مباشرةً من صندوق المشتريات وتُضاف إلى كلفة المواد بالمخزون دون التأثير على رصيد المورد.';
+        }
       }
 
       const cntLabel = cnt === 1 ? 'مادة واحدة' : cnt === 2 ? 'مادتان' : `${cnt} مواد`;
@@ -9753,15 +10122,15 @@
       }
 
       if (footBadge) {
-        if (discount >= subtotal) {
+        if (discCalc.invalidPct || discount >= subtotal) {
           footBadge.className = 'badge badge-danger';
-          footBadge.textContent = '⚠️ الحسم يتجاوز الإجمالي';
-        } else if (isOverpayError) {
+          footBadge.textContent = discCalc.invalidPct ? '⚠️ نسبة الحسم غير صالحة' : '⚠️ الحسم يتجاوز الإجمالي';
+        } else if (isOverpayError || invChangeSplitInvalid) {
           footBadge.className = 'badge badge-danger';
-          footBadge.textContent = '⚠️ المدفوع أكبر من الصافي';
-        } else if (changeSyp > 0) {
+          footBadge.textContent = invChangeSplitInvalid ? '⚠️ خطأ بتقسيم المرجع' : '⚠️ المدفوع أكبر من الصافي';
+        } else if (isSaleChange || isPurchUsdChange) {
           footBadge.className = 'badge badge-warning';
-          footBadge.textContent = isPurchUsdChange ? 'نقدي + باقي ليرة مسترد' : 'نقدي + فراطة مرجعة';
+          footBadge.textContent = isPurchUsdChange ? 'نقدي + باقي ليرة مسترد' : 'نقدي + باقي مرجع للزبون';
         } else if (remCredit <= (curr === 'SYP' ? 0.5 : 0.001)) {
           footBadge.className = 'badge badge-success';
           footBadge.textContent = 'مسدّدة نقداً ✓';
@@ -9782,11 +10151,13 @@
     function fillExactCash() {
       const curr = document.getElementById('inv-currency').value;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
-      const net = Math.max(0, subtotal - parseFormattedNum(document.getElementById('inv-discount').value));
+      const discCalc = getInvoiceDiscountCalc(subtotal, curr);
+      const net = Math.max(0, subtotal - discCalc.amount);
       if (net <= 0 && !invLines.length) {
         toast('أضف مادة واحدة على الأقل أولاً', 'info');
         return;
       }
+      invChangeManualMode = 'auto';
       if (curr === 'SYP') {
         document.getElementById('inv-paid-syp').value = net > 0 ? formatNumForInput(net, 0) : '';
         document.getElementById('inv-paid-usd').value = '';
@@ -9806,12 +10177,18 @@
       const invType = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-currency').value;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
-      const discount = parseFormattedNum(document.getElementById('inv-discount').value);
+      const discCalc = getInvoiceDiscountCalc(subtotal, curr);
+      const discount = discCalc.amount;
       const net = Math.max(0, subtotal - discount);
       const paidSyp = parseFormattedNum(document.getElementById('inv-paid-syp').value);
       const paidUsd = parseFormattedNum(document.getElementById('inv-paid-usd').value);
       const changeSyp = Number(document.getElementById('inv-change-syp').value || 0);
-      const exRate = Math.max(1, Number(document.getElementById('inv-paid-usd-rate')?.value || state.settings?.exchange_rate || 15000));
+      const changeUsd = Number(document.getElementById('inv-change-usd').value || 0);
+      const expSyp = invType === 'purchase' ? parseFormattedNum(document.getElementById('inv-exp-syp')?.value || '') : 0;
+      const expUsd = invType === 'purchase' ? parseFormattedNum(document.getElementById('inv-exp-usd')?.value || '') : 0;
+      const officialRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const payRate = Math.max(1, Number(document.getElementById('inv-paid-usd-rate')?.value || officialRate));
+      const expTotalUsd = Number((expUsd + (expSyp / officialRate)).toFixed(4));
       const branchId = getActiveBranchId('inv-branch');
 
       const prevInv = activeDetailInvoice;
@@ -9826,13 +10203,20 @@
           party_id: document.getElementById('inv-party').value ? Number(document.getElementById('inv-party').value) : null,
           price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail',
           currency: curr,
-          exchange_rate: exRate,
+          exchange_rate: officialRate,
+          paid_usd_rate: payRate,
           subtotal,
           discount_amount: discount,
+          discount_pct: discCalc.pct,
           net_total: net,
           paid_syp: paidSyp,
           paid_usd: paidUsd,
           change_syp: changeSyp,
+          change_usd: changeUsd,
+          purchase_expense_syp: expSyp,
+          purchase_expense_usd: expUsd,
+          purchase_expense_usd_total: expTotalUsd,
+          expense_alloc_method: document.getElementById('inv-exp-alloc')?.value || 'value',
           status: 'draft',
           return_reason: document.getElementById('inv-return-reason')?.value?.trim() || '',
           notes: document.getElementById('inv-notes')?.value?.trim() || ''
@@ -9857,11 +10241,17 @@
       const invType = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-currency').value;
       const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
-      const discAmt = parseFormattedNum(document.getElementById('inv-discount').value);
+      const discCalc = getInvoiceDiscountCalc(subtotal, curr);
+      if (discCalc.invalidPct) { toast('نسبة الحسم يجب أن تكون أقل من 100%', 'error'); return; }
+      const discAmt = discCalc.amount;
       if (discAmt >= subtotal) { toast('قيمة الحسم يجب أن تكون أقل من المجموع الفرعي', 'error'); return; }
       const overBar = document.getElementById('inv-overpay-bar');
       if (overBar && !overBar.classList.contains('hidden')) {
         toast('المبلغ المدفوع يتجاوز صافي الفاتورة — اضغط «ضبط مطابق» أو عدّل المبلغ أولاً', 'error');
+        return;
+      }
+      if (invChangeSplitInvalid) {
+        toast('الباقي المرجع للزبون يتجاوز الفائض المستحق — يرجى تعديل المبالغ المرجعة أولاً', 'error');
         return;
       }
       const returnReason = document.getElementById('inv-return-reason').value.trim() || null;
@@ -9869,6 +10259,9 @@
       const branchId = getActiveBranchId('inv-branch');
       if (!branchId) { toast('يرجى اختيار الفرع / المستودع أولاً', 'error'); return; }
       const cashBrVal = document.getElementById('inv-cash-branch')?.value || '';
+      const expSyp = invType === 'purchase' ? Math.max(0, parseFormattedNum(document.getElementById('inv-exp-syp')?.value || '')) : 0;
+      const expUsd = invType === 'purchase' ? Math.max(0, parseFormattedNum(document.getElementById('inv-exp-usd')?.value || '')) : 0;
+      const expAlloc = invType === 'purchase' ? (document.getElementById('inv-exp-alloc')?.value || 'value') : 'value';
 
       if (!pendingInvReqId) pendingInvReqId = genClientReqId();
       const payload = {
@@ -9887,7 +10280,12 @@
         p_invoice_date: getLocalIsoDate(new Date().toISOString()),
         p_cash_branch_id: (userProfile.role === 'admin' && cashBrVal) ? Number(cashBrVal) : null,
         p_price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail',
-        p_client_request_id: pendingInvReqId
+        p_client_request_id: pendingInvReqId,
+        p_change_usd: Number(document.getElementById('inv-change-usd').value || 0),
+        p_discount_pct: discCalc.pct,
+        p_purchase_expense_syp: expSyp,
+        p_purchase_expense_usd: expUsd,
+        p_expense_alloc_method: expAlloc
       };
 
       const btn = document.getElementById('btn-post-invoice');
@@ -10157,20 +10555,39 @@
           <td class="bold">${fmtValHtml(r.line_total, dec)}</td>
         </tr>`).join('') || `<tr><td colspan="5" class="center">لا توجد بنود</td></tr>`);
 
-      const paidSypNet = Math.max(0, Number(inv.paid_syp || 0) - Number(inv.change_syp || 0));
-      const paidUsd = Number(inv.paid_usd || 0);
+      const rawPaidSyp = Number(inv.paid_syp || 0);
+      const rawPaidUsd = Number(inv.paid_usd || 0);
+      const chgSypVal = Number(inv.change_syp || 0);
+      const chgUsdVal = Number(inv.change_usd || 0);
+      const hasChange = chgSypVal > 0 || chgUsdVal > 0;
+
       const paidParts = [];
-      if (paidSypNet > 0) paidParts.push(fmtSypText(paidSypNet, 0));
-      if (paidUsd > 0) paidParts.push(`$${fmt(paidUsd, 3)}`);
+      if (rawPaidSyp > 0) paidParts.push(fmtSypText(rawPaidSyp, 0));
+      if (rawPaidUsd > 0) paidParts.push(`$${fmt(rawPaidUsd, 3)}`);
       const paidSummary = paidParts.length ? paidParts.join(' + ') : '—';
 
-      const exRate = Math.max(1, Number(inv.exchange_rate || state.settings?.exchange_rate || 15000));
+      const changeParts = [];
+      if (chgUsdVal > 0) changeParts.push(`$${fmt(chgUsdVal, 3)}`);
+      if (chgSypVal > 0) changeParts.push(fmtSypText(chgSypVal, 0));
+      const changeSummary = changeParts.join(' + ');
+
+      const payRate = Math.max(1, Number(inv.paid_usd_rate || inv.exchange_rate || state.settings?.exchange_rate || 15000));
       const netTotal = Number(inv.net_total || 0);
-      const paidEq = curr === 'SYP' ? (paidSypNet + paidUsd * exRate) : (paidUsd + paidSypNet / exRate);
+      const netSypCash = rawPaidSyp - chgSypVal;
+      const netUsdCash = rawPaidUsd - chgUsdVal;
+      const paidEq = curr === 'SYP' ? (netSypCash + netUsdCash * payRate) : (netUsdCash + netSypCash / payRate);
       let remCredit = (inv.credit_amount !== undefined && inv.credit_amount !== null)
         ? Math.max(0, Number(inv.credit_amount))
         : Math.max(0, netTotal - paidEq);
       if (remCredit < (curr === 'SYP' ? 1 : 0.005)) remCredit = 0;
+
+      const expSypVal = Number(inv.purchase_expense_syp || 0);
+      const expUsdVal = Number(inv.purchase_expense_usd || 0);
+      const expTotUsd = Number(inv.purchase_expense_usd_total || 0);
+      const expParts = [];
+      if (expUsdVal > 0) expParts.push(`$${fmt(expUsdVal, 3)}`);
+      if (expSypVal > 0) expParts.push(fmtSypText(expSypVal, 0));
+      const expSummary = expParts.length ? expParts.join(' + ') : (expTotUsd > 0 ? `$${fmt(expTotUsd, 3)}` : '');
 
       const metaItems = [
         { label: 'رقم الفاتورة', value: docDisp },
@@ -10183,16 +10600,22 @@
       ];
 
       const discountVal = Number(inv.discount_amount || 0);
+      const discountPct = Number(inv.discount_pct || 0);
+      const discLabel = discountPct > 0 ? `الحسم (${fmt(discountPct, 2)}%)` : 'قيمة الحسم';
       const summaryBoxes = [
         { label: 'المجموع الفرعي', value: fmtValText(inv.subtotal || netTotal, dec), num: curr === 'USD' },
-        ...(discountVal > 0 ? [{ label: 'قيمة الحسم', value: fmtValText(discountVal, dec), num: curr === 'USD' }] : []),
+        ...(discountVal > 0 ? [{ label: discLabel, value: fmtValText(discountVal, dec), num: curr === 'USD' }] : []),
         { label: 'صافي الفاتورة', value: fmtValText(netTotal, dec), num: curr === 'USD', accent: true },
-        { label: 'المدفوع نقداً', value: paidSummary },
-        ...(remCredit > 0 ? [{ label: 'المتبقي ذمة (آجل)', value: fmtValText(remCredit, dec), num: curr === 'USD' }] : [])
+        { label: hasChange ? 'المقبوض نقداً' : 'المدفوع نقداً', value: paidSummary },
+        ...(hasChange ? [{ label: inv.invoice_type === 'purchase' ? 'باقي مسترد من المورد' : 'الباقي المرجع للزبون', value: changeSummary }] : []),
+        ...(remCredit > 0 ? [{ label: 'المتبقي ذمة (آجل)', value: fmtValText(remCredit, dec), num: curr === 'USD' }] : []),
+        ...(expSummary ? [{ label: 'مصاريف شراء (مرسملة للكلفة)', value: expSummary }] : [])
       ];
 
+      const expAllocLbl = inv.expense_alloc_method === 'qty' ? 'حسب الكمية' : 'حسب القيمة';
       const footerNotes = [
         inv.return_reason ? `سبب المرتجع: ${inv.return_reason}` : '',
+        expSummary ? `مصاريف الشراء (${expSummary} — توزيع ${expAllocLbl}) مدفوعة من صندوق المشتريات ولا تدخل برصيد المورد` : '',
         inv.notes ? `ملاحظات: ${inv.notes}` : '',
         inv.void_reason ? `سبب الإلغاء: ${inv.void_reason}` : ''
       ].filter(Boolean).join(' | ');

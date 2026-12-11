@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v33 -->
+<!-- POS SMART HTML Version: v34 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=33" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=33" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=33" />
+  <link rel="manifest" href="manifest.json?v=34" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=34" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=34" />
   <title>POS SMART</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1539,6 +1539,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
       font-size: 15px;
       font-weight: 800;
       color: var(--secondary);
@@ -1647,26 +1648,258 @@
       border-color: #f59e0b;
     }
     .inv-disc-toggle {
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
       border: 1.5px solid #99d1bf;
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
       background: #ffffff;
-      flex-shrink: 0;
+      margin-bottom: 5px;
+      box-shadow: 0 1px 4px rgba(15, 41, 38, 0.06);
     }
     .inv-disc-toggle button {
-      min-height: 24px;
-      padding: 1px 8px;
-      font-size: 11.5px;
+      min-height: 36px;
+      padding: 4px 6px;
+      font-size: 12.5px;
       font-weight: 800;
       border-radius: 0;
-      background: transparent;
-      color: var(--secondary);
+      white-space: nowrap;
+      transition: background-color 0.16s ease, color 0.16s ease;
     }
-    .inv-disc-toggle button.active {
-      background: var(--primary);
+    .inv-disc-toggle .disc-btn-amt {
+      background: #ecfdf5;
+      color: #115e59;
+      border-left: 1px solid #b7dcd0;
+    }
+    .inv-disc-toggle .disc-btn-amt.active {
+      background: #0f766e;
       color: #ffffff;
     }
+    .inv-disc-toggle .disc-btn-pct {
+      background: #fffbeb;
+      color: #b45309;
+    }
+    .inv-disc-toggle .disc-btn-pct.active {
+      background: #d97706;
+      color: #ffffff;
+    }
+    .inv-disc-input-pct {
+      background: #fffbeb !important;
+      border-color: #f59e0b !important;
+      color: #92400e !important;
+      font-weight: 800;
+    }
+
+    /* Hybrid Smart Item Picker (Template 3) */
+    .inv-cat-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 1px 6px;
+      margin-bottom: 6px;
+    }
+    .inv-cat-strip::-webkit-scrollbar { display: none; }
+    .inv-cat-pill {
+      min-height: 33px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: #ffffff;
+      color: var(--secondary);
+      border: 1.5px solid #b7dcd0;
+      transition: 0.15s ease;
+    }
+    .inv-cat-pill:hover { border-color: var(--primary); background: #eaf5f1; }
+    .inv-cat-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 7px rgba(15, 118, 110, 0.24);
+    }
+    .inv-picker-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+    }
+    .inv-picker-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .inv-picker-input-wrap input {
+      padding-left: 36px;
+      background: #ffffff;
+      min-height: 44px;
+      font-size: 14px;
+    }
+    .inv-picker-clear-btn {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      min-height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .inv-picker-browse-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1.5px solid #0f766e;
+    }
+    .inv-picker-browse-btn.is-open {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .inv-selected-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: #dcfce7;
+      border: 1.5px solid #15803d;
+    }
+    .inv-selected-chip-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .inv-selected-chip-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #14532d;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .inv-selected-chip-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #166534;
+    }
+    .inv-selected-chip-btn {
+      min-height: 32px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffffff;
+      color: #14532d;
+      border: 1px solid #86efac;
+      flex-shrink: 0;
+    }
+    .inv-picker-results {
+      margin-top: 7px;
+      background: #ffffff;
+      border: 1.5px solid #0f766e;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(15, 41, 38, 0.14);
+      overflow: hidden;
+    }
+    .inv-picker-res-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 11px;
+      background: #e6f4ef;
+      border-bottom: 1px solid #b7dcd0;
+      font-size: 12px;
+      font-weight: 800;
+      color: #115e59;
+    }
+    .inv-picker-res-close {
+      min-height: 26px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #ffffff;
+      color: #115e59;
+      border: 1px solid #99d1bf;
+    }
+    .inv-picker-res-list {
+      max-height: 265px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .inv-pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-bottom: 1px solid #e6f4ef;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .inv-pick-row:last-child { border-bottom: none; }
+    .inv-pick-row:hover, .inv-pick-row:active { background: #ecfdf5; }
+    .inv-pick-row.is-selected { background: #dcfce7; }
+    .inv-pick-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      text-align: right;
+    }
+    .inv-pick-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .inv-pick-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .inv-pick-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .inv-pick-price {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f766e;
+      white-space: nowrap;
+    }
+    .inv-pick-stock {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .inv-pick-stock.st-ok { background: #dcfce7; color: #15803d; }
+    .inv-pick-stock.st-out { background: #fee2e2; color: #b91c1c; }
+    .inv-pick-stock.st-neutral { background: #e2e8f0; color: #334155; }
     .inv-purch-exp-box {
       background: #f0fdfa;
       border: 1.5px dashed #0f766e;
@@ -2475,7 +2708,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <img src="data:image/webp;base64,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" alt="POS" style="width:30px;height:30px;object-fit:contain;background:#f2faf7;padding:3px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);box-shadow:0 1px 4px rgba(0,0,0,0.14);flex-shrink:0;" />
-            <span id="hdr-user">POS SMART</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v33</span>
+            <span id="hdr-user">POS SMART</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v34</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge">
@@ -3194,26 +3427,48 @@
                 <span class="badge badge-info num" id="inv-body-count-badge">0 مواد</span>
               </div>
 
-              <!-- Add Item Bar -->
+              <!-- Add Item Bar (القالب الثالث الهجين: شرائح الأصناف + البحث الذكي الفوري + تصفح سريع) -->
               <div class="inv-add-item-box">
-                <div class="mb-2">
-                  <label>اختر المادة</label>
-                  <input type="text" id="inv-item-search" placeholder="🔍 اكتب اسم المادة للبحث السريع..." oninput="filterInvItems()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;background:#ffffff;" />
-                  <select id="inv-item-select" onchange="onInvItemSelect()" style="background:#ffffff;"></select>
+                <input type="hidden" id="inv-item-select" value="" />
+                <div id="inv-smart-picker-root" class="mb-2">
+                  <div id="inv-cat-pills" class="inv-cat-strip"></div>
+                  <div class="inv-picker-bar">
+                    <div class="inv-picker-input-wrap">
+                      <input type="text" id="inv-item-search" autocomplete="off" placeholder="🔍 ابحث بأي حرف من اسم المادة أو الصنف..." oninput="onInvSmartSearchInput()" onfocus="onInvSmartSearchFocus()" onkeydown="onInvSmartSearchKeydown(event)" />
+                      <button type="button" id="btn-inv-search-clear" class="inv-picker-clear-btn hidden" onclick="clearInvSmartSearch()" aria-label="مسح البحث">✕</button>
+                    </div>
+                    <button type="button" id="btn-inv-browse-all" class="inv-picker-browse-btn" onclick="toggleInvPickerBrowseAll()">📋 تصفح</button>
+                  </div>
+
+                  <div id="inv-selected-item-chip" class="inv-selected-chip hidden">
+                    <div class="inv-selected-chip-main">
+                      <div class="inv-selected-chip-name" id="inv-sel-chip-name">—</div>
+                      <div class="inv-selected-chip-meta" id="inv-sel-chip-meta">—</div>
+                    </div>
+                    <button type="button" class="inv-selected-chip-btn" onclick="openInvPickerForChange()">تغيير</button>
+                  </div>
+
+                  <div id="inv-picker-results" class="inv-picker-results hidden">
+                    <div class="inv-picker-res-hdr">
+                      <span id="inv-picker-res-count">النتائج</span>
+                      <button type="button" class="inv-picker-res-close" onclick="closeInvPickerResults()">✕ إغلاق</button>
+                    </div>
+                    <div id="inv-picker-res-list" class="inv-picker-res-list"></div>
+                  </div>
                 </div>
                 <div class="inv-qty-price-grid">
                   <div>
                     <label>الكمية <span id="inv-item-stock-hint" class="text-xs text-muted"></span></label>
-                    <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." oninput="onInvQtyInput()" style="background:#ffffff;" />
+                    <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." oninput="onInvQtyInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="background:#ffffff;" />
                   </div>
                   <div>
                     <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>)</label>
-                    <input type="text" id="inv-item-price" inputmode="decimal" dir="ltr" placeholder="0" oninput="onInvPriceInput()" style="background:#ffffff;" />
+                    <input type="text" id="inv-item-price" inputmode="decimal" dir="ltr" placeholder="0" oninput="onInvPriceInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="background:#ffffff;" />
                   </div>
                 </div>
                 <div>
                   <label>الإجمالي (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(يحسب الثالث تلقائياً)</span></label>
-                  <input type="text" id="inv-item-line-total" inputmode="decimal" dir="ltr" placeholder="أدخل المبلغ لحساب الكمية أو اتركه يُحسب تلقائياً..." oninput="onInvLineTotalInput()" style="background:#ffffff;" />
+                  <input type="text" id="inv-item-line-total" inputmode="decimal" dir="ltr" placeholder="أدخل المبلغ لحساب الكمية أو اتركه يُحسب تلقائياً..." oninput="onInvLineTotalInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="background:#ffffff;" />
                 </div>
                 <div class="text-xs text-muted mt-1" id="inv-item-type-hint"></div>
                 <div class="inv-add-btn-row">
@@ -3265,15 +3520,13 @@
                   <div class="inv-sub-pill-box" id="inv-subtotal"><span class="num">0</span> ل.س</div>
                 </div>
                 <div>
-                  <div class="flex items-center justify-between gap-1" style="margin-bottom:4px;">
-                    <label id="inv-disc-label" style="margin:0;">الحسم (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
-                    <div id="inv-disc-mode-toggle" class="inv-disc-toggle hidden">
-                      <button type="button" id="btn-disc-mode-amt" class="active" onclick="setInvDiscountMode('amount')">مبلغ</button>
-                      <button type="button" id="btn-disc-mode-pct" onclick="setInvDiscountMode('percent')">%</button>
-                    </div>
+                  <label id="inv-disc-label">الحسم (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
+                  <div id="inv-disc-mode-toggle" class="inv-disc-toggle hidden">
+                    <button type="button" id="btn-disc-mode-amt" class="disc-btn-amt active" onclick="setInvDiscountMode('amount')">حسم مبلغ</button>
+                    <button type="button" id="btn-disc-mode-pct" class="disc-btn-pct" onclick="setInvDiscountMode('percent')">حسم نسبة %</button>
                   </div>
                   <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
-                  <div id="inv-disc-pct-hint" class="text-xs font-bold hidden" style="color:#115e59;margin-top:3px;"></div>
+                  <div id="inv-disc-pct-hint" class="text-xs font-bold hidden" style="color:#b45309;margin-top:3px;"></div>
                 </div>
               </div>
 
@@ -6199,10 +6452,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v33</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v34</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()">🚀 ضبط على v33</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()">🚀 ضبط على v34</button>
               </div>
             </div>
           </div>
@@ -7306,7 +7559,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 33;
+    const APP_VERSION_NUM = 34;
 
     // قوائم الأعمدة الآمنة (بلا أعمدة التكلفة) لضمان التوافق مع سحب SELECT عن أعمدة التكلفة
     const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp';
@@ -7985,6 +8238,11 @@
       if (chgEl) chgEl.value = 0;
       const chgUsdEl = document.getElementById('inv-change-usd');
       if (chgUsdEl) chgUsdEl.value = 0;
+      const selItemEl = document.getElementById('inv-item-select');
+      if (selItemEl) selItemEl.value = '';
+      document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
+      if (typeof closeInvPickerResults === 'function') closeInvPickerResults();
+      if (typeof invActiveCatId !== 'undefined') invActiveCatId = 'all';
       const expAllocEl = document.getElementById('inv-exp-alloc');
       if (expAllocEl) expAllocEl.value = 'value';
       if (typeof setInvDiscountMode === 'function') setInvDiscountMode('amount', { silent: true });
@@ -9429,6 +9687,7 @@
         }
       }
       onInvItemSelect();
+      if (invPickerOpen) renderInvSmartPickerResults();
       updateInvoiceHeaderSummary();
       if (!opts.skipSave) saveInvoiceDraft();
     }
@@ -9501,42 +9760,316 @@
       }
     }
 
-    function filterInvItems(preserveSelected = false, skipOnSelect = false) {
-      const type = document.getElementById('inv-type').value;
+    let invActiveCatId = 'all';
+    let invPickerOpen = false;
+    let invSmartFilteredItems = [];
+
+    function normalizeSmartSearch(str) {
+      let s = String(str || '').toLowerCase().trim();
+      if (!s) return '';
+      s = s.replace(/[ً-ٰٟـ]/g, '');
+      s = s.replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+      const arDigits = '٠١٢٣٤٥٦٧٨٩';
+      const faDigits = '۰۱۲۳۴۵۶۷۸۹';
+      for (let i = 0; i < 10; i++) {
+        s = s.replace(new RegExp(arDigits[i], 'g'), String(i));
+        s = s.replace(new RegExp(faDigits[i], 'g'), String(i));
+      }
+      return s.replace(/[-_/.،,()]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function getCategoryNameById(catId) {
+      if (!catId) return '';
+      return state.categories.find(c => Number(c.id) === Number(catId))?.name || '';
+    }
+
+    function getEligibleInvoiceItems() {
+      const type = document.getElementById('inv-type')?.value || '';
       const isSale = type.startsWith('sale');
+      return (state.items || []).filter(i => i.is_active && (isSale ? i.item_type !== 'raw' : i.item_type !== 'manufactured'));
+    }
+
+    function renderInvCategoryPills() {
+      const wrap = document.getElementById('inv-cat-pills');
+      if (!wrap) return;
+      const eligible = getEligibleInvoiceItems();
+      const catIdsPresent = new Set(eligible.map(i => Number(i.category_id || 0)).filter(Boolean));
+      const cats = (state.categories || [])
+        .filter(c => catIdsPresent.has(Number(c.id)))
+        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+
+      if (invActiveCatId !== 'all' && !catIdsPresent.has(Number(invActiveCatId))) {
+        invActiveCatId = 'all';
+      }
+
+      const pills = [
+        `<button type="button" class="inv-cat-pill ${invActiveCatId === 'all' ? 'active' : ''}" onclick="selectInvCategoryPill('all')">الكل (${eligible.length})</button>`,
+        ...cats.map(c => `<button type="button" class="inv-cat-pill ${String(invActiveCatId) === String(c.id) ? 'active' : ''}" onclick="selectInvCategoryPill('${c.id}')">${escapeHtmlText(c.name)}</button>`)
+      ];
+      wrap.innerHTML = pills.join('');
+    }
+
+    function selectInvCategoryPill(catId) {
+      invActiveCatId = String(catId || 'all');
+      renderInvCategoryPills();
+      invPickerOpen = true;
+      renderInvSmartPickerResults();
+    }
+
+    function onInvSmartSearchInput() {
+      const val = document.getElementById('inv-item-search')?.value || '';
+      document.getElementById('btn-inv-search-clear')?.classList.toggle('hidden', !val.trim());
+      invPickerOpen = true;
+      renderInvSmartPickerResults();
+    }
+
+    function onInvSmartSearchFocus() {
+      const val = (document.getElementById('inv-item-search')?.value || '').trim();
+      if (val || invActiveCatId !== 'all' || !document.getElementById('inv-item-select')?.value) {
+        invPickerOpen = true;
+        renderInvSmartPickerResults();
+      }
+    }
+
+    function onInvSmartSearchKeydown(ev) {
+      if (ev.key === 'Escape') {
+        closeInvPickerResults();
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        if (!invPickerOpen) {
+          invPickerOpen = true;
+          renderInvSmartPickerResults();
+        }
+        if (invSmartFilteredItems.length > 0) {
+          selectInvSmartItem(invSmartFilteredItems[0].id);
+        }
+      }
+    }
+
+    function clearInvSmartSearch() {
+      const el = document.getElementById('inv-item-search');
+      if (el) el.value = '';
+      document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
+      if (invPickerOpen) renderInvSmartPickerResults();
+      el?.focus();
+    }
+
+    function toggleInvPickerBrowseAll() {
+      invPickerOpen = !invPickerOpen;
+      if (invPickerOpen) {
+        renderInvSmartPickerResults();
+      } else {
+        closeInvPickerResults();
+      }
+    }
+
+    function closeInvPickerResults() {
+      invPickerOpen = false;
+      document.getElementById('inv-picker-results')?.classList.add('hidden');
+      const btn = document.getElementById('btn-inv-browse-all');
+      if (btn) {
+        btn.classList.remove('is-open');
+        btn.textContent = '📋 تصفح';
+      }
+    }
+
+    function openInvPickerForChange() {
+      const el = document.getElementById('inv-item-search');
+      if (el) {
+        el.value = '';
+        document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
+      }
+      invPickerOpen = true;
+      renderInvSmartPickerResults();
+      setTimeout(() => el?.focus(), 40);
+    }
+
+    function renderInvSelectedItemChip() {
+      const chip = document.getElementById('inv-selected-item-chip');
+      if (!chip) return;
+      const itemId = Number(document.getElementById('inv-item-select')?.value || 0);
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) {
+        chip.classList.add('hidden');
+        return;
+      }
+      const catName = getCategoryNameById(item.category_id);
+      const unitName = getUnitName(item.unit_id);
       const brId = getActiveBranchId('inv-branch');
-      const showStock = Boolean(brId && type !== 'purchase');
+      const type = document.getElementById('inv-type')?.value || '';
+      const metaParts = [];
+      if (catName) metaParts.push(catName);
+      if (unitName) metaParts.push(`الوحدة: ${unitName}`);
+      if (brId) {
+        const avail = getInvAvailableStock(brId, item.id);
+        metaParts.push(type === 'purchase' ? `الموجود بالمستودع: ${fmt(avail, 3)}` : `المتوفر: ${fmt(avail, 3)}`);
+      }
+      const nameEl = document.getElementById('inv-sel-chip-name');
+      const metaEl = document.getElementById('inv-sel-chip-meta');
+      if (nameEl) nameEl.textContent = `✓ ${item.name}`;
+      if (metaEl) metaEl.textContent = metaParts.join(' • ');
+      chip.classList.remove('hidden');
+    }
+
+    function renderInvSmartPickerResults() {
+      const box = document.getElementById('inv-picker-results');
+      const listEl = document.getElementById('inv-picker-res-list');
+      const cntEl = document.getElementById('inv-picker-res-count');
+      const browseBtn = document.getElementById('btn-inv-browse-all');
+      if (!box || !listEl) return;
+
+      if (!invPickerOpen) {
+        box.classList.add('hidden');
+        if (browseBtn) { browseBtn.classList.remove('is-open'); browseBtn.textContent = '📋 تصفح'; }
+        return;
+      }
+
+      if (browseBtn) { browseBtn.classList.add('is-open'); browseBtn.textContent = '✕ إغلاق'; }
+      box.classList.remove('hidden');
+
+      const type = document.getElementById('inv-type')?.value || 'sale';
+      const isSale = type.startsWith('sale');
+      const curr = document.getElementById('inv-currency')?.value || 'SYP';
+      const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+      const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
+      const brId = getActiveBranchId('inv-branch');
+      const curSelId = Number(document.getElementById('inv-item-select')?.value || 0);
+
+      const rawQ = (document.getElementById('inv-item-search')?.value || '').trim();
+      const normQ = normalizeSmartSearch(rawQ);
+      const tokens = normQ ? normQ.split(' ').filter(Boolean) : [];
+
+      let eligible = getEligibleInvoiceItems();
+      if (invActiveCatId !== 'all') {
+        eligible = eligible.filter(i => String(i.category_id || '') === String(invActiveCatId));
+      }
+
+      const scored = [];
+      for (const item of eligible) {
+        const catName = getCategoryNameById(item.category_id);
+        const unitName = getUnitName(item.unit_id);
+        const normName = normalizeSmartSearch(item.name);
+        const haystack = `${normName} ${normalizeSmartSearch(catName)} ${normalizeSmartSearch(unitName)}`;
+
+        if (tokens.length > 0 && !tokens.every(t => haystack.includes(t))) continue;
+
+        let rank = 3;
+        if (!normQ) rank = 3;
+        else if (normName === normQ) rank = 0;
+        else if (normName.startsWith(normQ)) rank = 1;
+        else if (normName.includes(normQ)) rank = 2;
+
+        scored.push({ item, catName, unitName, rank });
+      }
+
+      scored.sort((a, b) => a.rank - b.rank || String(a.item.name || '').localeCompare(String(b.item.name || ''), 'ar'));
+      invSmartFilteredItems = scored.map(x => x.item);
+
+      const activeCatLabel = invActiveCatId === 'all' ? 'كافة الأصناف' : getCategoryNameById(invActiveCatId);
+      if (cntEl) {
+        cntEl.textContent = `${activeCatLabel} • ${scored.length} مادة${normQ ? ' مطابقة' : ''}`;
+      }
+
+      if (!scored.length) {
+        listEl.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:16px;">لا توجد مواد مطابقة للبحث${invActiveCatId !== 'all' ? ' داخل هذا الصنف — جرّب «الكل»' : ''}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = scored.slice(0, 80).map(({ item, catName, unitName }) => {
+        const isSelected = curSelId === Number(item.id);
+        let priceHtml = '';
+        if (isSale) {
+          const prices = getItemEffectivePrices(item, tier);
+          const pv = curr === 'SYP' ? prices.syp : prices.usd;
+          priceHtml = curr === 'SYP' ? fmtSypHtml(pv, 0) : `<span class="num">$${fmt(pv, 3)}</span>`;
+        } else {
+          const costUsd = Number(item.avg_cost_usd || 0);
+          if (costUsd > 0) {
+            const pv = curr === 'USD' ? costUsd : roundSyp(costUsd * rate);
+            priceHtml = curr === 'SYP' ? fmtSypHtml(pv, 0) : `<span class="num">$${fmt(pv, 3)}</span>`;
+          } else {
+            priceHtml = `<span class="text-xs text-muted">سعر الشراء</span>`;
+          }
+        }
+
+        let stockHtml = '';
+        if (brId) {
+          const avail = getInvAvailableStock(brId, item.id);
+          const uSuf = unitName ? ` ${escapeHtmlText(unitName)}` : '';
+          if (type === 'purchase') {
+            stockHtml = `<span class="inv-pick-stock st-neutral">بالمخزن: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
+          } else if (avail > 0) {
+            stockHtml = `<span class="inv-pick-stock st-ok">متوفر: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
+          } else {
+            stockHtml = `<span class="inv-pick-stock st-out">نفد: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
+          }
+        }
+
+        const subTxt = [catName, unitName].filter(Boolean).map(escapeHtmlText).join(' • ');
+        return `
+          <div class="inv-pick-row ${isSelected ? 'is-selected' : ''}" onclick="selectInvSmartItem(${item.id})">
+            <div class="inv-pick-info">
+              <div class="inv-pick-name">${escapeHtmlText(item.name)}</div>
+              ${subTxt ? `<div class="inv-pick-sub">${subTxt}</div>` : ''}
+            </div>
+            <div class="inv-pick-right">
+              <div class="inv-pick-price">${priceHtml}</div>
+              ${stockHtml}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectInvSmartItem(itemId) {
+      const sel = document.getElementById('inv-item-select');
+      if (sel) sel.value = String(itemId);
+      const searchEl = document.getElementById('inv-item-search');
+      if (searchEl) searchEl.value = '';
+      document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
+      closeInvPickerResults();
+      onInvItemSelect();
+      setTimeout(() => {
+        const qtyEl = document.getElementById('inv-item-qty');
+        if (qtyEl) { qtyEl.focus(); qtyEl.select?.(); }
+      }, 40);
+    }
+
+    function filterInvItems(preserveSelected = false, skipOnSelect = false) {
+      const eligible = getEligibleInvoiceItems();
       const sel = document.getElementById('inv-item-select');
       const prevVal = preserveSelected && sel ? sel.value : '';
-      const q = (document.getElementById('inv-item-search')?.value || '').trim().toLowerCase();
-      const valid = state.items.filter(i => i.is_active && (isSale ? i.item_type !== 'raw' : i.item_type !== 'manufactured') && (!q || i.name.toLowerCase().includes(q)));
-      sel.innerHTML = valid.length
-        ? valid.map(i => {
-            let label = i.name;
-            if (showStock) {
-              const avail = getInvAvailableStock(brId, i.id);
-              const unit = getUnitName(i.unit_id);
-              const unitSuffix = unit ? ` ${unit}` : '';
-              label += avail > 0
-                ? ` — (المتوفر: ${fmt(avail, 3)}${unitSuffix})`
-                : ` — (نفد: ${fmt(avail, 3)}${unitSuffix})`;
-            }
-            return `<option value="${i.id}">${escapeHtmlText(label)}</option>`;
-          }).join('')
-        : `<option value="">لا توجد مواد مطابقة</option>`;
-      if (preserveSelected && prevVal && [...sel.options].some(o => o.value === prevVal)) {
-        sel.value = prevVal;
+      if (sel) {
+        if (preserveSelected && prevVal && eligible.some(i => String(i.id) === String(prevVal))) {
+          sel.value = prevVal;
+        } else if (!preserveSelected) {
+          sel.value = '';
+        }
       }
+      renderInvCategoryPills();
+      renderInvSelectedItemChip();
+      if (invPickerOpen) renderInvSmartPickerResults();
       if (skipOnSelect) updateInvItemStockHintOnly();
       else onInvItemSelect();
     }
+
+    // إغلاق قائمة البحث الذكي تلقائياً عند النقر خارجها
+    document.addEventListener('click', (ev) => {
+      if (!invPickerOpen) return;
+      const root = document.getElementById('inv-smart-picker-root');
+      if (root && !root.contains(ev.target)) {
+        closeInvPickerResults();
+      }
+    });
 
     function onInvoiceTypeChange() {
       const type = document.getElementById('inv-type').value;
       const isSale = type.startsWith('sale');
       const isPurchAny = type === 'purchase' || type === 'purchase_return';
+      invActiveCatId = 'all';
+      closeInvPickerResults();
       document.getElementById('inv-return-reason-wrap').classList.toggle('hidden', !type.endsWith('return'));
       document.getElementById('inv-price-tier-wrap')?.classList.toggle('hidden', !isSale);
+      document.getElementById('inv-disc-label')?.classList.toggle('hidden', isPurchAny);
       document.getElementById('inv-disc-mode-toggle')?.classList.toggle('hidden', !isPurchAny);
       document.getElementById('inv-purch-exp-wrap')?.classList.toggle('hidden', type !== 'purchase');
       if (!isPurchAny && typeof setInvDiscountMode === 'function') {
@@ -9554,6 +10087,7 @@
       document.getElementById('inv-price-curr').textContent = curr;
       document.querySelectorAll('.inv-curr-lbl').forEach(el => el.textContent = curr);
       onInvItemSelect();
+      if (invPickerOpen) renderInvSmartPickerResults();
       recalcInvoiceTotals();
       updateInvoiceHeaderSummary();
     }
@@ -9575,13 +10109,14 @@
     }
 
     function onInvItemSelect() {
-      const itemId = Number(document.getElementById('inv-item-select').value);
+      const itemId = Number(document.getElementById('inv-item-select')?.value || 0);
       const item = state.items.find(i => i.id === itemId);
       const brId = getActiveBranchId('inv-branch');
       const type = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-currency').value;
       const tier = document.getElementById('inv-price-tier')?.value || 'retail';
       const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
+      renderInvSelectedItemChip();
       if (!item) {
         document.getElementById('inv-item-stock-hint').textContent = '';
         document.getElementById('inv-item-price').value = '';
@@ -9645,12 +10180,12 @@
       const priceDec = curr === 'SYP' ? 0 : 4;
 
       const searchEl = document.getElementById('inv-item-search');
-      if (searchEl && searchEl.value) {
-        searchEl.value = '';
-        filterInvItems();
-      }
+      if (searchEl) searchEl.value = '';
+      document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
+      closeInvPickerResults();
+
       const sel = document.getElementById('inv-item-select');
-      if (sel && [...sel.options].some(o => Number(o.value) === Number(line.item_id))) {
+      if (sel) {
         sel.value = String(line.item_id);
         onInvItemSelect();
       }
@@ -9667,7 +10202,10 @@
 
     function cancelEditInvoiceLine() {
       invEditLineIdx = null;
+      const sel = document.getElementById('inv-item-select');
+      if (sel) sel.value = '';
       document.getElementById('inv-item-qty').value = '';
+      document.getElementById('inv-item-price').value = '';
       document.getElementById('inv-item-line-total').value = '';
       onInvItemSelect();
       syncInvEditButtonUI();
@@ -9681,7 +10219,7 @@
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
       let qty = Number(document.getElementById('inv-item-qty').value);
       if ((!qty || qty <= 0) && lineTotal > 0 && unitPrice > 0) qty = Number((lineTotal / unitPrice).toFixed(4));
-      if (!item || qty <= 0 || unitPrice < 0) { toast('اختر مادة وأدخل كمية وسعراً صحيحين', 'error'); return; }
+      if (!item || qty <= 0 || unitPrice < 0) { toast('اختر مادة من البحث أو التصفح ثم أدخل كمية وسعراً صحيحين', 'error'); return; }
 
       if (invEditLineIdx !== null && invEditLineIdx >= 0 && invEditLineIdx < invLines.length) {
         invLines[invEditLineIdx] = { item_id: itemId, name: item.name, qty, unit_price: unitPrice };
@@ -9693,8 +10231,13 @@
         if (existing) existing.qty = Number((existing.qty + qty).toFixed(4));
         else invLines.push({ item_id: itemId, name: item.name, qty, unit_price: unitPrice });
       }
+      const sel = document.getElementById('inv-item-select');
+      if (sel) sel.value = '';
       document.getElementById('inv-item-qty').value = '';
+      document.getElementById('inv-item-price').value = '';
       document.getElementById('inv-item-line-total').value = '';
+      renderInvSelectedItemChip();
+      updateInvItemStockHintOnly();
       renderInvoiceLines();
       saveInvoiceDraft();
     }
@@ -9795,18 +10338,17 @@
       if (modeEl) modeEl.value = finalMode;
       document.getElementById('btn-disc-mode-amt')?.classList.toggle('active', finalMode === 'amount');
       document.getElementById('btn-disc-mode-pct')?.classList.toggle('active', finalMode === 'percent');
+      document.getElementById('inv-disc-label')?.classList.toggle('hidden', isPurchAny);
+      document.getElementById('inv-disc-mode-toggle')?.classList.toggle('hidden', !isPurchAny);
 
-      const lblEl = document.getElementById('inv-disc-label');
-      const curr = document.getElementById('inv-currency')?.value || 'SYP';
-      if (lblEl) {
-        lblEl.innerHTML = finalMode === 'percent'
-          ? `الحسم (%) <span class="text-xs text-muted">(نسبة على الفاتورة)</span>`
-          : `الحسم (<span class="inv-curr-lbl">${escapeHtmlText(curr)}</span>) <span class="text-xs text-muted">(اختياري)</span>`;
-      }
       const inp = document.getElementById('inv-discount');
       if (inp) {
-        inp.placeholder = finalMode === 'percent' ? 'مثال: 10' : '0';
-        if (!opts.silent) inp.value = '';
+        inp.placeholder = finalMode === 'percent' ? 'مثال: 10%' : '0';
+        inp.classList.toggle('inv-disc-input-pct', finalMode === 'percent');
+        if (!opts.silent) {
+          inp.value = '';
+          if (!inp.disabled) inp.focus();
+        }
       }
       if (!opts.silent) {
         recalcInvoiceTotals();
@@ -9918,7 +10460,7 @@
           discHint.textContent = discCalc.invalidPct
             ? '⚠️ النسبة يجب أن تكون أقل من 100%'
             : `حسم ${fmt(discCalc.pct, 2)}% = ${fmtInvText(discount)}`;
-          discHint.style.color = discCalc.invalidPct ? '#b91c1c' : '#115e59';
+          discHint.style.color = discCalc.invalidPct ? '#b91c1c' : '#b45309';
           discHint.classList.remove('hidden');
         } else {
           discHint.textContent = '';

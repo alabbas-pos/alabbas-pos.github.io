@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v36 -->
+<!-- POS SMART HTML Version: v37 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=36" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=36" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=36" />
+  <link rel="manifest" href="manifest.json?v=37" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=37" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=37" />
   <title>POS SMART</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -261,41 +261,49 @@
       flex-shrink: 0;
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
+    /* Harmonious Natural Mint Palette (Zero harsh blue/purple clash) */
+    /* 1. زمردي نعناعي: الصندوق • القبض • البيع • السيولة */
     .tile-icon.ti-mint {
       --ico-main: #059669; --ico-dark: #065f46; --ico-accent: #10b981;
       --badge-bg: rgba(5, 150, 105, 0.13); --badge-border: rgba(5, 150, 105, 0.27);
     }
+    /* 2. نعناعي بترولي: المستودعات • المواد • الجرد • التصنيع */
     .tile-icon.ti-teal {
-      --ico-main: #0891b2; --ico-dark: #155e75; --ico-accent: #06b6d4;
-      --badge-bg: rgba(8, 145, 178, 0.13); --badge-border: rgba(8, 145, 178, 0.27);
+      --ico-main: #0f766e; --ico-dark: #134e4a; --ico-accent: #0d9488;
+      --badge-bg: rgba(15, 118, 110, 0.13); --badge-border: rgba(15, 118, 110, 0.28);
     }
+    /* 3. فيروزي بحري هادئ: الفواتير • المحاسبة • الكشوفات والأدلة */
     .tile-icon.ti-sky {
-      --ico-main: #0284c7; --ico-dark: #0c4a6e; --ico-accent: #0ea5e9;
-      --badge-bg: rgba(2, 132, 199, 0.13); --badge-border: rgba(2, 132, 199, 0.27);
+      --ico-main: #0e7490; --ico-dark: #164e63; --ico-accent: #0891b2;
+      --badge-bg: rgba(14, 116, 144, 0.12); --badge-border: rgba(14, 116, 144, 0.26);
     }
+    /* 4. أخضر زيتوني مريمي: الزبائن • الموردون • الفروع والمستخدمون */
     .tile-icon.ti-indigo {
-      --ico-main: #4f46e5; --ico-dark: #312e81; --ico-accent: #6366f1;
-      --badge-bg: rgba(79, 70, 229, 0.12); --badge-border: rgba(79, 70, 229, 0.26);
+      --ico-main: #4d7c0f; --ico-dark: #365314; --ico-accent: #65a30d;
+      --badge-bg: rgba(77, 124, 15, 0.12); --badge-border: rgba(77, 124, 15, 0.26);
     }
+    /* 5. ذهبي عنبري دافئ: الشركاء • الأرباح • التقارير • الصرف */
     .tile-icon.ti-amber {
-      --ico-main: #d97706; --ico-dark: #92400e; --ico-accent: #f59e0b;
-      --badge-bg: rgba(217, 119, 6, 0.13); --badge-border: rgba(217, 119, 6, 0.27);
+      --ico-main: #b45309; --ico-dark: #78350f; --ico-accent: #d97706;
+      --badge-bg: rgba(180, 83, 9, 0.12); --badge-border: rgba(180, 83, 9, 0.26);
     }
+    /* 6. أردوازي نعناعي داكن: الرقابة • التسويات • الأصناف • الإعدادات */
     .tile-icon.ti-violet {
-      --ico-main: #7c3aed; --ico-dark: #4c1d95; --ico-accent: #8b5cf6;
-      --badge-bg: rgba(124, 58, 237, 0.12); --badge-border: rgba(124, 58, 237, 0.26);
+      --ico-main: #335c57; --ico-dark: #1e3a36; --ico-accent: #477771;
+      --badge-bg: rgba(51, 92, 87, 0.13); --badge-border: rgba(51, 92, 87, 0.28);
     }
+    /* 7. أحمر مرجاني هادئ: الدفع • المرتجعات • النواقص • الديون المعدومة */
     .tile-icon.ti-red {
       --ico-main: #dc2626; --ico-dark: #991b1b; --ico-accent: #ef4444;
-      --badge-bg: rgba(220, 38, 38, 0.12); --badge-border: rgba(220, 38, 38, 0.26);
+      --badge-bg: rgba(220, 38, 38, 0.11); --badge-border: rgba(220, 38, 38, 0.25);
     }
     body.dark-mode .tile-icon { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 10px rgba(0, 0, 0, 0.25); }
     body.dark-mode .tile-icon.ti-mint   { --ico-main: #34d399; --ico-dark: #a7f3d0; --ico-accent: #10b981; --badge-bg: rgba(16, 185, 129, 0.16); --badge-border: rgba(52, 211, 153, 0.35); }
-    body.dark-mode .tile-icon.ti-teal   { --ico-main: #22d3ee; --ico-dark: #a5f3fc; --ico-accent: #06b6d4; --badge-bg: rgba(6, 182, 212, 0.16); --badge-border: rgba(34, 211, 238, 0.35); }
-    body.dark-mode .tile-icon.ti-sky    { --ico-main: #38bdf8; --ico-dark: #bae6fd; --ico-accent: #0ea5e9; --badge-bg: rgba(14, 165, 233, 0.16); --badge-border: rgba(56, 189, 248, 0.35); }
-    body.dark-mode .tile-icon.ti-indigo { --ico-main: #818cf8; --ico-dark: #c7d2fe; --ico-accent: #6366f1; --badge-bg: rgba(99, 102, 241, 0.17); --badge-border: rgba(129, 140, 248, 0.36); }
+    body.dark-mode .tile-icon.ti-teal   { --ico-main: #2dd4bf; --ico-dark: #99f6e4; --ico-accent: #14b8a6; --badge-bg: rgba(20, 184, 166, 0.16); --badge-border: rgba(45, 212, 191, 0.35); }
+    body.dark-mode .tile-icon.ti-sky    { --ico-main: #22d3ee; --ico-dark: #a5f3fc; --ico-accent: #06b6d4; --badge-bg: rgba(6, 182, 212, 0.16); --badge-border: rgba(34, 211, 238, 0.35); }
+    body.dark-mode .tile-icon.ti-indigo { --ico-main: #a3e635; --ico-dark: #d9f99d; --ico-accent: #84cc16; --badge-bg: rgba(132, 204, 22, 0.16); --badge-border: rgba(163, 230, 53, 0.35); }
     body.dark-mode .tile-icon.ti-amber  { --ico-main: #fbbf24; --ico-dark: #fde68a; --ico-accent: #f59e0b; --badge-bg: rgba(245, 158, 11, 0.17); --badge-border: rgba(251, 191, 36, 0.36); }
-    body.dark-mode .tile-icon.ti-violet { --ico-main: #a78bfa; --ico-dark: #ddd6fe; --ico-accent: #8b5cf6; --badge-bg: rgba(139, 92, 246, 0.17); --badge-border: rgba(167, 139, 250, 0.36); }
+    body.dark-mode .tile-icon.ti-violet { --ico-main: #94b8b3; --ico-dark: #cfe3e0; --ico-accent: #6ea39c; --badge-bg: rgba(110, 163, 156, 0.17); --badge-border: rgba(148, 184, 179, 0.36); }
     body.dark-mode .tile-icon.ti-red    { --ico-main: #f87171; --ico-dark: #fecaca; --ico-accent: #ef4444; --badge-bg: rgba(239, 68, 68, 0.16); --badge-border: rgba(248, 113, 113, 0.35); }
     .svg-ico {
       width: clamp(27px, 3.6vh, 31px);
@@ -2776,7 +2784,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <img src="data:image/webp;base64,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" alt="POS" style="width:30px;height:30px;object-fit:contain;background:#f2faf7;padding:3px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);box-shadow:0 1px 4px rgba(0,0,0,0.14);flex-shrink:0;" />
-            <span id="hdr-user">POS SMART</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v36</span>
+            <span id="hdr-user">POS SMART</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v37</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge">
@@ -3003,7 +3011,7 @@
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات')">
-            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linejoin="round"/>
       <circle cx="24" cy="23.5" r="5.5" stroke="var(--ico-accent)" stroke-width="2.8"/>
     </svg></div>
@@ -6626,10 +6634,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v36</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v37</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v36</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v37</button>
               </div>
             </div>
           </div>
@@ -7733,7 +7741,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 36;
+    const APP_VERSION_NUM = 37;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',

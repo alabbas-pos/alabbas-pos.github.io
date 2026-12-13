@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v40 -->
+<!-- POS SMART HTML Version: v41 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=40" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=40" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=40" />
+  <link rel="manifest" href="manifest.json?v=41" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=41" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=41" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3116,6 +3116,250 @@
       color: #9bc0b9 !important;
     }
 
+
+    /* =====================================================================
+       UNIFIED MINT SELECT BOTTOM SHEET (Replaces Native Gray Dropdown v41)
+       ===================================================================== */
+    select {
+      cursor: pointer;
+    }
+    .select-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10150;
+      background: rgba(15, 41, 38, 0.52);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      animation: ssFadeIn 0.16s ease;
+    }
+    @keyframes ssFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes ssSlideUp { from { transform: translateY(28px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+    .select-sheet-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 78vh;
+      max-height: 78dvh;
+      background: #f2faf7;
+      color: var(--text);
+      border: 1.5px solid #b7dcd0;
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -10px 34px rgba(15, 41, 38, 0.24);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: ssSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (min-width: 721px) {
+      .select-sheet-backdrop { align-items: center; padding: 18px; }
+      .select-sheet-panel {
+        max-width: 460px;
+        max-height: 76vh;
+        border-bottom: 1.5px solid #b7dcd0;
+        border-radius: 18px;
+        box-shadow: 0 18px 46px rgba(15, 41, 38, 0.28);
+        padding-bottom: 0;
+      }
+      .select-sheet-handle { display: none; }
+    }
+    .select-sheet-handle {
+      width: 42px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: #99c7b9;
+      margin: 9px auto 2px;
+      flex-shrink: 0;
+    }
+    .select-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px 11px;
+      border-bottom: 1px solid #d5ebe4;
+      flex-shrink: 0;
+    }
+    .select-sheet-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--secondary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .select-sheet-close {
+      width: 34px;
+      height: 34px;
+      min-height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      background: #e3f2ed;
+      border: 1px solid #b7dcd0;
+      color: var(--primary-dark);
+      flex-shrink: 0;
+    }
+    .select-sheet-close:hover { background: #d5ebe4; border-color: var(--primary); }
+    .select-sheet-search-wrap {
+      padding: 9px 14px 8px;
+      border-bottom: 1px solid #d5ebe4;
+      background: #eaf5f1;
+      flex-shrink: 0;
+    }
+    .select-sheet-search-wrap input {
+      min-height: 40px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+      background: #ffffff;
+      border-color: #b7dcd0;
+      border-radius: 10px;
+    }
+    .select-sheet-list {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 9px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .select-sheet-group {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: #e3f2ed;
+      border-right: 3.5px solid var(--primary);
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-top: 4px;
+    }
+    .select-sheet-opt {
+      width: 100%;
+      min-height: 47px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #d2e8e0;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: right;
+      line-height: 1.4;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    .select-sheet-opt:hover:not(:disabled) {
+      background: #eaf6f2;
+      border-color: #0f766e;
+    }
+    .select-sheet-opt:active:not(:disabled) { transform: scale(0.985); }
+    .select-sheet-opt.is-selected {
+      background: #dcfce7;
+      border-color: #0f766e;
+      color: #0f4c46;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.12);
+    }
+    .select-sheet-opt:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: #eef5f2;
+    }
+    .select-sheet-opt-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+    .select-sheet-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.8px solid #b7dcd0;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: transparent;
+    }
+    .select-sheet-opt.is-selected .select-sheet-check {
+      border-color: #0f766e;
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .select-sheet-check svg { width: 13px; height: 13px; display: block; }
+    .select-sheet-empty {
+      text-align: center;
+      padding: 22px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Dark Mode Theme for Unified Mint Select Sheet */
+    body.dark-mode .select-sheet-backdrop { background: rgba(3, 10, 9, 0.74); }
+    body.dark-mode .select-sheet-panel {
+      background: #0f2422;
+      border-color: #23534d;
+      box-shadow: 0 -12px 38px rgba(0, 0, 0, 0.58);
+    }
+    body.dark-mode .select-sheet-handle { background: #2d665f; }
+    body.dark-mode .select-sheet-head { border-bottom-color: #1e423e; }
+    body.dark-mode .select-sheet-title { color: #d8f3ee; }
+    body.dark-mode .select-sheet-close {
+      background: #153430;
+      border-color: #265952;
+      color: #5eead4;
+    }
+    body.dark-mode .select-sheet-close:hover { background: #1b423d; border-color: #2dd4bf; }
+    body.dark-mode .select-sheet-search-wrap {
+      background: #0c1d1b;
+      border-bottom-color: #1e423e;
+    }
+    body.dark-mode .select-sheet-search-wrap input {
+      background: #132d2a;
+      border-color: #25544e;
+      color: #eef9f6;
+    }
+    body.dark-mode .select-sheet-group {
+      background: #13312e;
+      color: #5eead4;
+      border-right-color: #2dd4bf;
+    }
+    body.dark-mode .select-sheet-opt {
+      background: #132c29;
+      border-color: #1f4540;
+      color: #e6f4f1;
+    }
+    body.dark-mode .select-sheet-opt:hover:not(:disabled) {
+      background: #183935;
+      border-color: #2dd4bf;
+    }
+    body.dark-mode .select-sheet-opt.is-selected {
+      background: rgba(20, 184, 166, 0.18);
+      border-color: #2dd4bf;
+      color: #a7f3d0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+    body.dark-mode .select-sheet-opt:disabled {
+      background: #0d1f1d;
+      opacity: 0.45;
+    }
+    body.dark-mode .select-sheet-check { border-color: #2a5c55; }
+    body.dark-mode .select-sheet-opt.is-selected .select-sheet-check {
+      border-color: #2dd4bf;
+      background: #14b8a6;
+      color: #06211e;
+    }
+
   </style>
 </head>
 <body>
@@ -3165,6 +3409,21 @@
         <button type="button" class="btn-outline btn-sm" id="cmodal-cancel-btn">إلغاء</button>
         <button type="button" class="btn-danger btn-sm" id="cmodal-ok-btn">تأكيد</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Unified Mint Select Bottom Sheet (Single Shared Picker for All Selects) -->
+  <div id="select-sheet-backdrop" class="select-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="select-sheet-title" onclick="if(event.target===this) closeSelectSheet()">
+    <div class="select-sheet-panel">
+      <div class="select-sheet-handle" aria-hidden="true"></div>
+      <div class="select-sheet-head">
+        <div class="select-sheet-title" id="select-sheet-title">اختر من القائمة</div>
+        <button type="button" class="select-sheet-close" onclick="closeSelectSheet()" aria-label="إغلاق" title="إغلاق"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div id="select-sheet-search-wrap" class="select-sheet-search-wrap hidden">
+        <input type="text" id="select-sheet-search" autocomplete="off" placeholder="🔍 ابحث داخل القائمة..." oninput="renderSelectSheetOptions()" />
+      </div>
+      <div id="select-sheet-list" class="select-sheet-list" role="listbox"></div>
     </div>
   </div>
 
@@ -3394,7 +3653,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v40</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v41</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -7244,10 +7503,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v40</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v41</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v40</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v41</button>
               </div>
             </div>
           </div>
@@ -8351,7 +8610,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 40;
+    const APP_VERSION_NUM = 41;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -8725,6 +8984,230 @@
     }
     window.addEventListener('online', () => { updateConnBadge(true); toast('عاد الاتصال بالإنترنت', 'success'); });
     window.addEventListener('offline', () => { updateConnBadge(false); toast('انقطع الاتصال — المسودات محفوظة محلياً', 'info'); });
+
+    // =========================================================================
+    // UNIFIED MINT SELECT BOTTOM SHEET CONTROLLER (v41)
+    // =========================================================================
+    let activeSelectSheetEl = null;
+    let lastSelectSheetOpenAt = 0;
+    let ssTouchStartX = 0;
+    let ssTouchStartY = 0;
+    let ssTouchTarget = null;
+    const SS_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    function normalizeSelectSearchText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[ً-ٰٟ]/g, '')
+        .trim();
+    }
+
+    function getSelectSheetTitle(sel) {
+      if (!sel) return 'اختر من القائمة';
+      const custom = sel.getAttribute('data-sheet-title') || sel.getAttribute('aria-label');
+      if (custom && custom.trim()) return custom.trim();
+      if (sel.id) {
+        const linked = document.querySelector(`label[for="${CSS.escape(sel.id)}"]`);
+        if (linked && linked.textContent.trim()) return linked.textContent.trim();
+      }
+      const parent = sel.parentElement;
+      if (parent) {
+        const lbl = parent.querySelector(':scope > label');
+        if (lbl) {
+          const clone = lbl.cloneNode(true);
+          clone.querySelectorAll('.text-muted, .text-xs').forEach(n => n.remove());
+          const cleaned = (clone.textContent || lbl.textContent || '').replace(/\s+/g, ' ').trim();
+          if (cleaned) return cleaned;
+        }
+      }
+      return 'اختر من القائمة';
+    }
+
+    function openSelectSheet(sel) {
+      if (!sel || sel.disabled || sel.multiple || sel.hasAttribute('data-native-select')) return;
+      const now = Date.now();
+      if (activeSelectSheetEl === sel && (now - lastSelectSheetOpenAt) < 350) return;
+      if (!sel.options || sel.options.length === 0) return;
+
+      activeSelectSheetEl = sel;
+      lastSelectSheetOpenAt = now;
+      try { sel.blur(); } catch {}
+
+      const backdrop = document.getElementById('select-sheet-backdrop');
+      const titleEl = document.getElementById('select-sheet-title');
+      const searchWrap = document.getElementById('select-sheet-search-wrap');
+      const searchInp = document.getElementById('select-sheet-search');
+      if (!backdrop || !titleEl) return;
+
+      titleEl.textContent = getSelectSheetTitle(sel);
+      const showSearch = sel.options.length >= 8;
+      if (searchWrap) searchWrap.classList.toggle('hidden', !showSearch);
+      if (searchInp) searchInp.value = '';
+
+      renderSelectSheetOptions();
+      backdrop.classList.remove('hidden');
+
+      requestAnimationFrame(() => {
+        const selectedBtn = document.querySelector('#select-sheet-list .select-sheet-opt.is-selected');
+        if (selectedBtn) {
+          try { selectedBtn.scrollIntoView({ block: 'nearest' }); } catch {}
+        }
+      });
+    }
+
+    function closeSelectSheet() {
+      const backdrop = document.getElementById('select-sheet-backdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+      activeSelectSheetEl = null;
+    }
+
+    function selectSheetPick(optIndex) {
+      const sel = activeSelectSheetEl;
+      if (!sel || !sel.options || optIndex < 0 || optIndex >= sel.options.length) {
+        closeSelectSheet();
+        return;
+      }
+      const opt = sel.options[optIndex];
+      if (opt.disabled) return;
+      const changed = sel.selectedIndex !== optIndex;
+      sel.selectedIndex = optIndex;
+      closeSelectSheet();
+      if (changed) {
+        sel.dispatchEvent(new Event('input', { bubbles: true }));
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+
+    function renderSelectSheetOptions() {
+      const sel = activeSelectSheetEl;
+      const listEl = document.getElementById('select-sheet-list');
+      if (!sel || !listEl) return;
+
+      const rawQ = document.getElementById('select-sheet-search')?.value || '';
+      const q = normalizeSelectSearchText(rawQ);
+      const curIdx = sel.selectedIndex;
+      const frag = document.createDocumentFragment();
+      let renderedCount = 0;
+
+      const makeOptBtn = (opt) => {
+        if (opt.hidden) return null;
+        const txt = (opt.textContent || opt.label || '').trim();
+        if (q && !normalizeSelectSearchText(txt).includes(q)) return null;
+        const idx = opt.index;
+        const isSel = idx === curIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'select-sheet-opt' + (isSel ? ' is-selected' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        if (opt.disabled) btn.disabled = true;
+        btn.innerHTML = `<span class="select-sheet-opt-text">${escapeHtmlText(txt)}</span><span class="select-sheet-check" aria-hidden="true">${SS_CHECK_SVG}</span>`;
+        btn.addEventListener('click', () => selectSheetPick(idx));
+        renderedCount++;
+        return btn;
+      };
+
+      const children = Array.from(sel.children);
+      if (children.some(c => c.tagName === 'OPTGROUP')) {
+        children.forEach(node => {
+          if (node.tagName === 'OPTGROUP') {
+            if (node.hidden) return;
+            const grpBtns = [];
+            Array.from(node.children).forEach(o => {
+              if (o.tagName === 'OPTION') {
+                const b = makeOptBtn(o);
+                if (b) grpBtns.push(b);
+              }
+            });
+            if (grpBtns.length) {
+              const hdr = document.createElement('div');
+              hdr.className = 'select-sheet-group';
+              hdr.textContent = node.label || '';
+              frag.appendChild(hdr);
+              grpBtns.forEach(b => frag.appendChild(b));
+            }
+          } else if (node.tagName === 'OPTION') {
+            const b = makeOptBtn(node);
+            if (b) frag.appendChild(b);
+          }
+        });
+      } else {
+        Array.from(sel.options).forEach(opt => {
+          const b = makeOptBtn(opt);
+          if (b) frag.appendChild(b);
+        });
+      }
+
+      listEl.innerHTML = '';
+      if (!renderedCount) {
+        const empty = document.createElement('div');
+        empty.className = 'select-sheet-empty';
+        empty.textContent = 'لا توجد خيارات مطابقة للبحث';
+        listEl.appendChild(empty);
+      } else {
+        listEl.appendChild(frag);
+      }
+    }
+
+    function initUnifiedSelectSheet() {
+      const getEligibleSelect = (t) => {
+        if (!t || !t.closest) return null;
+        const sel = t.closest('select');
+        if (!sel || sel.disabled || sel.multiple || sel.hasAttribute('data-native-select')) return null;
+        return sel;
+      };
+
+      // Passive touch tracking so vertical page scrolling is NEVER blocked
+      document.addEventListener('touchstart', (e) => {
+        const sel = getEligibleSelect(e.target);
+        if (!sel || !e.touches || e.touches.length !== 1) { ssTouchTarget = null; return; }
+        ssTouchTarget = sel;
+        ssTouchStartX = e.touches[0].clientX;
+        ssTouchStartY = e.touches[0].clientY;
+      }, { capture: true, passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!ssTouchTarget) return;
+        const sel = ssTouchTarget;
+        ssTouchTarget = null;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        if (Math.abs(t.clientX - ssTouchStartX) < 10 && Math.abs(t.clientY - ssTouchStartY) < 10) {
+          e.preventDefault();
+          openSelectSheet(sel);
+        }
+      }, { capture: true });
+
+      // Desktop & non-touch tap fallback
+      document.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        const sel = getEligibleSelect(e.target);
+        if (!sel) return;
+        e.preventDefault();
+        openSelectSheet(sel);
+      }, true);
+
+      document.addEventListener('click', (e) => {
+        const sel = getEligibleSelect(e.target);
+        if (!sel) return;
+        e.preventDefault();
+        openSelectSheet(sel);
+      }, true);
+
+      document.addEventListener('keydown', (e) => {
+        const sel = getEligibleSelect(e.target);
+        if (!sel) return;
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          openSelectSheet(sel);
+        }
+      }, true);
+    }
+    initUnifiedSelectSheet();
+
 
     function getLocalIsoDate(isoStr) {
       if (!isoStr) return '';
@@ -9636,6 +10119,12 @@
       const isAdmin = userProfile?.role === 'admin';
       if (fromPopstate) navGuardNeedsReprime = true;
 
+      // 0) Close unified Mint Select Bottom Sheet first if open
+      const ssOverlay = document.getElementById('select-sheet-backdrop');
+      if (ssOverlay && !ssOverlay.classList.contains('hidden')) {
+        closeSelectSheet();
+        return;
+      }
       // 1) Close confirmation modal first, then PDF Preview or any detail modal
       const cModal = document.getElementById('custom-modal-backdrop');
       if (cModal && !cModal.classList.contains('hidden')) {
@@ -9756,7 +10245,7 @@
       e.preventDefault();
       const btn = document.getElementById('login-btn');
       try {
-        sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+        if (!sb && window.supabase) sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
         const rawEmail = document.getElementById('login-email').value.trim();
         const email = rawEmail.includes('@') ? rawEmail : `${rawEmail.toLowerCase()}@company.local`;
         const password = document.getElementById('login-password').value;
@@ -12499,6 +12988,8 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const ss = document.getElementById('select-sheet-backdrop');
+        if (ss && !ss.classList.contains('hidden')) { closeSelectSheet(); return; }
         const overlay = document.getElementById('pdf-preview-overlay');
         if (overlay && !overlay.classList.contains('hidden')) closePdfPreview();
       }
@@ -19661,7 +20152,7 @@
       const home = document.getElementById('home-dashboard');
       if (!app || app.classList.contains('hidden')) return false;
       if (!home || home.classList.contains('hidden')) return false;
-      const blockers = ['custom-modal-backdrop', 'inv-detail-modal', 'trf-detail-modal', 'system-lock-overlay'];
+      const blockers = ['select-sheet-backdrop', 'custom-modal-backdrop', 'inv-detail-modal', 'trf-detail-modal', 'system-lock-overlay'];
       for (const id of blockers) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) return false;

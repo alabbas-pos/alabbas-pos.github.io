@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v42 -->
+<!-- POS SMART HTML Version: v43 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=42" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=42" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=42" />
+  <link rel="manifest" href="manifest.json?v=43" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=43" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=43" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3548,6 +3548,127 @@
       border-color: #265c55;
     }
 
+
+    .pr-legacy-banner {
+      background: #fffbeb;
+      border: 1.5px solid #d97706;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      font-size: 13px;
+      color: #78350f;
+    }
+    .pr-session-bar {
+      background: #dcfce7;
+      border: 1.5px solid #15803d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pr-session-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #14532d;
+    }
+    .pr-session-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .pr-cost-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .pr-cost-pill {
+      background: #f0f9f5;
+      border: 1px solid #cde4dc;
+      border-radius: 9px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11.5px;
+    }
+    .pr-cost-pill.is-higher {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+    .pr-cost-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .pr-cost-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--secondary);
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .pr-card.is-saved-session {
+      border-color: #15803d;
+      background: #f0fdf4;
+    }
+    .pr-undo-btn {
+      min-height: 28px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      border-radius: 7px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    body.dark-mode .pr-legacy-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+    body.dark-mode .pr-session-bar {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
+    }
+    body.dark-mode .pr-session-bar-top { color: #a7f3d0; }
+    body.dark-mode .pr-cost-pill {
+      background: #0c1f1d;
+      border-color: #1e423e;
+    }
+    body.dark-mode .pr-cost-pill.is-higher {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(251, 191, 36, 0.42);
+    }
+    body.dark-mode .pr-cost-val { color: #e6f4f1; }
+    body.dark-mode .pr-card.is-saved-session {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: #10b981;
+    }
+    body.dark-mode .pr-undo-btn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.42);
+    }
+
   </style>
 </head>
 <body>
@@ -3841,7 +3962,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v42</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v43</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -4209,14 +4330,14 @@
             <div class="tile-sub">إضافة وتعديل وتسعير المواد</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-pricing', 'مراجعة وتحديث التسعيرة')">
+          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-pricing', 'تعديل الأسعار السريع')">
             <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
       <circle cx="32.5" cy="13.5" r="2.6" fill="var(--ico-accent)"/>
       <path d="M16 24L21 29L29 20" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
-            <div class="tile-title">مراجعة التسعيرة</div>
-            <div class="tile-sub">تثبيت الليرة • تقريب متدرّج • تعديل سريع</div>
+            <div class="tile-title">تعديل الأسعار السريع</div>
+            <div class="tile-sub">تعديل يدوي بالليرة • تنبيه الكلفة • PDF فروع وجملة</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-categories', 'الأصناف')">
@@ -4294,37 +4415,24 @@
                   <select id="item-category"></select>
                 </div>
               </div>
-              <div class="grid grid-4 mb-2">
+              <input type="hidden" id="item-price-curr" value="SYP" />
+              <input type="hidden" id="item-sale-price" value="" />
+              <input type="hidden" id="item-wholesale-price" value="" />
+              <div class="grid grid-3 mb-2">
                 <div>
                   <label>وحدة القياس</label>
                   <select id="item-unit"></select>
                 </div>
-                <div>
-                  <label>عملة تسعير المبيع</label>
-                  <select id="item-price-curr" onchange="onItemPriceCurrChange(true)">
-                    <option value="USD">دولار (يتغير تلقائياً مع الصرف)</option>
-                    <option value="SYP">ليرة سورية (سعر ثابت يدوياً)</option>
-                  </select>
+                <div id="item-price-syp-wrap">
+                  <label>سعر المفرق (ل.س ثابت)</label>
+                  <input type="number" id="item-sale-price-syp" step="any" min="0" placeholder="0" oninput="updateItemCardUsdHints()" />
+                  <div id="item-sale-syp-usd-hint" class="text-xs text-muted mt-1"></div>
                 </div>
-                <div id="item-price-syp-wrap" class="hidden">
-                  <label>سعر المفرق الثابت (ل.س SYP)</label>
-                  <input type="number" id="item-sale-price-syp" step="any" min="0" placeholder="0" />
+                <div id="item-wholesale-syp-wrap">
+                  <label>سعر الجملة (ل.س ثابت) <span class="text-xs text-muted">(اختياري)</span></label>
+                  <input type="number" id="item-wholesale-price-syp" step="any" min="0" placeholder="اتركه 0 لاعتماد المفرق" oninput="updateItemCardUsdHints()" />
+                  <div id="item-wh-syp-usd-hint" class="text-xs text-muted mt-1"></div>
                 </div>
-                <div id="item-wholesale-syp-wrap" class="hidden">
-                  <label>سعر الجملة الثابت (ل.س SYP) <span class="text-xs text-muted">(اختياري)</span></label>
-                  <input type="number" id="item-wholesale-price-syp" step="any" min="0" placeholder="اتركه 0 لاعتماد المفرق" />
-                </div>
-                <div id="item-price-usd-wrap">
-                  <label id="item-sale-usd-lbl">سعر المفرق ($ USD)</label>
-                  <input type="number" id="item-sale-price" step="any" min="0" placeholder="0" />
-                </div>
-                <div id="item-wholesale-usd-wrap">
-                  <label id="item-wh-usd-lbl">سعر الجملة ($ USD) <span class="text-xs text-muted">(اختياري)</span></label>
-                  <input type="number" id="item-wholesale-price" step="any" min="0" placeholder="اتركه 0 لاعتماد المفرق" />
-                </div>
-              </div>
-              <div id="item-syp-ref-hint" class="pr-ref-usd-box text-xs text-muted hidden">
-                💡 <strong>ميزة الحفظ المزدوج:</strong> سيبقى سعر المبيع بالليرة ثابتاً لا يتغير بتغيّر الصرف، ويُحفظ السعر بالدولار كمرجع فقط لتسهيل المراجعة والتحديث لاحقاً من شاشة «مراجعة التسعيرة».
               </div>
               <div class="grid grid-2 mb-2">
                 <div>
@@ -4352,7 +4460,7 @@
               <div class="card-title">
                 <span>قائمة بطاقات المواد المسجلة <span class="badge badge-info num" id="cards-items-count-badge" style="margin-right:4px;">0 مادة</span></span>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-primary btn-sm" onclick="openCardSubPanel('card-sub-pricing', 'مراجعة وتحديث التسعيرة')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> مراجعة وتثبيت الأسعار</button>
+                  <button type="button" class="btn-primary btn-sm" onclick="openCardSubPanel('card-sub-pricing', 'تعديل الأسعار السريع')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> تعديل الأسعار السريع</button>
                   <button type="button" class="btn-secondary btn-sm" onclick="exportCardsItemsCatalogPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
                 </div>
               </div>
@@ -4443,48 +4551,38 @@
           <div id="card-sub-movement" class="card-sub-panel hidden">
             <div id="card-movement-slot"></div>
           </div>
-          <!-- Sub-panel 5: مراجعة وتحديث التسعيرة وتثبيت الليرة (للإدارة والمشتريات — v42) -->
+          <!-- Sub-panel 5: تعديل الأسعار السريع بالليرة (جلسة مستقلة + كلفة مزدوجة + PDF فروع وجملة — v43) -->
           <div id="card-sub-pricing" class="card-sub-panel hidden">
             <div class="card">
               <div class="card-title">
-                <span>🏷️ مراجعة وتحديث التسعيرة (تثبيت الليرة مع إبقاء المرجع بالدولار)</span>
+                <span>🏷️ تعديل الأسعار السريع (يدوي بالليرة السورية)</span>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="recomputePricingSuggestions(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> إعادة حساب المقترحات</button>
-                  <button type="button" class="btn-secondary btn-sm" onclick="openOwnerReport('own-panel-branch-prices', 'نشرة أسعار البيع لنقاط البيع')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> نشرة الفروع PDF</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="refreshPricingWorkbenchData()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث الأسعار والكلف</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="openOwnerReport('own-panel-branch-prices', 'نشرة أسعار البيع لنقاط البيع')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> النشرة الكاملة للفروع</button>
                 </div>
               </div>
 
-              <div class="grid grid-3 mb-2" style="gap:9px;align-items:end;">
-                <div>
-                  <label>💱 سعر صرف التسعير المقترح (ل.س)</label>
-                  <div class="flex gap-1">
-                    <input type="number" id="pr-rate" min="1" step="any" dir="ltr" oninput="recomputePricingSuggestions(false)" style="flex:1;min-height:40px;padding:6px 10px;font-weight:800;" />
-                    <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;min-height:40px;" onclick="resetPricingRateToCurrent()" title="اعتماد سعر الصرف الحالي للبرنامج">↺ الحالي</button>
-                  </div>
+              <!-- Conditional One-Time Banner: Convert legacy USD items to Fixed SYP in 1 click -->
+              <div id="pr-legacy-usd-banner" class="pr-legacy-banner hidden">
+                <div style="flex:1;min-width:210px;line-height:1.55;">
+                  <strong>🔒 تثبيت البطاقات الحالية:</strong> يوجد <strong class="num" id="pr-legacy-usd-count">0</strong> مادة ما زالت مربوطة بسعر الصرف ($). اضغط للتثبيت مرة واحدة على أسعار الليرة الظاهرة حالياً حتى لا تتأثر بتغيّر الصرف.
                 </div>
-                <div>
-                  <label>📐 قاعدة التقريب المقترح</label>
-                  <select id="pr-round-mode" onchange="recomputePricingSuggestions(false)" style="min-height:40px;padding:6px 10px;font-size:13px;">
-                    <option value="smart" selected>تقريب متدرّج ذكي (&lt;10K: 100 • &lt;100K: 500 • ≥100K: 1,000)</option>
-                    <option value="100">لأقرب 100 ل.س</option>
-                    <option value="250">لأقرب 250 ل.س</option>
-                    <option value="500">لأقرب 500 ل.س</option>
-                    <option value="1000">لأقرب 1,000 ل.س</option>
-                    <option value="1">بدون تقريب (أقرب ليرة)</option>
-                  </select>
+                <button type="button" id="btn-pr-lock-legacy" class="btn-warning btn-sm" onclick="lockLegacyUsdItemsToSyp()">🔒 تثبيت البطاقات الحالية بالليرة الآن</button>
+              </div>
+
+              <!-- Current Session Saved Edits Banner (Independent per Session) -->
+              <div id="pr-session-bar" class="pr-session-bar hidden">
+                <div class="pr-session-bar-top">
+                  <span id="pr-session-summary-txt">✅ تعديلات هذه الجلسة جاهزة للتعميم</span>
+                  <button type="button" class="btn-outline btn-sm" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="resetPricingSession()">✨ جلسة جديدة (تصفير القائمة)</button>
                 </div>
-                <div>
-                  <label>🎯 عتبة التحديد التلقائي</label>
-                  <select id="pr-threshold" onchange="applyPricingAutoSelect()" style="min-height:40px;padding:6px 10px;font-size:13px;">
-                    <option value="0" selected>تحديد كافة المواد (للتثبيت لأول مرة)</option>
-                    <option value="2">الفروقات ≥ 2% فقط (تجاهل التذبذب الطفيف)</option>
-                    <option value="5">الفروقات ≥ 5% فقط</option>
-                    <option value="risk">المعرّضة للخسارة أو الهامش الضيق فقط (&lt; 5%)</option>
-                    <option value="usd_only">المواد المربوطة بالدولار فقط ($ متغير)</option>
-                  </select>
+                <div class="pr-session-actions">
+                  <button type="button" id="btn-pr-pdf-branch-top" class="btn-primary btn-sm" onclick="exportPricingSessionPdf('branch')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF تعديلات الفروع (القديم ← الجديد)</button>
+                  <button type="button" id="btn-pr-pdf-wh-top" class="btn-secondary btn-sm" onclick="exportPricingSessionPdf('wholesale')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF تعديلات الجملة (الجديد فقط)</button>
                 </div>
               </div>
 
+              <!-- Clean 3-Column Filters -->
               <div class="grid grid-3 mb-2" style="gap:9px;align-items:end;">
                 <div>
                   <label>الصنف</label>
@@ -4496,10 +4594,8 @@
                   <label>عرض المواد</label>
                   <select id="pr-status-filter" onchange="renderPricingReviewList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
                     <option value="all">كافة المواد القابلة للبيع</option>
-                    <option value="selected">المحدّدة للاعتماد فقط</option>
-                    <option value="risk">🔴 تنبيه خسارة أو هامش ضيق فقط</option>
-                    <option value="usd">المربوطة بالدولار ($ متغير)</option>
-                    <option value="syp">المثبّتة بالليرة (ل.س ثابت)</option>
+                    <option value="modified">✏️ المعدّلة في هذه الجلسة فقط</option>
+                    <option value="risk">🔴 تنبيه خسارة أو هامش ضيق فقط (&lt; 5%)</option>
                   </select>
                 </div>
                 <div>
@@ -4508,38 +4604,33 @@
                 </div>
               </div>
 
+              <!-- 4 Clean KPI Cards -->
               <div class="grid grid-4 mb-2" style="gap:8px;">
                 <div class="stat-box" style="padding:8px 10px;">
                   <div class="stat-label">المواد المعروضة</div>
                   <div class="stat-val num" id="pr-kpi-total" style="font-size:15.5px;">0</div>
                 </div>
                 <div class="stat-box" style="padding:8px 10px;background:#dcfce7;border-color:#15803d;">
-                  <div class="stat-label" style="color:#14532d;">محدّدة للتثبيت</div>
-                  <div class="stat-val num" id="pr-kpi-selected" style="font-size:15.5px;color:#14532d;">0</div>
+                  <div class="stat-label" style="color:#14532d;">معدّلة بهذه الجلسة</div>
+                  <div class="stat-val num" id="pr-kpi-session" style="font-size:15.5px;color:#14532d;">0</div>
                 </div>
                 <div class="stat-box" style="padding:8px 10px;background:#fee2e2;border-color:#dc2626;">
                   <div class="stat-label" style="color:#991b1b;">🔴 خسارة / هامش ضيق</div>
                   <div class="stat-val num" id="pr-kpi-risk" style="font-size:15.5px;color:#991b1b;">0</div>
                 </div>
                 <div class="stat-box" style="padding:8px 10px;">
-                  <div class="stat-label">ل.س ثابت / $ متغير</div>
-                  <div class="stat-val text-xs num" id="pr-kpi-modes" style="font-size:13.5px;margin-top:4px;">0 / 0</div>
+                  <div class="stat-label">سعر الصرف للمراقبة</div>
+                  <div class="stat-val num" id="pr-kpi-rate" style="font-size:14.5px;">15,000</div>
                 </div>
-              </div>
-
-              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-                <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="selectVisiblePricingItems(true)">☑️ تحديد الظاهر</button>
-                  <button type="button" class="btn-outline btn-sm" onclick="selectVisiblePricingItems(false)">☐ إلغاء تحديد الظاهر</button>
-                </div>
-                <span class="text-xs text-muted font-bold">عدّل أي سعر يدوياً حسب السوق (مثلاً 6,400 أو 6,500) ثم اضغط اعتماد</span>
               </div>
 
               <div id="pr-list-body" class="pr-list"></div>
 
+              <!-- Sticky Bottom Action Bar -->
               <div class="pr-action-bar">
-                <button type="button" id="btn-pr-apply" class="btn-primary" style="flex:1;min-width:210px;" onclick="applyPricingReviewBatch()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> اعتماد وتثبيت الأسعار المحدّدة بالليرة (0)</button>
-                <button type="button" id="btn-pr-revert-usd" class="btn-outline btn-sm" style="min-height:44px;border-color:#d97706;color:#b45309;" onclick="revertItemsToUsdPricing()" title="إعادة المواد المختارة للربط التلقائي بسعر الدولار المرجعي"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> تراجع: إعادة الربط بـ $</button>
+                <button type="button" id="btn-pr-save" class="btn-primary" style="flex:1;min-width:190px;" onclick="savePricingSessionEdits()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ التعديلات (0)</button>
+                <button type="button" id="btn-pr-pdf-branch" class="btn-secondary btn-sm hidden" style="min-height:44px;" onclick="exportPricingSessionPdf('branch')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF الفروع (0)</button>
+                <button type="button" id="btn-pr-pdf-wh" class="btn-outline btn-sm hidden" style="min-height:44px;border-color:#0f766e;color:var(--primary-dark);" onclick="exportPricingSessionPdf('wholesale')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF الجملة (0)</button>
               </div>
             </div>
           </div>
@@ -7805,10 +7896,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v42</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v43</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v42</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v43</button>
               </div>
             </div>
           </div>
@@ -8919,7 +9010,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 42;
+    const APP_VERSION_NUM = 43;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -10797,7 +10888,7 @@
         });
         if (costOverlayData) applyCostOverlay(costOverlayData);
         rebuildStateMaps();
-        invalidateScreenCaches('all');
+        invalidateScreenCaches('all'); lastPurchaseCostFetchedAt = 0;
 
         updateConnBadge(true);
         if (scopes.cash || scopes.settings) updateHeaderCashBalances();
@@ -15317,69 +15408,52 @@
       await refreshAllData();
     }
 
-    // Items / Categories / Units
-    function onItemPriceCurrChange(userTriggered = false) {
-      const pCurr = document.getElementById('item-price-curr').value;
-      const isSyp = pCurr === 'SYP';
-      document.getElementById('item-price-syp-wrap').classList.toggle('hidden', !isSyp);
-      document.getElementById('item-wholesale-syp-wrap').classList.toggle('hidden', !isSyp);
-      // Keep USD inputs visible as reference even when SYP is active so USD reference is never lost
-      document.getElementById('item-price-usd-wrap').classList.remove('hidden');
-      document.getElementById('item-wholesale-usd-wrap').classList.remove('hidden');
-      const lblRetUsd = document.getElementById('item-sale-usd-lbl');
-      const lblWhUsd = document.getElementById('item-wh-usd-lbl');
-      if (lblRetUsd) lblRetUsd.innerHTML = isSyp ? 'مرجع المفرق ($ USD) <span class="text-xs text-muted">(اختياري للمراجعة)</span>' : 'سعر المفرق ($ USD)';
-      if (lblWhUsd) lblWhUsd.innerHTML = isSyp ? 'مرجع الجملة ($ USD) <span class="text-xs text-muted">(اختياري للمراجعة)</span>' : 'سعر الجملة ($ USD) <span class="text-xs text-muted">(اختياري)</span>';
-      document.getElementById('item-syp-ref-hint')?.classList.toggle('hidden', !isSyp);
-
-      // Auto-suggest SYP from USD * rate when user switches USD -> SYP and SYP inputs are empty
-      if (userTriggered && isSyp) {
-        const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
-        const uRet = Number(document.getElementById('item-sale-price')?.value || 0);
-        const uWh = Number(document.getElementById('item-wholesale-price')?.value || 0);
-        const sRetEl = document.getElementById('item-sale-price-syp');
-        const sWhEl = document.getElementById('item-wholesale-price-syp');
-        if (sRetEl && !Number(sRetEl.value || 0) && uRet > 0) sRetEl.value = roundSyp(uRet * rate);
-        if (sWhEl && !Number(sWhEl.value || 0) && uWh > 0) sWhEl.value = roundSyp(uWh * rate);
-      }
+    // Items / Categories / Units (Fixed SYP Selling Prices — v43)
+    function updateItemCardUsdHints() {
+      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const isRaw = document.getElementById('item-type')?.value === 'raw';
+      const sRet = Number(document.getElementById('item-sale-price-syp')?.value || 0);
+      const sWh = Number(document.getElementById('item-wholesale-price-syp')?.value || 0);
+      const hRet = document.getElementById('item-sale-syp-usd-hint');
+      const hWh = document.getElementById('item-wh-syp-usd-hint');
+      if (hRet) hRet.innerHTML = (!isRaw && sRet > 0) ? `المعادل الحالي: <strong class="num">$${fmt(sRet / rate, 3)}</strong> (لا يتغير بالصرف)` : '';
+      if (hWh) hWh.innerHTML = (!isRaw && sWh > 0) ? `المعادل الحالي: <strong class="num">$${fmt(sWh / rate, 3)}</strong> (لا يتغير بالصرف)` : '';
+    }
+    function onItemPriceCurrChange() {
+      const pc = document.getElementById('item-price-curr');
+      if (pc) pc.value = 'SYP';
+      updateItemCardUsdHints();
     }
     function onItemTypeFormChange() {
       const isRaw = document.getElementById('item-type').value === 'raw';
-      ['item-sale-price', 'item-wholesale-price', 'item-sale-price-syp', 'item-wholesale-price-syp', 'item-price-curr'].forEach(id => {
+      ['item-sale-price-syp', 'item-wholesale-price-syp'].forEach(id => {
         const el = document.getElementById(id); if (el) el.disabled = isRaw;
       });
+      updateItemCardUsdHints();
     }
     async function saveItem() {
       const editId = document.getElementById('item-edit-id').value;
-      const origItem = editId ? state.items.find(i => Number(i.id) === Number(editId)) : null;
       const isRaw = document.getElementById('item-type').value === 'raw';
-      const pCurr = document.getElementById('item-price-curr').value;
       const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
-      const inputUsd = Number(document.getElementById('item-sale-price').value || 0);
-      const inputWhUsd = Number(document.getElementById('item-wholesale-price').value || 0);
-      const inputSyp = Number(document.getElementById('item-sale-price-syp').value || 0);
-      const inputWhSyp = Number(document.getElementById('item-wholesale-price-syp').value || 0);
-      const savedSaleUsd = isRaw ? 0 : (inputUsd > 0 ? inputUsd : (pCurr === 'SYP' && inputSyp > 0 ? Number((inputSyp / rate).toFixed(4)) : 0));
-      const savedWhUsd = isRaw ? 0 : (inputWhUsd > 0 ? inputWhUsd : (pCurr === 'SYP' && inputWhSyp > 0 ? Number((inputWhSyp / rate).toFixed(4)) : 0));
-      const savedSaleSyp = isRaw ? 0 : (pCurr === 'SYP' ? inputSyp : Number(origItem?.sale_price_syp || 0));
-      const savedWhSyp = isRaw ? 0 : (pCurr === 'SYP' ? inputWhSyp : Number(origItem?.wholesale_price_syp || 0));
+      const inputSyp = Math.max(0, Math.round(Number(document.getElementById('item-sale-price-syp').value || 0)));
+      const inputWhSyp = Math.max(0, Math.round(Number(document.getElementById('item-wholesale-price-syp').value || 0)));
       const payload = {
         name: document.getElementById('item-name').value.trim(),
         item_type: document.getElementById('item-type').value,
         category_id: Number(document.getElementById('item-category').value) || null,
         unit_id: Number(document.getElementById('item-unit').value) || null,
-        price_currency: isRaw ? 'USD' : pCurr,
-        sale_price_usd: savedSaleUsd,
-        sale_price_syp: savedSaleSyp,
-        wholesale_price_usd: savedWhUsd,
-        wholesale_price_syp: savedWhSyp,
+        price_currency: isRaw ? 'USD' : 'SYP',
+        sale_price_syp: isRaw ? 0 : inputSyp,
+        wholesale_price_syp: isRaw ? 0 : inputWhSyp,
+        sale_price_usd: isRaw ? 0 : (inputSyp > 0 ? Number((inputSyp / rate).toFixed(4)) : 0),
+        wholesale_price_usd: isRaw ? 0 : (inputWhSyp > 0 ? Number((inputWhSyp / rate).toFixed(4)) : 0),
         allow_decimals: document.getElementById('item-decimals').value === 'true',
         is_active: document.getElementById('item-active').value === 'true'
       };
       if (!payload.name) { toast('أدخل اسم المادة', 'error'); return; }
       const { error } = editId ? await sb.from('items').update(payload).eq('id', Number(editId)) : await sb.from('items').insert(payload);
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم حفظ بطاقة المادة بأسعار المفرق والجملة', 'success'); resetItemForm(); await refreshPartialData({ items: true });
+      toast('تم حفظ بطاقة المادة بالليرة السورية الثابتة ✓', 'success'); resetItemForm(); await refreshPartialData({ items: true });
     }
     function editItem(id) {
       const it = state.items.find(i => i.id === id); if (!it) return;
@@ -15388,22 +15462,28 @@
       document.getElementById('item-type').value = it.item_type;
       document.getElementById('item-category').value = it.category_id;
       document.getElementById('item-unit').value = it.unit_id;
-      document.getElementById('item-price-curr').value = it.price_currency || 'USD';
+      document.getElementById('item-price-curr').value = 'SYP';
+      const pRet = getItemEffectivePrices(it, 'retail');
+      const hasDistinctWh = it.price_currency === 'SYP'
+        ? Number(it.wholesale_price_syp || 0) > 0
+        : Number(it.wholesale_price_usd || 0) > 0;
+      const pWh = getItemEffectivePrices(it, 'wholesale');
+      document.getElementById('item-sale-price-syp').value = it.item_type === 'raw' ? '' : (pRet.syp || '');
+      document.getElementById('item-wholesale-price-syp').value = (it.item_type === 'raw' || !hasDistinctWh) ? '' : (pWh.syp || '');
       document.getElementById('item-sale-price').value = it.sale_price_usd || '';
       document.getElementById('item-wholesale-price').value = it.wholesale_price_usd || '';
-      document.getElementById('item-sale-price-syp').value = it.sale_price_syp || '';
-      document.getElementById('item-wholesale-price-syp').value = it.wholesale_price_syp || '';
       document.getElementById('item-decimals').value = String(it.allow_decimals);
       document.getElementById('item-active').value = String(it.is_active);
       onItemPriceCurrChange(); onItemTypeFormChange();
       openCardSubPanel('card-sub-items', 'بطاقات المواد');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function resetItemForm() {
       ['item-edit-id', 'item-name', 'item-sale-price', 'item-wholesale-price', 'item-sale-price-syp', 'item-wholesale-price-syp'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
       document.getElementById('item-type').value = 'commercial';
-      document.getElementById('item-price-curr').value = 'USD';
+      document.getElementById('item-price-curr').value = 'SYP';
       onItemPriceCurrChange(); onItemTypeFormChange();
     }
     function editCategory(id) {
@@ -18626,7 +18706,7 @@
         const retCell = it.item_type === 'raw' ? '—' : `<div class="font-bold">${fmtSypHtml(pRet.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
         const whCell = it.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
         const inactiveTag = it.is_active === false ? ' <span class="badge badge-danger" style="font-size:10.5px;">موقوفة</span>' : '';
-        rowsHtml.push(`<tr><td class="font-bold">${escapeHtmlText(it.name)}${inactiveTag}</td><td>${typeBadges[it.item_type] || escapeHtmlText(it.item_type)}</td><td>${escapeHtmlText(it._catName)}</td><td>${escapeHtmlText(it._unitName)}</td><td>${it.item_type === 'raw' ? '—' : (it.price_currency === 'SYP' ? 'ل.س ثابت' : '$ متغير')}</td><td>${retCell}</td><td>${whCell}</td><td><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td></tr>`);
+        rowsHtml.push(`<tr><td class="font-bold">${escapeHtmlText(it.name)}${inactiveTag}</td><td>${typeBadges[it.item_type] || escapeHtmlText(it.item_type)}</td><td>${escapeHtmlText(it._catName)}</td><td>${escapeHtmlText(it._unitName)}</td><td>${it.item_type === 'raw' ? '—' : (it.price_currency === 'SYP' ? '<span class="badge badge-success">ل.س ثابت</span>' : '<span class="badge badge-warning">$ لم يُثبّت</span>')}</td><td>${retCell}</td><td>${whCell}</td><td><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td></tr>`);
       });
 
       tbody.innerHTML = rowsHtml.join('');
@@ -18635,28 +18715,16 @@
 
 
     // =========================================================================
-    // PRICING REVIEW & SYP LOCK WORKBENCH (v42)
+    // MANUAL SYP PRICING WORKBENCH — INDEPENDENT SESSION + DUAL COST (v43)
     // =========================================================================
-    const pricingDraftMap = new Map(); // itemId -> { retSyp, whSyp, checked, manual }
+    const pricingUnsavedMap = new Map();     // itemId -> { origRetSyp, origWhSyp, retSyp, whSyp }
+    const pricingSessionSaved = new Map();   // itemId -> { itemId, name, catName, unitName, oldRetSyp, newRetSyp, oldWhSyp, newWhSyp, retChanged, whChanged }
+    const lastPurchaseCostMap = new Map();   // itemId -> { costUsd, date }
+    let lastPurchaseCostFetchedAt = 0;
+    let lastPurchaseCostLoading = false;
 
-    function smartRoundSypByTier(val, mode = 'smart') {
-      const n = Math.max(0, Number(val || 0));
-      if (n <= 0) return 0;
-      let step = 100;
-      if (mode === 'smart') {
-        if (n < 10000) step = 100;
-        else if (n < 100000) step = 500;
-        else step = 1000;
-      } else {
-        step = Math.max(1, Number(mode || 1));
-      }
-      return step <= 1 ? Math.round(n) : Math.round(n / step) * step;
-    }
-
-    function getPricingReviewRate() {
-      const el = document.getElementById('pr-rate');
-      const v = Number(el?.value || 0);
-      return v > 0 ? v : Math.max(1, Number(state.settings?.exchange_rate || 15000));
+    function getCurrentPricingRate() {
+      return Math.max(1, Number(state.settings?.exchange_rate || 15000));
     }
 
     function getSellableItemsForPricing() {
@@ -18670,127 +18738,188 @@
         .sort((a, b) => a._catName.localeCompare(b._catName, 'ar') || a.name.localeCompare(b.name, 'ar'));
     }
 
-    function computeSuggestedSypForItem(it, prRate, roundMode) {
-      const refRetUsd = Number(it.sale_price_usd || 0);
-      const refWhUsd = Number(it.wholesale_price_usd || 0);
-      const curRet = getItemEffectivePrices(it, 'retail');
-      const curWh = getItemEffectivePrices(it, 'wholesale');
-      const sugRet = refRetUsd > 0 ? smartRoundSypByTier(refRetUsd * prRate, roundMode) : Number(curRet.syp || 0);
-      const sugWh = refWhUsd > 0
-        ? smartRoundSypByTier(refWhUsd * prRate, roundMode)
-        : (Number(it.wholesale_price_syp || 0) > 0 ? Number(it.wholesale_price_syp || 0) : 0);
-      return { sugRet, sugWh, curRetSyp: Number(curRet.syp || 0), curWhSyp: Number(curWh.syp || 0) };
+    function getItemCurrentSypPair(it) {
+      const pRet = getItemEffectivePrices(it, 'retail');
+      const hasDistinctWh = it.price_currency === 'SYP'
+        ? Number(it.wholesale_price_syp || 0) > 0
+        : Number(it.wholesale_price_usd || 0) > 0;
+      const pWh = hasDistinctWh ? getItemEffectivePrices(it, 'wholesale') : { syp: 0, usd: 0 };
+      return {
+        retSyp: Math.round(Number(pRet.syp || 0)),
+        whSyp: Math.round(Number(pWh.syp || 0))
+      };
+    }
+
+    async function fetchLastPurchaseCosts(force = false) {
+      if (!sb || !userProfile) return;
+      if (userProfile.role !== 'admin' && userProfile.role !== 'purchasing') return;
+      if (!force && lastPurchaseCostFetchedAt && (Date.now() - lastPurchaseCostFetchedAt) < 60000) return;
+      if (lastPurchaseCostLoading) return;
+      lastPurchaseCostLoading = true;
+      try {
+        const { data: invs, error: invErr } = await sb
+          .from('invoices')
+          .select('id, invoice_date, currency, exchange_rate, subtotal, discount_amount, purchase_expense_usd_total, expense_alloc_method')
+          .eq('invoice_type', 'purchase')
+          .eq('status', 'posted')
+          .order('invoice_date', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(250);
+        if (invErr || !Array.isArray(invs) || !invs.length) {
+          lastPurchaseCostFetchedAt = Date.now();
+          return;
+        }
+        const invIds = invs.map(x => x.id);
+        const linesByInv = new Map();
+        const chunkSize = 60;
+        for (let i = 0; i < invIds.length; i += chunkSize) {
+          const chunk = invIds.slice(i, i + chunkSize);
+          const { data: rows, error: rErr } = await sb
+            .from('invoice_items')
+            .select('id, invoice_id, item_id, qty, unit_price, line_total')
+            .in('invoice_id', chunk);
+          if (rErr || !Array.isArray(rows)) continue;
+          rows.forEach(li => {
+            const k = Number(li.invoice_id);
+            if (!linesByInv.has(k)) linesByInv.set(k, []);
+            linesByInv.get(k).push(li);
+          });
+        }
+
+        lastPurchaseCostMap.clear();
+        for (const inv of invs) {
+          const lines = linesByInv.get(Number(inv.id));
+          if (!lines || !lines.length) continue;
+          const rate = Math.max(1, Number(inv.exchange_rate || state.settings?.exchange_rate || 15000));
+          const subtotal = Number(inv.subtotal || 0);
+          const discAmt = Number(inv.discount_amount || 0);
+          const discFactor = (subtotal > 0 && discAmt > 0 && discAmt < subtotal) ? ((subtotal - discAmt) / subtotal) : 1;
+          const expUsdTotal = Number(inv.purchase_expense_usd_total || 0);
+          const totalQty = lines.reduce((s, l) => s + Math.max(0, Number(l.qty || 0)), 0);
+          const totalLineVal = lines.reduce((s, l) => s + Math.max(0, Number(l.line_total || (Number(l.qty || 0) * Number(l.unit_price || 0)))), 0);
+
+          for (let idx = lines.length - 1; idx >= 0; idx--) {
+            const li = lines[idx];
+            const itemId = Number(li.item_id);
+            if (!itemId || lastPurchaseCostMap.has(itemId)) continue;
+            const qty = Number(li.qty || 0);
+            const rawUnit = Number(li.unit_price || 0);
+            if (rawUnit <= 0) continue;
+            let unitUsd = (inv.currency === 'USD' ? rawUnit : (rawUnit / rate)) * discFactor;
+            if (expUsdTotal > 0 && qty > 0) {
+              if (inv.expense_alloc_method === 'qty' && totalQty > 0) {
+                unitUsd += (expUsdTotal / totalQty);
+              } else if (totalLineVal > 0) {
+                const lineVal = Math.max(0, Number(li.line_total || (qty * rawUnit)));
+                unitUsd += (expUsdTotal * (lineVal / totalLineVal)) / qty;
+              }
+            }
+            if (unitUsd > 0) {
+              lastPurchaseCostMap.set(itemId, { costUsd: unitUsd, date: inv.invoice_date || '' });
+            }
+          }
+        }
+        lastPurchaseCostFetchedAt = Date.now();
+        if (!document.getElementById('card-sub-pricing')?.classList.contains('hidden')) {
+          renderPricingReviewList();
+        }
+      } catch (e) {
+        console.warn('Last purchase cost fetch skipped:', e);
+      } finally {
+        lastPurchaseCostLoading = false;
+      }
     }
 
     function evaluatePricingMarginStatus(it, retSyp, whSyp, evalRate) {
-      const costUsd = Number(it.avg_cost_usd || 0);
-      if (costUsd <= 0) return { level: 'none', badgeHtml: '', marginRetPct: null, costSyp: 0 };
-      const costSyp = costUsd * evalRate;
+      const avgCostUsd = Number(it.avg_cost_usd || 0);
+      const lastRec = lastPurchaseCostMap.get(Number(it.id));
+      const lastPurchUsd = Number(lastRec?.costUsd || 0);
+      const refCostUsd = Math.max(avgCostUsd, lastPurchUsd);
+      if (refCostUsd <= 0) return { level: 'none', badgeHtml: '', marginRetPct: null, refCostSyp: 0, higherSource: 'none' };
+
+      const higherSource = (lastPurchUsd > avgCostUsd * 1.005) ? 'last' : 'avg';
+      const refCostSyp = refCostUsd * evalRate;
       const effWh = whSyp > 0 ? whSyp : retSyp;
       const minSell = Math.min(retSyp > 0 ? retSyp : Infinity, effWh > 0 ? effWh : Infinity);
-      const marginRetPct = retSyp > 0 ? ((retSyp - costSyp) / costSyp) * 100 : -100;
-      const marginMinPct = Number.isFinite(minSell) ? ((minSell - costSyp) / costSyp) * 100 : -100;
+      const marginRetPct = retSyp > 0 ? ((retSyp - refCostSyp) / refCostSyp) * 100 : -100;
+      const marginMinPct = Number.isFinite(minSell) ? ((minSell - refCostSyp) / refCostSyp) * 100 : -100;
+      const srcNote = higherSource === 'last' ? ' • آخر شراء' : '';
+
       if (marginMinPct < 0) {
         return {
           level: 'loss',
           marginRetPct,
-          costSyp,
-          badgeHtml: `<span class="badge badge-danger">🔴 أقل من التكلفة (${fmt(marginMinPct, 1)}%)</span>`
+          refCostSyp,
+          higherSource,
+          badgeHtml: `<span class="badge badge-danger">🔴 أقل من التكلفة (${fmt(marginMinPct, 1)}%${srcNote})</span>`
         };
       }
       if (marginMinPct < 5) {
         return {
           level: 'thin',
           marginRetPct,
-          costSyp,
-          badgeHtml: `<span class="badge badge-warning">🟠 هامش ضيق (${fmt(marginMinPct, 1)}%)</span>`
+          refCostSyp,
+          higherSource,
+          badgeHtml: `<span class="badge badge-warning">🟠 هامش ضيق (${fmt(marginMinPct, 1)}%${srcNote})</span>`
         };
       }
       return {
         level: 'ok',
         marginRetPct,
-        costSyp,
+        refCostSyp,
+        higherSource,
         badgeHtml: `<span class="badge badge-success">🟢 هامش ${fmt(marginRetPct, 1)}%</span>`
       };
     }
 
-    function shouldAutoSelectPricingItem(it, entry, curRetSyp, curWhSyp, evalRate, threshVal) {
-      if (threshVal === '0') return true;
-      if (threshVal === 'usd_only') return (it.price_currency || 'USD') === 'USD';
-      if (threshVal === 'risk') {
-        const m = evaluatePricingMarginStatus(it, entry.retSyp, entry.whSyp, evalRate);
-        const mCur = evaluatePricingMarginStatus(it, curRetSyp, curWhSyp, evalRate);
-        return m.level === 'loss' || m.level === 'thin' || mCur.level === 'loss' || mCur.level === 'thin';
-      }
-      const pctLimit = Number(threshVal || 2);
-      const retDiffPct = curRetSyp > 0 ? (Math.abs(entry.retSyp - curRetSyp) / curRetSyp) * 100 : (entry.retSyp > 0 ? 100 : 0);
-      const hasWh = entry.whSyp > 0 || curWhSyp > 0;
-      const whDiffPct = hasWh ? (curWhSyp > 0 ? (Math.abs(entry.whSyp - curWhSyp) / curWhSyp) * 100 : 100) : 0;
-      // Also auto-select if still USD-bound and user wants to lock when diff >= limit
-      return Math.max(retDiffPct, whDiffPct) >= pctLimit;
-    }
-
     function openPricingReviewWorkbench() {
-      const rateEl = document.getElementById('pr-rate');
-      if (rateEl && (!rateEl.value || Number(rateEl.value) <= 0)) {
-        rateEl.value = Math.max(1, Number(state.settings?.exchange_rate || 15000));
-      }
-      // Smart default threshold: if most items are still USD, default to '0' (all) for easy first-time pin; otherwise '2' (>=2%)
-      const sellables = getSellableItemsForPricing();
-      const sypCount = sellables.filter(i => i.price_currency === 'SYP').length;
-      const thEl = document.getElementById('pr-threshold');
-      if (thEl && pricingDraftMap.size === 0) {
-        thEl.value = sypCount > (sellables.length / 2) ? '2' : '0';
-      }
-      recomputePricingSuggestions(pricingDraftMap.size === 0);
+      renderPricingReviewList();
+      fetchLastPurchaseCosts(false);
     }
 
-    function resetPricingRateToCurrent() {
-      const rateEl = document.getElementById('pr-rate');
-      if (rateEl) rateEl.value = Math.max(1, Number(state.settings?.exchange_rate || 15000));
-      recomputePricingSuggestions(false);
+    async function refreshPricingWorkbenchData() {
+      await refreshPartialData({ items: true, settings: true });
+      await fetchLastPurchaseCosts(true);
+      renderPricingReviewList();
+      toast('تم تحديث الأسعار والمتوسط المرجّح وآخر سعر شراء ✓', 'success');
     }
 
-    function recomputePricingSuggestions(resetManual = false) {
-      const prRate = getPricingReviewRate();
-      const roundMode = document.getElementById('pr-round-mode')?.value || 'smart';
-      const threshVal = document.getElementById('pr-threshold')?.value || '0';
-      const items = getSellableItemsForPricing();
-      const validIds = new Set(items.map(i => Number(i.id)));
-      for (const k of pricingDraftMap.keys()) {
-        if (!validIds.has(k)) pricingDraftMap.delete(k);
+    function getSessionPricingCounts() {
+      const branchIds = new Set();
+      const whIds = new Set();
+      let unsavedCount = 0;
+
+      for (const [id, rec] of pricingSessionSaved.entries()) {
+        if (rec.retChanged || rec.whChanged) branchIds.add(id);
+        if (rec.whChanged) whIds.add(id);
       }
-      items.forEach(it => {
-        const id = Number(it.id);
-        const existing = pricingDraftMap.get(id);
-        const { sugRet, sugWh, curRetSyp, curWhSyp } = computeSuggestedSypForItem(it, prRate, roundMode);
-        if (existing && existing.manual && !resetManual) {
-          return;
+      for (const [id, u] of pricingUnsavedMap.entries()) {
+        const retChg = Math.round(u.retSyp) !== Math.round(u.origRetSyp);
+        const whChg = Math.round(u.whSyp) !== Math.round(u.origWhSyp);
+        if (retChg || whChg) {
+          unsavedCount++;
+          branchIds.add(id);
+          if (whChg) whIds.add(id);
         }
-        const entry = { retSyp: sugRet, whSyp: sugWh, checked: false, manual: false };
-        entry.checked = shouldAutoSelectPricingItem(it, entry, curRetSyp, curWhSyp, prRate, threshVal);
-        pricingDraftMap.set(id, entry);
-      });
-      renderPricingReviewList();
-    }
-
-    function applyPricingAutoSelect() {
-      const prRate = getPricingReviewRate();
-      const threshVal = document.getElementById('pr-threshold')?.value || '0';
-      const items = getSellableItemsForPricing();
-      items.forEach(it => {
-        const id = Number(it.id);
-        const entry = pricingDraftMap.get(id);
-        if (!entry) return;
-        const curRet = getItemEffectivePrices(it, 'retail').syp;
-        const curWh = getItemEffectivePrices(it, 'wholesale').syp;
-        entry.checked = shouldAutoSelectPricingItem(it, entry, curRet, curWh, prRate, threshVal);
-      });
-      renderPricingReviewList();
+      }
+      let savedBranchCount = 0;
+      let savedWhCount = 0;
+      for (const rec of pricingSessionSaved.values()) {
+        if (rec.retChanged || rec.whChanged) savedBranchCount++;
+        if (rec.whChanged) savedWhCount++;
+      }
+      return {
+        unsavedCount,
+        savedCount: pricingSessionSaved.size,
+        savedBranchCount,
+        savedWhCount,
+        totalSessionModified: branchIds.size,
+        totalWhModified: whIds.size
+      };
     }
 
     function getFilteredPricingItems() {
-      const prRate = getPricingReviewRate();
+      const evalRate = getCurrentPricingRate();
       const catVal = document.getElementById('pr-category')?.value || 'all';
       const stVal = document.getElementById('pr-status-filter')?.value || 'all';
       const q = normalizeSelectSearchText(document.getElementById('pr-search')?.value || '');
@@ -18800,68 +18929,107 @@
           const hay = normalizeSelectSearchText(`${it.name} ${it._catName} ${it._unitName}`);
           if (!hay.includes(q)) return false;
         }
-        const entry = pricingDraftMap.get(Number(it.id));
-        if (stVal === 'selected' && !entry?.checked) return false;
-        if (stVal === 'usd' && (it.price_currency || 'USD') !== 'USD') return false;
-        if (stVal === 'syp' && it.price_currency !== 'SYP') return false;
+        const id = Number(it.id);
+        const unsaved = pricingUnsavedMap.get(id);
+        const saved = pricingSessionSaved.get(id);
+        const cur = getItemCurrentSypPair(it);
+        const effRet = unsaved ? unsaved.retSyp : cur.retSyp;
+        const effWh = unsaved ? unsaved.whSyp : cur.whSyp;
+        const isMod = Boolean(unsaved || saved);
+        if (stVal === 'modified' && !isMod) return false;
         if (stVal === 'risk') {
-          const curRet = getItemEffectivePrices(it, 'retail').syp;
-          const curWh = getItemEffectivePrices(it, 'wholesale').syp;
-          const m = evaluatePricingMarginStatus(it, entry?.retSyp ?? curRet, entry?.whSyp ?? curWh, prRate);
+          const m = evaluatePricingMarginStatus(it, effRet, effWh, evalRate);
           if (m.level !== 'loss' && m.level !== 'thin') return false;
         }
         return true;
       });
     }
 
-    function updatePricingReviewKpis() {
+    function updatePricingWorkbenchBars() {
       const all = getSellableItemsForPricing();
       const visible = getFilteredPricingItems();
-      const prRate = getPricingReviewRate();
-      let selCount = 0;
+      const evalRate = getCurrentPricingRate();
+      const counts = getSessionPricingCounts();
+
       let riskCount = 0;
-      let sypCount = 0;
-      let usdCount = 0;
+      let legacyUsdCount = 0;
       all.forEach(it => {
-        if (it.price_currency === 'SYP') sypCount++; else usdCount++;
-        const entry = pricingDraftMap.get(Number(it.id));
-        if (entry?.checked) selCount++;
-        const curRet = getItemEffectivePrices(it, 'retail').syp;
-        const curWh = getItemEffectivePrices(it, 'wholesale').syp;
-        const m = evaluatePricingMarginStatus(it, entry ? entry.retSyp : curRet, entry ? entry.whSyp : curWh, prRate);
+        if ((it.price_currency || 'USD') !== 'SYP') legacyUsdCount++;
+        const id = Number(it.id);
+        const u = pricingUnsavedMap.get(id);
+        const cur = getItemCurrentSypPair(it);
+        const m = evaluatePricingMarginStatus(it, u ? u.retSyp : cur.retSyp, u ? u.whSyp : cur.whSyp, evalRate);
         if (m.level === 'loss' || m.level === 'thin') riskCount++;
       });
+
+      const legBanner = document.getElementById('pr-legacy-usd-banner');
+      const legCntEl = document.getElementById('pr-legacy-usd-count');
+      if (legBanner) legBanner.classList.toggle('hidden', legacyUsdCount === 0);
+      if (legCntEl) legCntEl.textContent = fmt(legacyUsdCount, 0);
+
       const elTot = document.getElementById('pr-kpi-total');
-      const elSel = document.getElementById('pr-kpi-selected');
+      const elSess = document.getElementById('pr-kpi-session');
       const elRisk = document.getElementById('pr-kpi-risk');
-      const elModes = document.getElementById('pr-kpi-modes');
+      const elRate = document.getElementById('pr-kpi-rate');
       if (elTot) elTot.textContent = fmt(visible.length, 0);
-      if (elSel) elSel.textContent = fmt(selCount, 0);
+      if (elSess) elSess.textContent = fmt(counts.totalSessionModified, 0);
       if (elRisk) elRisk.textContent = fmt(riskCount, 0);
-      if (elModes) elModes.textContent = `${fmt(sypCount, 0)} / ${fmt(usdCount, 0)}`;
-      const applyBtn = document.getElementById('btn-pr-apply');
-      if (applyBtn) {
-        applyBtn.innerHTML = `${uiIcon('check')} اعتماد وتثبيت الأسعار المحدّدة بالليرة (${fmt(selCount, 0)})`;
+      if (elRate) elRate.textContent = `${fmt(evalRate, 0)} ل.س`;
+
+      const sessBar = document.getElementById('pr-session-bar');
+      const sessTxt = document.getElementById('pr-session-summary-txt');
+      const btnPdfBrTop = document.getElementById('btn-pr-pdf-branch-top');
+      const btnPdfWhTop = document.getElementById('btn-pr-pdf-wh-top');
+      if (sessBar) sessBar.classList.toggle('hidden', counts.savedCount === 0);
+      if (sessTxt) {
+        sessTxt.textContent = `✅ تم حفظ تعديلات هذه الجلسة: ${fmt(counts.savedBranchCount, 0)} مادة للفروع • ${fmt(counts.savedWhCount, 0)} مادة للجملة`;
+      }
+      if (btnPdfBrTop) {
+        btnPdfBrTop.disabled = counts.savedBranchCount === 0;
+        btnPdfBrTop.innerHTML = `${uiIcon('pdf')} PDF تعديلات الفروع (${fmt(counts.savedBranchCount, 0)})`;
+      }
+      if (btnPdfWhTop) {
+        btnPdfWhTop.disabled = counts.savedWhCount === 0;
+        btnPdfWhTop.innerHTML = `${uiIcon('pdf')} PDF تعديلات الجملة (${fmt(counts.savedWhCount, 0)})`;
+      }
+
+      const saveBtn = document.getElementById('btn-pr-save');
+      const brBtn = document.getElementById('btn-pr-pdf-branch');
+      const whBtn = document.getElementById('btn-pr-pdf-wh');
+      if (saveBtn) {
+        saveBtn.disabled = counts.unsavedCount === 0;
+        saveBtn.innerHTML = counts.unsavedCount > 0
+          ? `${uiIcon('save')} حفظ التعديلات (${fmt(counts.unsavedCount, 0)})`
+          : `${uiIcon('check')} لا توجد تعديلات غير محفوظة`;
+      }
+      if (brBtn) {
+        brBtn.classList.toggle('hidden', counts.savedBranchCount === 0);
+        brBtn.innerHTML = `${uiIcon('pdf')} الفروع (${fmt(counts.savedBranchCount, 0)})`;
+      }
+      if (whBtn) {
+        whBtn.classList.toggle('hidden', counts.savedWhCount === 0);
+        whBtn.innerHTML = `${uiIcon('pdf')} الجملة (${fmt(counts.savedWhCount, 0)})`;
       }
     }
 
-    function buildPricingDeltaText(newVal, curVal, prRate) {
-      const usdEq = newVal > 0 ? `$${fmt(newVal / prRate, 3)}` : '$0';
-      if (curVal <= 0) return `<span>معادل: <strong class="num">${usdEq}</strong></span>`;
-      const diff = newVal - curVal;
-      if (Math.abs(diff) < 1) return `<span>معادل: <strong class="num">${usdEq}</strong></span><span style="color:var(--muted);">مطابق للحالي</span>`;
-      const pct = (diff / curVal) * 100;
+    function buildPricingFieldHint(newVal, baseOldVal, evalRate) {
+      const usdEq = newVal > 0 ? `$${fmt(newVal / evalRate, 3)}` : '$0';
+      if (Math.round(newVal) === Math.round(baseOldVal)) {
+        return `<span>معادل: <strong class="num">${usdEq}</strong></span>`;
+      }
+      const diff = newVal - baseOldVal;
+      const pctStr = baseOldVal > 0 ? ` (${diff > 0 ? '+' : ''}${fmt((diff / baseOldVal) * 100, 1)}%)` : '';
       const col = diff > 0 ? '#b45309' : '#15803d';
-      const arrow = diff > 0 ? '⬆️ +' : '⬇️ ';
-      return `<span>معادل: <strong class="num">${usdEq}</strong></span><span class="num" style="color:${col};">${arrow}${fmt(pct, 1)}%</span>`;
+      const arrow = diff > 0 ? '⬆️' : '⬇️';
+      return `<span>معادل: <strong class="num">${usdEq}</strong></span><span style="color:${col};">${arrow} كان <strong class="num">${fmt(baseOldVal, 0)}</strong><span class="num">${pctStr}</span></span>`;
     }
 
     function renderPricingReviewList() {
       const box = document.getElementById('pr-list-body');
       if (!box) return;
-      const prRate = getPricingReviewRate();
+      const evalRate = getCurrentPricingRate();
       const list = getFilteredPricingItems();
-      updatePricingReviewKpis();
+      updatePricingWorkbenchBars();
       if (!list.length) {
         box.innerHTML = `<div class="text-muted font-bold" style="text-align:center;padding:24px 10px;">لا توجد مواد مطابقة للتصفية الحالية</div>`;
         return;
@@ -18871,53 +19039,75 @@
       const chunks = [];
       list.forEach(it => {
         const id = Number(it.id);
-        const entry = pricingDraftMap.get(id) || { retSyp: getItemEffectivePrices(it, 'retail').syp, whSyp: getItemEffectivePrices(it, 'wholesale').syp, checked: false, manual: false };
         if (it._catName !== lastCat) {
           lastCat = it._catName;
           const cnt = list.filter(x => x._catName === lastCat).length;
           chunks.push(`<div class="pr-cat-hdr"><span>🗂️ ${escapeHtmlText(lastCat)}</span><span class="num">${fmt(cnt, 0)} مادة</span></div>`);
         }
-        const curRet = getItemEffectivePrices(it, 'retail').syp;
-        const curWh = getItemEffectivePrices(it, 'wholesale').syp;
-        const margin = evaluatePricingMarginStatus(it, entry.retSyp, entry.whSyp, prRate);
-        const cardCls = ['pr-card', entry.checked ? 'is-checked' : '', margin.level === 'loss' ? 'is-loss' : (margin.level === 'thin' ? 'is-thin' : '')].filter(Boolean).join(' ');
-        const modeBadge = it.price_currency === 'SYP'
-          ? '<span class="badge badge-success">ل.س ثابت</span>'
-          : '<span class="badge badge-info">$ متغير</span>';
-        const costUsd = Number(it.avg_cost_usd || 0);
-        const costHtml = costUsd > 0
-          ? `<span>التكلفة: <strong class="num">$${fmt(costUsd, 3)}</strong> (${fmtSypHtml(Math.round(costUsd * prRate), 0)})</span>`
-          : `<span>التكلفة: <strong>غير محددة</strong></span>`;
-        const refUsdHtml = `<span>مرجع $: <strong class="num">$${fmt(it.sale_price_usd || 0, 3)}</strong>${Number(it.wholesale_price_usd || 0) > 0 ? ` / جملة <strong class="num">$${fmt(it.wholesale_price_usd, 3)}</strong>` : ''}</span>`;
-        const curSypHtml = `<span>الحالي: <strong>${fmtSypHtml(curRet, 0)}</strong>${curWh > 0 && curWh !== curRet ? ` / جملة <strong>${fmtSypHtml(curWh, 0)}</strong>` : ''}</span>`;
+        const cur = getItemCurrentSypPair(it);
+        const unsaved = pricingUnsavedMap.get(id);
+        const saved = pricingSessionSaved.get(id);
+        const valRet = unsaved ? unsaved.retSyp : cur.retSyp;
+        const valWh = unsaved ? unsaved.whSyp : cur.whSyp;
+        const baseOldRet = saved ? saved.oldRetSyp : cur.retSyp;
+        const baseOldWh = saved ? saved.oldWhSyp : cur.whSyp;
+
+        const margin = evaluatePricingMarginStatus(it, valRet, valWh, evalRate);
+        const avgCostUsd = Number(it.avg_cost_usd || 0);
+        const lastRec = lastPurchaseCostMap.get(id);
+        const lastPurchUsd = Number(lastRec?.costUsd || 0);
+        const lastHigher = lastPurchUsd > avgCostUsd * 1.005;
+        const avgHigher = avgCostUsd > lastPurchUsd * 1.005 && lastPurchUsd > 0;
+
+        const cardCls = [
+          'pr-card',
+          unsaved ? 'is-checked' : (saved ? 'is-saved-session' : ''),
+          margin.level === 'loss' ? 'is-loss' : (margin.level === 'thin' ? 'is-thin' : '')
+        ].filter(Boolean).join(' ');
+
+        const stateBadge = unsaved
+          ? `<span class="badge badge-warning">✏️ معدّل (بانتظار الحفظ)</span><button type="button" class="pr-undo-btn" onclick="undoSinglePricingEdit(${id})">↺ تراجع</button>`
+          : (saved
+              ? `<span class="badge badge-success">✅ حُفظ بالجلسة${saved.retChanged && saved.whChanged ? ' (مفرق + جملة)' : (saved.whChanged ? ' (جملة)' : ' (مفرق)')}</span>`
+              : ((it.price_currency || 'USD') !== 'SYP' ? `<span class="badge badge-gray">$ لم يُثبّت بعد</span>` : ''));
+
+        const avgCostHtml = avgCostUsd > 0
+          ? `<span class="num">$${fmt(avgCostUsd, 3)}</span><span class="text-xs text-muted">(${fmtSypHtml(Math.round(avgCostUsd * evalRate), 0)})</span>`
+          : `<span class="text-muted">—</span>`;
+        const lastPurchHtml = lastPurchUsd > 0
+          ? `<span class="num">$${fmt(lastPurchUsd, 3)}</span><span class="text-xs text-muted">(${fmtSypHtml(Math.round(lastPurchUsd * evalRate), 0)})</span>`
+          : `<span class="text-muted">${lastPurchaseCostLoading ? 'جاري الجلب...' : 'لا توجد فاتورة شراء'}</span>`;
+        const lastDateTag = lastRec?.date ? `<span class="num" style="font-size:10.5px;opacity:0.8;">${escapeHtmlText(lastRec.date)}</span>` : '';
 
         chunks.push(`
           <div class="${cardCls}" id="pr-card-${id}">
             <div class="pr-card-top">
-              <label class="pr-card-title-wrap" style="margin:0;">
-                <input type="checkbox" id="pr-chk-${id}" ${entry.checked ? 'checked' : ''} onchange="onPricingItemToggle(${id}, this.checked)" />
-                <span class="pr-card-name">${escapeHtmlText(it.name)} <span class="text-xs text-muted">(${escapeHtmlText(it._unitName)})</span></span>
-              </label>
+              <div class="pr-card-name">${escapeHtmlText(it.name)} <span class="text-xs text-muted">(${escapeHtmlText(it._unitName)})</span></div>
               <div class="pr-card-badges">
-                ${modeBadge}
+                <span id="pr-state-${id}" class="flex items-center gap-1">${stateBadge}</span>
                 <span id="pr-margin-${id}">${margin.badgeHtml}</span>
               </div>
             </div>
-            <div class="pr-meta-strip">
-              ${costHtml}
-              ${refUsdHtml}
-              ${curSypHtml}
+            <div class="pr-cost-grid">
+              <div class="pr-cost-pill ${avgHigher ? 'is-higher' : ''}">
+                <div class="pr-cost-lbl"><span>📊 المتوسط المرجّح</span></div>
+                <div class="pr-cost-val">${avgCostHtml}</div>
+              </div>
+              <div class="pr-cost-pill ${lastHigher ? 'is-higher' : ''}">
+                <div class="pr-cost-lbl"><span>🧾 آخر سعر شراء</span>${lastDateTag}</div>
+                <div class="pr-cost-val">${lastPurchHtml}</div>
+              </div>
             </div>
             <div class="pr-inputs-grid">
               <div class="pr-inp-box">
-                <label><span>مفرق للاعتماد (ل.س)</span></label>
-                <input type="text" id="pr-ret-${id}" inputmode="decimal" dir="ltr" value="${entry.retSyp > 0 ? fmt(entry.retSyp, 0) : ''}" placeholder="0" oninput="onPricingInputEdit(${id}, 'ret', this)" />
-                <div class="pr-inp-hint" id="pr-ret-hint-${id}">${buildPricingDeltaText(entry.retSyp, curRet, prRate)}</div>
+                <label><span>سعر المفرق (ل.س)</span></label>
+                <input type="text" id="pr-ret-${id}" inputmode="decimal" dir="ltr" value="${valRet > 0 ? fmt(valRet, 0) : ''}" placeholder="0" oninput="onPricingInputEdit(${id}, 'ret', this)" />
+                <div class="pr-inp-hint" id="pr-ret-hint-${id}">${buildPricingFieldHint(valRet, baseOldRet, evalRate)}</div>
               </div>
               <div class="pr-inp-box">
-                <label><span>جملة للاعتماد (ل.س)</span><span class="text-xs text-muted">اختياري</span></label>
-                <input type="text" id="pr-wh-${id}" inputmode="decimal" dir="ltr" value="${entry.whSyp > 0 ? fmt(entry.whSyp, 0) : ''}" placeholder="اتركه 0 لاعتماد المفرق" oninput="onPricingInputEdit(${id}, 'wh', this)" />
-                <div class="pr-inp-hint" id="pr-wh-hint-${id}">${buildPricingDeltaText(entry.whSyp > 0 ? entry.whSyp : entry.retSyp, curWh, prRate)}</div>
+                <label><span>سعر الجملة (ل.س)</span><span class="text-xs text-muted">اختياري</span></label>
+                <input type="text" id="pr-wh-${id}" inputmode="decimal" dir="ltr" value="${valWh > 0 ? fmt(valWh, 0) : ''}" placeholder="${valRet > 0 ? 'نفس المفرق (' + fmt(valRet, 0) + ')' : '0'}" oninput="onPricingInputEdit(${id}, 'wh', this)" />
+                <div class="pr-inp-hint" id="pr-wh-hint-${id}">${buildPricingFieldHint(valWh, baseOldWh, evalRate)}</div>
               </div>
             </div>
           </div>`);
@@ -18925,84 +19115,78 @@
       box.innerHTML = chunks.join('');
     }
 
-    function onPricingItemToggle(itemId, isChecked) {
-      const id = Number(itemId);
-      const entry = pricingDraftMap.get(id);
-      if (entry) entry.checked = Boolean(isChecked);
-      document.getElementById(`pr-card-${id}`)?.classList.toggle('is-checked', Boolean(isChecked));
-      updatePricingReviewKpis();
-    }
-
     function onPricingInputEdit(itemId, kind, inputEl) {
       formatLiveCommaInput(inputEl);
       const id = Number(itemId);
       const it = state.items.find(x => Number(x.id) === id);
       if (!it) return;
-      const prRate = getPricingReviewRate();
-      let entry = pricingDraftMap.get(id);
+      const evalRate = getCurrentPricingRate();
+      const cur = getItemCurrentSypPair(it);
+      const saved = pricingSessionSaved.get(id);
+
+      let entry = pricingUnsavedMap.get(id);
       if (!entry) {
-        entry = { retSyp: getItemEffectivePrices(it, 'retail').syp, whSyp: getItemEffectivePrices(it, 'wholesale').syp, checked: true, manual: true };
-        pricingDraftMap.set(id, entry);
+        entry = { origRetSyp: cur.retSyp, origWhSyp: cur.whSyp, retSyp: cur.retSyp, whSyp: cur.whSyp };
       }
-      const val = Math.max(0, parseFormattedNum(inputEl.value));
+      const val = Math.max(0, Math.round(parseFormattedNum(inputEl.value)));
       if (kind === 'ret') entry.retSyp = val;
       else entry.whSyp = val;
-      entry.manual = true;
-      entry.checked = true;
 
-      const chk = document.getElementById(`pr-chk-${id}`);
-      if (chk) chk.checked = true;
-      const curRet = getItemEffectivePrices(it, 'retail').syp;
-      const curWh = getItemEffectivePrices(it, 'wholesale').syp;
-      const margin = evaluatePricingMarginStatus(it, entry.retSyp, entry.whSyp, prRate);
+      const isModifiedNow = (Math.round(entry.retSyp) !== Math.round(entry.origRetSyp)) || (Math.round(entry.whSyp) !== Math.round(entry.origWhSyp));
+      if (isModifiedNow) pricingUnsavedMap.set(id, entry);
+      else pricingUnsavedMap.delete(id);
+
+      const baseOldRet = saved ? saved.oldRetSyp : cur.retSyp;
+      const baseOldWh = saved ? saved.oldWhSyp : cur.whSyp;
+      const margin = evaluatePricingMarginStatus(it, entry.retSyp, entry.whSyp, evalRate);
+
       const card = document.getElementById(`pr-card-${id}`);
       if (card) {
-        card.classList.add('is-checked');
+        card.classList.toggle('is-checked', isModifiedNow);
+        card.classList.toggle('is-saved-session', !isModifiedNow && Boolean(saved));
         card.classList.toggle('is-loss', margin.level === 'loss');
         card.classList.toggle('is-thin', margin.level === 'thin');
+      }
+      const stEl = document.getElementById(`pr-state-${id}`);
+      if (stEl) {
+        if (isModifiedNow) {
+          stEl.innerHTML = `<span class="badge badge-warning">✏️ معدّل (بانتظار الحفظ)</span><button type="button" class="pr-undo-btn" onclick="undoSinglePricingEdit(${id})">↺ تراجع</button>`;
+        } else if (saved) {
+          stEl.innerHTML = `<span class="badge badge-success">✅ حُفظ بالجلسة${saved.retChanged && saved.whChanged ? ' (مفرق + جملة)' : (saved.whChanged ? ' (جملة)' : ' (مفرق)')}</span>`;
+        } else {
+          stEl.innerHTML = (it.price_currency || 'USD') !== 'SYP' ? `<span class="badge badge-gray">$ لم يُثبّت بعد</span>` : '';
+        }
       }
       const mEl = document.getElementById(`pr-margin-${id}`);
       if (mEl) mEl.innerHTML = margin.badgeHtml;
       const rhEl = document.getElementById(`pr-ret-hint-${id}`);
-      if (rhEl) rhEl.innerHTML = buildPricingDeltaText(entry.retSyp, curRet, prRate);
+      if (rhEl) rhEl.innerHTML = buildPricingFieldHint(entry.retSyp, baseOldRet, evalRate);
       const whEl = document.getElementById(`pr-wh-hint-${id}`);
-      if (whEl) whEl.innerHTML = buildPricingDeltaText(entry.whSyp > 0 ? entry.whSyp : entry.retSyp, curWh, prRate);
-      updatePricingReviewKpis();
+      if (whEl) whEl.innerHTML = buildPricingFieldHint(entry.whSyp, baseOldWh, evalRate);
+      updatePricingWorkbenchBars();
     }
 
-    function selectVisiblePricingItems(checkAll) {
-      const visible = getFilteredPricingItems();
-      visible.forEach(it => {
-        const entry = pricingDraftMap.get(Number(it.id));
-        if (entry) entry.checked = Boolean(checkAll);
-      });
+    function undoSinglePricingEdit(itemId) {
+      pricingUnsavedMap.delete(Number(itemId));
       renderPricingReviewList();
     }
 
-    async function applyPricingReviewBatch() {
-      const prRate = getPricingReviewRate();
+    async function lockLegacyUsdItemsToSyp() {
       const all = getSellableItemsForPricing();
-      const targets = all.filter(it => pricingDraftMap.get(Number(it.id))?.checked);
+      const targets = all.filter(it => (it.price_currency || 'USD') !== 'SYP');
       if (!targets.length) {
-        toast('يرجى تحديد مادة واحدة على الأقل للاعتماد والتثبيت', 'info');
+        toast('جميع بطاقات المواد مثبّتة بالليرة السورية بالفعل ✓', 'info');
         return;
       }
-      const lossCnt = targets.filter(it => {
-        const e = pricingDraftMap.get(Number(it.id));
-        return evaluatePricingMarginStatus(it, e.retSyp, e.whSyp, prRate).level === 'loss';
-      }).length;
-      const warnLine = lossCnt > 0 ? `
-
-⚠️ تنبيه: يوجد ${lossCnt} مادة سعرها المقترح أقل من التكلفة الحالية!` : '';
       const ok = await uiConfirm(
-        `سيتم اعتماد وتثبيت أسعار الليرة السورية لعدد (${targets.length}) مادة بحيث لا تتأثر بتغيّر سعر الصرف اليومي، مع الحفاظ الكامل على أسعار الدولار المرجعية في البطاقات.${warnLine}`,
-        'تأكيد تثبيت الأسعار بالليرة',
-        '✅ اعتماد وتثبيت الآن'
+        `سيتم تثبيت (${targets.length}) بطاقة مادة على أسعارها الظاهرة حالياً بالليرة السورية دفعة واحدة؛ ولن تتأثر بعد الآن بأي تغيير في سعر الصرف اليومي.`,
+        'تثبيت البطاقات الحالية بالليرة',
+        '🔒 تثبيت الكل الآن'
       );
       if (!ok) return;
 
-      const btn = document.getElementById('btn-pr-apply');
-      if (btn) btn.disabled = true;
+      const btn = document.getElementById('btn-pr-lock-legacy');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري التثبيت...'; }
       let done = 0;
       let failed = 0;
       try {
@@ -19010,62 +19194,56 @@
         for (let i = 0; i < targets.length; i += chunkSize) {
           const slice = targets.slice(i, i + chunkSize);
           const resList = await Promise.all(slice.map(async (it) => {
-            const e = pricingDraftMap.get(Number(it.id));
-            const newRetSyp = Math.max(0, Math.round(Number(e.retSyp || 0)));
-            const newWhSyp = Math.max(0, Math.round(Number(e.whSyp || 0)));
-            const payload = {
+            const cur = getItemCurrentSypPair(it);
+            const { error } = await sb.from('items').update({
               price_currency: 'SYP',
-              sale_price_syp: newRetSyp,
-              wholesale_price_syp: newWhSyp
-            };
-            // Only populate USD reference if it was missing (never overwrite existing USD reference!)
-            if (Number(it.sale_price_usd || 0) <= 0 && newRetSyp > 0) {
-              payload.sale_price_usd = Number((newRetSyp / prRate).toFixed(4));
-            }
-            if (Number(it.wholesale_price_usd || 0) <= 0 && newWhSyp > 0) {
-              payload.wholesale_price_usd = Number((newWhSyp / prRate).toFixed(4));
-            }
-            const { error } = await sb.from('items').update(payload).eq('id', Number(it.id));
+              sale_price_syp: cur.retSyp,
+              wholesale_price_syp: cur.whSyp
+            }).eq('id', Number(it.id));
             return error;
           }));
           resList.forEach(err => { if (err) failed++; else done++; });
-          if (btn) btn.textContent = `جاري التثبيت (${done + failed} / ${targets.length})...`;
+          if (btn) btn.textContent = `جاري التثبيت (${done + failed}/${targets.length})...`;
         }
-        pricingDraftMap.clear();
         await refreshPartialData({ items: true });
-        if (failed > 0) {
-          toast(`تم تثبيت ${done} مادة وفشل تحديث ${failed} مادة — راجع الاتصال`, 'error');
-        } else {
-          toast(`تم اعتماد وتثبيت أسعار ${done} مادة بالليرة السورية بنجاح ✓`, 'success');
-        }
-        recomputePricingSuggestions(true);
+        if (failed > 0) toast(`تم تثبيت ${done} مادة وفشل ${failed} مادة`, 'error');
+        else toast(`تم تثبيت جميع البطاقات (${done} مادة) بالليرة السورية بنجاح ✓`, 'success');
+        renderPricingReviewList();
       } catch (err) {
         toast('حدث خطأ أثناء التثبيت: ' + (err?.message || err), 'error');
       } finally {
-        if (btn) btn.disabled = false;
-        updatePricingReviewKpis();
+        if (btn) { btn.disabled = false; btn.textContent = '🔒 تثبيت البطاقات الحالية بالليرة الآن'; }
       }
     }
 
-    async function revertItemsToUsdPricing() {
-      const all = getSellableItemsForPricing();
-      const checkedSyp = all.filter(it => it.price_currency === 'SYP' && Number(it.sale_price_usd || 0) > 0 && pricingDraftMap.get(Number(it.id))?.checked);
-      const targets = checkedSyp.length ? checkedSyp : all.filter(it => it.price_currency === 'SYP' && Number(it.sale_price_usd || 0) > 0);
+    async function savePricingSessionEdits() {
+      const evalRate = getCurrentPricingRate();
+      const allMap = new Map(getSellableItemsForPricing().map(it => [Number(it.id), it]));
+      const targets = [];
+      for (const [id, u] of pricingUnsavedMap.entries()) {
+        const it = allMap.get(id);
+        if (!it) continue;
+        const retChg = Math.round(u.retSyp) !== Math.round(u.origRetSyp);
+        const whChg = Math.round(u.whSyp) !== Math.round(u.origWhSyp);
+        if (retChg || whChg) targets.push({ it, u, retChg, whChg });
+      }
       if (!targets.length) {
-        toast('لا توجد مواد مثبّتة بالليرة لها سعر مرجعي بالدولار لإعادتها', 'info');
+        toast('لم تقم بتعديل أي سعر بعد', 'info');
         return;
       }
-      const scopeDesc = checkedSyp.length
-        ? `المواد المحدّدة (${targets.length} مادة)`
-        : `كافة المواد المثبّتة بالليرة (${targets.length} مادة)`;
+
+      const lossCnt = targets.filter(({ it, u }) => evaluatePricingMarginStatus(it, u.retSyp, u.whSyp, evalRate).level === 'loss').length;
+      const warnLine = lossCnt > 0 ? `
+
+⚠️ تنبيه: يوجد ${lossCnt} مادة سعرها الجديد أقل من التكلفة الحالية!` : '';
       const ok = await uiConfirm(
-        `سيتم إرجاع ${scopeDesc} إلى وضع «دولار ($ متغير)» بنفس أسعار الدولار المرجعية المحفوظة فيها لتتحرك تلقائياً مع سعر الصرف من جديد.`,
-        'تراجع — إعادة الربط بالدولار',
-        '↩️ إعادة للربط بالدولار'
+        `سيتم حفظ الأسعار الجديدة بالليرة السورية لعدد (${targets.length}) مادة وإضافتها تلقائياً إلى تعميمات هذه الجلسة (الفروع / الجملة).${warnLine}`,
+        'تأكيد حفظ تعديلات الجلسة',
+        '💾 حفظ الآن'
       );
       if (!ok) return;
 
-      const btn = document.getElementById('btn-pr-revert-usd');
+      const btn = document.getElementById('btn-pr-save');
       if (btn) btn.disabled = true;
       let done = 0;
       let failed = 0;
@@ -19073,21 +19251,179 @@
         const chunkSize = 8;
         for (let i = 0; i < targets.length; i += chunkSize) {
           const slice = targets.slice(i, i + chunkSize);
-          const resList = await Promise.all(slice.map(async (it) => {
-            const { error } = await sb.from('items').update({ price_currency: 'USD' }).eq('id', Number(it.id));
-            return error;
+          const resList = await Promise.all(slice.map(async ({ it, u }) => {
+            const newRetSyp = Math.max(0, Math.round(u.retSyp));
+            const newWhSyp = Math.max(0, Math.round(u.whSyp));
+            const payload = {
+              price_currency: 'SYP',
+              sale_price_syp: newRetSyp,
+              wholesale_price_syp: newWhSyp,
+              sale_price_usd: newRetSyp > 0 ? Number((newRetSyp / evalRate).toFixed(4)) : 0,
+              wholesale_price_usd: newWhSyp > 0 ? Number((newWhSyp / evalRate).toFixed(4)) : 0
+            };
+            const { error } = await sb.from('items').update(payload).eq('id', Number(it.id));
+            return { error, it, u, newRetSyp, newWhSyp };
           }));
-          resList.forEach(err => { if (err) failed++; else done++; });
+
+          resList.forEach(({ error, it, u, newRetSyp, newWhSyp }) => {
+            if (error) { failed++; return; }
+            done++;
+            const id = Number(it.id);
+            const prevRec = pricingSessionSaved.get(id);
+            const oldRetSyp = prevRec ? prevRec.oldRetSyp : Math.round(u.origRetSyp);
+            const oldWhSyp = prevRec ? prevRec.oldWhSyp : Math.round(u.origWhSyp);
+            const retChanged = newRetSyp !== oldRetSyp;
+            const whChanged = newWhSyp !== oldWhSyp;
+            if (retChanged || whChanged) {
+              pricingSessionSaved.set(id, {
+                itemId: id,
+                name: it.name,
+                catName: it._catName,
+                unitName: it._unitName,
+                oldRetSyp,
+                newRetSyp,
+                oldWhSyp,
+                newWhSyp,
+                retChanged,
+                whChanged
+              });
+            } else {
+              pricingSessionSaved.delete(id);
+            }
+            pricingUnsavedMap.delete(id);
+          });
+          if (btn) btn.textContent = `جاري الحفظ (${done + failed}/${targets.length})...`;
         }
-        pricingDraftMap.clear();
         await refreshPartialData({ items: true });
-        if (failed > 0) toast(`تمت إعادة ${done} مادة وفشل ${failed}`, 'error');
-        else toast(`تم التراجع بنجاح وإعادة ${done} مادة إلى التسعير التلقائي بالدولار ✓`, 'success');
-        recomputePricingSuggestions(true);
+        if (failed > 0) toast(`تم حفظ ${done} مادة وفشل ${failed} مادة — تحقق من الاتصال`, 'error');
+        else toast(`تم حفظ ${done} مادة ✓ يمكنك الآن تصدير PDF تعديلات الفروع أو الجملة`, 'success');
+        renderPricingReviewList();
       } catch (err) {
-        toast('حدث خطأ أثناء التراجع: ' + (err?.message || err), 'error');
+        toast('حدث خطأ أثناء الحفظ: ' + (err?.message || err), 'error');
       } finally {
         if (btn) btn.disabled = false;
+        updatePricingWorkbenchBars();
+      }
+    }
+
+    async function resetPricingSession() {
+      const counts = getSessionPricingCounts();
+      if (counts.savedCount === 0 && counts.unsavedCount === 0) return;
+      const ok = await uiConfirm(
+        'سيتم تصفير قائمة تعديلات هذه الجلسة للبدء بجلسة تعديل جديدة مستقلة (الأسعار المحفوظة في النظام لن تتأثر).',
+        'بدء جلسة تعديل جديدة',
+        '✨ بدء جلسة جديدة'
+      );
+      if (!ok) return;
+      pricingUnsavedMap.clear();
+      pricingSessionSaved.clear();
+      const stFilter = document.getElementById('pr-status-filter');
+      if (stFilter && stFilter.value === 'modified') stFilter.value = 'all';
+      renderPricingReviewList();
+      toast('تم تصفير قائمة الجلسة — يمكنك البدء بجلسة تعديل جديدة', 'info');
+    }
+
+    function exportPricingSessionPdf(targetType = 'branch') {
+      const counts = getSessionPricingCounts();
+      if (counts.unsavedCount > 0) {
+        toast(`لديك (${counts.unsavedCount}) تعديل غير محفوظ — اضغط «حفظ التعديلات» أولاً ثم صدّر PDF`, 'info');
+        return;
+      }
+      const isWh = targetType === 'wholesale';
+      const rows = Array.from(pricingSessionSaved.values())
+        .filter(r => isWh ? r.whChanged : (r.retChanged || r.whChanged))
+        .sort((a, b) => a.catName.localeCompare(b.catName, 'ar') || a.name.localeCompare(b.name, 'ar'));
+
+      if (!rows.length) {
+        toast(isWh ? 'لا توجد مواد تغيّر سعر جملتها في هذه الجلسة' : 'لا توجد تعديلات محفوظة في هذه الجلسة للتصدير', 'info');
+        return;
+      }
+
+      const groups = [];
+      const grpMap = new Map();
+      rows.forEach(r => {
+        if (!grpMap.has(r.catName)) {
+          const g = { category: r.catName, items: [] };
+          grpMap.set(r.catName, g);
+          groups.push(g);
+        }
+        grpMap.get(r.catName).items.push(r);
+      });
+
+      const todayStr = getLocalIsoDate(new Date().toISOString());
+      if (isWh) {
+        const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة الجديد (ل.س)'];
+        let seq = 0;
+        const rowsHtml = groups.map(g => {
+          const grpHdr = `<tr class="pdf-t-sec"><td colspan="4" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
+          const itemRows = g.items.map(r => {
+            seq += 1;
+            const effNewWh = r.newWhSyp > 0 ? r.newWhSyp : r.newRetSyp;
+            return `<tr>
+              <td class="center num">${seq}</td>
+              <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
+              <td>${escapeHtmlText(r.unitName)}</td>
+              <td class="num bold" style="font-size:13px;color:#0f766e;">${fmt(effNewWh, 0)} ل.س</td>
+            </tr>`;
+          }).join('');
+          return grpHdr + itemRows;
+        }).join('');
+
+        openStyledPrintPdf({
+          reportTitle: 'تحديث أسعار الجملة (ل.س)',
+          metaItems: [
+            { label: 'التاريخ', value: todayStr },
+            { label: 'عدد المواد المحدّثة', value: `${fmt(rows.length, 0)} مادة` }
+          ],
+          summaryBoxes: [],
+          headers,
+          rowsHtml,
+          footerNote: 'نشرة تحديث أسعار الجملة — ' + getCompanyName(),
+          showSignatures: false
+        });
+      } else {
+        const headers = ['#', 'المادة', 'الوحدة', 'مفرق قديم', 'مفرق جديد (ل.س)', 'جملة قديم', 'جملة جديد (ل.س)'];
+        let seq = 0;
+        const fmtCellNew = (oldV, newV, chg) => {
+          if (!chg) return `<td class="num" style="color:#64748b;">${newV > 0 ? fmt(newV, 0) : '—'}</td>`;
+          const up = newV > oldV;
+          const bg = up ? '#fef3c7' : '#dcfce7';
+          const col = up ? '#92400e' : '#14532d';
+          const arrow = up ? ' ⬆️' : ' ⬇️';
+          return `<td class="num bold" style="background:${bg};color:${col};">${fmt(newV, 0)}${arrow}</td>`;
+        };
+        const rowsHtml = groups.map(g => {
+          const grpHdr = `<tr class="pdf-t-sec"><td colspan="7" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
+          const itemRows = g.items.map(r => {
+            seq += 1;
+            const oldWhDisp = r.oldWhSyp > 0 ? fmt(r.oldWhSyp, 0) : '—';
+            const newWhVal = r.newWhSyp > 0 ? r.newWhSyp : 0;
+            return `<tr>
+              <td class="center num">${seq}</td>
+              <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
+              <td>${escapeHtmlText(r.unitName)}</td>
+              <td class="num" style="color:#64748b;">${r.oldRetSyp > 0 ? fmt(r.oldRetSyp, 0) : '—'}</td>
+              ${fmtCellNew(r.oldRetSyp, r.newRetSyp, r.retChanged)}
+              <td class="num" style="color:#64748b;">${oldWhDisp}</td>
+              ${fmtCellNew(r.oldWhSyp, newWhVal, r.whChanged)}
+            </tr>`;
+          }).join('');
+          return grpHdr + itemRows;
+        }).join('');
+
+        openStyledPrintPdf({
+          reportTitle: 'تعميم تعديل أسعار البيع لنقاط البيع (القديم ← الجديد)',
+          metaItems: [
+            { label: 'التاريخ', value: todayStr },
+            { label: 'عدد المواد المعدّلة', value: `${fmt(rows.length, 0)} مادة` },
+            { label: 'دليل التعديل', value: 'أصفر ⬆️ ارتفع • أخضر ⬇️ انخفض' }
+          ],
+          summaryBoxes: [],
+          headers,
+          rowsHtml,
+          footerNote: 'تعميم تعديل أسعار معتمد لنقاط البيع — ' + getCompanyName(),
+          showSignatures: false
+        });
       }
     }
 
@@ -19122,7 +19458,7 @@
         seq += 1;
         const pRet = getItemEffectivePrices(it, 'retail');
         const pWh = getItemEffectivePrices(it, 'wholesale');
-        const pricingLbl = it.item_type === 'raw' ? '—' : (it.price_currency === 'SYP' ? 'ل.س ثابت' : '$ متغير');
+        const pricingLbl = it.item_type === 'raw' ? '—' : (it.price_currency === 'SYP' ? 'ل.س ثابت' : '$ لم يُثبّت');
         const retCell = it.item_type === 'raw'
           ? '—'
           : `<div class="bold">${fmtSypHtml(pRet.syp, 0)}</div><div class="num" style="font-size:10.5px;color:#475569;">$${fmt(pRet.usd, 3)}</div>`;

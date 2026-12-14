@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v51 -->
+<!-- POS SMART HTML Version: v52 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=51" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=51" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=51" />
+  <link rel="manifest" href="manifest.json?v=52" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=52" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=52" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3939,6 +3939,166 @@
       border-color: #2dd4bf;
     }
 
+
+    /* =====================================================================
+       v52: DISTINCT BRANCH COLORS, 24H TIMESTAMPS & EYE-CATCHING ITEM NAMES
+       ===================================================================== */
+    /* 1) Compact 24-Hour Timestamp Display */
+    .dt-inline {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-wrap: wrap;
+      direction: ltr;
+      unicode-bidi: embed;
+      font-variant-numeric: tabular-nums;
+    }
+    .dt-date {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .dt-time {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #e3f2ed;
+      color: #0f766e;
+      letter-spacing: 0.2px;
+    }
+    .dt-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    body.dark-mode .dt-time {
+      background: rgba(45, 212, 191, 0.16);
+      color: #5eead4;
+    }
+
+    /* 2) Distinct Harmonious Branch Color Badges & Mobile Row Accents */
+    .br-badge {
+      --br-accent: #0f766e;
+      --br-bg: #ccfbf1;
+      --br-fg: #115e59;
+      --br-bd: rgba(15, 118, 110, 0.32);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.4;
+      background: var(--br-bg);
+      color: var(--br-fg);
+      border: 1px solid var(--br-bd);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .br-badge .br-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--br-accent);
+      flex-shrink: 0;
+    }
+    .br-c-hq    { --br-accent: #0f766e; --br-bg: #ccfbf1; --br-fg: #115e59; --br-bd: rgba(15, 118, 110, 0.34); }
+    .br-c-purch { --br-accent: #4d7c0f; --br-bg: #ecfccb; --br-fg: #365314; --br-bd: rgba(77, 124, 15, 0.34); }
+    .br-c-0     { --br-accent: #0284c7; --br-bg: #e0f2fe; --br-fg: #075985; --br-bd: rgba(2, 132, 199, 0.34); }
+    .br-c-1     { --br-accent: #d97706; --br-bg: #fef3c7; --br-fg: #92400e; --br-bd: rgba(217, 119, 6, 0.36); }
+    .br-c-2     { --br-accent: #7c3aed; --br-bg: #ede9fe; --br-fg: #5b21b6; --br-bd: rgba(124, 58, 237, 0.32); }
+    .br-c-3     { --br-accent: #e11d48; --br-bg: #ffe4e6; --br-fg: #9f1239; --br-bd: rgba(225, 29, 72, 0.32); }
+    .br-c-4     { --br-accent: #0891b2; --br-bg: #cffafe; --br-fg: #155e75; --br-bd: rgba(8, 145, 178, 0.34); }
+    .br-c-5     { --br-accent: #4f46e5; --br-bg: #e0e7ff; --br-fg: #3730a3; --br-bd: rgba(79, 70, 229, 0.32); }
+    .br-c-6     { --br-accent: #ea580c; --br-bg: #ffedd5; --br-fg: #9a3412; --br-bd: rgba(234, 88, 12, 0.34); }
+    .br-c-7     { --br-accent: #16a34a; --br-bg: #dcfce7; --br-fg: #166534; --br-bd: rgba(22, 163, 74, 0.34); }
+    .br-c-8     { --br-accent: #c026d3; --br-bg: #fae8ff; --br-fg: #86198f; --br-bd: rgba(192, 38, 211, 0.32); }
+    .br-c-9     { --br-accent: #475569; --br-bg: #e2e8f0; --br-fg: #1e293b; --br-bd: rgba(71, 85, 105, 0.34); }
+
+    body.dark-mode .br-c-hq    { --br-accent: #2dd4bf; --br-bg: rgba(20, 184, 166, 0.22); --br-fg: #99f6e4; --br-bd: rgba(45, 212, 191, 0.42); }
+    body.dark-mode .br-c-purch { --br-accent: #a3e635; --br-bg: rgba(132, 204, 22, 0.20); --br-fg: #d9f99d; --br-bd: rgba(163, 230, 53, 0.42); }
+    body.dark-mode .br-c-0     { --br-accent: #38bdf8; --br-bg: rgba(14, 165, 233, 0.22); --br-fg: #bae6fd; --br-bd: rgba(56, 189, 248, 0.42); }
+    body.dark-mode .br-c-1     { --br-accent: #fbbf24; --br-bg: rgba(245, 158, 11, 0.22); --br-fg: #fde68a; --br-bd: rgba(251, 191, 36, 0.44); }
+    body.dark-mode .br-c-2     { --br-accent: #a78bfa; --br-bg: rgba(139, 92, 246, 0.22); --br-fg: #ddd6fe; --br-bd: rgba(167, 139, 250, 0.42); }
+    body.dark-mode .br-c-3     { --br-accent: #fb7185; --br-bg: rgba(244, 63, 94, 0.22);  --br-fg: #fecdd3; --br-bd: rgba(251, 113, 133, 0.42); }
+    body.dark-mode .br-c-4     { --br-accent: #22d3ee; --br-bg: rgba(6, 182, 212, 0.22);  --br-fg: #a5f3fc; --br-bd: rgba(34, 211, 238, 0.42); }
+    body.dark-mode .br-c-5     { --br-accent: #818cf8; --br-bg: rgba(99, 102, 241, 0.22); --br-fg: #c7d2fe; --br-bd: rgba(129, 140, 248, 0.42); }
+    body.dark-mode .br-c-6     { --br-accent: #fb923c; --br-bg: rgba(249, 115, 22, 0.22); --br-fg: #fed7aa; --br-bd: rgba(251, 146, 60, 0.42); }
+    body.dark-mode .br-c-7     { --br-accent: #4ade80; --br-bg: rgba(34, 197, 94, 0.22);  --br-fg: #bbf7d0; --br-bd: rgba(74, 222, 128, 0.42); }
+    body.dark-mode .br-c-8     { --br-accent: #e879f9; --br-bg: rgba(217, 70, 239, 0.22); --br-fg: #f5d0fe; --br-bd: rgba(232, 121, 249, 0.42); }
+    body.dark-mode .br-c-9     { --br-accent: #94a3b8; --br-bg: rgba(148, 163, 184, 0.22); --br-fg: #e2e8f0; --br-bd: rgba(148, 163, 184, 0.42); }
+
+    /* Subtle right accent bar on table rows & mobile cards matching the branch color */
+    tr.tr-br-accent td:first-child {
+      border-right: 4px solid var(--br-accent);
+    }
+    @media (max-width: 720px) {
+      .table-wrap:not(.inv-desktop-table) tbody tr.tr-br-accent {
+        border-right: 4.5px solid var(--br-accent) !important;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody tr.tr-br-accent td:first-child {
+        border-right: none;
+      }
+    }
+
+    /* 3) Eye-Catching Item Name Focal Highlight (Catalog, Inventory & Low Stock) */
+    .item-name-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #08423d;
+      background: linear-gradient(135deg, #dcf7ee 0%, #eafaf4 100%);
+      border: 1px solid #96d7c5;
+      border-right: 3.5px solid #0f766e;
+      border-radius: 8px;
+      padding: 3px 9px;
+      line-height: 1.35;
+    }
+    body.dark-mode .item-name-pill {
+      color: #ccfbf1;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.24) 0%, rgba(15, 118, 110, 0.14) 100%);
+      border-color: rgba(45, 212, 191, 0.36);
+      border-right-color: #2dd4bf;
+    }
+    @media (max-width: 720px) {
+      .table-wrap:not(.inv-desktop-table) tbody td.item-name-cell {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        background: linear-gradient(90deg, #e2f7f0 0%, #cff1e5 100%);
+        border-right: 4.5px solid #0f766e;
+        border-bottom: 1.5px solid #b0dfd0 !important;
+        border-radius: 9px;
+        padding: 8px 11px !important;
+        margin: -2px -4px 6px -4px;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td.item-name-cell::before {
+        display: none !important;
+        content: none !important;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td.item-name-cell .item-name-pill {
+        background: transparent;
+        border: none;
+        padding: 0;
+        font-size: 15.5px;
+        color: #073834;
+        width: 100%;
+      }
+      body.dark-mode .table-wrap:not(.inv-desktop-table) tbody td.item-name-cell {
+        background: linear-gradient(90deg, rgba(20, 184, 166, 0.22) 0%, rgba(15, 118, 110, 0.14) 100%);
+        border-right-color: #2dd4bf;
+        border-bottom-color: rgba(45, 212, 191, 0.32) !important;
+      }
+      body.dark-mode .table-wrap:not(.inv-desktop-table) tbody td.item-name-cell .item-name-pill {
+        color: #ccfbf1;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4254,7 +4414,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v51</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v52</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -5345,7 +5505,7 @@
                     <th>الصافي</th>
                     <th>العملة</th>
                     <th>الحالة</th>
-                    <th>التاريخ</th>
+                    <th>التاريخ والوقت</th>
                     <th>التفاصيل</th>
                   </tr>
                 </thead>
@@ -5980,7 +6140,7 @@
                 <thead>
                   <tr>
                     <th>الرقم</th>
-                    <th>التاريخ</th>
+                    <th>التاريخ والوقت</th>
                     <th class="admin-only">الفرع</th>
                     <th>المنتج التام</th>
                     <th>الكمية</th>
@@ -6201,7 +6361,7 @@
                 <thead>
                   <tr>
                     <th>الرقم</th>
-                    <th>التاريخ</th>
+                    <th>التاريخ والوقت</th>
                     <th>المستودع</th>
                     <th>النوع</th>
                     <th>القيمة ($)</th>
@@ -6826,7 +6986,7 @@
                   <thead>
                     <tr>
                       <th>الرقم</th>
-                      <th>التاريخ</th>
+                      <th>التاريخ والوقت</th>
                       <th class="admin-only">الفرع</th>
                       <th>الزبون</th>
                       <th>المبلغ</th>
@@ -7423,7 +7583,7 @@
                 <table>
                   <thead>
                     <tr>
-                      <th>التاريخ</th>
+                      <th>التاريخ والوقت</th>
                       <th>المرجع</th>
                       <th id="rep-acc-th-br">الفرع</th>
                       <th>الحساب</th>
@@ -7763,7 +7923,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>التاريخ</th>
+                  <th>التاريخ والوقت</th>
                   <th>المرجع</th>
                   <th id="rep-ps-th-br">الفرع</th>
                   <th>البيان</th>
@@ -8119,10 +8279,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v51</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v52</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v51</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v52</button>
               </div>
             </div>
           </div>
@@ -9234,7 +9394,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 51;
+    const APP_VERSION_NUM = 52;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -9885,14 +10045,66 @@
       return { data: all, error: null };
     }
 
+    function getSyriaDateTimeParts(isoStr) {
+      if (!isoStr) return null;
+      const s = String(isoStr).trim();
+      if (!s || /^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return null;
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Damascus',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23'
+        }).formatToParts(d);
+        const y = parts.find(p => p.type === 'year')?.value;
+        const mo = parts.find(p => p.type === 'month')?.value;
+        const da = parts.find(p => p.type === 'day')?.value;
+        let hr = parts.find(p => p.type === 'hour')?.value;
+        const mn = parts.find(p => p.type === 'minute')?.value;
+        if (hr === '24') hr = '00';
+        if (y && mo && da && hr != null && mn != null) {
+          return { date: `${y}-${mo}-${da}`, shortDate: `${mo}-${da}`, time: `${hr}:${mn}` };
+        }
+      } catch {}
+      const pad = (n) => String(n).padStart(2, '0');
+      const mo = pad(d.getMonth() + 1);
+      const da = pad(d.getDate());
+      return {
+        date: `${d.getFullYear()}-${mo}-${da}`,
+        shortDate: `${mo}-${da}`,
+        time: `${pad(d.getHours())}:${pad(d.getMinutes())}`
+      };
+    }
+
     function formatStmtDateTime(isoStr) {
       if (!isoStr) return '-';
       const s = String(isoStr).trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const d = new Date(s);
-      if (isNaN(d.getTime())) return s.slice(0, 16).replace('T', ' ');
-      const pad = (n) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const p = getSyriaDateTimeParts(s);
+      if (p) return `${p.date} ${p.time}`;
+      return s.slice(0, 16).replace('T', ' ');
+    }
+
+    function formatDocDateTime(docDate, createdAt, opts = {}) {
+      const asHtml = opts.html !== false;
+      const rawDoc = String(docDate || '').trim().slice(0, 10);
+      const p = getSyriaDateTimeParts(createdAt);
+      if (!p) {
+        const txt = rawDoc || '-';
+        return asHtml ? escapeHtmlText(txt) : txt;
+      }
+      const dStr = rawDoc || p.date;
+      if (dStr === p.date) {
+        if (!asHtml) return `${dStr} ${p.time}`;
+        return `<span class="dt-inline"><span class="dt-date">${escapeHtmlText(dStr)}</span><span class="dt-time">${p.time}</span></span>`;
+      }
+      if (!asHtml) return `${dStr} (${p.shortDate} ${p.time})`;
+      return `<span class="dt-inline"><span class="dt-date">${escapeHtmlText(dStr)}</span><span class="dt-sub" title="وقت التسجيل بتوقيت سوريا (${p.date} ${p.time})">(${p.shortDate} ${p.time})</span></span>`;
     }
 
     function parseFormattedNum(val) {
@@ -11638,6 +11850,36 @@
       return el && el.value ? Number(el.value) : null;
     }
     function getBranchName(id) { return stateMaps.branches.get(Number(id))?.name || state.branches.find(b => b.id === id)?.name || `#${id}`; }
+    function getBranchColorClass(branchId, fallbackName = '') {
+      let br = null;
+      if (branchId !== null && branchId !== undefined && branchId !== '') {
+        br = stateMaps.branches.get(Number(branchId)) || (state.branches || []).find(b => Number(b.id) === Number(branchId)) || null;
+      }
+      if (!br && fallbackName) {
+        const nm = String(fallbackName).trim();
+        br = (state.branches || []).find(b => String(b.name || '').trim() === nm) || null;
+      }
+      if (br) {
+        if (br.branch_type === 'hq') return 'br-c-hq';
+        if (br.branch_type === 'purchasing') return 'br-c-purch';
+        const posBranches = (state.branches || [])
+          .filter(b => b.branch_type === 'branch')
+          .sort((a, b) => Number(a.id) - Number(b.id));
+        const posIdx = posBranches.findIndex(b => Number(b.id) === Number(br.id));
+        const idx = posIdx >= 0 ? (posIdx % 10) : (Math.abs(Number(br.id || 0)) % 10);
+        return `br-c-${idx}`;
+      }
+      const key = String(fallbackName || branchId || '');
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) hash = ((hash * 31) + key.charCodeAt(i)) >>> 0;
+      return `br-c-${hash % 10}`;
+    }
+    function renderBranchBadge(branchId, fallbackName = '') {
+      const name = fallbackName || (branchId != null ? getBranchName(branchId) : '');
+      if (!name) return '';
+      const cls = getBranchColorClass(branchId, name);
+      return `<span class="br-badge ${cls}"><span class="br-dot"></span>${escapeHtmlText(name)}</span>`;
+    }
     function getItemName(id) { return stateMaps.items.get(Number(id))?.name || state.items.find(i => i.id === id)?.name || `#${id}`; }
     function getPartyName(id) { return stateMaps.parties.get(Number(id))?.name || state.parties.find(p => p.id === id)?.name || `#${id}`; }
     function getUnitName(unitId) { return state.units.find(u => Number(u.id) === Number(unitId))?.name || ''; }
@@ -13610,16 +13852,17 @@
           ? '<span class="badge badge-success">مرحّلة</span>'
           : `<span class="badge badge-danger">${friendly ? 'ملغاة' : 'ملغاة عكسياً'}</span>`;
         const docDisp = formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '', { invoiceType: inv.invoice_type });
+        const brCls = showBranchCol ? `tr-br-accent ${getBranchColorClass(inv.branch_id)}` : '';
         return `
-          <tr style="cursor:pointer;${inv.status !== 'posted' ? 'opacity:0.6;' : ''}" onclick="openInvoiceDetailModal(${inv.id})">
+          <tr class="${brCls}" style="cursor:pointer;${inv.status !== 'posted' ? 'opacity:0.6;' : ''}" onclick="openInvoiceDetailModal(${inv.id})">
             <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
             <td>${labels[inv.invoice_type] || inv.invoice_type}${inv.invoice_type && inv.invoice_type.startsWith('sale') ? (inv.price_tier === 'wholesale' ? ' <span class="badge badge-warning">جملة</span>' : ' <span class="badge badge-gray">مفرق</span>') : ''}</td>
-            <td class="${showBranchCol ? '' : 'hidden'}">${escapeHtmlText(getBranchName(inv.branch_id))}</td>
+            <td class="${showBranchCol ? '' : 'hidden'}">${renderBranchBadge(inv.branch_id)}</td>
             <td>${escapeHtmlText(party)}</td>
             <td class="num font-bold">${fmt(inv.net_total, inv.currency === 'SYP' ? 0 : 3)}</td>
             <td>${fmtFriendlyCurr(inv.currency)}</td>
             <td>${stBadge}</td>
-            <td class="text-xs num">${inv.invoice_date || ''}</td>
+            <td class="text-xs num">${formatDocDateTime(inv.invoice_date, inv.created_at)}</td>
             <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openInvoiceDetailModal(${inv.id})">${uiIcon('pdf')} معاينة</button></td>
           </tr>`;
       }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد فواتير</td></tr>`;
@@ -13713,7 +13956,7 @@
         return `<tr ${isRetOrVoid ? 'class="row-return"' : ''}>
           <td class="center num">${idx + 1}</td>
           <td class="bold">${escapeHtmlText(docDisp)}</td>
-          <td class="num">${escapeHtmlText(inv.invoice_date || '')}</td>
+          <td class="num">${escapeHtmlText(formatDocDateTime(inv.invoice_date, inv.created_at, { html: false }))}</td>
           <td>${escapeHtmlText((rowTypeNames[inv.invoice_type] || inv.invoice_type) + tierTxt)}</td>
           ${showBranchCol ? `<td>${escapeHtmlText(getBranchName(inv.branch_id))}</td>` : ''}
           <td>${escapeHtmlText(party)}</td>
@@ -13725,8 +13968,8 @@
       }).join('');
 
       const pdfHeaders = showBranchCol
-        ? ['#', 'الرقم', 'التاريخ', 'النوع', 'الفرع / المستودع', 'الطرف', 'الحسم', 'الصافي', 'العملة', 'الحالة']
-        : ['#', 'الرقم', 'التاريخ', 'النوع', 'الطرف', 'الحسم', 'الصافي', 'العملة', 'الحالة'];
+        ? ['#', 'الرقم', 'التاريخ والوقت', 'النوع', 'الفرع / المستودع', 'الطرف', 'الحسم', 'الصافي', 'العملة', 'الحالة']
+        : ['#', 'الرقم', 'التاريخ والوقت', 'النوع', 'الطرف', 'الحسم', 'الصافي', 'العملة', 'الحالة'];
 
       openStyledPrintPdf({
         reportTitle: `سجل ${typeNames[typeVal] || 'الفواتير'}`,
@@ -13812,7 +14055,7 @@
 
       const metaItems = [
         { label: 'رقم الفاتورة', value: docDisp },
-        { label: 'التاريخ', value: inv.invoice_date || '-' },
+        { label: 'التاريخ والوقت', value: formatDocDateTime(inv.invoice_date, inv.created_at, { html: false }) },
         { label: 'الفرع / المستودع', value: getBranchName(inv.branch_id) },
         { label: partyLbl, value: party },
         { label: 'العملة', value: fmtFriendlyCurr(curr) },
@@ -14675,11 +14918,11 @@
           const memoDisp = formatFriendlyMemo(r.memo, r.source_type, r.doc_no || r.journal_doc_no, 'cash', cbHint);
           const cancelLbl = friendly ? 'إلغاء' : 'إلغاء عكسي';
           return `
-        <tr>
-          <td class="text-xs num">${r.entry_date}</td>
+        <tr class="${showBrPrefix && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}">
+          <td class="text-xs num">${formatDocDateTime(r.entry_date, r.created_at)}</td>
           <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
           <td>${getCashboxSourceBadge(r)}</td>
-          <td class="text-xs">${showBrPrefix && r.branch_name ? '[' + escapeHtmlText(r.branch_name) + '] ' : ''}${escapeHtmlText(memoDisp)}</td>
+          <td class="text-xs">${showBrPrefix && r.branch_name ? renderBranchBadge(null, r.branch_name) + ' ' : ''}${escapeHtmlText(memoDisp)}</td>
           <td class="num font-bold" style="color:#15803d;">${r.amt_in > 0 ? fmt(r.amt_in, dec) : '—'}</td>
           <td class="num font-bold" style="color:#b91c1c;">${r.amt_out > 0 ? fmt(r.amt_out, dec) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance, dec)}</td>
@@ -14702,7 +14945,7 @@
         return `
         <tr>
           <td class="center num">${i + 1}</td>
-          <td class="num">${escapeHtmlText(r.entry_date)}</td>
+          <td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td>
           <td class="bold">${escapeHtmlText(docDisp)}</td>
           ${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}
           <td>${escapeHtmlText(memoDisp)}</td>
@@ -14800,7 +15043,7 @@
         const whCell = r.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
         return `
           <tr style="cursor:pointer;" onclick="openItemMovementPanel(${r.item_id})">
-            <td class="font-bold" style="color:var(--primary-dark);">${escapeHtmlText(r.name)}</td>
+            <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(r.name)}</span></td>
             <td>${typeBadges[r.item_type] || r.item_type}</td>
             <td>${r.category_name}</td>
             <td class="num admin-or-purch">${r.avg_cost_usd !== null ? '$' + fmt(r.avg_cost_usd, 4) : '—'}</td>
@@ -14883,7 +15126,7 @@
         }
         return `
           <tr>
-            <td class="font-bold">${escapeHtmlText(it.name)}</td>
+            <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(it.name)}</span></td>
             <td>${escapeHtmlText(catName)}</td>
             <td>${escapeHtmlText(unitName)}</td>
             <td class="num font-bold" style="${minQ > 0 && curQ <= minQ ? 'color:#b91c1c;' : ''}">${fmt(curQ, 3)}</td>
@@ -15177,7 +15420,7 @@
         const shortColor = isTransfer ? '#0369a1' : '#b91c1c';
         return `
           <tr style="${isOwner ? '' : 'cursor:pointer;'}${rowBg}" ${isOwner ? '' : `onclick="openItemMovementPanel(${r.item_id})"`}>
-            <td class="font-bold" style="color:var(--primary-dark);">${escapeHtmlText(r.item_name || '')}</td>
+            <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(r.item_name || '')}</span></td>
             <td>${escapeHtmlText(r.category_name || '-')}</td>
             <td>${escapeHtmlText(r.unit_name || '-')}</td>
             <td class="num font-bold" style="color:${qtyColor};">${fmt(r.qty, 3)}</td>
@@ -15315,11 +15558,11 @@
           const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
           const typeDisp = getItemMoveSourceBadgeText(r);
           return `
-        <tr>
-          <td class="text-xs num">${r.entry_date}</td>
+        <tr class="${showWhPrefix && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}">
+          <td class="text-xs num">${formatDocDateTime(r.entry_date, r.created_at)}</td>
           <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
           <td><span class="badge badge-info">${escapeHtmlText(typeDisp)}</span></td>
-          <td class="text-xs">${showWhPrefix && r.branch_name ? '[' + escapeHtmlText(r.branch_name) + '] ' : ''}${escapeHtmlText(noteDisp)}</td>
+          <td class="text-xs">${showWhPrefix && r.branch_name ? renderBranchBadge(null, r.branch_name) + ' ' : ''}${escapeHtmlText(noteDisp)}</td>
           <td class="num font-bold" style="color:#15803d;">${r.qty_in > 0 ? fmt(r.qty_in, 3) : '—'}</td>
           <td class="num font-bold" style="color:#b91c1c;">${r.qty_out > 0 ? fmt(r.qty_out, 3) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance_qty, 3)}</td>
@@ -15336,7 +15579,7 @@
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
         const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
         return `
-        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(r.entry_date)}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showWhCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td>${escapeHtmlText(noteDisp)}</td><td class="num bold">${r.qty_in > 0 ? fmt(r.qty_in, 3) : '—'}</td><td class="num bold">${r.qty_out > 0 ? fmt(r.qty_out, 3) : '—'}</td><td class="num bold">${fmt(r.balance_qty, 3)}</td></tr>`;
+        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showWhCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td>${escapeHtmlText(noteDisp)}</td><td class="num bold">${r.qty_in > 0 ? fmt(r.qty_in, 3) : '—'}</td><td class="num bold">${r.qty_out > 0 ? fmt(r.qty_out, 3) : '—'}</td><td class="num bold">${fmt(r.balance_qty, 3)}</td></tr>`;
       }).join('');
       const headers = showWhCol
         ? ['#', 'التاريخ', 'المرجع', 'المستودع', 'البيان', 'وارد', 'صادر', 'الرصيد']
@@ -15672,7 +15915,9 @@
       activeDetailTrfId = Number(t.id);
       const isAdmin = userProfile?.role === 'admin';
       document.getElementById('trfd-title').textContent = `تحويل مخزني ${t.doc_no || t.id}`;
-      document.getElementById('trfd-meta').textContent = `من: ${getBranchName(t.from_branch_id)} ← إلى: ${getBranchName(t.to_branch_id)} • ${t.transfer_date}`;
+      const trfSentStr = formatDocDateTime(t.transfer_date, t.sent_at || t.created_at, { html: false });
+      const trfResStr = t.resolved_at ? ` • الحسم: ${formatStmtDateTime(t.resolved_at)}` : '';
+      document.getElementById('trfd-meta').textContent = `من: ${getBranchName(t.from_branch_id)} ← إلى: ${getBranchName(t.to_branch_id)} • ${trfSentStr}${trfResStr}`;
       document.getElementById('trfd-search').value = '';
       activeDetailTrfLines = (t.transfer_items || []).map((li, idx) => ({ seq: idx + 1, name: getItemName(li.item_id), qty: Number(li.qty || 0) }));
       document.getElementById('trfd-count').textContent = activeDetailTrfLines.length;
@@ -16674,10 +16919,10 @@
           + (r.review_notes ? `<div class="text-xs text-muted">💬 ${escapeHtmlText(r.review_notes)}</div>` : '')
           + (r.void_reason ? `<div class="text-xs" style="color:#b91c1c;">↩️ ${escapeHtmlText(r.void_reason)}</div>` : '');
         return `
-          <tr style="${r.status === 'pending' ? 'background:#fffbeb;' : ''}">
+          <tr class="${isAdmin ? 'tr-br-accent ' + getBranchColorClass(r.branch_id, r.branch_name) : ''}" style="${r.status === 'pending' ? 'background:#fffbeb;' : ''}">
             <td class="num font-bold">${escapeHtmlText(r.doc_no || ('BD-' + r.id))}</td>
-            <td class="num text-xs">${escapeHtmlText(dt)}</td>
-            <td class="${isAdmin ? '' : 'hidden'}">${escapeHtmlText(r.branch_name)}</td>
+            <td class="num text-xs">${formatDocDateTime(dt, r.requested_at)}</td>
+            <td class="${isAdmin ? '' : 'hidden'}">${renderBranchBadge(r.branch_id, r.branch_name)}</td>
             <td class="font-bold">${escapeHtmlText(r.party_name)}</td>
             <td class="num font-bold" style="color:#b91c1c;">${fmt(r.amount, dec)} ${r.currency}</td>
             <td class="num">$${fmt(r.amount_usd, 3)}</td>
@@ -16960,10 +17205,10 @@
           }
 
           return `
-        <tr style="${rowBg}">
-          <td class="text-xs num">${r.entry_date}</td>
+        <tr class="${showBranchCol && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}" style="${rowBg}">
+          <td class="text-xs num">${formatDocDateTime(r.entry_date, r.created_at)}</td>
           <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
-          <td class="${showBranchCol ? '' : 'hidden'}">${escapeHtmlText(r.branch_name || '')}</td>
+          <td class="${showBranchCol ? '' : 'hidden'}">${r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}</td>
           <td class="text-xs" style="white-space:normal;">${tagHtml}<span class="font-bold">${escapeHtmlText(descDisp)}</span>${detailHtml}</td>
           <td class="num font-bold" style="color:#b91c1c;">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td>
           <td class="num font-bold" style="color:#15803d;">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td>
@@ -17057,7 +17302,7 @@
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
         const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
         let mainTr = `
-        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(r.entry_date)}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td class="bold" style="text-align:right;">${escapeHtmlText(descDisp)}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
+        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td class="bold" style="text-align:right;">${escapeHtmlText(descDisp)}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
 
         if (isDetailed && r.source_type === 'invoice') {
           const invKey = getPartyStmtInvoiceKey(r);
@@ -18151,8 +18396,8 @@
       // 6) Branch Performance Comparison Table
       const brRows = d.branches_performance || [];
       document.getElementById('an-branches-body').innerHTML = brRows.map(b => `
-        <tr>
-          <td class="font-bold">${escapeHtmlText(b.branch_name)}</td>
+        <tr class="tr-br-accent ${getBranchColorClass(b.branch_id, b.branch_name)}">
+          <td class="font-bold">${renderBranchBadge(b.branch_id, b.branch_name)}</td>
           <td class="num font-bold">${fVal(b.net_sales_usd)}</td>
           <td class="num">${fVal(b.gross_profit_usd)}</td>
           <td class="num" style="color:#b91c1c;">${fVal(b.opex_usd)}</td>
@@ -18230,10 +18475,10 @@
         emptyText: 'لا توجد حركات مطابقة',
         expandKey: 'account_stmt',
         renderRow: row => `
-        <tr>
-          <td class="text-xs num">${row.entry_date}</td>
+        <tr class="${showBranchCol && row.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, row.branch_name) : ''}">
+          <td class="text-xs num">${formatDocDateTime(row.entry_date, row.created_at)}</td>
           <td class="num font-bold">${escapeHtmlText(row.doc_no)}</td>
-          <td class="${showBranchCol ? '' : 'hidden'}">${escapeHtmlText(row.branch_name)}</td>
+          <td class="${showBranchCol ? '' : 'hidden'}">${row.branch_name ? renderBranchBadge(null, row.branch_name) : ''}</td>
           <td class="text-xs">[${escapeHtmlText(row.account_code)}] ${escapeHtmlText(row.account_name)}</td>
           <td class="text-xs">${escapeHtmlText(row.memo)}${row.party_name ? ' — ' + escapeHtmlText(row.party_name) : ''}</td>
           <td class="num text-xs">${fmt(row.amount_original, row.currency === 'SYP' ? 0 : 3)} ${row.currency}</td>
@@ -18252,7 +18497,7 @@
       const fBal = (v) => Math.abs(v) < 0.0001 ? '0 (متوازن)' : `${fmtMoney(Math.abs(v), curr, r)} (${v > 0 ? 'مدين' : 'دائن'})`;
       const showBranchCol = !d.branchId;
       const rowsHtml = (d.rows || []).map((row, i) => `
-        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(row.entry_date)}</td><td class="bold">${escapeHtmlText(row.doc_no)}</td>${showBranchCol ? `<td>${escapeHtmlText(row.branch_name)}</td>` : ''}<td>${escapeHtmlText(row.memo)}</td><td class="num bold">${row.debit_usd > 0 ? fmtMoney(row.debit_usd, curr, r) : '—'}</td><td class="num bold">${row.credit_usd > 0 ? fmtMoney(row.credit_usd, curr, r) : '—'}</td><td class="bold">${escapeHtmlText(fBal(row.balance_usd))}</td></tr>`).join('');
+        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(row.entry_date, row.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(row.doc_no)}</td>${showBranchCol ? `<td>${escapeHtmlText(row.branch_name)}</td>` : ''}<td>${escapeHtmlText(row.memo)}</td><td class="num bold">${row.debit_usd > 0 ? fmtMoney(row.debit_usd, curr, r) : '—'}</td><td class="num bold">${row.credit_usd > 0 ? fmtMoney(row.credit_usd, curr, r) : '—'}</td><td class="bold">${escapeHtmlText(fBal(row.balance_usd))}</td></tr>`).join('');
       const accHeaders = showBranchCol
         ? ['#', 'التاريخ', 'المرجع', 'الفرع', 'البيان', 'مدين', 'دائن', 'الرصيد']
         : ['#', 'التاريخ', 'المرجع', 'البيان', 'مدين', 'دائن', 'الرصيد'];
@@ -18498,7 +18743,7 @@
           <tr>
             <td class="num font-bold">${l.account_code}</td>
             <td>${escapeHtmlText(l.account_name)}${l.party_name ? ` <span class="badge badge-gray">${escapeHtmlText(l.party_name)}</span>` : ''}</td>
-            <td class="text-xs">${escapeHtmlText(l.branch_name)}</td>
+            <td class="text-xs">${renderBranchBadge(l.branch_id, l.branch_name)}</td>
             <td class="num text-xs">${fmt(l.amount_original, l.currency === 'SYP' ? 0 : 3)} ${l.currency}</td>
             <td class="num font-bold" style="color:#b91c1c;">${l.debit_usd > 0 ? '$' + fmt(l.debit_usd, 3) : '—'}</td>
             <td class="num font-bold" style="color:#15803d;">${l.credit_usd > 0 ? '$' + fmt(l.credit_usd, 3) : '—'}</td>
@@ -18510,7 +18755,7 @@
                 <strong class="num" style="color:var(--primary-dark);">${escapeHtmlText(je.doc_no)}</strong>
                 <span class="badge badge-info">${({invoice:'فاتورة',voucher:'سند',transfer_send:'تحويل صادر',transfer_receive:'تحويل وارد',transfer_reject:'رفض تحويل',manufacturing:'تصنيع',stock_adjustment:'تسوية مخزنية',adjusting_entry:'قيد تسوية',opening:'رصيد افتتاحي',closing:'إقفال سنة',reversal:'قيد عكسي',fx_revaluation:'إعادة تقييم صرف',partner_distribution:'توزيع شركاء',partner_tx:'حركة شريك',bad_debt:'دين معدوم'})[je.source_type] || je.source_type}</span>
                 ${isRev ? '<span class="badge badge-danger">معكوس</span>' : '<span class="badge badge-success">مرحّل</span>'}
-                <span class="text-xs text-muted num">${je.entry_date}</span>
+                <span class="text-xs text-muted num">${formatDocDateTime(je.entry_date, je.created_at)}</span>
               </div>
               <div class="flex items-center gap-2">
                 <strong class="num">$${fmt(je.total_usd, 3)}</strong>
@@ -19282,7 +19527,7 @@
         const retCell = it.item_type === 'raw' ? '—' : `<div class="font-bold">${fmtSypHtml(pRet.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
         const whCell = it.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
         const inactiveTag = it.is_active === false ? ' <span class="badge badge-danger" style="font-size:10.5px;">موقوفة</span>' : '';
-        rowsHtml.push(`<tr><td class="font-bold">${escapeHtmlText(it.name)}${inactiveTag}</td><td>${typeBadges[it.item_type] || escapeHtmlText(it.item_type)}</td><td>${escapeHtmlText(it._catName)}</td><td>${escapeHtmlText(it._unitName)}</td><td>${it.item_type === 'raw' ? '—' : (it.price_currency === 'SYP' ? '<span class="badge badge-success">ل.س ثابت</span>' : '<span class="badge badge-warning">$ لم يُثبّت</span>')}</td><td>${retCell}</td><td>${whCell}</td><td><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td></tr>`);
+        rowsHtml.push(`<tr><td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(it.name)}${inactiveTag}</span></td><td>${typeBadges[it.item_type] || escapeHtmlText(it.item_type)}</td><td>${escapeHtmlText(it._catName)}</td><td>${escapeHtmlText(it._unitName)}</td><td>${it.item_type === 'raw' ? '—' : (it.price_currency === 'SYP' ? '<span class="badge badge-success">ل.س ثابت</span>' : '<span class="badge badge-warning">$ لم يُثبّت</span>')}</td><td>${retCell}</td><td>${whCell}</td><td><button type="button" class="btn-outline btn-sm" onclick="editItem(${it.id})">تعديل</button></td></tr>`);
       });
 
       tbody.innerHTML = rowsHtml.join('');
@@ -20180,7 +20425,7 @@ ${reasons.join(' • ')}
       const isAdmin = userProfile.role === 'admin';
       tbody.innerHTML = (state.mfgOrders || []).map(o => {
         const canVoid = o.status === 'posted' && (isAdmin || o.branch_id === userProfile.branch_id);
-        return `<tr><td class="${isAdmin ? 'num font-bold' : 'font-bold text-xs'}">${escapeHtmlText(formatFriendlyDocNo(o.doc_no, 'manufacturing', ''))}</td><td class="text-xs">${o.doc_date}</td><td class="${isAdmin ? '' : 'hidden'}">${escapeHtmlText(getBranchName(o.branch_id))}</td><td class="font-bold">${escapeHtmlText(getItemName(o.output_item_id))}</td><td class="num">${fmt(o.output_qty, 3)}</td><td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(o.unit_cost_usd, 4)}</td><td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(o.total_cost_usd, 4)}</td><td>${o.status === 'posted' ? '<span class="badge badge-success">مرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td><td>${canVoid ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(o.doc_no)}" onclick="voidManufacturingOrder(${o.id}, this.dataset.doc)">${isAdmin ? 'إلغاء عكسي' : 'إلغاء'}</button>` : '—'}</td></tr>`;
+        return `<tr class="${isAdmin ? 'tr-br-accent ' + getBranchColorClass(o.branch_id) : ''}"><td class="${isAdmin ? 'num font-bold' : 'font-bold text-xs'}">${escapeHtmlText(formatFriendlyDocNo(o.doc_no, 'manufacturing', ''))}</td><td class="text-xs num">${formatDocDateTime(o.doc_date, o.created_at)}</td><td class="${isAdmin ? '' : 'hidden'}">${renderBranchBadge(o.branch_id)}</td><td class="font-bold">${escapeHtmlText(getItemName(o.output_item_id))}</td><td class="num">${fmt(o.output_qty, 3)}</td><td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(o.unit_cost_usd, 4)}</td><td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(o.total_cost_usd, 4)}</td><td>${o.status === 'posted' ? '<span class="badge badge-success">مرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td><td>${canVoid ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(o.doc_no)}" onclick="voidManufacturingOrder(${o.id}, this.dataset.doc)">${isAdmin ? 'إلغاء عكسي' : 'إلغاء'}</button>` : '—'}</td></tr>`;
       }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد سندات تصنيع</td></tr>`;
     }
 
@@ -20214,8 +20459,9 @@ ${reasons.join(' • ')}
           actions = `<div class="flex gap-1 flex-wrap"><button type="button" class="btn-warning btn-sm" onclick="event.stopPropagation();loadRejectedTransferForEdit(${t.id})">${uiIcon('edit')} تعديل وإعادة إرسال</button>${hideBtn}</div>`;
         }
 
-        if (isCash) return `<tr><td class="num font-bold">${escapeHtmlText(t.doc_no)}</td><td>${escapeHtmlText(getBranchName(t.from_branch_id))}</td><td>${escapeHtmlText(getBranchName(t.to_branch_id))}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td>${actions}</td></tr>`;
-        return `<tr style="cursor:pointer;${isHiddenRow ? 'opacity:0.62;' : ''}" onclick="openTransferDetailModal(${t.id})"><td class="num font-bold">${escapeHtmlText(t.doc_no)}</td><td>${escapeHtmlText(getBranchName(t.from_branch_id))}</td><td>${escapeHtmlText(getBranchName(t.to_branch_id))}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">${uiIcon('eye')} عرض</button></td><td>${actions}</td></tr>`;
+        const trfTimeHtml = `<div class="text-xs text-muted num" style="font-weight:600;margin-top:2px;">${formatDocDateTime(t.transfer_date, t.sent_at || t.created_at)}</div>`;
+        if (isCash) return `<tr class="tr-br-accent ${getBranchColorClass(t.from_branch_id)}"><td><div class="num font-bold">${escapeHtmlText(t.doc_no)}</div>${trfTimeHtml}</td><td>${renderBranchBadge(t.from_branch_id)}</td><td>${renderBranchBadge(t.to_branch_id)}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td>${actions}</td></tr>`;
+        return `<tr class="tr-br-accent ${getBranchColorClass(t.from_branch_id)}" style="cursor:pointer;${isHiddenRow ? 'opacity:0.62;' : ''}" onclick="openTransferDetailModal(${t.id})"><td><div class="num font-bold">${escapeHtmlText(t.doc_no)}</div>${trfTimeHtml}</td><td>${renderBranchBadge(t.from_branch_id)}</td><td>${renderBranchBadge(t.to_branch_id)}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">${uiIcon('eye')} عرض</button></td><td>${actions}</td></tr>`;
       }).join('') || `<tr><td colspan="${isCash ? 6 : 7}" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
 
       const cbTrfBody = document.getElementById('cash-transfers-body');
@@ -20253,7 +20499,7 @@ ${reasons.join(' • ')}
         const toggleBtn = prof
           ? `<button type="button" class="${isAct ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(b.name)}" onclick="quickToggleUserActive('${prof.id}', ${!isAct}, this.dataset.label)">${isAct ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button>`
           : '';
-        return `<tr style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${escapeHtmlText(b.name)}${b.branch_type === 'hq' ? ' <span class="badge badge-info">مركزي</span>' : ''}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${toggleBtn}</div></td></tr>`;
+        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? ' <span class="badge badge-info">مركزي</span>' : ''}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${toggleBtn}</div></td></tr>`;
       };
       const hqBr = state.branches.find(b => b.branch_type === 'hq');
       if (hqBr) {
@@ -20360,7 +20606,7 @@ ${reasons.join(' • ')}
 
       const metaItems = [
         { label: 'رقم المستند', value: docNo },
-        { label: 'التاريخ', value: adjObj.doc_date || getLocalIsoDate(new Date().toISOString()) },
+        { label: 'التاريخ والوقت', value: formatDocDateTime(adjObj.doc_date || getLocalIsoDate(new Date().toISOString()), adjObj.created_at, { html: false }) },
         { label: 'المستودع', value: branchName },
         { label: 'نوع الحركة', value: adjTypeLbl },
         { label: 'الحساب المقابل', value: impactLbl },
@@ -20448,10 +20694,10 @@ ${reasons.join(' • ')}
       adjBody.innerHTML = (state.stockAdjustments || []).map(a => {
         const canRev = isAdmin && a.status === 'posted';
         return `
-          <tr style="cursor:pointer;${a.status !== 'posted' ? 'opacity:0.68;' : ''}" onclick="openStockAdjustmentPreview(${a.id})">
+          <tr class="tr-br-accent ${getBranchColorClass(a.branch_id)}" style="cursor:pointer;${a.status !== 'posted' ? 'opacity:0.68;' : ''}" onclick="openStockAdjustmentPreview(${a.id})">
             <td class="num font-bold">${escapeHtmlText(a.doc_no)}</td>
-            <td class="text-xs num">${a.doc_date}</td>
-            <td>${escapeHtmlText(getBranchName(a.branch_id))}</td>
+            <td class="text-xs num">${formatDocDateTime(a.doc_date, a.created_at)}</td>
+            <td>${renderBranchBadge(a.branch_id)}</td>
             <td>${a.adj_type === 'in' ? '<span class="badge badge-success">إدخال (+)</span>' : '<span class="badge badge-danger">إخراج (-)</span>'}</td>
             <td class="num font-bold">$${fmt(a.total_cost_usd, 3)}</td>
             <td class="text-xs">${escapeHtmlText(a.reason)}${a.void_reason ? ' (إلغاء: ' + escapeHtmlText(a.void_reason) + ')' : ''}</td>
@@ -20996,8 +21242,8 @@ ${reasons.join(' • ')}
         const gp = Number(b.gross_profit_usd || 0);
         const np = Number(b.net_profit_usd || 0);
         return `
-          <tr>
-            <td class="font-bold">${escapeHtmlText(b.branch_name)}</td>
+          <tr class="tr-br-accent ${getBranchColorClass(b.branch_id, b.branch_name)}">
+            <td class="font-bold">${renderBranchBadge(b.branch_id, b.branch_name)}</td>
             <td class="num">${fmt(b.sale_count, 0)}</td>
             <td class="font-bold"><span class="num">${fmt(b.net_sales_syp, 0)}</span> ل.س</td>
             <td class="num font-bold">$${fmt(b.net_sales_all_usd, 3)}</td>
@@ -21479,11 +21725,11 @@ ${reasons.join(' • ')}
         if (Number(r.paid_syp || 0) > 0) cashParts.push(`${fmt(r.paid_syp, 0)} ل.س`);
         if (Number(r.paid_usd || 0) > 0) cashParts.push(`$${fmt(r.paid_usd, 3)}`);
         return `
-          <tr style="${isCust ? 'background:#fffbeb;' : 'background:#f0fdf4;'}">
-            <td class="text-xs num">${escapeHtmlText(r.voucher_date)}</td>
+          <tr class="tr-br-accent ${getBranchColorClass(r.branch_id, r.branch_name)}" style="${isCust ? 'background:#fffbeb;' : 'background:#f0fdf4;'}">
+            <td class="text-xs num">${formatDocDateTime(r.voucher_date, r.created_at)}</td>
             <td class="num font-bold">${escapeHtmlText(r.doc_no || '-')}</td>
             <td>${isCust ? '<span class="badge badge-warning">حسم لزبون</span>' : '<span class="badge badge-success">حسم من مورد</span>'}</td>
-            <td>${escapeHtmlText(r.branch_name)}</td>
+            <td>${renderBranchBadge(r.branch_id, r.branch_name)}</td>
             <td class="font-bold">${escapeHtmlText(r.party_name)}</td>
             <td class="text-xs">${cashParts.join(' + ') || '—'}</td>
             <td class="num font-bold" style="color:${isCust ? '#b45309' : '#15803d'};">${fmt(r.discount_amount, dec)} ${r.currency} <span class="text-xs text-muted">($${fmt(r.discount_usd, 3)})</span></td>
@@ -21505,10 +21751,10 @@ ${reasons.join(' • ')}
       document.getElementById('aud-bad-debts-body').innerHTML = bdRows.map(r => {
         const dec = r.currency === 'SYP' ? 0 : 3;
         return `
-          <tr style="background:#fef2f2;">
-            <td class="text-xs num">${escapeHtmlText(r.writeoff_date)}</td>
+          <tr class="tr-br-accent ${getBranchColorClass(r.branch_id, r.branch_name)}" style="background:#fef2f2;">
+            <td class="text-xs num">${formatDocDateTime(r.writeoff_date, r.requested_at || r.created_at)}</td>
             <td class="num font-bold">${escapeHtmlText(r.doc_no || '-')}</td>
-            <td>${escapeHtmlText(r.branch_name)}</td>
+            <td>${renderBranchBadge(r.branch_id, r.branch_name)}</td>
             <td class="font-bold">${escapeHtmlText(r.party_name)}</td>
             <td class="num font-bold" style="color:#b91c1c;">${fmt(r.amount, dec)} ${r.currency}</td>
             <td class="num font-bold" style="color:#991b1b;">$${fmt(r.amount_usd, 3)}</td>
@@ -21642,8 +21888,8 @@ ${reasons.join(' • ')}
       document.getElementById('aud-branch-sum-body').innerHTML = (d.by_branch || []).map(b => {
         const bd = Number(b.diff_all_usd || 0);
         return `
-          <tr>
-            <td class="font-bold">${escapeHtmlText(b.branch_name)}</td>
+          <tr class="tr-br-accent ${getBranchColorClass(b.branch_id, b.branch_name)}">
+            <td class="font-bold">${renderBranchBadge(b.branch_id, b.branch_name)}</td>
             <td class="num">${fmt(b.total_lines, 0)}</td>
             <td class="num font-bold">${fmt(b.override_count, 0)}</td>
             <td class="num font-bold" style="color:${Number(b.lower_count) > 0 ? '#b91c1c' : '#15803d'};">${fmt(b.lower_count, 0)}</td>
@@ -21681,10 +21927,10 @@ ${reasons.join(' • ')}
             : (isHigher ? '<span class="badge badge-info">أعلى من الرسمي ⬆️</span>' : '<span class="badge badge-success">مطابق ✓</span>');
           const tierBadge = r.price_tier === 'wholesale' ? '<span class="badge badge-warning">جملة</span>' : '<span class="badge badge-gray">مفرق</span>';
           return `
-            <tr style="${isLower ? 'background:#fef2f2;' : ''}">
-              <td class="text-xs num">${escapeHtmlText(r.invoice_date)}</td>
+            <tr class="${showAudBrCol ? 'tr-br-accent ' + getBranchColorClass(r.branch_id, r.branch_name) : ''}" style="${isLower ? 'background:#fef2f2;' : ''}">
+              <td class="text-xs num">${formatDocDateTime(r.invoice_date, r.created_at)}</td>
               <td class="num font-bold">${escapeHtmlText(r.doc_no)}</td>
-              <td class="${showAudBrCol ? '' : 'hidden'}">${escapeHtmlText(r.branch_name)}</td>
+              <td class="${showAudBrCol ? '' : 'hidden'}">${renderBranchBadge(r.branch_id, r.branch_name)}</td>
               <td class="font-bold">${escapeHtmlText(r.item_name)}</td>
               <td>${tierBadge}</td>
               <td class="num">${fmt(r.qty, 3)}</td>
@@ -21794,8 +22040,8 @@ ${reasons.join(' • ')}
       document.getElementById('liq-cashboxes-body').innerHTML = (cb.list.map(c => {
         const tag = c.branch_type === 'hq' ? ' <span class="badge badge-info">الإدارة</span>' : (c.branch_type === 'purchasing' ? ' <span class="badge badge-warning">مشتريات</span>' : '');
         return `
-          <tr>
-            <td class="font-bold">${escapeHtmlText(c.branch_name)}${tag}</td>
+          <tr class="tr-br-accent ${getBranchColorClass(c.branch_id, c.branch_name)}">
+            <td class="font-bold">${renderBranchBadge(c.branch_id, c.branch_name)}${tag}</td>
             <td class="font-bold"><span class="num">${fmt(c.syp_balance, 0)}</span> ل.س</td>
             <td class="num font-bold">$${fmt(c.usd_balance, 3)}</td>
             <td class="num font-bold" style="color:var(--primary-dark);">$${fmt(c.total_usd_equiv, 3)}</td>

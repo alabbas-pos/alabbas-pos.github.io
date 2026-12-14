@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v48 -->
+<!-- POS SMART HTML Version: v49 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=48" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=48" />
+  <link rel="manifest" href="manifest.json?v=49" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=49" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=49" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4254,7 +4254,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v48</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v49</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -4599,17 +4599,29 @@
       </section>
 
       <!-- =========================================================
-           SECTION CARDS HUB (بطاقات: المواد • الأصناف • وحدات القياس)
+           SECTION CARDS HUB (بطاقات التأسيس: إضافة مادة • دليل المواد • الأصناف • وحدات القياس — v49)
       ========================================================== -->
       <section id="sec-cards" class="sec-panel hidden">
         <div id="cards-hub-menu" class="home-grid">
-          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-items', 'بطاقات المواد')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
+          <button type="button" class="tile-btn" onclick="openAddNewItemPanel()">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M22 7L37 15V31L22 39L7 31V15L22 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M7.5 15.5L22 23.2L36.5 15.5M22 23.2V38.5" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="36" cy="34" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M36 30.2V37.8M32.2 34H39.8" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">المواد</div>
-            <div class="tile-sub">إضافة وتعديل بطاقات المواد</div>
+            <div class="tile-title">إضافة مادة جديدة</div>
+            <div class="tile-sub">إنشاء بطاقة مادة وتسعيرها بالليرة</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-items-list', 'دليل المواد')">
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="7" width="30" height="34" rx="4.5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M15 16H33M15 24H33M15 32H25" stroke="var(--ico-dark)" stroke-width="2.7" stroke-linecap="round"/>
+      <circle cx="32.5" cy="32.5" r="4.5" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-accent)" stroke-width="2.3"/>
+    </svg></div>
+            <div class="tile-title">دليل المواد</div>
+            <div class="tile-sub">بحث سريع • فلترة • تعديل • PDF</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-categories', 'الأصناف')">
@@ -4635,10 +4647,10 @@
 
         <div id="cards-detail-wrap" class="hidden">
 
-          <!-- Sub-panel 1: المواد -->
+          <!-- Sub-panel 1A: إضافة / تعديل بطاقة مادة (نموذج مستقل دون قائمة بالأسفل — v49) -->
           <div id="card-sub-items" class="card-sub-panel hidden">
             <div class="card">
-              <div class="card-title"><span>إضافة / تعديل بطاقة مادة</span></div>
+              <div class="card-title"><span id="item-form-heading">➕ إضافة مادة جديدة</span></div>
               <input type="hidden" id="item-edit-id" />
               <div class="grid grid-3 mb-2">
                 <div>
@@ -4693,20 +4705,27 @@
                   </select>
                 </div>
               </div>
-              <div class="flex gap-2">
-                <button type="button" class="btn-primary" onclick="saveItem()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ بطاقة المادة</button>
-                <button type="button" class="btn-outline" onclick="resetItemForm()">جديد / إلغاء</button>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" id="btn-save-item" class="btn-primary" style="flex:1;min-width:170px;" onclick="saveItem()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ بطاقة المادة</button>
+                <button type="button" id="btn-cancel-item" class="btn-outline" onclick="cancelItemForm()">جديد / تفريغ</button>
               </div>
             </div>
+          </div>
 
+          <!-- Sub-panel 1B: دليل المواد (البحث بالأعلى + فلترة + تعديل ذكي — v49) -->
+          <div id="card-sub-items-list" class="card-sub-panel hidden">
             <div class="card">
               <div class="card-title">
-                <span>قائمة بطاقات المواد المسجلة <span class="badge badge-info num" id="cards-items-count-badge" style="margin-right:4px;">0 مادة</span></span>
+                <span>دليل المواد المسجلة <span class="badge badge-info num" id="cards-items-count-badge" style="margin-right:4px;">0 مادة</span></span>
                 <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-primary btn-sm" onclick="openAddNewItemPanel(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة مادة</button>
                   <button type="button" class="btn-secondary btn-sm" onclick="exportCardsItemsCatalogPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
                 </div>
               </div>
-              <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
+              <div class="mb-2">
+                <input type="text" id="cards-items-search" placeholder="🔍 ابحث سريعاً باسم المادة أو الصنف..." oninput="renderCardsItemsCatalog()" />
+              </div>
+              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
                 <div>
                   <label>فلترة حسب الصنف</label>
                   <select id="cards-items-category" onchange="renderCardsItemsCatalog()" style="min-height:38px;padding:6px 10px;font-size:13px;">
@@ -4721,10 +4740,6 @@
                     <option value="cat_name">حسب الصنف ثم الاسم (أ ← ي)</option>
                     <option value="newest">الأحدث إضافة</option>
                   </select>
-                </div>
-                <div>
-                  <label>بحث سريع</label>
-                  <input type="text" id="cards-items-search" placeholder="🔍 ابحث بالاسم أو الصنف..." oninput="renderCardsItemsCatalog()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
                 </div>
               </div>
               <div class="table-wrap">
@@ -8104,10 +8119,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v48</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v49</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v48</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v49</button>
               </div>
             </div>
           </div>
@@ -9219,7 +9234,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 48;
+    const APP_VERSION_NUM = 49;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -10506,6 +10521,17 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    let itemEditReturnToCatalog = false;
+
+    function openAddNewItemPanel(returnToCatalog = false) {
+      itemEditReturnToCatalog = Boolean(returnToCatalog);
+      resetItemForm();
+      if (document.getElementById('sec-cards')?.classList.contains('hidden')) {
+        openSection('sec-cards', 'بطاقات التأسيس', true);
+      }
+      openCardSubPanel('card-sub-items', 'إضافة مادة جديدة');
+    }
+
     function openCardSubPanel(panelId, titleText, skipPush = false) {
       if (panelId === 'card-sub-pricing') { openPricingQuickPanel(skipPush); return; }
       document.getElementById('cards-hub-menu').classList.add('hidden');
@@ -10513,12 +10539,14 @@
       setSubScreenTitle(titleText);
       document.querySelectorAll('#sec-cards .card-sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId)?.classList.remove('hidden');
-      if (panelId === 'card-sub-items') renderCardsItemsCatalog();
+      if (panelId === 'card-sub-items-list') renderCardsItemsCatalog();
       else if (panelId === 'card-sub-categories' || panelId === 'card-sub-units') renderCategoriesAndUnitsTables();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
     }
     function backToCardsHubMenu() {
+      itemEditReturnToCatalog = false;
+      resetItemForm();
       resetCategoryForm();
       resetUnitForm();
       document.getElementById('cards-detail-wrap').classList.add('hidden');
@@ -10860,6 +10888,9 @@
       }
       if (!document.getElementById('sec-cards').classList.contains('hidden')) {
         if (!document.getElementById('cards-detail-wrap').classList.contains('hidden')) {
+          if (!document.getElementById('card-sub-items')?.classList.contains('hidden') && itemEditReturnToCatalog) {
+            cancelItemForm(); return;
+          }
           backToCardsHubMenu(); return;
         }
         if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
@@ -15649,10 +15680,20 @@
       if (!payload.name) { toast('أدخل اسم المادة', 'error'); return; }
       const { error } = editId ? await sb.from('items').update(payload).eq('id', Number(editId)) : await sb.from('items').insert(payload);
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم حفظ بطاقة المادة بالليرة السورية الثابتة ✓', 'success'); resetItemForm(); await refreshPartialData({ items: true });
+      const shouldReturnToCatalog = itemEditReturnToCatalog;
+      itemEditReturnToCatalog = false;
+      toast(editId ? 'تم حفظ تعديلات بطاقة المادة بنجاح ✓' : 'تم إضافة المادة الجديدة بنجاح ✓', 'success');
+      resetItemForm();
+      await refreshPartialData({ items: true });
+      if (shouldReturnToCatalog) {
+        openCardSubPanel('card-sub-items-list', 'دليل المواد', true);
+      } else {
+        setTimeout(() => document.getElementById('item-name')?.focus(), 50);
+      }
     }
     function editItem(id) {
       const it = state.items.find(i => i.id === id); if (!it) return;
+      itemEditReturnToCatalog = true;
       document.getElementById('item-edit-id').value = it.id;
       document.getElementById('item-name').value = it.name;
       document.getElementById('item-type').value = it.item_type;
@@ -15671,7 +15712,16 @@
       document.getElementById('item-decimals').value = String(it.allow_decimals);
       document.getElementById('item-active').value = String(it.is_active);
       onItemPriceCurrChange(); onItemTypeFormChange();
-      openCardSubPanel('card-sub-items', 'بطاقات المواد');
+      const headEl = document.getElementById('item-form-heading');
+      if (headEl) headEl.textContent = `✏️ تعديل بطاقة مادة: ${it.name}`;
+      const saveBtn = document.getElementById('btn-save-item');
+      if (saveBtn) saveBtn.innerHTML = `${uiIcon('save')} حفظ التعديل والعودة للدليل`;
+      const cancelBtn = document.getElementById('btn-cancel-item');
+      if (cancelBtn) cancelBtn.textContent = 'إلغاء والعودة للدليل';
+      if (document.getElementById('sec-cards')?.classList.contains('hidden')) {
+        openSection('sec-cards', 'بطاقات التأسيس', true);
+      }
+      openCardSubPanel('card-sub-items', 'تعديل بطاقة مادة');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function resetItemForm() {
@@ -15680,7 +15730,23 @@
       });
       document.getElementById('item-type').value = 'commercial';
       document.getElementById('item-price-curr').value = 'SYP';
+      document.getElementById('item-decimals').value = 'false';
+      document.getElementById('item-active').value = 'true';
+      const headEl = document.getElementById('item-form-heading');
+      if (headEl) headEl.textContent = '➕ إضافة مادة جديدة';
+      const saveBtn = document.getElementById('btn-save-item');
+      if (saveBtn) saveBtn.innerHTML = `${uiIcon('save')} حفظ بطاقة المادة`;
+      const cancelBtn = document.getElementById('btn-cancel-item');
+      if (cancelBtn) cancelBtn.textContent = itemEditReturnToCatalog ? 'إلغاء والعودة للدليل' : 'جديد / تفريغ';
       onItemPriceCurrChange(); onItemTypeFormChange();
+    }
+    function cancelItemForm() {
+      const shouldReturnToCatalog = itemEditReturnToCatalog;
+      itemEditReturnToCatalog = false;
+      resetItemForm();
+      if (shouldReturnToCatalog) {
+        openCardSubPanel('card-sub-items-list', 'دليل المواد', true);
+      }
     }
     function editCategory(id) {
       const cat = state.categories.find(c => Number(c.id) === Number(id));
@@ -20089,7 +20155,7 @@ ${reasons.join(' • ')}
     function renderAllTables(forceAll = false) {
       if (forceAll || (isPanelVisible('sec-warehouse') && isPanelVisible('wh-mfg'))) renderMfgOrdersTable();
       if (forceAll || (isPanelVisible('sec-cashbox') && isPanelVisible('cb-transfers')) || (isPanelVisible('sec-warehouse') && isPanelVisible('wh-transfer'))) renderTransfersTables();
-      if (forceAll || (isPanelVisible('sec-cards') && isPanelVisible('card-sub-items'))) renderCardsItemsCatalog();
+      if (forceAll || (isPanelVisible('sec-cards') && isPanelVisible('card-sub-items-list'))) renderCardsItemsCatalog();
       if (forceAll || (isPanelVisible('sec-cards') && (isPanelVisible('card-sub-categories') || isPanelVisible('card-sub-units')))) renderCategoriesAndUnitsTables();
       if (forceAll || (isPanelVisible('sec-parties') && isPanelVisible('parties-cards-panel'))) renderPartiesTable();
       if (forceAll || isPanelVisible('sec-branches')) renderBranchesAndUsersTables();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v44 -->
+<!-- POS SMART HTML Version: v45 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=44" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=44" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=44" />
+  <link rel="manifest" href="manifest.json?v=45" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=45" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=45" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3669,6 +3669,42 @@
       border-color: rgba(251, 191, 36, 0.42);
     }
 
+
+    /* v45: Clickable Exchange Rate Card in Header (Admin & Purchasing) & Post-Purchase Pricing Filter Bar */
+    .hdr-stat-card.is-clickable {
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .hdr-stat-card.is-clickable:hover {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(167, 243, 208, 0.65);
+    }
+    .hdr-stat-card.is-clickable:active { transform: scale(0.97); }
+    body.dark-mode .hdr-stat-card.is-clickable:hover {
+      background: rgba(20, 184, 166, 0.22);
+      border-color: rgba(94, 234, 212, 0.55);
+    }
+    .pr-inv-filter-bar {
+      background: #e0f2fe;
+      border: 1.5px solid #0284c7;
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: #0c4a6e;
+      font-weight: 700;
+    }
+    body.dark-mode .pr-inv-filter-bar {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: #38bdf8;
+      color: #bae6fd;
+    }
+
   </style>
 </head>
 <body>
@@ -3962,7 +3998,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v44</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v45</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -3984,7 +4020,7 @@
             <div class="hdr-stat-lbl">💲 صندوق الدولار</div>
             <div class="hdr-stat-val num" id="hdr-cash-usd">$0.000</div>
           </div>
-          <div class="hdr-stat-card" id="hdr-card-rate">
+          <div class="hdr-stat-card" id="hdr-card-rate" onclick="openRateFromHeader()">
             <div class="hdr-stat-lbl">💱 سعر الصرف</div>
             <div class="hdr-stat-val num" id="hdr-rate">15,000</div>
           </div>
@@ -4064,30 +4100,8 @@
         </div>
 
 
-        <!-- Purchasing Department Home Grid -->
+        <!-- Purchasing Department Home Grid (6 Clean Operational Pillars — v45) -->
         <div id="purchasing-home-grid" class="home-grid hidden">
-          <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات المواد والأصناف')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="7" y="9" width="21" height="14" rx="3" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/>
-      <rect x="20" y="25" width="21" height="14" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.6"/>
-      <path d="M12 16H23M25 32H36" stroke="var(--ico-dark)" stroke-width="2.4" stroke-linecap="round"/>
-    </svg></div>
-            <div class="tile-title">بطاقات المواد</div>
-            <div class="tile-sub">المواد • الأصناف • وحدات القياس</div>
-          </button>
-
-          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المخازن والجرد')">
-            <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-hub-admin">0</span>
-            <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-home-purch">0</span>
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M16 10.8L31.5 19.2" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round"/>
-    </svg></div>
-            <div class="tile-title">المخازن</div>
-            <div class="tile-sub">موجودات المخازن • الجرد والأرصدة</div>
-          </button>
-
           <button type="button" class="tile-btn" onclick="openSection('sec-invoices', 'فواتير الشراء والمرتجع')">
             <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M11 16H37L39.2 41C39.3 42.2 38.4 43.2 37.2 43.2H10.8C9.6 43.2 8.7 42.2 8.8 41L11 16Z" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
@@ -4095,18 +4109,28 @@
       <path d="M24 23V34M24 34L19.5 29.5M24 34L28.5 29.5" stroke="var(--ico-accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
             <div class="tile-title">المشتريات والمرتجع</div>
-            <div class="tile-sub">فاتورة شراء • مرتجع شراء</div>
+            <div class="tile-sub">فاتورة شراء • مرتجع شراء • السجل</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-cashbox', 'صندوق المشتريات (العهدة)')">
-            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="6" y="13" width="36" height="24" rx="6" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/>
-      <rect x="30" y="20" width="12" height="10" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4"/>
-      <circle cx="35.5" cy="25" r="1.8" fill="var(--ico-dark)"/>
-      <path d="M12 13V10.5C12 9.1 13.1 8 14.5 8H25C26.4 8 27.5 9.1 27.5 10.5V13" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
+          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المخازن والنواقص')">
+            <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-home-purch">0</span>
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M16 10.8L31.5 19.2" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">صندوق المشتريات</div>
-            <div class="tile-sub">دفع • مصاريف طريق • تصريف • سلف</div>
+            <div class="tile-title">المخازن والنواقص</div>
+            <div class="tile-sub">موجودات المخزن • النواقص • حركة مادة</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-pricing-hub', 'التسعير والنشرات')">
+            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <circle cx="32.5" cy="13.5" r="2.6" fill="var(--ico-accent)"/>
+      <path d="M16 24L21 29L29 20" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">التسعير والنشرات</div>
+            <div class="tile-sub">تعديل الأسعار • نشرة الفروع • الجملة PDF</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-parties', 'الموردون')">
@@ -4119,13 +4143,25 @@
             <div class="tile-sub">فتح بطاقة مورد • كشف حساب مورد</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'سعر الصرف')">
-            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linejoin="round"/>
-      <circle cx="24" cy="23.5" r="5.5" stroke="var(--ico-accent)" stroke-width="2.8"/>
+          <button type="button" class="tile-btn" onclick="openSection('sec-cashbox', 'صندوق المشتريات (العهدة)')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="6" y="13" width="36" height="24" rx="6" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/>
+      <rect x="30" y="20" width="12" height="10" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4"/>
+      <circle cx="35.5" cy="25" r="1.8" fill="var(--ico-dark)"/>
+      <path d="M12 13V10.5C12 9.1 13.1 8 14.5 8H25C26.4 8 27.5 9.1 27.5 10.5V13" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">سعر الصرف</div>
-            <div class="tile-sub">اعتماد سعر الصرف اليومي</div>
+            <div class="tile-title">صندوق العهدة</div>
+            <div class="tile-sub">دفع • مصاريف طريق • تصريف • كشف</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات التأسيس')">
+            <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="9" width="21" height="14" rx="3" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/>
+      <rect x="20" y="25" width="21" height="14" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M12 16H23M25 32H36" stroke="var(--ico-dark)" stroke-width="2.4" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">بطاقات التأسيس</div>
+            <div class="tile-sub">المواد • الأصناف • وحدات القياس</div>
           </button>
         </div>
 
@@ -4173,7 +4209,7 @@
       <path d="M16 10.8L31.5 19.2" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round"/>
     </svg></div>
             <div class="tile-title">المستودعات</div>
-            <div class="tile-sub">البطاقات • الفواتير • المخازن والجرد</div>
+            <div class="tile-sub">التأسيس • التسعير • الفواتير • المخازن</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'المحاسبة والتقارير')">
@@ -4260,18 +4296,28 @@
       </div>
 
       <!-- =========================================================
-           SECTION WAREHOUSES HUB (المستودعات: البطاقات • الفواتير • المخازن والجرد)
+           SECTION WAREHOUSES HUB (المستودعات: 4 أركان متوازنة 2×2 — v45)
       ========================================================== -->
       <section id="sec-warehouses-hub" class="sec-panel hidden">
         <div class="home-grid">
-          <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات المواد والحركة')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات التأسيس')">
+            <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="7" y="9" width="21" height="14" rx="3" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/>
       <rect x="20" y="25" width="21" height="14" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.6"/>
       <path d="M12 16H23M25 32H36" stroke="var(--ico-dark)" stroke-width="2.4" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">بطاقات</div>
-            <div class="tile-sub">المواد • الأصناف • الوحدات • حركة مادة</div>
+            <div class="tile-title">بطاقات التأسيس</div>
+            <div class="tile-sub">المواد • الأصناف • وحدات القياس</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-pricing-hub', 'التسعير والنشرات')">
+            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <circle cx="32.5" cy="13.5" r="2.6" fill="var(--ico-accent)"/>
+      <path d="M16 24L21 29L29 20" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">التسعير والنشرات</div>
+            <div class="tile-sub">تعديل الأسعار • نشرة الفروع • الجملة PDF</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-invoices', 'الفواتير والرقابة')">
@@ -4284,13 +4330,14 @@
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المخازن والجرد')">
+            <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-hub-admin">0</span>
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
       <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
       <path d="M16 10.8L31.5 19.2" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round"/>
     </svg></div>
             <div class="tile-title">المخازن والجرد</div>
-            <div class="tile-sub">موجودات المخزن • التصنيع • تحويل • تسويات</div>
+            <div class="tile-sub">موجودات • حركة مادة • نواقص • تحويل • تسويات</div>
           </button>
         </div>
       </section>
@@ -4306,17 +4353,7 @@
       <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
     </svg></div>
             <div class="tile-title">المواد</div>
-            <div class="tile-sub">إضافة وتعديل وتسعير المواد</div>
-          </button>
-
-          <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-pricing', 'تعديل الأسعار السريع')">
-            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
-      <circle cx="32.5" cy="13.5" r="2.6" fill="var(--ico-accent)"/>
-      <path d="M16 24L21 29L29 20" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">تعديل الأسعار السريع</div>
-            <div class="tile-sub">تعديل يدوي بالليرة • تنبيه الكلفة • PDF فروع وجملة</div>
+            <div class="tile-sub">إضافة وتعديل بطاقات المواد</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openCardSubPanel('card-sub-categories', 'الأصناف')">
@@ -4337,35 +4374,6 @@
     </svg></div>
             <div class="tile-title">وحدات القياس</div>
             <div class="tile-sub">إضافة وحدات القياس المعتمدة</div>
-          </button>
-
-          <button type="button" class="tile-btn admin-only" onclick="openItemMovementPanel()">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="8" y="6" width="26" height="34" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
-      <path d="M14 15H28M14 22H25M14 29H21" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="33" cy="32" r="8.5" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.8"/>
-      <path d="M29.5 32H36.5M33.5 29L36.5 32L33.5 35" stroke="var(--ico-accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">حركة مادة</div>
-            <div class="tile-sub">كشف حركة مادة والرصيد المدوّر</div>
-          </button>
-
-          <button type="button" class="tile-btn admin-or-purch" onclick="openOwnerReport('own-panel-wholesale', 'نشرة أسعار الجملة (PDF)')">
-            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="9" y="6" width="30" height="36" rx="4" fill="var(--ico-accent)" fill-opacity="0.16" stroke="var(--ico-accent)" stroke-width="2.8"/>
-      <path d="M15 15H33M15 22H33M15 29H26" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
-    </svg></div>
-            <div class="tile-title">نشرة أسعار الجملة</div>
-            <div class="tile-sub">تصدير قائمة الجملة PDF للواتساب</div>
-          </button>
-
-          <button type="button" class="tile-btn admin-or-purch" onclick="openOwnerReport('own-panel-branch-prices', 'نشرة أسعار البيع لنقاط البيع')">
-            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
-      <circle cx="32.5" cy="13.5" r="2.6" fill="var(--ico-accent)"/>
-    </svg></div>
-            <div class="tile-title">نشرة أسعار البيع</div>
-            <div class="tile-sub">تصدير مفرق وجملة PDF لنقاط البيع</div>
           </button>
         </div>
 
@@ -4525,12 +4533,45 @@
             </div>
           </div>
 
-          <!-- Sub-panel 4: حركة مادة (للإدارة — يُنقل إليها لوح حركة المادة تلقائياً دون تكرار IDs) -->
-          <div id="card-sub-movement" class="card-sub-panel hidden">
-            <div id="card-movement-slot"></div>
-          </div>
-          <!-- Sub-panel 5: تعديل الأسعار السريع بالليرة (جلسة مستقلة + كلفة مزدوجة + PDF فروع وجملة — v43) -->
-          <div id="card-sub-pricing" class="card-sub-panel hidden">
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION PRICING HUB (التسعير والنشرات — للإدارة والمشتريات v45)
+      ========================================================== -->
+      <section id="sec-pricing-hub" class="sec-panel hidden">
+        <div id="pricing-hub-menu" class="home-grid">
+          <button type="button" class="tile-btn" onclick="openPricingQuickPanel()">
+            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <circle cx="32.5" cy="13.5" r="2.6" fill="var(--ico-accent)"/>
+      <path d="M16 24L21 29L29 20" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">تعديل الأسعار السريع</div>
+            <div class="tile-sub">تعديل يدوي بالليرة • تنبيه الكلفة • PDF الجلسة</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openOwnerReport('own-panel-branch-prices', 'نشرة أسعار البيع لنقاط البيع')">
+            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <circle cx="32.5" cy="13.5" r="2.6" fill="var(--ico-accent)"/>
+    </svg></div>
+            <div class="tile-title">نشرة أسعار البيع (فروع)</div>
+            <div class="tile-sub">نشرة كاملة مفرق وجملة بالليرة PDF</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openOwnerReport('own-panel-wholesale', 'نشرة أسعار الجملة (PDF)')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="30" height="36" rx="4" fill="var(--ico-accent)" fill-opacity="0.16" stroke="var(--ico-accent)" stroke-width="2.8"/>
+      <path d="M15 15H33M15 22H33M15 29H26" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">نشرة أسعار الجملة</div>
+            <div class="tile-sub">قائمة الجملة الكاملة بالليرة PDF للواتساب</div>
+          </button>
+        </div>
+
+        <div id="pricing-detail-wrap" class="hidden">
+          <div id="card-sub-pricing" class="pricing-sub-panel hidden">
             <div class="card">
               <div class="card-title">
                 <span>🏷️ تعديل الأسعار السريع (يدوي بالليرة السورية)</span>
@@ -4538,6 +4579,12 @@
                   <button type="button" class="btn-outline btn-sm" onclick="refreshPricingWorkbenchData()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث الأسعار والكلف</button>
                   <button type="button" class="btn-secondary btn-sm" onclick="openOwnerReport('own-panel-branch-prices', 'نشرة أسعار البيع لنقاط البيع')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> النشرة الكاملة للفروع</button>
                 </div>
+              </div>
+
+              <!-- Post-Purchase Invoice Filter Bar (Shows only when opened from a posted purchase invoice — v45) -->
+              <div id="pr-inv-filter-bar" class="pr-inv-filter-bar hidden">
+                <span id="pr-inv-filter-txt">🔎 عرض مواد فاتورة الشراء فقط</span>
+                <button type="button" class="btn-outline btn-sm" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="clearPricingInvoiceFilter()">عرض كافة المواد</button>
               </div>
 
               <!-- Conditional One-Time Banner: Convert legacy USD items to Fixed SYP in 1 click -->
@@ -5345,7 +5392,7 @@
            SECTION 3: WAREHOUSE & MANUFACTURING (المخزن)
       ========================================================== -->
       <section id="sec-warehouse" class="sec-panel hidden">
-        <!-- Step A: Only the Warehouse Icon Cards -->
+        <!-- Step A: Only the Warehouse Icon Cards (Cleanly Ordered — v45) -->
         <div id="wh-menu" class="home-grid">
           <button type="button" class="tile-btn" onclick="openWarehouseSubPanel('wh-inventory', 'موجودات المخزن والمواد')">
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -5368,15 +5415,15 @@
             <div class="tile-sub">كشف حركة مادة والرصيد المدوّر</div>
           </button>
 
-          <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-mfg', 'التصنيع والإنتاج')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M7 40V21L18 27V21L29 27V18L41 12V40H7Z" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="13" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
-      <rect x="22" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
-      <rect x="31" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
+          <button type="button" id="wh-tile-low-stock" class="tile-btn" onclick="openWarehouseSubPanel('wh-low-stock', 'تقرير المواد المنخفضة')">
+            <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-wh-tile">0</span>
+            <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 7L42 39H6L24 7Z" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M24 18V28" stroke="var(--ico-dark)" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="24" cy="34" r="2.2" fill="var(--ico-dark)"/>
     </svg></div>
-            <div class="tile-title">التصنيع والإنتاج</div>
-            <div class="tile-sub">إنتاج مواد تامة من مواد أولية</div>
+            <div class="tile-title">المواد المنخفضة</div>
+            <div class="tile-sub">مواد وصلت للحد الأدنى أو نفدت</div>
           </button>
 
           <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-transfer', 'تحويل لمستودع آخر')">
@@ -5388,6 +5435,17 @@
             <div class="tile-sub">إرسال واستلام بضاعة بين الفروع</div>
           </button>
 
+          <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-mfg', 'التصنيع والإنتاج')">
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M7 40V21L18 27V21L29 27V18L41 12V40H7Z" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="13" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
+      <rect x="22" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
+      <rect x="31" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
+    </svg></div>
+            <div class="tile-title">التصنيع والإنتاج</div>
+            <div class="tile-sub">إنتاج مواد تامة من مواد أولية</div>
+          </button>
+
           <button type="button" class="tile-btn branch-only" onclick="openWarehouseSubPanel('wh-branch-items', 'المواد وتحديد الحد الأدنى')">
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="7" y="9" width="21" height="14" rx="3" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/>
@@ -5396,17 +5454,6 @@
     </svg></div>
             <div class="tile-title">المواد (الحد الأدنى)</div>
             <div class="tile-sub">تحديد الحد الأدنى للمواد في فرعك</div>
-          </button>
-
-          <button type="button" id="wh-tile-low-stock" class="tile-btn" onclick="openWarehouseSubPanel('wh-low-stock', 'تقرير المواد المنخفضة')">
-            <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-wh-tile">0</span>
-            <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M24 7L42 39H6L24 7Z" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M24 18V28" stroke="var(--ico-dark)" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="24" cy="34" r="2.2" fill="var(--ico-dark)"/>
-    </svg></div>
-            <div class="tile-title">المواد المنخفضة</div>
-            <div class="tile-sub">مواد وصلت للحد الأدنى أو نفدت</div>
           </button>
 
           <button type="button" class="tile-btn admin-only" onclick="openWarehouseSubPanel('wh-adjust', 'التسويات والافتتاحي')">
@@ -7866,10 +7913,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v44</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v45</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v44</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v45</button>
               </div>
             </div>
           </div>
@@ -8840,7 +8887,51 @@
         </button>
       </div>
 
-      <!-- Branch & Purchasing Bottom Nav -->
+      <!-- Dedicated Purchasing Bottom Nav (v45) -->
+      <div id="bnav-purch-inner" class="bottom-nav-inner hidden">
+        <button type="button" class="bnav-btn" id="bnav-purch-invoices" onclick="openSection('sec-invoices', 'فواتير الشراء والمرتجع')">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 7H18L19.5 20H4.5L6 7Z"/>
+            <path d="M9 7V5C9 3.3 10.3 2 12 2C13.7 2 15 3.3 15 5V7"/>
+          </svg>
+          <span>المشتريات</span>
+        </button>
+
+        <button type="button" class="bnav-btn" id="bnav-purch-cashbox" onclick="openSection('sec-cashbox', 'صندوق المشتريات (العهدة)')">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="6" width="19" height="13" rx="3"/>
+            <path d="M16 12.5H21.5M18.5 10.5V14.5"/>
+          </svg>
+          <span>العهدة</span>
+        </button>
+
+        <button type="button" class="bnav-btn bnav-center active" id="bnav-purch-home" onclick="renderHomeUI()">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3L21 10.5V20C21 20.6 20.6 21 20 21H15V15H9V21H4C3.4 21 3 20.6 3 20V10.5Z"/>
+          </svg>
+          <span>الرئيسية</span>
+        </button>
+
+        <button type="button" class="bnav-btn" id="bnav-purch-low" onclick="openPurchasingLowStock()">
+          <span class="bnav-alert-badge low-stock-badge num hidden" id="badge-low-bnav-purch">0</span>
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3L21 19H3L12 3Z"/>
+            <path d="M12 10V14"/>
+            <circle cx="12" cy="16.5" r="0.8"/>
+          </svg>
+          <span>النواقص</span>
+        </button>
+
+        <button type="button" class="bnav-btn" id="bnav-purch-pricing" onclick="openSection('sec-pricing-hub', 'التسعير والنشرات')">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 3H20V10L11 19L4 12L13 3Z"/>
+            <circle cx="16.5" cy="6.5" r="1.3"/>
+          </svg>
+          <span>التسعير</span>
+        </button>
+      </div>
+
+      <!-- Branch Bottom Nav -->
       <div id="bnav-staff-inner" class="bottom-nav-inner">
         <button type="button" class="bnav-btn" id="bnav-invoices" onclick="openSection('sec-invoices', 'الفواتير')">
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -8937,7 +9028,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 44;
+    const APP_VERSION_NUM = 45;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -10073,6 +10164,16 @@
         };
         const target = document.getElementById(ownMap[key] || 'bnav-own-home');
         if (target) target.classList.add('active');
+      } else if (role === 'purchasing') {
+        const purchMap = {
+          home: 'bnav-purch-home',
+          invoices: 'bnav-purch-invoices',
+          cashbox: 'bnav-purch-cashbox',
+          low: 'bnav-purch-low',
+          pricing: 'bnav-purch-pricing'
+        };
+        const target = document.getElementById(purchMap[key] || 'bnav-purch-home');
+        if (target) target.classList.add('active');
       } else {
         const target = document.getElementById('bnav-' + key);
         if (target) target.classList.add('active');
@@ -10098,7 +10199,7 @@
       setSubScreenTitle(titleText);
 
       // Contextual parent back action for Admin sub-sections
-      if (isAdmin && ['sec-cards', 'sec-invoices', 'sec-warehouse'].includes(secId)) {
+      if (isAdmin && ['sec-cards', 'sec-pricing-hub', 'sec-invoices', 'sec-warehouse'].includes(secId)) {
         setSubScreenParent('↩️ المستودعات', () => openSection('sec-warehouses-hub', 'المستودعات'));
       } else if (isAdmin && secId === 'sec-cashbox') {
         setSubScreenParent('↩️ المحاسبة', () => openAdminReportsCategoryDirect('acct'));
@@ -10110,12 +10211,21 @@
         const admNavMap = {
           'sec-warehouses-hub': 'warehouses',
           'sec-cards': 'warehouses',
+          'sec-pricing-hub': 'warehouses',
           'sec-invoices': 'warehouses',
           'sec-warehouse': 'warehouses',
           'sec-cashbox': 'cashbox',
           'sec-reports': 'reports'
         };
         setActiveBottomNav(admNavMap[secId] || 'home');
+      } else if (userProfile?.role === 'purchasing') {
+        const purchNavMap = {
+          'sec-invoices': 'invoices',
+          'sec-cashbox': 'cashbox',
+          'sec-warehouse': 'low',
+          'sec-pricing-hub': 'pricing'
+        };
+        setActiveBottomNav(purchNavMap[secId] || 'home');
       } else {
         const navMap = { 'sec-invoices': 'invoices', 'sec-cashbox': 'cashbox', 'sec-warehouse': 'warehouse', 'sec-reports': 'reports' };
         setActiveBottomNav(navMap[secId] || 'home');
@@ -10132,6 +10242,9 @@
       } else if (secId === 'sec-cards') {
         document.getElementById('cards-hub-menu').classList.remove('hidden');
         document.getElementById('cards-detail-wrap').classList.add('hidden');
+      } else if (secId === 'sec-pricing-hub') {
+        document.getElementById('pricing-hub-menu').classList.remove('hidden');
+        document.getElementById('pricing-detail-wrap').classList.add('hidden');
       } else if (secId === 'sec-warehouse') {
         document.getElementById('wh-menu').classList.remove('hidden');
         document.getElementById('wh-detail-wrap').classList.add('hidden');
@@ -10203,13 +10316,13 @@
     }
 
     function openCardSubPanel(panelId, titleText, skipPush = false) {
+      if (panelId === 'card-sub-pricing') { openPricingQuickPanel(skipPush); return; }
       document.getElementById('cards-hub-menu').classList.add('hidden');
       document.getElementById('cards-detail-wrap').classList.remove('hidden');
       setSubScreenTitle(titleText);
       document.querySelectorAll('#sec-cards .card-sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId)?.classList.remove('hidden');
       if (panelId === 'card-sub-items') renderCardsItemsCatalog();
-      else if (panelId === 'card-sub-pricing') openPricingReviewWorkbench();
       else if (panelId === 'card-sub-categories' || panelId === 'card-sub-units') renderCategoriesAndUnitsTables();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
@@ -10219,8 +10332,44 @@
       resetUnitForm();
       document.getElementById('cards-detail-wrap').classList.add('hidden');
       document.getElementById('cards-hub-menu').classList.remove('hidden');
-      setSubScreenTitle(currentSectionTitle || 'بطاقات المواد');
+      setSubScreenTitle(currentSectionTitle || 'بطاقات التأسيس');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPricingQuickPanel(skipPush = false, keepInvoiceFilter = false) {
+      if (!keepInvoiceFilter) {
+        pricingInvoiceFilterIds = null;
+        pricingInvoiceFilterLabel = '';
+      }
+      if (document.getElementById('sec-pricing-hub')?.classList.contains('hidden')) {
+        openSection('sec-pricing-hub', 'التسعير والنشرات', true);
+      }
+      document.getElementById('pricing-hub-menu')?.classList.add('hidden');
+      document.getElementById('pricing-detail-wrap')?.classList.remove('hidden');
+      document.querySelectorAll('#sec-pricing-hub .pricing-sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('card-sub-pricing')?.classList.remove('hidden');
+      setSubScreenTitle('تعديل الأسعار السريع');
+      openPricingReviewWorkbench();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory('card-sub-pricing');
+    }
+    function backToPricingHubMenu() {
+      pricingInvoiceFilterIds = null;
+      pricingInvoiceFilterLabel = '';
+      document.getElementById('pricing-detail-wrap')?.classList.add('hidden');
+      document.getElementById('pricing-hub-menu')?.classList.remove('hidden');
+      setSubScreenTitle('التسعير والنشرات');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function openRateFromHeader() {
+      const role = userProfile?.role;
+      if (role !== 'admin' && role !== 'purchasing') return;
+      openSection('sec-settings', role === 'admin' ? 'الإعدادات وسعر الصرف' : 'سعر الصرف');
+    }
+    function openPurchasingLowStock() {
+      openSection('sec-warehouse', 'المخازن والنواقص', true);
+      openWarehouseSubPanel('wh-low-stock', 'تقرير المواد المنخفضة');
+      if (userProfile?.role === 'purchasing') setActiveBottomNav('low');
     }
 
     function openBranchesSubPanel(panelId, titleText, skipPush = false) {
@@ -10503,6 +10652,12 @@
         }
         if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
       }
+      if (!document.getElementById('sec-pricing-hub').classList.contains('hidden')) {
+        if (!document.getElementById('pricing-detail-wrap').classList.contains('hidden')) {
+          backToPricingHubMenu(); return;
+        }
+        if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
+      }
       if (!document.getElementById('sec-warehouse').classList.contains('hidden')) {
         if (!document.getElementById('wh-detail-wrap').classList.contains('hidden')) {
           backToWarehouseMenu(); return;
@@ -10641,19 +10796,15 @@
       const psSlot = document.getElementById('parties-statement-slot');
       if (psCard && psSlot) psSlot.appendChild(psCard);
 
-      // Admin bottom nav + move «حركة مادة» panel into «بطاقات» for Admin
+      // Role-specific Bottom Nav Bars (Admin / Owner / Purchasing / Branch — v45)
       document.getElementById('bnav-admin-inner')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('bnav-owner-inner')?.classList.toggle('hidden', !isOwner);
-      document.getElementById('bnav-staff-inner')?.classList.toggle('hidden', isAdmin || isOwner);
-      const whMovTile = document.getElementById('wh-tile-movement');
-      if (whMovTile) whMovTile.classList.toggle('hidden', isAdmin);
-      if (isAdmin) {
-        const movPanel = document.getElementById('wh-movement');
-        const cardMovSlot = document.getElementById('card-movement-slot');
-        if (movPanel && cardMovSlot) {
-          movPanel.classList.remove('hidden');
-          cardMovSlot.appendChild(movPanel);
-        }
+      document.getElementById('bnav-purch-inner')?.classList.toggle('hidden', !isPurch);
+      document.getElementById('bnav-staff-inner')?.classList.toggle('hidden', isAdmin || isOwner || isPurch);
+      const hdrRateCard = document.getElementById('hdr-card-rate');
+      if (hdrRateCard) {
+        hdrRateCard.classList.toggle('is-clickable', isAdmin || isPurch);
+        hdrRateCard.title = (isAdmin || isPurch) ? 'اضغط لتعديل سعر الصرف' : '';
       }
 
       if (isBranch) {
@@ -12899,6 +13050,24 @@
         p_expense_alloc_method: expAlloc
       };
 
+      // Snapshot purchase invoice lines & previous costs before clearing draft (for smart post-purchase pricing check — v45)
+      const isPurchasePost = invType === 'purchase' && (userProfile.role === 'admin' || userProfile.role === 'purchasing');
+      const postedPurchLines = isPurchasePost ? invLines.map(l => ({ item_id: Number(l.item_id), qty: Number(l.qty || 0), unit_price: Number(l.unit_price || 0) })) : [];
+      const prevAvgByItem = new Map();
+      if (isPurchasePost) {
+        postedPurchLines.forEach(l => {
+          const it = state.items.find(x => Number(x.id) === l.item_id);
+          prevAvgByItem.set(l.item_id, Number(it?.avg_cost_usd || 0));
+        });
+      }
+      const postedCurr = curr;
+      const postedSubtotal = subtotal;
+      const postedDiscAmt = discAmt;
+      const postedRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const postedExpUsdTotal = Number(expUsd || 0) + (Number(expSyp || 0) / postedRate);
+      const postedExpAlloc = expAlloc;
+      const postedDateStr = payload.p_invoice_date;
+
       const btn = document.getElementById('btn-post-invoice');
       submitLocks.inv = true;
       btn.disabled = true; btn.textContent = 'جاري الترحيل وتوليد القيد المزدوج...';
@@ -12906,9 +13075,25 @@
         const { data, error } = await sb.rpc('rpc_post_invoice', payload);
         if (error) { toast('خطأ في الترحيل: ' + error.message, 'error'); return; }
         pendingInvReqId = null;
-        toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(data?.doc_no, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${data?.doc_no || ''} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
+        const postedDocNo = data?.doc_no || '';
+        toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(postedDocNo, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${postedDocNo} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
         resetInvoiceFormToDefaults(invType);
-        await refreshPartialData({ cash: true, stock: true });
+        await refreshPartialData({ cash: true, stock: true, items: isPurchasePost });
+
+        if (isPurchasePost && postedPurchLines.length) {
+          await checkPostPurchasePricingImpact({
+            lines: postedPurchLines,
+            prevAvgByItem,
+            currency: postedCurr,
+            subtotal: postedSubtotal,
+            discountAmt: postedDiscAmt,
+            rate: postedRate,
+            expUsdTotal: postedExpUsdTotal,
+            expAlloc: postedExpAlloc,
+            invoiceDate: postedDateStr,
+            docNo: postedDocNo
+          });
+        }
       } catch (err) {
         toast('حدث خطأ في الاتصال أثناء الترحيل: ' + (err?.message || err), 'error');
       } finally {
@@ -14646,14 +14831,10 @@
       if (autoFetch) fetchItemMovement();
     }
     function openItemMovementPanel(itemId = null) {
-      if (userProfile?.role === 'admin') {
-        if (document.getElementById('sec-cards').classList.contains('hidden')) {
-          openSection('sec-cards', 'بطاقات المواد والحركة', true);
-        }
-        openCardSubPanel('card-sub-movement', 'بطاقة وحركة مادة');
-      } else {
-        openWarehouseSubPanel('wh-movement', 'بطاقة وحركة مادة');
+      if (document.getElementById('sec-warehouse')?.classList.contains('hidden')) {
+        openSection('sec-warehouse', userProfile?.role === 'purchasing' ? 'المخازن والنواقص' : 'المخازن والجرد', true);
       }
+      openWarehouseSubPanel('wh-movement', 'بطاقة وحركة مادة');
       syncSmartItemPicker('im', true);
       if (itemId) {
         const searchEl = document.getElementById('im-item-search');
@@ -18654,6 +18835,8 @@
     const lastPurchaseCostMap = new Map();   // itemId -> { costUsd, date }
     let lastPurchaseCostFetchedAt = 0;
     let lastPurchaseCostLoading = false;
+    let pricingInvoiceFilterIds = null;      // Set<number> | null (when reviewing items of a specific purchase invoice — v45)
+    let pricingInvoiceFilterLabel = '';
 
     function getCurrentPricingRate() {
       return Math.max(1, Number(state.settings?.exchange_rate || 15000));
@@ -18856,6 +19039,7 @@
       const stVal = document.getElementById('pr-status-filter')?.value || 'all';
       const q = normalizeSelectSearchText(document.getElementById('pr-search')?.value || '');
       return getSellableItemsForPricing().filter(it => {
+        if (pricingInvoiceFilterIds && !pricingInvoiceFilterIds.has(Number(it.id))) return false;
         if (catVal !== 'all' && String(it.category_id) !== String(catVal)) return false;
         if (q) {
           const hay = normalizeSelectSearchText(`${it.name} ${it._catName} ${it._unitName}`);
@@ -18893,6 +19077,13 @@
         const m = evaluatePricingMarginStatus(it, u ? u.retSyp : cur.retSyp, u ? u.whSyp : cur.whSyp, evalRate);
         if (m.level === 'loss' || m.level === 'thin') riskCount++;
       });
+
+      const invBar = document.getElementById('pr-inv-filter-bar');
+      const invTxt = document.getElementById('pr-inv-filter-txt');
+      if (invBar) invBar.classList.toggle('hidden', !pricingInvoiceFilterIds);
+      if (invTxt && pricingInvoiceFilterIds) {
+        invTxt.textContent = `🔎 عرض مواد فاتورة الشراء ${pricingInvoiceFilterLabel || ''} فقط (${fmt(pricingInvoiceFilterIds.size, 0)} مادة)`;
+      }
 
       const legBanner = document.getElementById('pr-legacy-usd-banner');
       const legCntEl = document.getElementById('pr-legacy-usd-count');
@@ -19253,6 +19444,81 @@
       if (stFilter && stFilter.value === 'modified') stFilter.value = 'all';
       renderPricingReviewList();
       toast('تم تصفير قائمة الجلسة — يمكنك البدء بجلسة تعديل جديدة', 'info');
+    }
+
+
+    function clearPricingInvoiceFilter() {
+      pricingInvoiceFilterIds = null;
+      pricingInvoiceFilterLabel = '';
+      renderPricingReviewList();
+    }
+
+    function openPricingReviewForInvoice(itemIds, docNo = '') {
+      pricingInvoiceFilterIds = new Set((itemIds || []).map(Number).filter(Boolean));
+      pricingInvoiceFilterLabel = docNo ? `(${docNo})` : '';
+      const catEl = document.getElementById('pr-category');
+      const stEl = document.getElementById('pr-status-filter');
+      const srEl = document.getElementById('pr-search');
+      if (catEl) catEl.value = 'all';
+      if (stEl) stEl.value = 'all';
+      if (srEl) srEl.value = '';
+      openPricingQuickPanel(false, true);
+    }
+
+    async function checkPostPurchasePricingImpact({ lines, prevAvgByItem, currency, subtotal, discountAmt, rate, expUsdTotal, expAlloc, invoiceDate, docNo }) {
+      const discFactor = (subtotal > 0 && discountAmt > 0 && discountAmt < subtotal) ? ((subtotal - discountAmt) / subtotal) : 1;
+      const totalQty = lines.reduce((s, l) => s + Math.max(0, Number(l.qty || 0)), 0);
+      const totalVal = lines.reduce((s, l) => s + Math.max(0, Number(l.qty || 0) * Number(l.unit_price || 0)), 0);
+
+      const sellableIds = new Set();
+      let lossCount = 0;
+      let thinCount = 0;
+      let roseCount = 0;
+      const seen = new Set();
+
+      lines.forEach(l => {
+        const id = Number(l.item_id);
+        const it = state.items.find(x => Number(x.id) === id);
+        if (!it || it.item_type === 'raw' || it.is_active === false) return;
+        let unitUsd = (currency === 'USD' ? l.unit_price : (l.unit_price / rate)) * discFactor;
+        if (expUsdTotal > 0 && l.qty > 0) {
+          if (expAlloc === 'qty' && totalQty > 0) unitUsd += (expUsdTotal / totalQty);
+          else if (totalVal > 0) unitUsd += (expUsdTotal * ((l.qty * l.unit_price) / totalVal)) / l.qty;
+        }
+        if (unitUsd > 0) {
+          lastPurchaseCostMap.set(id, { costUsd: unitUsd, date: invoiceDate || getLocalIsoDate(new Date().toISOString()) });
+        }
+        sellableIds.add(id);
+        if (seen.has(id)) return;
+        seen.add(id);
+
+        const cur = getItemCurrentSypPair(it);
+        const m = evaluatePricingMarginStatus(it, cur.retSyp, cur.whSyp, rate);
+        if (m.level === 'loss') lossCount++;
+        else if (m.level === 'thin') thinCount++;
+        const prevAvg = Number(prevAvgByItem.get(id) || 0);
+        if (prevAvg > 0 && unitUsd > prevAvg * 1.01) roseCount++;
+      });
+
+      if (!sellableIds.size || (lossCount === 0 && thinCount === 0 && roseCount === 0)) return;
+
+      const reasons = [];
+      if (lossCount > 0) reasons.push(`🔴 ${lossCount} مادة أقل من التكلفة`);
+      if (thinCount > 0) reasons.push(`🟠 ${thinCount} مادة بهامش ضيق (< 5%)`);
+      if (roseCount > 0) reasons.push(`⬆️ ${roseCount} مادة ارتفعت كلفة شرائها`);
+
+      const dispDoc = formatFriendlyDocNo(docNo, 'invoice', '', { invoiceType: 'purchase' });
+      const goReview = await uiConfirm(
+        `تنبيه تسعير لمواد فاتورة الشراء ${dispDoc}:
+${reasons.join(' • ')}
+
+هل تريد فتح شاشة «تعديل الأسعار السريع» لمراجعة وتعديل أسعار مواد هذه الفاتورة الآن؟`,
+        'مراجعة الأسعار بعد الشراء',
+        '🏷️ مراجعة الأسعار الآن'
+      );
+      if (goReview) {
+        openPricingReviewForInvoice(Array.from(sellableIds), dispDoc);
+      }
     }
 
     function exportPricingSessionPdf(targetType = 'branch') {
@@ -19734,7 +20000,7 @@
 
       if (isAdmin) {
         if (isPriceListPanel) {
-          setSubScreenParent('البطاقات', () => openSection('sec-cards', 'بطاقات المواد والحركة', true));
+          setSubScreenParent('التسعير والنشرات', () => openSection('sec-pricing-hub', 'التسعير والنشرات', true));
           setActiveBottomNav('warehouses');
         } else if (panelId === 'own-panel-price-audit') {
           setSubScreenParent('التقارير', () => openAdminReportsCategoryDirect('reports', true));
@@ -19743,8 +20009,8 @@
           setSubScreenParent(null, null);
         }
       } else if (isPurch) {
-        setSubScreenParent('بطاقات المواد', () => openSection('sec-cards', 'بطاقات المواد والأصناف', true));
-        setActiveBottomNav('home');
+        setSubScreenParent('التسعير والنشرات', () => openSection('sec-pricing-hub', 'التسعير والنشرات', true));
+        setActiveBottomNav('pricing');
       } else {
         setSubScreenParent(null, null);
         const navMap = {

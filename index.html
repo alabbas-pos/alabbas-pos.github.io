@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v49 -->
+<!-- POS SMART HTML Version: v50 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=49" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=49" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=49" />
+  <link rel="manifest" href="manifest.json?v=50" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=50" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=50" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4254,7 +4254,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v49</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v50</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -8119,10 +8119,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v49</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v50</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v49</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v50</button>
               </div>
             </div>
           </div>
@@ -9234,7 +9234,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 49;
+    const APP_VERSION_NUM = 50;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -9401,6 +9401,7 @@
     // Active drafts & lines
     let invLines = [];
     let invEditLineIdx = null;
+    let invLineInputMode = 'qty';
     let mfgInputs = [];
     let trfLines = [];
     let adjLines = [];
@@ -10188,6 +10189,7 @@
     }
     function resetInvoiceFormToDefaults(typeKey = currentInvTypeKey) {
       invEditLineIdx = null;
+      invLineInputMode = 'qty';
       invChangeManualMode = 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
       pendingInvReqId = null;
@@ -11743,6 +11745,7 @@
           if (it) {
             const p = getItemEffectivePrices(it, normTier);
             l.unit_price = curr === 'SYP' ? p.syp : p.usd;
+            delete l.fixed_line_total;
           }
         });
         renderInvoiceLines();
@@ -12464,12 +12467,22 @@
         const costUsd = Number(item.avg_cost_usd || 0);
         priceVal = curr === 'USD' ? costUsd : roundSyp(costUsd * rate);
       }
+      invLineInputMode = 'qty';
       document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
       document.getElementById('inv-item-line-total').value = qty > 0 ? formatNumForInput(qty * priceVal, curr === 'SYP' ? 0 : 3) : '';
     }
 
+    function getInvLineAmount(l) {
+      if (!l) return 0;
+      if (l.fixed_line_total !== undefined && l.fixed_line_total !== null && Number(l.fixed_line_total) > 0) {
+        return Number(l.fixed_line_total);
+      }
+      return Number(l.qty || 0) * Number(l.unit_price || 0);
+    }
+
     function onInvQtyInput() {
+      invLineInputMode = 'qty';
       const curr = document.getElementById('inv-currency').value;
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
       const price = parseFormattedNum(document.getElementById('inv-item-price').value);
@@ -12482,10 +12495,17 @@
       const price = parseFormattedNum(priceEl.value);
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
-      if (qty > 0 && price > 0) document.getElementById('inv-item-line-total').value = formatNumForInput(qty * price, curr === 'SYP' ? 0 : 3);
-      else if (lineTotal > 0 && price > 0) document.getElementById('inv-item-qty').value = Number((lineTotal / price).toFixed(4));
+      if (invLineInputMode === 'total' && lineTotal > 0 && price > 0) {
+        document.getElementById('inv-item-qty').value = Number((lineTotal / price).toFixed(4));
+      } else if (qty > 0 && price > 0) {
+        document.getElementById('inv-item-line-total').value = formatNumForInput(qty * price, curr === 'SYP' ? 0 : 3);
+      } else if (lineTotal > 0 && price > 0) {
+        invLineInputMode = 'total';
+        document.getElementById('inv-item-qty').value = Number((lineTotal / price).toFixed(4));
+      }
     }
     function onInvLineTotalInput() {
+      invLineInputMode = 'total';
       const lineTotalEl = document.getElementById('inv-item-line-total');
       formatLiveCommaInput(lineTotalEl);
       const lineTotal = parseFormattedNum(lineTotalEl.value);
@@ -12523,7 +12543,8 @@
       }
       document.getElementById('inv-item-qty').value = line.qty;
       document.getElementById('inv-item-price').value = formatNumForInput(line.unit_price, priceDec);
-      document.getElementById('inv-item-line-total').value = formatNumForInput(line.qty * line.unit_price, dec);
+      document.getElementById('inv-item-line-total').value = formatNumForInput(getInvLineAmount(line), dec);
+      invLineInputMode = (line.fixed_line_total !== undefined && line.fixed_line_total !== null && Number(line.fixed_line_total) > 0) ? 'total' : 'qty';
 
       invEditLineIdx = idx;
       syncInvEditButtonUI();
@@ -12534,6 +12555,7 @@
 
     function cancelEditInvoiceLine() {
       invEditLineIdx = null;
+      invLineInputMode = 'qty';
       const sel = document.getElementById('inv-item-select');
       if (sel) sel.value = '';
       document.getElementById('inv-item-qty').value = '';
@@ -12545,24 +12567,57 @@
     }
 
     function addInvoiceLine() {
+      const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const itemId = Number(document.getElementById('inv-item-select').value);
       const item = state.items.find(i => i.id === itemId);
       const unitPrice = parseFormattedNum(document.getElementById('inv-item-price').value);
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
-      let qty = Number(document.getElementById('inv-item-qty').value);
-      if ((!qty || qty <= 0) && lineTotal > 0 && unitPrice > 0) qty = Number((lineTotal / unitPrice).toFixed(4));
+      let qty = Number(document.getElementById('inv-item-qty').value || 0);
+      let fixedTotal = null;
+
+      if (lineTotal > 0 && unitPrice > 0) {
+        const calcQty = Number((lineTotal / unitPrice).toFixed(4));
+        if (!qty || qty <= 0) {
+          qty = calcQty;
+          fixedTotal = curr === 'SYP' ? Math.round(lineTotal) : Number(lineTotal.toFixed(4));
+        } else if (invLineInputMode === 'total' && Math.abs(qty - calcQty) <= 0.0001) {
+          const targetTotal = curr === 'SYP' ? Math.round(lineTotal) : Number(lineTotal.toFixed(4));
+          if (Math.abs((qty * unitPrice) - targetTotal) > 0.00005) {
+            fixedTotal = targetTotal;
+          }
+        }
+      }
       if (!item || qty <= 0 || unitPrice < 0) { toast('اختر مادة من البحث أو التصفح ثم أدخل كمية وسعراً صحيحين', 'error'); return; }
 
+      const newRow = { item_id: itemId, name: item.name, qty, unit_price: unitPrice };
+      if (fixedTotal !== null) newRow.fixed_line_total = fixedTotal;
+
       if (invEditLineIdx !== null && invEditLineIdx >= 0 && invEditLineIdx < invLines.length) {
-        invLines[invEditLineIdx] = { item_id: itemId, name: item.name, qty, unit_price: unitPrice };
+        invLines[invEditLineIdx] = newRow;
         invEditLineIdx = null;
         syncInvEditButtonUI();
         toast('تم تعديل السطر بنجاح', 'success');
       } else {
         const existing = invLines.find(l => l.item_id === itemId && l.unit_price === unitPrice);
-        if (existing) existing.qty = Number((existing.qty + qty).toFixed(4));
-        else invLines.push({ item_id: itemId, name: item.name, qty, unit_price: unitPrice });
+        if (existing) {
+          const hasFixed = (fixedTotal !== null) || (existing.fixed_line_total !== undefined && existing.fixed_line_total !== null);
+          if (hasFixed && unitPrice > 0) {
+            const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(newRow);
+            const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
+            existing.qty = Number((mergedTotal / unitPrice).toFixed(4));
+            if (Math.abs((existing.qty * unitPrice) - mergedTotal) > 0.00005) {
+              existing.fixed_line_total = mergedTotal;
+            } else {
+              delete existing.fixed_line_total;
+            }
+          } else {
+            existing.qty = Number((existing.qty + qty).toFixed(4));
+          }
+        } else {
+          invLines.push(newRow);
+        }
       }
+      invLineInputMode = 'qty';
       const sel = document.getElementById('inv-item-select');
       if (sel) sel.value = '';
       document.getElementById('inv-item-qty').value = '';
@@ -12607,7 +12662,7 @@
             <td class="font-bold">${escapeHtmlText(l.name)}</td>
             <td class="num">${fmt(l.qty, 4)}</td>
             <td class="num">${fmt(l.unit_price, priceDec)}</td>
-            <td class="num font-bold" style="color:#14532d;">${fmt(l.qty * l.unit_price, dec)}</td>
+            <td class="num font-bold" style="color:#14532d;">${fmt(getInvLineAmount(l), dec)}</td>
             <td style="text-align:center;">
               <div class="flex items-center justify-between gap-1" style="justify-content:center;">
                 <button type="button" class="inv-act-ico-btn inv-act-edit" onclick="editInvoiceLine(${idx})" title="تعديل السطر" aria-label="تعديل">${editSvg}</button>
@@ -12616,7 +12671,7 @@
             </td>
           </tr>`).join('');
         mobileBox.innerHTML = invLines.map((l, idx) => {
-          const totalHtml = fmtAmtHtml(l.qty * l.unit_price, curr, dec);
+          const totalHtml = fmtAmtHtml(getInvLineAmount(l), curr, dec);
           const subHtml = curr === 'SYP'
             ? `<span class="num">${fmt(l.qty, 4)}</span> × <span class="num">${fmt(l.unit_price, priceDec)}</span> ل.س`
             : `<span class="num">${fmt(l.qty, 4)}</span> × <span class="num">$${fmt(l.unit_price, priceDec)}</span>`;
@@ -12708,7 +12763,7 @@
       const invType = document.getElementById('inv-type')?.value || 'sale';
       const fmtInvText = v => curr === 'SYP' ? fmtSypText(v, 0) : `$${fmt(v, 3)}`;
       const cnt = invLines.length;
-      const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
+      const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
       const isEmpty = (cnt === 0 || subtotal <= 0);
 
       const discEl = document.getElementById('inv-discount');
@@ -13024,7 +13079,7 @@
 
     function fillExactCash() {
       const curr = document.getElementById('inv-currency').value;
-      const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
+      const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
       const discCalc = getInvoiceDiscountCalc(subtotal, curr);
       const net = Math.max(0, subtotal - discCalc.amount);
       if (net <= 0 && !invLines.length) {
@@ -13050,7 +13105,7 @@
       }
       const invType = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-currency').value;
-      const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
+      const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
       const discCalc = getInvoiceDiscountCalc(subtotal, curr);
       const discount = discCalc.amount;
       const net = Math.max(0, subtotal - discount);
@@ -13100,7 +13155,7 @@
           name: l.name,
           qty: l.qty,
           unit_price: l.unit_price,
-          line_total: l.qty * l.unit_price
+          line_total: getInvLineAmount(l)
         }));
         exportActiveInvoicePdf();
       } finally {
@@ -13114,7 +13169,7 @@
       if (!invLines.length) { toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error'); return; }
       const invType = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-currency').value;
-      const subtotal = invLines.reduce((s, l) => s + (l.qty * l.unit_price), 0);
+      const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
       const discCalc = getInvoiceDiscountCalc(subtotal, curr);
       if (discCalc.invalidPct) { toast('نسبة الحسم يجب أن تكون أقل من 100%', 'error'); return; }
       const discAmt = discCalc.amount;
@@ -13150,7 +13205,7 @@
         p_change_syp: Number(document.getElementById('inv-change-syp').value || 0),
         p_return_reason: returnReason,
         p_notes: document.getElementById('inv-notes').value.trim() || null,
-        p_items: invLines.map(l => ({ item_id: l.item_id, qty: l.qty, unit_price: l.unit_price })),
+        p_items: invLines.map(l => (l.fixed_line_total !== undefined && l.fixed_line_total !== null && Number(l.fixed_line_total) > 0 ? { item_id: l.item_id, qty: l.qty, unit_price: l.unit_price, line_total: Number(l.fixed_line_total) } : { item_id: l.item_id, qty: l.qty, unit_price: l.unit_price })),
         p_invoice_date: getLocalIsoDate(new Date().toISOString()),
         p_cash_branch_id: (userProfile.role === 'admin' && cashBrVal) ? Number(cashBrVal) : null,
         p_price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail',

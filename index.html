@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v52 -->
+<!-- POS SMART HTML Version: v53 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=52" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=52" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=52" />
+  <link rel="manifest" href="manifest.json?v=53" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=53" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=53" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4099,6 +4099,46 @@
       }
     }
 
+
+    /* =====================================================================
+       v53: BRANCH PRICE LOCK INPUT & DISCOUNT CEILING STYLING
+       ===================================================================== */
+    input.inv-price-locked {
+      background: #e6f1ed !important;
+      color: #134e4a !important;
+      border-color: #9bc9ba !important;
+      cursor: not-allowed;
+      font-weight: 800;
+    }
+    input.inv-price-locked:focus {
+      box-shadow: none !important;
+      border-color: #9bc9ba !important;
+    }
+    .inv-lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    body.dark-mode input.inv-price-locked {
+      background: #0d2220 !important;
+      color: #99f6e4 !important;
+      border-color: #214a45 !important;
+    }
+    body.dark-mode .inv-lock-pill {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.42);
+    }
+
   </style>
 </head>
 <body>
@@ -4414,7 +4454,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v52</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v53</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -5243,7 +5283,7 @@
                     <input type="number" id="inv-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." oninput="onInvQtyInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="background:#ffffff;" />
                   </div>
                   <div>
-                    <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>)</label>
+                    <label>سعر الوحدة (<span id="inv-price-curr">SYP</span>) <span id="inv-price-lock-badge" class="inv-lock-pill hidden">🔒 مقفل</span></label>
                     <input type="text" id="inv-item-price" inputmode="decimal" dir="ltr" placeholder="0" oninput="onInvPriceInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="background:#ffffff;" />
                   </div>
                 </div>
@@ -8279,10 +8319,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v52</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v53</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v52</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v53</button>
               </div>
             </div>
           </div>
@@ -8364,6 +8404,22 @@
               <input type="checkbox" id="set-allow-neg-cash" style="width:18px;height:18px;min-height:auto;" />
               <span>السماح برصيد صندوق سالب (مقفل افتراضياً لتشديد الرقابة النقدية على الفروع)</span>
             </label>
+          </div>
+          <div class="admin-only mb-2" style="background:#fffdf7;padding:11px 12px;border-radius:10px;border:1.5px solid #fcd34d;display:flex;flex-direction:column;gap:9px;">
+            <div class="font-bold text-sm" style="color:#92400e;">🔒 ضوابط التسعير والحسم لنقاط البيع (الفروع)</div>
+            <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
+              <input type="checkbox" id="set-allow-br-price-edit" style="width:18px;height:18px;min-height:auto;" />
+              <span>السماح للفروع بتعديل سعر المادة يدوياً (مقفل افتراضياً على فواتير البيع ومرتجع البيع — يعتمد الكاشير على الكمية والإجمالي والحسم)</span>
+            </label>
+            <div class="grid grid-2" style="gap:8px;align-items:end;">
+              <div>
+                <label style="color:#92400e;">أقصى نسبة حسم مسموحة للفروع في الفاتورة (%)</label>
+                <input type="number" id="set-br-max-disc-pct" min="0" max="99" step="0.5" dir="ltr" placeholder="0" style="min-height:40px;" />
+              </div>
+              <div class="text-xs text-muted" style="line-height:1.5;padding-bottom:4px;">
+                القيمة <strong>0</strong> تعني أن الحسم مفتوح بلا سقف؛ وعند وضع نسبة مثل <strong>5</strong> أو <strong>10</strong> يمنع السيرفر والواجهة أي حسم أعلى منها للفروع (المحاسب الرئيسي مستثنى دائماً).
+              </div>
+            </div>
           </div>
           <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ إعدادات النظام والرقابة</button>
         </div>
@@ -8784,6 +8840,17 @@
               <div class="tile-sub">كشف الفواتير المعدّلة أسعارها يدوياً</div>
             </button>
 
+            <button type="button" class="tile-btn" onclick="openAuditSubPanel('aud-sub-inv-discounts', 'حسومات فواتير البيع')">
+              <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 7C12 5.34 13.34 4 15 4H33C34.66 4 36 5.34 36 7V43L30 39.5L24 43L18 39.5L12 43V7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+                <path d="M19 27L29 17" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round"/>
+                <circle cx="19.5" cy="18.5" r="2" fill="var(--ico-accent)"/>
+                <circle cx="28.5" cy="26.5" r="2" fill="var(--ico-accent)"/>
+              </svg></div>
+              <div class="tile-title">حسومات فواتير البيع</div>
+              <div class="tile-sub">رقابة حسومات نقاط البيع ونسبتها من المبيعات</div>
+            </button>
+
             <button type="button" class="tile-btn" onclick="openAuditSubPanel('aud-sub-discounts', 'رقابة حسومات السداد')">
               <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
@@ -8922,6 +8989,80 @@
                       </tr>
                     </thead>
                     <tbody id="aud-lines-body">
+                      <tr><td colspan="10" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-Panel 1B: Sales Invoice Discounts Audit (41300 — v53) -->
+            <div id="aud-sub-inv-discounts" class="aud-sub-panel hidden">
+              <div class="card" style="border-right:4px solid #b45309;">
+                <div class="card-title">
+                  <span>🧾 رقابة حسومات فواتير البيع [41300]</span>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" class="btn-outline btn-sm" onclick="fetchSalesInvoiceDiscounts()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="exportSalesInvoiceDiscountsPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-4 mb-2" style="gap:8px;">
+                  <div class="stat-box" style="padding:8px 10px;">
+                    <div class="stat-label">فواتير تحتوي حسماً</div>
+                    <div class="stat-val num" id="aud-idisc-cnt" style="font-size:15.5px;">0</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#fef3c7;border-color:#d97706;">
+                    <div class="stat-label" style="color:#92400e;">إجمالي الحسم (ل.س)</div>
+                    <div class="stat-val" id="aud-idisc-syp" style="font-size:15px;color:#92400e;"><span class="num">0</span> ل.س</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#fffbeb;border-color:#fcd34d;">
+                    <div class="stat-label" style="color:#92400e;">إجمالي الحسم المعادل ($)</div>
+                    <div class="stat-val num" id="aud-idisc-usd" style="font-size:15.5px;color:#b45309;">$0.000</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:var(--primary-light);border-color:var(--primary);">
+                    <div class="stat-label" style="color:var(--primary-dark);">نسبة الحسم من المبيعات</div>
+                    <div class="stat-val num" id="aud-idisc-pct" style="font-size:15.5px;color:var(--primary-dark);">0%</div>
+                  </div>
+                </div>
+
+                <!-- Per-branch sales discounts summary -->
+                <div class="table-wrap mb-2">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>الفرع</th>
+                        <th>عدد الفواتير المحسومة</th>
+                        <th>إجمالي الحسم (ل.س)</th>
+                        <th>إجمالي الحسم ($)</th>
+                        <th>إجمالي المعادل ($)</th>
+                        <th>نسبة الحسم من مبيعات الفرع</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-inv-disc-branch-body">
+                      <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حسومات فواتير في هذه الفترة ✓</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Detailed discounted invoices table -->
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>التاريخ والوقت</th>
+                        <th>الفاتورة</th>
+                        <th id="aud-idisc-th-br">الفرع</th>
+                        <th>الزبون</th>
+                        <th>الفئة</th>
+                        <th>المجموع الفرعي</th>
+                        <th>قيمة الحسم</th>
+                        <th>نسبة الحسم</th>
+                        <th>الصافي</th>
+                        <th>الملاحظات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-inv-disc-rows-body">
                       <tr><td colspan="10" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
                     </tbody>
                   </table>
@@ -9394,7 +9535,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 52;
+    const APP_VERSION_NUM = 53;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -12172,6 +12313,11 @@
       if (autoFxEl) autoFxEl.checked = state.settings.auto_revalue_fx !== false;
       const negCashEl = document.getElementById('set-allow-neg-cash');
       if (negCashEl) negCashEl.checked = state.settings.allow_negative_cash === true;
+      const brPriceEl = document.getElementById('set-allow-br-price-edit');
+      if (brPriceEl) brPriceEl.checked = state.settings.allow_branch_price_edit === true;
+      const brDiscEl = document.getElementById('set-br-max-disc-pct');
+      if (brDiscEl) brDiscEl.value = Number(state.settings.branch_max_discount_pct || 0);
+      if (typeof syncBranchPriceLockUI === 'function') syncBranchPriceLockUI();
       renderMaintenanceSettingsUI();
       const fxrRateEl = document.getElementById('fxr-rate');
       if (fxrRateEl && !fxrRateEl.value) fxrRateEl.value = state.settings.exchange_rate || 15000;
@@ -12914,7 +13060,52 @@
       if (isSale) document.getElementById('inv-currency').value = 'SYP';
       filterInvParties();
       filterInvItems();
+      syncBranchPriceLockUI();
       onInvoiceCurrencyChange();
+    }
+
+    function isBranchPriceLocked(invType = null) {
+      const t = invType || (document.getElementById('inv-type')?.value || '');
+      if (userProfile?.role !== 'branch') return false;
+      if (t !== 'sale' && t !== 'sale_return') return false;
+      return state.settings?.allow_branch_price_edit !== true;
+    }
+
+    function getBranchMaxDiscountPct(invType = null) {
+      const t = invType || (document.getElementById('inv-type')?.value || '');
+      if (userProfile?.role !== 'branch') return 0;
+      if (t !== 'sale' && t !== 'sale_return') return 0;
+      return Math.max(0, Number(state.settings?.branch_max_discount_pct || 0));
+    }
+
+    function getBranchDiscountCeilingCheck(subtotal, discount, curr, invType = null) {
+      const maxPct = getBranchMaxDiscountPct(invType);
+      if (maxPct <= 0 || subtotal <= 0 || discount <= 0) {
+        return { maxPct, exceeded: false, effPct: 0, maxAmt: 0 };
+      }
+      const effPct = Number(((discount / subtotal) * 100).toFixed(2));
+      const maxAmt = curr === 'SYP'
+        ? Math.round((subtotal * maxPct) / 100)
+        : Number(((subtotal * maxPct) / 100).toFixed(4));
+      const tol = curr === 'SYP' ? 1 : 0.001;
+      return { maxPct, exceeded: discount > (maxAmt + tol), effPct, maxAmt };
+    }
+
+    function syncBranchPriceLockUI() {
+      const locked = isBranchPriceLocked();
+      const priceEl = document.getElementById('inv-item-price');
+      const lockBadge = document.getElementById('inv-price-lock-badge');
+      if (priceEl) {
+        priceEl.readOnly = locked;
+        priceEl.classList.toggle('inv-price-locked', locked);
+        priceEl.tabIndex = locked ? -1 : 0;
+        if (locked) {
+          priceEl.title = 'السعر مقفل حسب التسعيرة الرسمية — استخدم الكمية أو الإجمالي أو حقل الحسم';
+        } else {
+          priceEl.removeAttribute('title');
+        }
+      }
+      if (lockBadge) lockBadge.classList.toggle('hidden', !locked);
     }
     function onInvoiceBranchChange() { filterInvItems(true); updateInvoiceHeaderSummary(); }
     function onInvoiceCurrencyChange() {
@@ -12990,6 +13181,10 @@
     }
     function onInvPriceInput() {
       const priceEl = document.getElementById('inv-item-price');
+      if (isBranchPriceLocked()) {
+        onInvItemSelect();
+        return;
+      }
       formatLiveCommaInput(priceEl);
       const curr = document.getElementById('inv-currency').value;
       const price = parseFormattedNum(priceEl.value);
@@ -13041,9 +13236,20 @@
         sel.value = String(line.item_id);
         onInvItemSelect();
       }
+      let editPrice = Number(line.unit_price || 0);
+      if (isBranchPriceLocked()) {
+        const itObj = state.items.find(x => x.id === line.item_id);
+        const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+        if (itObj) {
+          const pOff = getItemEffectivePrices(itObj, tier);
+          const offVal = curr === 'SYP' ? pOff.syp : pOff.usd;
+          if (offVal > 0) editPrice = offVal;
+        }
+      }
       document.getElementById('inv-item-qty').value = line.qty;
-      document.getElementById('inv-item-price').value = formatNumForInput(line.unit_price, priceDec);
-      document.getElementById('inv-item-line-total').value = formatNumForInput(getInvLineAmount(line), dec);
+      document.getElementById('inv-item-price').value = formatNumForInput(editPrice, priceDec);
+      document.getElementById('inv-item-line-total').value = formatNumForInput(editPrice === Number(line.unit_price || 0) ? getInvLineAmount(line) : (Number(line.qty || 0) * editPrice), dec);
+      syncBranchPriceLockUI();
       invLineInputMode = (line.fixed_line_total !== undefined && line.fixed_line_total !== null && Number(line.fixed_line_total) > 0) ? 'total' : 'qty';
 
       invEditLineIdx = idx;
@@ -13070,7 +13276,13 @@
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const itemId = Number(document.getElementById('inv-item-select').value);
       const item = state.items.find(i => i.id === itemId);
-      const unitPrice = parseFormattedNum(document.getElementById('inv-item-price').value);
+      let unitPrice = parseFormattedNum(document.getElementById('inv-item-price').value);
+      if (item && isBranchPriceLocked()) {
+        const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+        const pOff = getItemEffectivePrices(item, tier);
+        const offVal = curr === 'SYP' ? pOff.syp : pOff.usd;
+        if (offVal > 0) unitPrice = offVal;
+      }
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
       let qty = Number(document.getElementById('inv-item-qty').value || 0);
       let fixedTotal = null;
@@ -13342,12 +13554,21 @@
       document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(subtotal, curr);
       document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(net, curr);
 
+      const brDiscChk = getBranchDiscountCeilingCheck(subtotal, discount, curr, invType);
       if (discHint) {
         if (discCalc.mode === 'percent' && discCalc.pct > 0) {
           discHint.textContent = discCalc.invalidPct
             ? '⚠️ النسبة يجب أن تكون أقل من 100%'
             : `حسم ${fmt(discCalc.pct, 2)}% = ${fmtInvText(discount)}`;
           discHint.style.color = discCalc.invalidPct ? '#b91c1c' : '#b45309';
+          discHint.classList.remove('hidden');
+        } else if (brDiscChk.exceeded) {
+          discHint.textContent = `⚠️ الحسم (${fmt(brDiscChk.effPct, 2)}%) يتجاوز السقف المسموح للفروع (${fmt(brDiscChk.maxPct, 2)}% = ${fmtInvText(brDiscChk.maxAmt)})`;
+          discHint.style.color = '#b91c1c';
+          discHint.classList.remove('hidden');
+        } else if (brDiscChk.maxPct > 0 && discount > 0) {
+          discHint.textContent = `✓ نسبة الحسم ${fmt(brDiscChk.effPct, 2)}% (السقف المسموح: ${fmt(brDiscChk.maxPct, 2)}% = ${fmtInvText(brDiscChk.maxAmt)})`;
+          discHint.style.color = '#15803d';
           discHint.classList.remove('hidden');
         } else {
           discHint.textContent = '';
@@ -13674,6 +13895,12 @@
       if (discCalc.invalidPct) { toast('نسبة الحسم يجب أن تكون أقل من 100%', 'error'); return; }
       const discAmt = discCalc.amount;
       if (discAmt >= subtotal) { toast('قيمة الحسم يجب أن تكون أقل من المجموع الفرعي', 'error'); return; }
+      const brDiscChk = getBranchDiscountCeilingCheck(subtotal, discAmt, curr, invType);
+      if (brDiscChk.exceeded) {
+        const maxDisp = curr === 'SYP' ? fmtSypText(brDiscChk.maxAmt, 0) : `$${fmt(brDiscChk.maxAmt, 3)}`;
+        toast(`قيمة الحسم (${fmt(brDiscChk.effPct, 2)}%) تتجاوز الحد الأقصى المسموح للفروع (${fmt(brDiscChk.maxPct, 2)}% = ${maxDisp})`, 'error');
+        return;
+      }
       const overBar = document.getElementById('inv-overpay-bar');
       if (overBar && !overBar.classList.contains('hidden')) {
         toast('المبلغ المدفوع يتجاوز صافي الفاتورة — اضغط «ضبط مطابق» أو عدّل المبلغ أولاً', 'error');
@@ -17445,11 +17672,18 @@
     }
 
     async function saveGeneralSettings() {
+      const rawMaxDisc = Number(document.getElementById('set-br-max-disc-pct')?.value || 0);
+      if (!Number.isFinite(rawMaxDisc) || rawMaxDisc < 0 || rawMaxDisc >= 100) {
+        toast('أقصى نسبة حسم للفروع يجب أن تكون بين 0 (مفتوح) و 99.99%', 'error');
+        return;
+      }
       const { error } = await sb.from('settings').update({
         rounding_step: Number(document.getElementById('set-rounding').value || 100),
         lock_date: document.getElementById('set-lock-date').value || null,
         auto_revalue_fx: document.getElementById('set-auto-revalue-fx')?.checked !== false,
-        allow_negative_cash: document.getElementById('set-allow-neg-cash')?.checked === true
+        allow_negative_cash: document.getElementById('set-allow-neg-cash')?.checked === true,
+        allow_branch_price_edit: document.getElementById('set-allow-br-price-edit')?.checked === true,
+        branch_max_discount_pct: Number(rawMaxDisc.toFixed(2))
       }).eq('id', 1);
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم حفظ إعدادات النظام والرقابة بنجاح', 'success'); await refreshAllData();
@@ -21472,11 +21706,13 @@ ${reasons.join(' • ')}
         sInp.value = '';
         sInp.placeholder = subId === 'aud-sub-prices'
           ? '🔍 ابحث بالمادة أو رقم الفاتورة أو الزبون...'
-          : (subId === 'aud-sub-discounts'
-            ? '🔍 ابحث باسم الزبون أو المورد أو رقم السند أو الفرع...'
-            : (subId === 'aud-sub-cancelled'
-              ? '🔍 ابحث برقم السند أو التصنيع أو الفرع أو السبب أو المستخدم...'
-              : '🔍 ابحث باسم الزبون أو رقم الدين المعدوم أو الفرع...'));
+          : (subId === 'aud-sub-inv-discounts'
+            ? '🔍 ابحث برقم الفاتورة أو الزبون أو الفرع أو الملاحظات...'
+            : (subId === 'aud-sub-discounts'
+              ? '🔍 ابحث باسم الزبون أو المورد أو رقم السند أو الفرع...'
+              : (subId === 'aud-sub-cancelled'
+                ? '🔍 ابحث برقم السند أو التصنيع أو الفرع أو السبب أو المستخدم...'
+                : '🔍 ابحث باسم الزبون أو رقم الدين المعدوم أو الفرع...')));
       }
 
       refreshActiveAuditPanel();
@@ -21484,9 +21720,13 @@ ${reasons.join(' • ')}
       if (!skipPush) pushNavHistory(subId);
     }
 
+    let cachedSalesInvoiceDiscounts = null;
+
     function refreshActiveAuditPanel() {
       if (activeAuditSubPanel === 'aud-sub-prices') {
         fetchSalesPriceAudit();
+      } else if (activeAuditSubPanel === 'aud-sub-inv-discounts') {
+        fetchSalesInvoiceDiscounts();
       } else if (activeAuditSubPanel === 'aud-sub-cancelled') {
         fetchCancelledAudit();
       } else {
@@ -21496,8 +21736,138 @@ ${reasons.join(' • ')}
 
     function renderActiveAuditSearch() {
       if (activeAuditSubPanel === 'aud-sub-prices') renderSalesPriceAuditTable();
+      else if (activeAuditSubPanel === 'aud-sub-inv-discounts') renderSalesInvoiceDiscountsUI();
       else if (activeAuditSubPanel === 'aud-sub-cancelled') renderCancelledAuditTables();
       else renderOwnerDiscountsAndBadDebts();
+    }
+
+    async function fetchSalesInvoiceDiscounts() {
+      const brBody = document.getElementById('aud-inv-disc-branch-body');
+      const rowsBody = document.getElementById('aud-inv-disc-rows-body');
+      if (!brBody || !rowsBody) return;
+      const dateFrom = (document.getElementById('own-aud-from')?.value || '').trim() || null;
+      const dateTo = (document.getElementById('own-aud-to')?.value || '').trim() || null;
+      const brVal = document.getElementById('own-aud-branch')?.value || 'all';
+      const pBr = brVal === 'all' ? null : Number(brVal);
+
+      rowsBody.innerHTML = `<tr><td colspan="10" class="text-muted" style="text-align:center;">جاري تحميل حسومات فواتير البيع...</td></tr>`;
+      const { data, error } = await sb.rpc('rpc_get_sales_invoice_discounts', {
+        p_date_from: dateFrom, p_date_to: dateTo, p_branch_id: pBr
+      });
+      if (error) {
+        toast('خطأ في جلب حسومات الفواتير: ' + error.message, 'error');
+        brBody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">تعذر التحميل</td></tr>`;
+        rowsBody.innerHTML = `<tr><td colspan="10" class="text-muted" style="text-align:center;">تعذر تحميل حسومات فواتير البيع</td></tr>`;
+        return;
+      }
+      cachedSalesInvoiceDiscounts = data;
+      renderSalesInvoiceDiscountsUI();
+    }
+
+    function renderSalesInvoiceDiscountsUI() {
+      const d = cachedSalesInvoiceDiscounts;
+      if (!d) return;
+      const s = d.summary || {};
+      const q = (document.getElementById('own-aud-search')?.value || '').trim().toLowerCase();
+
+      document.getElementById('aud-idisc-cnt').textContent = fmt(s.count || 0, 0);
+      document.getElementById('aud-idisc-syp').innerHTML = fmtSypHtml(s.total_disc_syp || 0, 0);
+      document.getElementById('aud-idisc-usd').textContent = `$${fmt(s.total_disc_all_usd || 0, 3)}`;
+      document.getElementById('aud-idisc-pct').textContent = `${fmt(s.disc_pct_of_sales || 0, 2)}%`;
+
+      document.getElementById('aud-inv-disc-branch-body').innerHTML = (d.by_branch || []).map(b => `
+        <tr class="tr-br-accent ${getBranchColorClass(b.branch_id, b.branch_name)}">
+          <td class="font-bold">${renderBranchBadge(b.branch_id, b.branch_name)}</td>
+          <td class="num font-bold">${fmt(b.disc_count, 0)} <span class="text-xs text-muted">/ ${fmt(b.total_inv_count, 0)}</span></td>
+          <td class="num font-bold" style="color:#b45309;">${fmt(b.disc_syp, 0)} ل.س</td>
+          <td class="num">$${fmt(b.disc_usd, 3)}</td>
+          <td class="num font-bold" style="color:#b91c1c;">$${fmt(b.disc_all_usd, 3)}</td>
+          <td class="num font-bold" style="color:${Number(b.disc_pct_of_sales) >= 5 ? '#b91c1c' : '#b45309'};">${fmt(b.disc_pct_of_sales, 2)}%</td>
+        </tr>`).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حسومات فواتير في هذه الفترة ✓</td></tr>`;
+
+      const brVal = document.getElementById('own-aud-branch')?.value || 'all';
+      const showBrCol = brVal === 'all';
+      document.getElementById('aud-idisc-th-br')?.classList.toggle('hidden', !showBrCol);
+
+      const rows = (d.rows || []).filter(r => !q
+        || (r.doc_no || '').toLowerCase().includes(q)
+        || (r.party_name || '').toLowerCase().includes(q)
+        || (r.branch_name || '').toLowerCase().includes(q)
+        || (r.notes || '').toLowerCase().includes(q));
+
+      renderCappedTableRows({
+        tbodyId: 'aud-inv-disc-rows-body',
+        rows,
+        colspan: 10,
+        emptyText: 'لا توجد فواتير بيع محسومة في هذه الفترة ✓',
+        expandKey: 'inv_discounts_audit',
+        renderRow: r => {
+          const dec = r.currency === 'SYP' ? 0 : 3;
+          const tierBadge = r.price_tier === 'wholesale'
+            ? '<span class="badge badge-warning">جملة</span>'
+            : '<span class="badge badge-gray">مفرق</span>';
+          const highDisc = Number(r.discount_pct || 0) >= 5;
+          return `
+            <tr class="${showBrCol ? 'tr-br-accent ' + getBranchColorClass(r.branch_id, r.branch_name) : ''}" style="${highDisc ? 'background:#fffbeb;' : ''}">
+              <td class="text-xs num">${formatDocDateTime(r.invoice_date, r.created_at)}</td>
+              <td class="num font-bold">${escapeHtmlText(r.doc_no || '-')}</td>
+              <td class="${showBrCol ? '' : 'hidden'}">${renderBranchBadge(r.branch_id, r.branch_name)}</td>
+              <td class="font-bold">${escapeHtmlText(r.party_name || 'نقدي')}</td>
+              <td>${tierBadge}</td>
+              <td class="num">${fmt(r.subtotal, dec)} ${r.currency}</td>
+              <td class="num font-bold" style="color:#b91c1c;">${fmt(r.discount_amount, dec)} ${r.currency} <span class="text-xs text-muted">($${fmt(r.discount_usd, 3)})</span></td>
+              <td class="num font-bold" style="color:${highDisc ? '#b91c1c' : '#b45309'};">${fmt(r.discount_pct, 2)}%</td>
+              <td class="num font-bold">${fmt(r.net_total, dec)} ${r.currency}</td>
+              <td class="text-xs text-muted">${escapeHtmlText(r.notes || '—')}</td>
+            </tr>`;
+        }
+      });
+    }
+
+    function exportSalesInvoiceDiscountsPdf() {
+      const d = cachedSalesInvoiceDiscounts;
+      const list = d?.rows || [];
+      if (!list.length) { toast('لا توجد حسومات فواتير للتصدير في هذه الفترة', 'info'); return; }
+      const s = d.summary || {};
+      const dateFrom = document.getElementById('own-aud-from')?.value || 'البداية';
+      const dateTo = document.getElementById('own-aud-to')?.value || 'اليوم';
+      const brVal = document.getElementById('own-aud-branch')?.value || 'all';
+      const scopeName = brVal === 'all' ? 'كافة الفروع' : getBranchName(Number(brVal));
+      const showBrCol = brVal === 'all';
+
+      const rowsHtml = list.map((r, i) => {
+        const dec = r.currency === 'SYP' ? 0 : 3;
+        const tierTxt = r.price_tier === 'wholesale' ? 'جملة' : 'مفرق';
+        return `<tr>
+          <td class="center num">${i + 1}</td>
+          <td class="num">${escapeHtmlText(formatDocDateTime(r.invoice_date, r.created_at, { html: false }))}</td>
+          <td class="num bold">${escapeHtmlText(r.doc_no || '-')}</td>
+          ${showBrCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}
+          <td class="bold">${escapeHtmlText(r.party_name || 'نقدي')}</td>
+          <td>${tierTxt}</td>
+          <td class="num">${fmt(r.subtotal, dec)} ${r.currency}</td>
+          <td class="num bold text-danger">${fmt(r.discount_amount, dec)} ${r.currency}</td>
+          <td class="num bold">${fmt(r.discount_pct, 2)}%</td>
+          <td class="num bold">${fmt(r.net_total, dec)} ${r.currency}</td>
+        </tr>`;
+      }).join('');
+
+      const headers = showBrCol
+        ? ['#', 'التاريخ والوقت', 'الفاتورة', 'الفرع', 'الزبون', 'الفئة', 'الفرعي', 'الحسم', 'النسبة', 'الصافي']
+        : ['#', 'التاريخ والوقت', 'الفاتورة', 'الزبون', 'الفئة', 'الفرعي', 'الحسم', 'النسبة', 'الصافي'];
+
+      openStyledPrintPdf({
+        reportTitle: 'تقرير رقابة حسومات فواتير البيع [41300]',
+        metaItems: [{ label: 'الفترة', value: `${dateFrom} ← ${dateTo}` }, { label: 'النطاق', value: scopeName }],
+        summaryBoxes: [
+          { label: 'عدد الفواتير المحسومة', value: fmt(s.count || 0, 0), num: true },
+          { label: 'إجمالي الحسم (ل.س)', value: `${fmt(s.total_disc_syp || 0, 0)} ل.س`, num: true },
+          { label: 'المعادل الإجمالي ($)', value: `$${fmt(s.total_disc_all_usd || 0, 3)} (${fmt(s.disc_pct_of_sales || 0, 2)}%)`, num: true, accent: true }
+        ],
+        headers,
+        rowsHtml,
+        footerNote: 'تقرير حسومات فواتير البيع صادر عن ' + getCompanyName()
+      });
     }
 
     async function fetchCancelledAudit() {
@@ -22166,6 +22536,16 @@ ${reasons.join(' • ')}
           }
           if (userProfile.role === 'admin' || userProfile.role === 'branch') {
             updateBadDebtAlertBadges(Number(hb.pending_bad_debts || 0));
+          }
+          if (userProfile.role === 'branch' || userProfile.role === 'admin') {
+            try {
+              const { data: pol } = await sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct').eq('id', 1).single();
+              if (pol) {
+                state.settings.allow_branch_price_edit = pol.allow_branch_price_edit === true;
+                state.settings.branch_max_discount_pct = Number(pol.branch_max_discount_pct || 0);
+                if (typeof syncBranchPriceLockUI === 'function') syncBranchPriceLockUI();
+              }
+            } catch {}
           }
           applySystemLockState(hb);
           lastDataSyncAt = Date.now();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v43 -->
+<!-- POS SMART HTML Version: v44 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=43" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=43" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=43" />
+  <link rel="manifest" href="manifest.json?v=44" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=44" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=44" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3962,7 +3962,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v43</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v44</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -4223,27 +4223,6 @@
             <div class="tile-sub">تفصيل الصناديق • مقارنة الفروع • أعلى الذمم</div>
           </button>
 
-          <button type="button" id="own-tile-wholesale" class="tile-btn" onclick="openOwnerReport('own-panel-wholesale', 'نشرة أسعار الجملة (PDF)')">
-            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="9" y="6" width="30" height="36" rx="4" fill="var(--ico-accent)" fill-opacity="0.16" stroke="var(--ico-accent)" stroke-width="2.8"/>
-      <path d="M15 15H33M15 22H33M15 29H26" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="33" cy="33" r="7.5" fill="var(--card)" stroke="var(--ico-main)" stroke-width="2.6"/>
-      <path d="M33 29.5V36.5M30.5 31.5C30.5 30.6 31.5 30 33 30C34.5 30 35.5 30.6 35.5 31.5C35.5 32.6 30.5 33 30.5 34.2C30.5 35.2 31.5 35.8 33 35.8C34.5 35.8 35.5 35.2 35.5 34.2" stroke="var(--ico-main)" stroke-width="1.8" stroke-linecap="round"/>
-    </svg></div>
-            <div class="tile-title">نشرة أسعار الجملة</div>
-            <div class="tile-sub">قائمة الجملة PDF لغروب الزبائن</div>
-          </button>
-
-          <button type="button" id="own-tile-branch-prices" class="tile-btn" onclick="openOwnerReport('own-panel-branch-prices', 'نشرة أسعار البيع لنقاط البيع')">
-            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M26 7H39V20L22 37L9 24L26 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
-      <circle cx="32.5" cy="13.5" r="2.6" fill="var(--ico-accent)"/>
-      <path d="M18 23L25 30" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
-    </svg></div>
-            <div class="tile-title">نشرة أسعار البيع</div>
-            <div class="tile-sub">مفرق وجملة PDF لنقاط البيع</div>
-          </button>
-
           <button type="button" id="own-tile-price-audit" class="tile-btn" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
             <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="21" cy="21" r="12" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3"/>
@@ -4460,7 +4439,6 @@
               <div class="card-title">
                 <span>قائمة بطاقات المواد المسجلة <span class="badge badge-info num" id="cards-items-count-badge" style="margin-right:4px;">0 مادة</span></span>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-primary btn-sm" onclick="openCardSubPanel('card-sub-pricing', 'تعديل الأسعار السريع')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> تعديل الأسعار السريع</button>
                   <button type="button" class="btn-secondary btn-sm" onclick="exportCardsItemsCatalogPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
                 </div>
               </div>
@@ -6383,14 +6361,6 @@
                   <span>🛒 إظهار بطاقة صافي المشتريات في الموقف المالي</span>
                 </label>
                 <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="operm-wholesale_list" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>📦 نشرة أسعار الجملة (PDF لغروب الزبائن)</span>
-                </label>
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="operm-branch_prices" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>🏷️ نشرة أسعار البيع لنقاط البيع (مفرق وجملة PDF)</span>
-                </label>
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
                   <input type="checkbox" id="operm-price_audit" checked style="width:18px;height:18px;min-height:auto;" />
                   <span>🔍 رقابة مبيعات الفروع وتعديلات الأسعار اليدوية</span>
                 </label>
@@ -7896,10 +7866,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v43</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v44</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v43</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v44</button>
               </div>
             </div>
           </div>
@@ -8295,38 +8265,17 @@
         <div id="own-panel-wholesale" class="own-sub-panel hidden">
           <div class="card">
             <div class="card-title">
-              <span>📦 نشرة أسعار الجملة (جاهزة للنشر لغروب زبائن الجملة)</span>
+              <span>📦 نشرة أسعار الجملة الكاملة (ل.س)</span>
               <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" id="btn-pin-wh-snap" class="btn-outline btn-sm" onclick="savePriceListSnapshot('wholesale')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> تثبيت كآخر نشرة مرسلة</button>
                 <button type="button" class="btn-primary btn-sm" onclick="exportWholesalePriceListPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF للواتساب</button>
               </div>
             </div>
 
-            <div id="own-wh-snap-bar" class="pl-snap-bar">
-              <span id="own-wh-snap-info" class="text-muted font-bold">لم يتم تثبيت نشرة مرجعية بعد — اضغط «تثبيت كآخر نشرة مرسلة» للبدء بمراقبة تغيّر الأسعار.</span>
-              <span id="own-wh-chg-summary" class="flex items-center gap-1 flex-wrap"></span>
-            </div>
-
-            <div class="grid grid-4 mb-2" style="gap:8px;">
+            <div class="grid grid-2 mb-2" style="gap:8px;">
               <div>
                 <label>تصفية حسب الصنف</label>
                 <select id="own-wh-cat" onchange="renderWholesalePriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
                   <option value="all">كافة الأصناف</option>
-                </select>
-              </div>
-              <div>
-                <label>العملات الظاهرة في النشرة</label>
-                <select id="own-wh-curr-mode" onchange="renderWholesalePriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="syp" selected>الليرة السورية فقط</option>
-                  <option value="both">الليرة السورية + الدولار معاً</option>
-                  <option value="usd">الدولار فقط</option>
-                </select>
-              </div>
-              <div>
-                <label>أساس تلوين التغيّر</label>
-                <select id="own-wh-cmp-mode" onchange="renderWholesalePriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="syp" selected>أي تغيّر بالسعر (تعديل يدوي + سعر الصرف)</option>
-                  <option value="base">التعديل اليدوي فقط (تجاهل تغيّر الصرف)</option>
                 </select>
               </div>
               <div>
@@ -8350,8 +8299,7 @@
                     <th style="width:48px;text-align:center;">#</th>
                     <th>المادة</th>
                     <th>الوحدة</th>
-                    <th class="own-wh-col-syp">سعر الجملة (ل.س)</th>
-                    <th class="own-wh-col-usd">سعر الجملة ($ USD)</th>
+                    <th>سعر الجملة (ل.س)</th>
                   </tr>
                 </thead>
                 <tbody id="own-wh-list-body"></tbody>
@@ -8360,41 +8308,21 @@
           </div>
         </div>
 
-        <!-- Panel 3: Branch Selling Price List (نشرة أسعار البيع لنقاط البيع — مفرق وجملة) -->
+        <!-- Panel 3: Branch Selling Price List (نشرة أسعار البيع الكاملة لنقاط البيع — مفرق وجملة ل.س) -->
         <div id="own-panel-branch-prices" class="own-sub-panel hidden">
           <div class="card">
             <div class="card-title">
-              <span>🏷️ نشرة أسعار البيع لنقاط البيع (مفرق + جملة)</span>
+              <span>🏷️ نشرة أسعار البيع الكاملة لنقاط البيع (مفرق + جملة)</span>
               <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" id="btn-pin-bp-snap" class="btn-outline btn-sm" onclick="savePriceListSnapshot('branch')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> تثبيت كآخر نشرة مرسلة</button>
                 <button type="button" class="btn-primary btn-sm" onclick="exportBranchPriceListPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF للواتساب</button>
               </div>
             </div>
 
-            <div id="own-bp-snap-bar" class="pl-snap-bar">
-              <span id="own-bp-snap-info" class="text-muted font-bold">لم يتم تثبيت نشرة مرجعية بعد — اضغط «تثبيت كآخر نشرة مرسلة» للبدء بمراقبة تغيّر الأسعار.</span>
-              <span id="own-bp-chg-summary" class="flex items-center gap-1 flex-wrap"></span>
-            </div>
-
-            <div class="grid grid-4 mb-2" style="gap:8px;">
+            <div class="grid grid-2 mb-2" style="gap:8px;">
               <div>
                 <label>تصفية حسب الصنف</label>
                 <select id="own-bp-cat" onchange="renderBranchPriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
                   <option value="all">كافة الأصناف</option>
-                </select>
-              </div>
-              <div>
-                <label>العملات الظاهرة في النشرة</label>
-                <select id="own-bp-curr-mode" onchange="renderBranchPriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="syp" selected>الليرة السورية فقط (للفروع)</option>
-                  <option value="both">الليرة السورية + الدولار معاً</option>
-                </select>
-              </div>
-              <div>
-                <label>أساس تلوين التغيّر</label>
-                <select id="own-bp-cmp-mode" onchange="renderBranchPriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="syp" selected>أي تغيّر بالسعر (تعديل يدوي + سعر الصرف)</option>
-                  <option value="base">التعديل اليدوي فقط (تجاهل تغيّر الصرف)</option>
                 </select>
               </div>
               <div>
@@ -8419,9 +8347,7 @@
                     <th>المادة</th>
                     <th>الوحدة</th>
                     <th>سعر المفرق (ل.س)</th>
-                    <th class="own-bp-col-usd">سعر المفرق ($)</th>
                     <th>سعر الجملة (ل.س)</th>
-                    <th class="own-bp-col-usd">سعر الجملة ($)</th>
                   </tr>
                 </thead>
                 <tbody id="own-bp-list-body"></tbody>
@@ -8967,12 +8893,13 @@
           <span>الموقف</span>
         </button>
 
-        <button type="button" class="bnav-btn" id="bnav-own-prices" onclick="openOwnerReport('own-panel-wholesale', 'نشرة أسعار الجملة (PDF)')">
+        <button type="button" class="bnav-btn" id="bnav-own-liquidity" onclick="openOwnerReport('own-panel-liquidity', 'توزيع الصناديق والفروع')">
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M13 3H20V10L11 19L4 12L13 3Z"/>
-            <circle cx="16.5" cy="6.5" r="1.3"/>
+            <rect x="3" y="6" width="18" height="13" rx="3"/>
+            <path d="M16 12.5H21"/>
+            <circle cx="16.5" cy="12.5" r="1"/>
           </svg>
-          <span>الأسعار</span>
+          <span>الصناديق</span>
         </button>
 
         <button type="button" class="bnav-btn bnav-center active" id="bnav-own-home" onclick="renderHomeUI()">
@@ -9010,7 +8937,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 43;
+    const APP_VERSION_NUM = 44;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -9054,7 +8981,7 @@
 
     // خرائط بحث فوري O(1) + كاش ذكي للشاشات المتكررة + تتبّع التحميل الكسول
     const stateMaps = { branches: new Map(), items: new Map(), parties: new Map(), stock: new Map() };
-    const lazyLoaded = { mfg: false, transfers: false, adjustments: false, priceSnapshots: false };
+    const lazyLoaded = { mfg: false, transfers: false, adjustments: false };
     const screenCache = { invoices: new Map(), cashbox: new Map(), partyStmt: new Map() };
     const SCREEN_CACHE_TTL_MS = 60000;
 
@@ -9098,13 +9025,6 @@
           if (!error) state.stockAdjustments = data || [];
           lazyLoaded.adjustments = true;
           renderStockAdjustmentsTable();
-        } else if (key === 'priceSnapshots' && (isAdmin || isOwner || isPurch)) {
-          const { data, error } = await sb.from('price_list_snapshots').select('*');
-          if (!error && Array.isArray(data)) {
-            state.priceListSnapshots = {};
-            data.forEach(row => { state.priceListSnapshots[row.list_type] = row; });
-          }
-          lazyLoaded.priceSnapshots = true;
         }
       } catch (e) { console.warn('Lazy load skipped:', key, e); }
     }
@@ -9394,6 +9314,17 @@
     let ssTouchStartY = 0;
     let ssTouchTarget = null;
     const SS_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+
+    function arAlphaCompare(a, b) {
+      const norm = (s) => String(s || '')
+        .trim()
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[\u064B-\u065F\u0670]/g, '');
+      return norm(a).localeCompare(norm(b), 'ar', { numeric: true, sensitivity: 'base' });
+    }
 
     function normalizeSelectSearchText(str) {
       return String(str || '')
@@ -10136,7 +10067,7 @@
         const ownMap = {
           home: 'bnav-own-home',
           exec: 'bnav-own-exec',
-          prices: 'bnav-own-prices',
+          liquidity: 'bnav-own-liquidity',
           audit: 'bnav-own-audit',
           low: 'bnav-own-low'
         };
@@ -10965,7 +10896,7 @@
             isOwner ? Promise.resolve({ data: [] }) : sb.from('transfers').select(TRANSFERS_SAFE_COLS).order('id', { ascending: false }).limit(40),
             isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] }),
             isAdmin ? sb.from('stock_adjustments').select('*').order('id', { ascending: false }).limit(60) : Promise.resolve({ data: [] }),
-            (isAdmin || isOwner || isPurch) ? sb.from('price_list_snapshots').select('*') : Promise.resolve({ data: [] }),
+            Promise.resolve({ data: [] }),
             (isAdmin || isPurch) ? sb.rpc('rpc_get_cost_overlay') : Promise.resolve({ data: null })
           ];
           const [
@@ -11291,7 +11222,8 @@
 
       document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
       document.getElementById('item-unit').innerHTML = state.units.map(u => `<option value="${u.id}">${escapeHtmlText(u.name)}</option>`).join('');
-      const catOptsHtml = state.categories.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
+      const sortedCats = [...state.categories].sort((a, b) => arAlphaCompare(a.name, b.name));
+      const catOptsHtml = sortedCats.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
       setFilter('cards-items-category', 'كافة الأصناف', catOptsHtml);
       setFilter('pr-category', 'كافة الأصناف', catOptsHtml);
       setFilter('inv-report-category', 'الكل', catOptsHtml);
@@ -18735,7 +18667,7 @@
           _catName: state.categories.find(c => Number(c.id) === Number(it.category_id))?.name || 'غير مصنف',
           _unitName: getUnitName(it.unit_id) || '—'
         }))
-        .sort((a, b) => a._catName.localeCompare(b._catName, 'ar') || a.name.localeCompare(b.name, 'ar'));
+        .sort((a, b) => arAlphaCompare(a._catName, b._catName) || arAlphaCompare(a.name, b.name));
     }
 
     function getItemCurrentSypPair(it) {
@@ -19332,7 +19264,7 @@
       const isWh = targetType === 'wholesale';
       const rows = Array.from(pricingSessionSaved.values())
         .filter(r => isWh ? r.whChanged : (r.retChanged || r.whChanged))
-        .sort((a, b) => a.catName.localeCompare(b.catName, 'ar') || a.name.localeCompare(b.name, 'ar'));
+        .sort((a, b) => arAlphaCompare(a.catName, b.catName) || arAlphaCompare(a.name, b.name));
 
       if (!rows.length) {
         toast(isWh ? 'لا توجد مواد تغيّر سعر جملتها في هذه الجلسة' : 'لا توجد تعديلات محفوظة في هذه الجلسة للتصدير', 'info');
@@ -19733,13 +19665,11 @@
       const canFin = p.exec_summary || p.liquidity;
       document.getElementById('own-tile-exec')?.classList.toggle('hidden', !canFin);
       document.getElementById('own-tile-liquidity')?.classList.toggle('hidden', !canFin);
-      document.getElementById('own-tile-wholesale')?.classList.toggle('hidden', !p.wholesale_list);
-      document.getElementById('own-tile-branch-prices')?.classList.toggle('hidden', !p.branch_prices);
       document.getElementById('own-tile-price-audit')?.classList.toggle('hidden', !p.price_audit);
       document.getElementById('own-tile-low-stock')?.classList.toggle('hidden', !p.low_stock);
 
       document.getElementById('bnav-own-exec')?.classList.toggle('hidden', !canFin);
-      document.getElementById('bnav-own-prices')?.classList.toggle('hidden', !(p.wholesale_list || p.branch_prices));
+      document.getElementById('bnav-own-liquidity')?.classList.toggle('hidden', !canFin);
       document.getElementById('bnav-own-audit')?.classList.toggle('hidden', !p.price_audit);
       document.getElementById('bnav-own-low')?.classList.toggle('hidden', !p.low_stock);
 
@@ -19779,13 +19709,12 @@
       const isAdmin = userProfile?.role === 'admin';
       const isPurch = userProfile?.role === 'purchasing';
       const isPriceListPanel = (panelId === 'own-panel-wholesale' || panelId === 'own-panel-branch-prices');
-      if (!isOwner && !isAdmin && !(isPurch && isPriceListPanel)) return;
+      if (isPriceListPanel && !isAdmin && !isPurch) return;
+      if (!isPriceListPanel && !isOwner && !isAdmin) return;
       if (isOwner) {
         const p = getOwnerPermissions();
         const permMap = {
           'own-panel-exec': (p.exec_summary || p.liquidity),
-          'own-panel-wholesale': p.wholesale_list,
-          'own-panel-branch-prices': p.branch_prices,
           'own-panel-price-audit': p.price_audit,
           'own-panel-liquidity': (p.liquidity || p.exec_summary)
         };
@@ -19820,17 +19749,15 @@
         setSubScreenParent(null, null);
         const navMap = {
           'own-panel-exec': 'exec',
-          'own-panel-wholesale': 'prices',
-          'own-panel-branch-prices': 'prices',
-          'own-panel-price-audit': 'audit',
-          'own-panel-liquidity': 'home'
+          'own-panel-liquidity': 'liquidity',
+          'own-panel-price-audit': 'audit'
         };
         setActiveBottomNav(navMap[panelId] || 'home');
       }
 
       if (panelId === 'own-panel-exec') fetchOwnerFinancialCockpit();
-      else if (panelId === 'own-panel-wholesale') { renderWholesalePriceList(); ensureLazyLoaded('priceSnapshots').then(() => renderWholesalePriceList()); }
-      else if (panelId === 'own-panel-branch-prices') { renderBranchPriceList(); ensureLazyLoaded('priceSnapshots').then(() => renderBranchPriceList()); }
+      else if (panelId === 'own-panel-wholesale') renderWholesalePriceList();
+      else if (panelId === 'own-panel-branch-prices') renderBranchPriceList();
       else if (panelId === 'own-panel-price-audit') backToAuditHubMenu(true);
       else if (panelId === 'own-panel-liquidity') fetchOwnerDistAndBranches();
 
@@ -19916,7 +19843,8 @@
     async function saveOwnerPermissions() {
       const perms = {};
       Object.keys(DEFAULT_OWNER_PERMS).forEach(k => {
-        perms[k] = document.getElementById('operm-' + k)?.checked !== false;
+        const el = document.getElementById('operm-' + k);
+        perms[k] = el ? el.checked : false;
       });
       const btn = document.getElementById('btn-save-owner-perms');
       btn.disabled = true;
@@ -20221,197 +20149,42 @@
       document.querySelectorAll('#own-panel-liquidity .own-prof-col').forEach(el => el.classList.toggle('hidden', !showProf));
     }
 
-    // --- 2 & 3) Grouped & Sorted Price Lists (Wholesale & Branch Selling) ---
-    function buildCurrentPriceListSnapshotObj() {
-      const snap = {};
-      for (const it of (state.items || [])) {
-        if (!it.is_active || it.item_type === 'raw') continue;
-        const pRet = getItemEffectivePrices(it, 'retail');
-        const pWh = getItemEffectivePrices(it, 'wholesale');
-        snap[String(it.id)] = {
-          price_currency: it.price_currency || 'USD',
-          ret_usd: Number(pRet.usd || 0),
-          ret_syp: Number(pRet.syp || 0),
-          wh_usd: Number(pWh.usd || 0),
-          wh_syp: Number(pWh.syp || 0)
-        };
-      }
-      return snap;
-    }
-
-    function evaluatePriceChange(itemRow, listType, cmpMode = 'syp') {
-      const snapRec = state.priceListSnapshots?.[listType];
-      const snapMap = snapRec?.snapshot;
-      if (!snapMap || typeof snapMap !== 'object' || !Object.keys(snapMap).length) {
-        return { status: 'none', badgeHtml: '', pdfBadge: '', rowClass: '', pdfStyle: '' };
-      }
-      const prev = snapMap[String(itemRow.id)];
-      if (!prev) {
-        return {
-          status: 'new',
-          badgeHtml: ' <span class="badge badge-info" style="font-size:10.5px;">جديد</span>',
-          pdfBadge: ' (جديد)',
-          rowClass: 'pl-chg-new',
-          pdfStyle: 'background:#e0f2fe;'
-        };
-      }
-      const epsUsd = 0.0005;
-      const epsSyp = 1;
-      const cmpVal = (cur, old, eps) => {
-        const diff = Number(cur || 0) - Number(old || 0);
-        if (diff > eps) return 1;
-        if (diff < -eps) return -1;
-        return 0;
-      };
-
-      let dir = 0;
-      if (cmpMode === 'syp') {
-        // Check SYP first (captures FX rate changes + SYP edits), then fallback to USD (captures small USD edits)
-        if (listType === 'wholesale') {
-          dir = cmpVal(itemRow.wh_syp, prev.wh_syp, epsSyp) || cmpVal(itemRow.wh_usd, prev.wh_usd, epsUsd);
-        } else {
-          dir = cmpVal(itemRow.ret_syp, prev.ret_syp, epsSyp)
-            || cmpVal(itemRow.wh_syp, prev.wh_syp, epsSyp)
-            || cmpVal(itemRow.ret_usd, prev.ret_usd, epsUsd)
-            || cmpVal(itemRow.wh_usd, prev.wh_usd, epsUsd);
-        }
-      } else {
-        const useSyp = itemRow.price_currency === 'SYP';
-        if (listType === 'wholesale') {
-          dir = useSyp
-            ? cmpVal(itemRow.wh_syp, prev.wh_syp, epsSyp)
-            : cmpVal(itemRow.wh_usd, prev.wh_usd, epsUsd);
-        } else {
-          const dRet = useSyp
-            ? cmpVal(itemRow.ret_syp, prev.ret_syp, epsSyp)
-            : cmpVal(itemRow.ret_usd, prev.ret_usd, epsUsd);
-          const dWh = useSyp
-            ? cmpVal(itemRow.wh_syp, prev.wh_syp, epsSyp)
-            : cmpVal(itemRow.wh_usd, prev.wh_usd, epsUsd);
-          dir = dRet !== 0 ? dRet : dWh;
-        }
-      }
-
-      if (dir > 0) {
-        return {
-          status: 'up',
-          badgeHtml: ' <span class="badge badge-warning" style="font-size:10.5px;">⬆️ ارتفع</span>',
-          pdfBadge: ' ⬆️',
-          rowClass: 'pl-chg-up',
-          pdfStyle: 'background:#fef3c7;'
-        };
-      }
-      if (dir < 0) {
-        return {
-          status: 'down',
-          badgeHtml: ' <span class="badge badge-success" style="font-size:10.5px;">⬇️ انخفض</span>',
-          pdfBadge: ' ⬇️',
-          rowClass: 'pl-chg-down',
-          pdfStyle: 'background:#dcfce7;'
-        };
-      }
-      return { status: 'same', badgeHtml: '', pdfBadge: '', rowClass: '', pdfStyle: '' };
-    }
-
-    async function savePriceListSnapshot(listType) {
-      const isWh = listType === 'wholesale';
-      const label = isWh ? 'نشرة أسعار الجملة' : 'نشرة أسعار البيع للمحلات';
-      const ok = await uiConfirm(
-        `سيتم تثبيت الأسعار الحالية كمرجع لـ «${label}»؛ وسيتم تصفير الألوان الحالية وتلوين أي مادة يتغيّر سعرها لاحقاً مقارنة بهذه النشرة.`,
-        'تثبيت مرجع النشرة',
-        '📌 تثبيت الآن'
-      );
-      if (!ok) return;
-
-      const btn = document.getElementById(isWh ? 'btn-pin-wh-snap' : 'btn-pin-bp-snap');
-      if (btn) btn.disabled = true;
-      try {
-        const snapObj = buildCurrentPriceListSnapshotObj();
-        const rate = Number(state.settings?.exchange_rate || 15000);
-        const { data, error } = await sb.rpc('rpc_save_price_list_snapshot', {
-          p_list_type: listType,
-          p_snapshot: snapObj,
-          p_exchange_rate: rate
-        });
-        if (error) {
-          toast('تعذر تثبيت النشرة: ' + error.message, 'error');
-          return;
-        }
-        state.priceListSnapshots[listType] = {
-          list_type: listType,
-          snapshot: snapObj,
-          exchange_rate: rate,
-          saved_at: data?.saved_at || new Date().toISOString()
-        };
-        toast(`تم تثبيت «${label}» (${Object.keys(snapObj).length} مادة) كمرجع للمقارنة القادمة ✓`, 'success');
-        if (isWh) renderWholesalePriceList();
-        else renderBranchPriceList();
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    function updatePriceListSnapBar(listType, counts) {
-      const isWh = listType === 'wholesale';
-      const infoEl = document.getElementById(isWh ? 'own-wh-snap-info' : 'own-bp-snap-info');
-      const sumEl = document.getElementById(isWh ? 'own-wh-chg-summary' : 'own-bp-chg-summary');
-      const rec = state.priceListSnapshots?.[listType];
-      if (!rec || !rec.saved_at) {
-        if (infoEl) infoEl.textContent = 'لم يتم تثبيت نشرة مرجعية بعد — اضغط «تثبيت كآخر نشرة مرسلة» للبدء بمراقبة تغيّر الأسعار.';
-        if (sumEl) sumEl.innerHTML = '';
-        return;
-      }
-      if (infoEl) infoEl.innerHTML = `📌 مرجع المقارنة: آخر نشرة مثبّتة بتاريخ <strong class="num">${escapeHtmlText(formatStmtDateTime(rec.saved_at))}</strong> (صرف: <strong class="num">${fmt(rec.exchange_rate, 0)}</strong>)`;
-      if (sumEl) {
-        const parts = [];
-        if (counts.up > 0) parts.push(`<span class="badge badge-warning">⬆️ ارتفع: ${counts.up}</span>`);
-        if (counts.down > 0) parts.push(`<span class="badge badge-success">⬇️ انخفض: ${counts.down}</span>`);
-        if (counts.newCnt > 0) parts.push(`<span class="badge badge-info">🆕 جديد: ${counts.newCnt}</span>`);
-        if (!parts.length) parts.push(`<span class="badge badge-gray">لا توجد تغييرات منذ آخر نشرة ✓</span>`);
-        sumEl.innerHTML = parts.join(' ');
-      }
-    }
-
-    function getGroupedSellableItems(catFilter, searchQ, hideZero, tierForZeroCheck, listType = null, cmpMode = 'syp') {
+    // --- 2 & 3) Clean Full Price Lists (Wholesale & Branch — SYP Only, Grouped by Category & Alphabetical v44) ---
+    function getGroupedSellableItems(catFilter, searchQ, hideZero, tierForZeroCheck) {
       const catMap = new Map(state.categories.map(c => [Number(c.id), c.name]));
       const unitMap = new Map(state.units.map(u => [Number(u.id), u.name]));
-      const q = (searchQ || '').trim().toLowerCase();
+      const q = normalizeSelectSearchText(searchQ || '');
 
-      const counts = { up: 0, down: 0, newCnt: 0 };
       const rows = (state.items || []).filter(it => {
         if (!it.is_active || it.item_type === 'raw') return false;
         if (catFilter !== 'all' && String(it.category_id) !== String(catFilter)) return false;
         const catName = catMap.get(Number(it.category_id)) || 'أصناف عامة';
-        if (q && !it.name.toLowerCase().includes(q) && !catName.toLowerCase().includes(q)) return false;
+        if (q) {
+          const hay = normalizeSelectSearchText(`${it.name} ${catName}`);
+          if (!hay.includes(q)) return false;
+        }
         const pRet = getItemEffectivePrices(it, 'retail');
         const pWh = getItemEffectivePrices(it, 'wholesale');
         if (hideZero) {
-          if (tierForZeroCheck === 'wholesale' && pWh.syp <= 0 && pWh.usd <= 0) return false;
-          if (tierForZeroCheck === 'both' && pRet.syp <= 0 && pRet.usd <= 0 && pWh.syp <= 0 && pWh.usd <= 0) return false;
+          if (tierForZeroCheck === 'wholesale' && pWh.syp <= 0) return false;
+          if (tierForZeroCheck === 'both' && pRet.syp <= 0 && pWh.syp <= 0) return false;
         }
         return true;
       }).map(it => {
         const pRet = getItemEffectivePrices(it, 'retail');
         const pWh = getItemEffectivePrices(it, 'wholesale');
-        const row = {
+        return {
           id: it.id,
           name: it.name,
-          price_currency: it.price_currency || 'USD',
           category_name: catMap.get(Number(it.category_id)) || 'أصناف عامة',
           unit_name: unitMap.get(Number(it.unit_id)) || '-',
-          ret_syp: pRet.syp,
-          ret_usd: pRet.usd,
-          wh_syp: pWh.syp,
-          wh_usd: pWh.usd
+          ret_syp: Math.round(Number(pRet.syp || 0)),
+          wh_syp: Math.round(Number(pWh.syp || 0))
         };
-        const chg = listType ? evaluatePriceChange(row, listType, cmpMode) : { status: 'none', badgeHtml: '', pdfBadge: '', rowClass: '', pdfStyle: '' };
-        if (chg.status === 'up') counts.up += 1;
-        else if (chg.status === 'down') counts.down += 1;
-        else if (chg.status === 'new') counts.newCnt += 1;
-        return { ...row, chg };
       });
 
-      rows.sort((a, b) => a.category_name.localeCompare(b.category_name, 'ar') || a.name.localeCompare(b.name, 'ar'));
+      // Strict Arabic alphabetical ordering: by Category first, then Alphabetical within each Category
+      rows.sort((a, b) => arAlphaCompare(a.category_name, b.category_name) || arAlphaCompare(a.name, b.name));
       const groups = [];
       let curCat = null;
       let curArr = null;
@@ -20423,7 +20196,7 @@
         }
         curArr.push(r);
       }
-      return { totalCount: rows.length, groups, counts };
+      return { totalCount: rows.length, groups };
     }
 
     function renderWholesalePriceList() {
@@ -20432,84 +20205,65 @@
       const catVal = document.getElementById('own-wh-cat')?.value || 'all';
       const q = document.getElementById('own-wh-search')?.value || '';
       const hideZero = document.getElementById('own-wh-hide-zero')?.checked === true;
-      const mode = document.getElementById('own-wh-curr-mode')?.value || 'both';
-      const cmpMode = document.getElementById('own-wh-cmp-mode')?.value || 'syp';
-      const showSyp = mode === 'both' || mode === 'syp';
-      const showUsd = mode === 'both' || mode === 'usd';
 
-      const { totalCount, groups, counts } = getGroupedSellableItems(catVal, q, hideZero, 'wholesale', 'wholesale', cmpMode);
+      const { totalCount, groups } = getGroupedSellableItems(catVal, q, hideZero, 'wholesale');
       const badge = document.getElementById('own-wh-count-badge');
       if (badge) badge.textContent = `${fmt(totalCount, 0)} مادة`;
-      updatePriceListSnapBar('wholesale', counts);
 
-      const colCount = 3 + (showSyp ? 1 : 0) + (showUsd ? 1 : 0);
       let seq = 0;
       const htmlRows = [];
       for (const g of groups) {
-        htmlRows.push(`<tr class="pl-cat-row"><td colspan="${colCount}">📂 ${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
+        htmlRows.push(`<tr class="pl-cat-row"><td colspan="4">📂 ${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
         for (const r of g.items) {
           seq += 1;
           htmlRows.push(`
-            <tr class="${r.chg.rowClass}">
+            <tr>
               <td class="num font-bold" style="text-align:center;">${seq}</td>
-              <td class="font-bold">${escapeHtmlText(r.name)}${r.chg.badgeHtml}</td>
+              <td class="font-bold">${escapeHtmlText(r.name)}</td>
               <td>${escapeHtmlText(r.unit_name)}</td>
-              <td class="font-bold own-wh-col-syp" style="color:var(--primary-dark);">${fmtSypHtml(r.wh_syp, 0)}</td>
-              <td class="num font-bold own-wh-col-usd" style="color:#15803d;">$${fmt(r.wh_usd, 3)}</td>
+              <td class="font-bold" style="color:var(--primary-dark);">${fmtSypHtml(r.wh_syp, 0)}</td>
             </tr>`);
         }
       }
-      tbody.innerHTML = htmlRows.join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
-      document.querySelectorAll('#own-panel-wholesale .own-wh-col-syp').forEach(el => el.classList.toggle('hidden', !showSyp));
-      document.querySelectorAll('#own-panel-wholesale .own-wh-col-usd').forEach(el => el.classList.toggle('hidden', !showUsd));
+      tbody.innerHTML = htmlRows.join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
     }
 
     function exportWholesalePriceListPdf() {
       const catVal = document.getElementById('own-wh-cat')?.value || 'all';
       const q = document.getElementById('own-wh-search')?.value || '';
       const hideZero = document.getElementById('own-wh-hide-zero')?.checked === true;
-      const mode = document.getElementById('own-wh-curr-mode')?.value || 'both';
-      const cmpMode = document.getElementById('own-wh-cmp-mode')?.value || 'syp';
-      const showSyp = mode === 'both' || mode === 'syp';
-      const showUsd = mode === 'both' || mode === 'usd';
 
-      const { totalCount, groups, counts } = getGroupedSellableItems(catVal, q, hideZero, 'wholesale', 'wholesale', cmpMode);
+      const { totalCount, groups } = getGroupedSellableItems(catVal, q, hideZero, 'wholesale');
       if (!totalCount) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
       const catName = catVal === 'all' ? 'كافة الأصناف' : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
 
-      const headers = ['#', 'المادة', 'الوحدة', ...(showSyp ? ['سعر الجملة (ل.س)'] : []), ...(showUsd ? ['سعر الجملة ($ USD)'] : [])];
-      const colSpan = headers.length;
+      const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة (ل.س)'];
       let seq = 0;
       const rowsHtml = groups.map(g => {
-        const grpHdr = `<tr class="pdf-t-sec"><td colspan="${colSpan}" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)}</td></tr>`;
+        const grpHdr = `<tr class="pdf-t-sec"><td colspan="4" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
         const itemRows = g.items.map(r => {
           seq += 1;
-          return `<tr style="${r.chg.pdfStyle}">
+          return `<tr>
             <td class="center num">${seq}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}${r.chg.pdfBadge}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
             <td>${escapeHtmlText(r.unit_name)}</td>
-            ${showSyp ? `<td class="bold">${fmtSypHtml(r.wh_syp, 0)}</td>` : ''}
-            ${showUsd ? `<td class="num bold">$${fmt(r.wh_usd, 3)}</td>` : ''}
+            <td class="num bold" style="color:#0f766e;">${fmt(r.wh_syp, 0)} ل.س</td>
           </tr>`;
         }).join('');
         return grpHdr + itemRows;
       }).join('');
 
-      const hasChanges = (counts.up + counts.down + counts.newCnt) > 0;
-      const metaItems = [
-        { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
-        { label: 'التصنيف', value: catName },
-        { label: 'عدد المواد', value: fmt(totalCount, 0) },
-        ...(hasChanges ? [{ label: 'دليل الألوان', value: 'أصفر ⬆️ ارتفع • أخضر ⬇️ انخفض • أزرق (جديد)' }] : [])
-      ];
-
       openStyledPrintPdf({
-        reportTitle: 'نشرة أسعار الجملة المعتمدة',
-        metaItems,
+        reportTitle: 'نشرة أسعار الجملة المعتمدة (ل.س)',
+        metaItems: [
+          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
+          { label: 'التصنيف', value: catName },
+          { label: 'عدد المواد', value: `${fmt(totalCount, 0)} مادة` }
+        ],
         summaryBoxes: [],
         headers,
         rowsHtml,
-        footerNote: 'الأسعار قابلة للتعديل حسب تغيّر سعر الصرف — ' + getCompanyName(),
+        footerNote: 'نشرة أسعار الجملة المعتمدة — ' + getCompanyName(),
         showSignatures: false
       });
     }
@@ -20520,83 +20274,63 @@
       const catVal = document.getElementById('own-bp-cat')?.value || 'all';
       const q = document.getElementById('own-bp-search')?.value || '';
       const hideZero = document.getElementById('own-bp-hide-zero')?.checked === true;
-      const cmpMode = document.getElementById('own-bp-cmp-mode')?.value || 'syp';
-      const currMode = document.getElementById('own-bp-curr-mode')?.value || 'syp';
-      const showUsd = currMode === 'both';
 
-      document.querySelectorAll('#own-panel-branch-prices .own-bp-col-usd').forEach(el => el.classList.toggle('hidden', !showUsd));
-      const { totalCount, groups, counts } = getGroupedSellableItems(catVal, q, hideZero, 'both', 'branch', cmpMode);
+      const { totalCount, groups } = getGroupedSellableItems(catVal, q, hideZero, 'both');
       const badge = document.getElementById('own-bp-count-badge');
       if (badge) badge.textContent = `${fmt(totalCount, 0)} مادة`;
-      updatePriceListSnapBar('branch', counts);
 
-      const colCount = showUsd ? 7 : 5;
       let seq = 0;
       const htmlRows = [];
       for (const g of groups) {
-        htmlRows.push(`<tr class="pl-cat-row"><td colspan="${colCount}">📂 ${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
+        htmlRows.push(`<tr class="pl-cat-row"><td colspan="5">📂 ${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
         for (const r of g.items) {
           seq += 1;
           htmlRows.push(`
-            <tr class="${r.chg.rowClass}">
+            <tr>
               <td class="num font-bold" style="text-align:center;">${seq}</td>
-              <td class="font-bold">${escapeHtmlText(r.name)}${r.chg.badgeHtml}</td>
+              <td class="font-bold">${escapeHtmlText(r.name)}</td>
               <td>${escapeHtmlText(r.unit_name)}</td>
               <td class="font-bold" style="color:var(--primary-dark);">${fmtSypHtml(r.ret_syp, 0)}</td>
-              ${showUsd ? `<td class="num">$${fmt(r.ret_usd, 3)}</td>` : ''}
               <td class="font-bold" style="color:#b45309;">${fmtSypHtml(r.wh_syp, 0)}</td>
-              ${showUsd ? `<td class="num" style="color:#b45309;">$${fmt(r.wh_usd, 3)}</td>` : ''}
             </tr>`);
         }
       }
-      tbody.innerHTML = htmlRows.join('') || `<tr><td colspan="${colCount}" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
+      tbody.innerHTML = htmlRows.join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
     }
 
     function exportBranchPriceListPdf() {
       const catVal = document.getElementById('own-bp-cat')?.value || 'all';
       const q = document.getElementById('own-bp-search')?.value || '';
       const hideZero = document.getElementById('own-bp-hide-zero')?.checked === true;
-      const cmpMode = document.getElementById('own-bp-cmp-mode')?.value || 'syp';
-      const currMode = document.getElementById('own-bp-curr-mode')?.value || 'syp';
-      const showUsd = currMode === 'both';
 
-      const { totalCount, groups, counts } = getGroupedSellableItems(catVal, q, hideZero, 'both', 'branch', cmpMode);
+      const { totalCount, groups } = getGroupedSellableItems(catVal, q, hideZero, 'both');
       if (!totalCount) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
       const catName = catVal === 'all' ? 'كافة الأصناف' : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
 
-      const headers = showUsd
-        ? ['#', 'المادة', 'الوحدة', 'مفرق (ل.س)', 'مفرق ($)', 'جملة (ل.س)', 'جملة ($)']
-        : ['#', 'المادة', 'الوحدة', 'مفرق (ل.س)', 'جملة (ل.س)'];
-      const colCount = headers.length;
+      const headers = ['#', 'المادة', 'الوحدة', 'سعر المفرق (ل.س)', 'سعر الجملة (ل.س)'];
       let seq = 0;
       const rowsHtml = groups.map(g => {
-        const grpHdr = `<tr class="pdf-t-sec"><td colspan="${colCount}" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)}</td></tr>`;
+        const grpHdr = `<tr class="pdf-t-sec"><td colspan="5" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
         const itemRows = g.items.map(r => {
           seq += 1;
-          return `<tr style="${r.chg.pdfStyle}">
+          return `<tr>
             <td class="center num">${seq}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}${r.chg.pdfBadge}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
             <td>${escapeHtmlText(r.unit_name)}</td>
             <td class="num bold">${fmt(r.ret_syp, 0)}</td>
-            ${showUsd ? `<td class="num">$${fmt(r.ret_usd, 3)}</td>` : ''}
             <td class="num bold">${fmt(r.wh_syp, 0)}</td>
-            ${showUsd ? `<td class="num">$${fmt(r.wh_usd, 3)}</td>` : ''}
           </tr>`;
         }).join('');
         return grpHdr + itemRows;
       }).join('');
 
-      const hasChanges = (counts.up + counts.down + counts.newCnt) > 0;
-      const metaItems = [
-        { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
-        { label: 'سعر الصرف المعتمد', value: `${fmt(state.settings.exchange_rate, 0)} ل.س` },
-        { label: 'التصنيف', value: catName },
-        ...(hasChanges ? [{ label: 'دليل الألوان', value: 'أصفر ⬆️ ارتفع • أخضر ⬇️ انخفض • أزرق (جديد)' }] : [])
-      ];
-
       openStyledPrintPdf({
         reportTitle: 'نشرة أسعار البيع المعتمدة لنقاط البيع (مفرق وجملة)',
-        metaItems,
+        metaItems: [
+          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
+          { label: 'التصنيف', value: catName },
+          { label: 'عدد المواد', value: `${fmt(totalCount, 0)} مادة` }
+        ],
         summaryBoxes: [],
         headers,
         rowsHtml,

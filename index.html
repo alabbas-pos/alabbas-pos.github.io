@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v45 -->
+<!-- POS SMART HTML Version: v46 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=45" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=45" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=45" />
+  <link rel="manifest" href="manifest.json?v=46" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=46" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=46" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3705,6 +3705,215 @@
       color: #bae6fd;
     }
 
+
+    /* =====================================================================
+       UNIFIED FULL-HEIGHT MINT ITEM PICKER SHEET (Zero Auto-Keyboard — v46)
+       ===================================================================== */
+    .item-pick-trigger {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #0f766e;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: right;
+      font-size: 14.5px;
+      font-weight: 800;
+      box-shadow: 0 2px 7px rgba(15, 118, 110, 0.08);
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    .item-pick-trigger:hover { background: #eaf6f2; border-color: #115e59; }
+    .item-pick-trigger:active { transform: scale(0.985); }
+    .item-pick-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .item-pick-trigger-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #e6f4ef;
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .inv-selected-chip.is-clickable {
+      cursor: pointer;
+      margin-top: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .inv-selected-chip.is-clickable:hover { background: #bbf7d0; }
+
+    .ips-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10160;
+      background: rgba(15, 41, 38, 0.56);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      animation: ssFadeIn 0.15s ease;
+    }
+    .ips-panel {
+      width: 100%;
+      max-width: 580px;
+      height: 90vh;
+      height: 90dvh;
+      max-height: 92dvh;
+      background: #f2faf7;
+      color: var(--text);
+      border: 1.5px solid #b7dcd0;
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -10px 36px rgba(15, 41, 38, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: ssSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (min-width: 721px) {
+      .ips-backdrop { align-items: center; padding: 18px; }
+      .ips-panel {
+        height: 82vh;
+        max-height: 700px;
+        border-bottom: 1.5px solid #b7dcd0;
+        border-radius: 18px;
+        box-shadow: 0 20px 50px rgba(15, 41, 38, 0.32);
+        padding-bottom: 0;
+      }
+      .ips-panel .select-sheet-handle { display: none; }
+    }
+    .ips-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px 9px;
+      border-bottom: 1px solid #d5ebe4;
+      flex-shrink: 0;
+    }
+    .ips-head-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ips-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ips-top-controls {
+      padding: 8px 12px 6px;
+      background: #eaf5f1;
+      border-bottom: 1px solid #d5ebe4;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .ips-search-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .ips-search-wrap input {
+      min-height: 42px;
+      padding: 7px 12px 7px 38px;
+      font-size: 14px;
+      background: #ffffff;
+      border: 1.5px solid #99d1bf;
+      border-radius: 11px;
+    }
+    .ips-cats-wrap {
+      margin-bottom: 0;
+      padding-bottom: 2px;
+    }
+    .ips-list {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 8px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ips-list .inv-pick-row {
+      background: #ffffff;
+      border: 1.5px solid #d2e8e0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .ips-list .inv-pick-row.is-selected {
+      background: #dcfce7;
+      border-color: #0f766e;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.12);
+    }
+    .ips-more-hint {
+      text-align: center;
+      padding: 10px 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Dark Mode for Item Picker Sheet */
+    body.dark-mode .item-pick-trigger {
+      background: #102624;
+      border-color: #2dd4bf;
+      color: #e6f4f1;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+    body.dark-mode .item-pick-trigger:hover { background: #153531; border-color: #5eead4; }
+    body.dark-mode .item-pick-trigger-left { color: #9bc0b9; }
+    body.dark-mode .item-pick-trigger-badge { background: rgba(45, 212, 191, 0.16); color: #5eead4; }
+    body.dark-mode .inv-selected-chip.is-clickable:hover { background: rgba(16, 185, 129, 0.26); }
+    body.dark-mode .ips-backdrop { background: rgba(3, 10, 9, 0.76); }
+    body.dark-mode .ips-panel {
+      background: #0f2422;
+      border-color: #23534d;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.6);
+    }
+    body.dark-mode .ips-head { border-bottom-color: #1e423e; }
+    body.dark-mode .ips-title { color: #d8f3ee; }
+    body.dark-mode .ips-top-controls {
+      background: #0c1d1b;
+      border-bottom-color: #1e423e;
+    }
+    body.dark-mode .ips-search-wrap input {
+      background: #132d2a;
+      border-color: #25544e;
+      color: #eef9f6;
+    }
+    body.dark-mode .ips-list .inv-pick-row {
+      background: #132c29;
+      border-color: #1f4540;
+    }
+    body.dark-mode .ips-list .inv-pick-row.is-selected {
+      background: rgba(20, 184, 166, 0.2);
+      border-color: #2dd4bf;
+    }
+
   </style>
 </head>
 <body>
@@ -3769,6 +3978,28 @@
         <input type="text" id="select-sheet-search" autocomplete="off" placeholder="🔍 ابحث داخل القائمة..." oninput="renderSelectSheetOptions()" />
       </div>
       <div id="select-sheet-list" class="select-sheet-list" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Unified Full-Height Mint Item Picker Sheet (Invoices, Transfers, Adjustments, Mfg, Item Movement — v46) -->
+  <div id="item-picker-sheet-backdrop" class="ips-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ips-title" onclick="if(event.target===this) closeItemPickerSheet()">
+    <div class="ips-panel">
+      <div class="select-sheet-handle" aria-hidden="true"></div>
+      <div class="ips-head">
+        <div class="ips-head-title-wrap">
+          <div class="ips-title" id="ips-title">اختيار مادة</div>
+          <span class="badge badge-info num" id="ips-count-badge">0</span>
+        </div>
+        <button type="button" class="select-sheet-close" onclick="closeItemPickerSheet()" aria-label="إغلاق" title="إغلاق"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="ips-top-controls">
+        <div class="ips-search-wrap">
+          <input type="text" id="ips-search" autocomplete="off" placeholder="🔍 ابحث بالاسم أو الصنف (اختياري)..." oninput="onItemPickerSheetSearch()" onkeydown="onItemPickerSheetKeydown(event)" />
+          <button type="button" id="ips-search-clear" class="inv-picker-clear-btn hidden" onclick="clearItemPickerSheetSearch()" aria-label="مسح البحث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+        <div id="ips-cats" class="inv-cat-strip ips-cats-wrap"></div>
+      </div>
+      <div id="ips-list" class="ips-list" role="listbox" ontouchstart="blurItemPickerSearchOnScroll()" onscroll="blurItemPickerSearchOnScroll()"></div>
     </div>
   </div>
 
@@ -3998,7 +4229,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v45</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v46</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -4794,29 +5025,16 @@
               <div class="inv-add-item-box">
                 <input type="hidden" id="inv-item-select" value="" />
                 <div id="inv-smart-picker-root" class="mb-2">
-                  <div id="inv-cat-pills" class="inv-cat-strip"></div>
-                  <div class="inv-picker-bar">
-                    <div class="inv-picker-input-wrap">
-                      <input type="text" id="inv-item-search" autocomplete="off" placeholder="🔍 ابحث بأي حرف من اسم المادة أو الصنف..." oninput="onInvSmartSearchInput()" onfocus="onInvSmartSearchFocus()" onkeydown="onInvSmartSearchKeydown(event)" />
-                      <button type="button" id="btn-inv-search-clear" class="inv-picker-clear-btn hidden" onclick="clearInvSmartSearch()" aria-label="مسح البحث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-                    </div>
-                    <button type="button" id="btn-inv-browse-all" class="inv-picker-browse-btn" onclick="toggleInvPickerBrowseAll()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</button>
-                  </div>
-
-                  <div id="inv-selected-item-chip" class="inv-selected-chip hidden">
+                  <button type="button" id="inv-picker-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('inv')">
+                    <span class="item-pick-trigger-left"><span>🔍 اختر مادة أو ابحث...</span></span>
+                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+                  </button>
+                  <div id="inv-selected-item-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('inv')">
                     <div class="inv-selected-chip-main">
                       <div class="inv-selected-chip-name" id="inv-sel-chip-name">—</div>
                       <div class="inv-selected-chip-meta" id="inv-sel-chip-meta">—</div>
                     </div>
-                    <button type="button" class="inv-selected-chip-btn" onclick="openInvPickerForChange()">تغيير</button>
-                  </div>
-
-                  <div id="inv-picker-results" class="inv-picker-results hidden">
-                    <div class="inv-picker-res-hdr">
-                      <span id="inv-picker-res-count">النتائج</span>
-                      <button type="button" class="inv-picker-res-close" onclick="closeInvPickerResults()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> إغلاق</button>
-                    </div>
-                    <div id="inv-picker-res-list" class="inv-picker-res-list"></div>
+                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('inv')">تغيير</button>
                   </div>
                 </div>
                 <div class="inv-qty-price-grid">
@@ -5537,29 +5755,18 @@
             <input type="hidden" id="im-item-select" value="" />
             <div id="sp-im-root" class="mb-2">
               <label>اختر المادة لعرض حركاتها</label>
-              <div id="sp-im-cats" class="inv-cat-strip"></div>
-              <div class="inv-picker-bar">
-                <div class="inv-picker-input-wrap">
-                  <input type="text" id="im-item-search" autocomplete="off" placeholder="🔍 ابحث بأي حرف من اسم المادة أو الصنف..." oninput="onSmartPickerInput('im')" onfocus="onSmartPickerFocus('im')" onkeydown="onSmartPickerKeydown('im', event)" />
-                  <button type="button" id="sp-im-clear" class="inv-picker-clear-btn hidden" onclick="clearSmartPickerSearch('im')" aria-label="مسح البحث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                  <button type="button" id="sp-im-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('im')">
+                    <span class="item-pick-trigger-left"><span>🔍 اختر مادة لعرض حركتها...</span></span>
+                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+                  </button>
+                  <div id="sp-im-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('im')">
+                    <div class="inv-selected-chip-main">
+                      <div class="inv-selected-chip-name" id="sp-im-chip-name">—</div>
+                      <div class="inv-selected-chip-meta" id="sp-im-chip-meta">—</div>
+                    </div>
+                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('im')">تغيير</button>
+                  </div>
                 </div>
-                <button type="button" id="sp-im-browse" class="inv-picker-browse-btn" onclick="toggleSmartPickerBrowse('im')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</button>
-              </div>
-              <div id="sp-im-chip" class="inv-selected-chip hidden">
-                <div class="inv-selected-chip-main">
-                  <div class="inv-selected-chip-name" id="sp-im-chip-name">—</div>
-                  <div class="inv-selected-chip-meta" id="sp-im-chip-meta">—</div>
-                </div>
-                <button type="button" class="inv-selected-chip-btn" onclick="openSmartPickerForChange('im')">تغيير</button>
-              </div>
-              <div id="sp-im-results" class="inv-picker-results hidden">
-                <div class="inv-picker-res-hdr">
-                  <span id="sp-im-count">النتائج</span>
-                  <button type="button" class="inv-picker-res-close" onclick="closeSmartPickerResults('im')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> إغلاق</button>
-                </div>
-                <div id="sp-im-list" class="inv-picker-res-list"></div>
-              </div>
-            </div>
 
             <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
               <div class="admin-or-purch">
@@ -5640,56 +5847,34 @@
               <input type="hidden" id="mfg-output-item" value="" />
               <div id="sp-mfgOut-root" class="mb-2">
                 <label>المنتج المُصنّع</label>
-                <div id="sp-mfgOut-cats" class="inv-cat-strip"></div>
-                <div class="inv-picker-bar">
-                  <div class="inv-picker-input-wrap">
-                    <input type="text" id="mfg-out-search" autocomplete="off" placeholder="🔍 ابحث عن المنتج المُصنّع..." oninput="onSmartPickerInput('mfgOut')" onfocus="onSmartPickerFocus('mfgOut')" onkeydown="onSmartPickerKeydown('mfgOut', event)" />
-                    <button type="button" id="sp-mfgOut-clear" class="inv-picker-clear-btn hidden" onclick="clearSmartPickerSearch('mfgOut')" aria-label="مسح البحث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                  <button type="button" id="sp-mfgOut-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('mfgOut')">
+                    <span class="item-pick-trigger-left"><span>🔍 اختر المنتج المُصنّع...</span></span>
+                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+                  </button>
+                  <div id="sp-mfgOut-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('mfgOut')">
+                    <div class="inv-selected-chip-main">
+                      <div class="inv-selected-chip-name" id="sp-mfgOut-chip-name">—</div>
+                      <div class="inv-selected-chip-meta" id="sp-mfgOut-chip-meta">—</div>
+                    </div>
+                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('mfgOut')">تغيير</button>
                   </div>
-                  <button type="button" id="sp-mfgOut-browse" class="inv-picker-browse-btn" onclick="toggleSmartPickerBrowse('mfgOut')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</button>
                 </div>
-                <div id="sp-mfgOut-chip" class="inv-selected-chip hidden">
-                  <div class="inv-selected-chip-main">
-                    <div class="inv-selected-chip-name" id="sp-mfgOut-chip-name">—</div>
-                    <div class="inv-selected-chip-meta" id="sp-mfgOut-chip-meta">—</div>
-                  </div>
-                  <button type="button" class="inv-selected-chip-btn" onclick="openSmartPickerForChange('mfgOut')">تغيير</button>
-                </div>
-                <div id="sp-mfgOut-results" class="inv-picker-results hidden">
-                  <div class="inv-picker-res-hdr">
-                    <span id="sp-mfgOut-count">النتائج</span>
-                    <button type="button" class="inv-picker-res-close" onclick="closeSmartPickerResults('mfgOut')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> إغلاق</button>
-                  </div>
-                  <div id="sp-mfgOut-list" class="inv-picker-res-list"></div>
-                </div>
-              </div>
 
               <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1.5px dashed #99d1bf;margin-bottom:12px;">
                 <div class="font-bold text-sm mb-2">المواد المسحوبة للتصنيع (أولية • تجارية • نصف مُصنّعة)</div>
                 <input type="hidden" id="mfg-in-item" value="" />
                 <div id="sp-mfgIn-root" class="mb-2">
                   <label>اختر المادة المسحوبة</label>
-                  <div id="sp-mfgIn-cats" class="inv-cat-strip"></div>
-                  <div class="inv-picker-bar">
-                    <div class="inv-picker-input-wrap">
-                      <input type="text" id="mfg-in-search" autocomplete="off" placeholder="🔍 ابحث بأي حرف من المادة أو الصنف..." oninput="onSmartPickerInput('mfgIn')" onfocus="onSmartPickerFocus('mfgIn')" onkeydown="onSmartPickerKeydown('mfgIn', event)" />
-                      <button type="button" id="sp-mfgIn-clear" class="inv-picker-clear-btn hidden" onclick="clearSmartPickerSearch('mfgIn')" aria-label="مسح البحث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-                    </div>
-                    <button type="button" id="sp-mfgIn-browse" class="inv-picker-browse-btn" onclick="toggleSmartPickerBrowse('mfgIn')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</button>
-                  </div>
-                  <div id="sp-mfgIn-chip" class="inv-selected-chip hidden">
+                  <button type="button" id="sp-mfgIn-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('mfgIn')">
+                    <span class="item-pick-trigger-left"><span>🔍 اختر مادة للتصنيع...</span></span>
+                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+                  </button>
+                  <div id="sp-mfgIn-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('mfgIn')">
                     <div class="inv-selected-chip-main">
                       <div class="inv-selected-chip-name" id="sp-mfgIn-chip-name">—</div>
                       <div class="inv-selected-chip-meta" id="sp-mfgIn-chip-meta">—</div>
                     </div>
-                    <button type="button" class="inv-selected-chip-btn" onclick="openSmartPickerForChange('mfgIn')">تغيير</button>
-                  </div>
-                  <div id="sp-mfgIn-results" class="inv-picker-results hidden">
-                    <div class="inv-picker-res-hdr">
-                      <span id="sp-mfgIn-count">النتائج</span>
-                      <button type="button" class="inv-picker-res-close" onclick="closeSmartPickerResults('mfgIn')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> إغلاق</button>
-                    </div>
-                    <div id="sp-mfgIn-list" class="inv-picker-res-list"></div>
+                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('mfgIn')">تغيير</button>
                   </div>
                 </div>
                 <div class="grid grid-2 items-center">
@@ -5799,29 +5984,18 @@
               <input type="hidden" id="trf-item-select" value="" />
               <div id="sp-trf-root" class="mb-2">
                 <label>اختر المادة للتحويل</label>
-                <div id="sp-trf-cats" class="inv-cat-strip"></div>
-                <div class="inv-picker-bar">
-                  <div class="inv-picker-input-wrap">
-                    <input type="text" id="trf-item-search" autocomplete="off" placeholder="🔍 ابحث بأي حرف من اسم المادة أو الصنف..." oninput="onSmartPickerInput('trf')" onfocus="onSmartPickerFocus('trf')" onkeydown="onSmartPickerKeydown('trf', event)" />
-                    <button type="button" id="sp-trf-clear" class="inv-picker-clear-btn hidden" onclick="clearSmartPickerSearch('trf')" aria-label="مسح البحث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                  <button type="button" id="sp-trf-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('trf')">
+                    <span class="item-pick-trigger-left"><span>🔍 اختر مادة للتحويل...</span></span>
+                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+                  </button>
+                  <div id="sp-trf-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('trf')">
+                    <div class="inv-selected-chip-main">
+                      <div class="inv-selected-chip-name" id="sp-trf-chip-name">—</div>
+                      <div class="inv-selected-chip-meta" id="sp-trf-chip-meta">—</div>
+                    </div>
+                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('trf')">تغيير</button>
                   </div>
-                  <button type="button" id="sp-trf-browse" class="inv-picker-browse-btn" onclick="toggleSmartPickerBrowse('trf')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</button>
                 </div>
-                <div id="sp-trf-chip" class="inv-selected-chip hidden">
-                  <div class="inv-selected-chip-main">
-                    <div class="inv-selected-chip-name" id="sp-trf-chip-name">—</div>
-                    <div class="inv-selected-chip-meta" id="sp-trf-chip-meta">—</div>
-                  </div>
-                  <button type="button" class="inv-selected-chip-btn" onclick="openSmartPickerForChange('trf')">تغيير</button>
-                </div>
-                <div id="sp-trf-results" class="inv-picker-results hidden">
-                  <div class="inv-picker-res-hdr">
-                    <span id="sp-trf-count">النتائج</span>
-                    <button type="button" class="inv-picker-res-close" onclick="closeSmartPickerResults('trf')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> إغلاق</button>
-                  </div>
-                  <div id="sp-trf-list" class="inv-picker-res-list"></div>
-                </div>
-              </div>
               <div class="grid grid-2 items-center">
                 <div>
                   <label>الكمية <span id="trf-item-stock-hint" class="text-xs text-muted"></span></label>
@@ -5910,29 +6084,18 @@
               <input type="hidden" id="adj-item" value="" />
               <div id="sp-adj-root" class="mb-2">
                 <label>اختر المادة للتسوية / الافتتاحي</label>
-                <div id="sp-adj-cats" class="inv-cat-strip"></div>
-                <div class="inv-picker-bar">
-                  <div class="inv-picker-input-wrap">
-                    <input type="text" id="adj-item-search" autocomplete="off" placeholder="🔍 ابحث بأي حرف من اسم المادة أو الصنف..." oninput="onSmartPickerInput('adj')" onfocus="onSmartPickerFocus('adj')" onkeydown="onSmartPickerKeydown('adj', event)" />
-                    <button type="button" id="sp-adj-clear" class="inv-picker-clear-btn hidden" onclick="clearSmartPickerSearch('adj')" aria-label="مسح البحث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                  <button type="button" id="sp-adj-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('adj')">
+                    <span class="item-pick-trigger-left"><span>🔍 اختر مادة للتسوية / الافتتاحي...</span></span>
+                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+                  </button>
+                  <div id="sp-adj-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('adj')">
+                    <div class="inv-selected-chip-main">
+                      <div class="inv-selected-chip-name" id="sp-adj-chip-name">—</div>
+                      <div class="inv-selected-chip-meta" id="sp-adj-chip-meta">—</div>
+                    </div>
+                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('adj')">تغيير</button>
                   </div>
-                  <button type="button" id="sp-adj-browse" class="inv-picker-browse-btn" onclick="toggleSmartPickerBrowse('adj')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</button>
                 </div>
-                <div id="sp-adj-chip" class="inv-selected-chip hidden">
-                  <div class="inv-selected-chip-main">
-                    <div class="inv-selected-chip-name" id="sp-adj-chip-name">—</div>
-                    <div class="inv-selected-chip-meta" id="sp-adj-chip-meta">—</div>
-                  </div>
-                  <button type="button" class="inv-selected-chip-btn" onclick="openSmartPickerForChange('adj')">تغيير</button>
-                </div>
-                <div id="sp-adj-results" class="inv-picker-results hidden">
-                  <div class="inv-picker-res-hdr">
-                    <span id="sp-adj-count">النتائج</span>
-                    <button type="button" class="inv-picker-res-close" onclick="closeSmartPickerResults('adj')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> إغلاق</button>
-                  </div>
-                  <div id="sp-adj-list" class="inv-picker-res-list"></div>
-                </div>
-              </div>
               <div class="grid grid-3 items-center">
                 <div>
                   <label>الكمية <span id="adj-item-stock-hint" class="text-xs text-muted"></span></label>
@@ -7913,10 +8076,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v45</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v46</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v45</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v46</button>
               </div>
             </div>
           </div>
@@ -9028,7 +9191,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 45;
+    const APP_VERSION_NUM = 46;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -10600,7 +10763,12 @@
       const isAdmin = userProfile?.role === 'admin';
       if (fromPopstate) navGuardNeedsReprime = true;
 
-      // 0) Close unified Mint Select Bottom Sheet first if open
+      // 0) Close unified Mint Item Picker Sheet or Select Bottom Sheet first if open
+      const ipsOverlay = document.getElementById('item-picker-sheet-backdrop');
+      if (ipsOverlay && !ipsOverlay.classList.contains('hidden')) {
+        closeItemPickerSheet();
+        return;
+      }
       const ssOverlay = document.getElementById('select-sheet-backdrop');
       if (ssOverlay && !ssOverlay.classList.contains('hidden')) {
         closeSelectSheet();
@@ -11610,292 +11778,19 @@
       return (state.items || []).filter(i => i.is_active && (isSale ? i.item_type !== 'raw' : i.item_type !== 'manufactured'));
     }
 
-    function renderInvCategoryPills() {
-      const wrap = document.getElementById('inv-cat-pills');
-      if (!wrap) return;
-      const eligible = getEligibleInvoiceItems();
-      const catIdsPresent = new Set(eligible.map(i => Number(i.category_id || 0)).filter(Boolean));
-      const cats = (state.categories || [])
-        .filter(c => catIdsPresent.has(Number(c.id)))
-        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
-
-      if (invActiveCatId !== 'all' && !catIdsPresent.has(Number(invActiveCatId))) {
-        invActiveCatId = 'all';
-      }
-
-      const pills = [
-        `<button type="button" class="inv-cat-pill ${invActiveCatId === 'all' ? 'active' : ''}" onclick="selectInvCategoryPill('all')">الكل (${eligible.length})</button>`,
-        ...cats.map(c => `<button type="button" class="inv-cat-pill ${String(invActiveCatId) === String(c.id) ? 'active' : ''}" onclick="selectInvCategoryPill('${c.id}')">${escapeHtmlText(c.name)}</button>`)
-      ];
-      wrap.innerHTML = pills.join('');
-    }
-
-    function selectInvCategoryPill(catId) {
-      invActiveCatId = String(catId || 'all');
-      renderInvCategoryPills();
-      invPickerOpen = true;
-      renderInvSmartPickerResults();
-    }
-
-    function onInvSmartSearchInput() {
-      const val = document.getElementById('inv-item-search')?.value || '';
-      document.getElementById('btn-inv-search-clear')?.classList.toggle('hidden', !val.trim());
-      invPickerOpen = true;
-      renderInvSmartPickerResults();
-    }
-
-    function onInvSmartSearchFocus() {
-      const val = (document.getElementById('inv-item-search')?.value || '').trim();
-      if (val || invActiveCatId !== 'all' || !document.getElementById('inv-item-select')?.value) {
-        invPickerOpen = true;
-        renderInvSmartPickerResults();
-      }
-    }
-
-    function onInvSmartSearchKeydown(ev) {
-      if (ev.key === 'Escape') {
-        closeInvPickerResults();
-      } else if (ev.key === 'Enter') {
-        ev.preventDefault();
-        if (!invPickerOpen) {
-          invPickerOpen = true;
-          renderInvSmartPickerResults();
-        }
-        if (invSmartFilteredItems.length > 0) {
-          selectInvSmartItem(invSmartFilteredItems[0].id);
-        }
-      }
-    }
-
-    function clearInvSmartSearch() {
-      const el = document.getElementById('inv-item-search');
-      if (el) el.value = '';
-      document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
-      if (invPickerOpen) renderInvSmartPickerResults();
-      el?.focus();
-    }
-
-    function toggleInvPickerBrowseAll() {
-      invPickerOpen = !invPickerOpen;
-      if (invPickerOpen) {
-        renderInvSmartPickerResults();
-      } else {
-        closeInvPickerResults();
-      }
-    }
-
-    function closeInvPickerResults() {
-      invPickerOpen = false;
-      document.getElementById('inv-picker-results')?.classList.add('hidden');
-      const btn = document.getElementById('btn-inv-browse-all');
-      if (btn) {
-        btn.classList.remove('is-open');
-        btn.innerHTML = `${uiIcon('list')} تصفح`;
-      }
-    }
-
-    function openInvPickerForChange() {
-      const el = document.getElementById('inv-item-search');
-      if (el) {
-        el.value = '';
-        document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
-      }
-      invPickerOpen = true;
-      renderInvSmartPickerResults();
-      setTimeout(() => el?.focus(), 40);
-    }
-
-    function renderInvSelectedItemChip() {
-      const chip = document.getElementById('inv-selected-item-chip');
-      if (!chip) return;
-      const itemId = Number(document.getElementById('inv-item-select')?.value || 0);
-      const item = state.items.find(i => i.id === itemId);
-      if (!item) {
-        chip.classList.add('hidden');
-        return;
-      }
-      const catName = getCategoryNameById(item.category_id);
-      const unitName = getUnitName(item.unit_id);
-      const brId = getActiveBranchId('inv-branch');
-      const type = document.getElementById('inv-type')?.value || '';
-      const metaParts = [];
-      if (catName) metaParts.push(catName);
-      if (unitName) metaParts.push(`الوحدة: ${unitName}`);
-      if (brId) {
-        const avail = getInvAvailableStock(brId, item.id);
-        metaParts.push(type === 'purchase' ? `الموجود بالمستودع: ${fmt(avail, 3)}` : `المتوفر: ${fmt(avail, 3)}`);
-      }
-      const nameEl = document.getElementById('inv-sel-chip-name');
-      const metaEl = document.getElementById('inv-sel-chip-meta');
-      if (nameEl) nameEl.textContent = `✓ ${item.name}`;
-      if (metaEl) metaEl.textContent = metaParts.join(' • ');
-      chip.classList.remove('hidden');
-    }
-
-    function renderInvSmartPickerResults() {
-      const box = document.getElementById('inv-picker-results');
-      const listEl = document.getElementById('inv-picker-res-list');
-      const cntEl = document.getElementById('inv-picker-res-count');
-      const browseBtn = document.getElementById('btn-inv-browse-all');
-      if (!box || !listEl) return;
-
-      if (!invPickerOpen) {
-        box.classList.add('hidden');
-        if (browseBtn) { browseBtn.classList.remove('is-open'); browseBtn.innerHTML = `${uiIcon('list')} تصفح`; }
-        return;
-      }
-
-      if (browseBtn) { browseBtn.classList.add('is-open'); browseBtn.innerHTML = `${uiIcon('x')} إغلاق`; }
-      box.classList.remove('hidden');
-
-      const type = document.getElementById('inv-type')?.value || 'sale';
-      const isSale = type.startsWith('sale');
-      const curr = document.getElementById('inv-currency')?.value || 'SYP';
-      const tier = document.getElementById('inv-price-tier')?.value || 'retail';
-      const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
-      const brId = getActiveBranchId('inv-branch');
-      const curSelId = Number(document.getElementById('inv-item-select')?.value || 0);
-
-      const rawQ = (document.getElementById('inv-item-search')?.value || '').trim();
-      const normQ = normalizeSmartSearch(rawQ);
-      const tokens = normQ ? normQ.split(' ').filter(Boolean) : [];
-
-      let eligible = getEligibleInvoiceItems();
-      if (invActiveCatId !== 'all') {
-        eligible = eligible.filter(i => String(i.category_id || '') === String(invActiveCatId));
-      }
-
-      const scored = [];
-      for (const item of eligible) {
-        const catName = getCategoryNameById(item.category_id);
-        const unitName = getUnitName(item.unit_id);
-        const normName = normalizeSmartSearch(item.name);
-        const haystack = `${normName} ${normalizeSmartSearch(catName)} ${normalizeSmartSearch(unitName)}`;
-
-        if (tokens.length > 0 && !tokens.every(t => haystack.includes(t))) continue;
-
-        let rank = 3;
-        if (!normQ) rank = 3;
-        else if (normName === normQ) rank = 0;
-        else if (normName.startsWith(normQ)) rank = 1;
-        else if (normName.includes(normQ)) rank = 2;
-
-        scored.push({ item, catName, unitName, rank });
-      }
-
-      scored.sort((a, b) => a.rank - b.rank || String(a.item.name || '').localeCompare(String(b.item.name || ''), 'ar'));
-      invSmartFilteredItems = scored.map(x => x.item);
-
-      const activeCatLabel = invActiveCatId === 'all' ? 'كافة الأصناف' : getCategoryNameById(invActiveCatId);
-      if (cntEl) {
-        cntEl.textContent = `${activeCatLabel} • ${scored.length} مادة${normQ ? ' مطابقة' : ''}`;
-      }
-
-      if (!scored.length) {
-        listEl.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:16px;">لا توجد مواد مطابقة للبحث${invActiveCatId !== 'all' ? ' داخل هذا الصنف — جرّب «الكل»' : ''}</div>`;
-        return;
-      }
-
-      listEl.innerHTML = scored.slice(0, 80).map(({ item, catName, unitName }) => {
-        const isSelected = curSelId === Number(item.id);
-        let priceHtml = '';
-        if (isSale) {
-          const prices = getItemEffectivePrices(item, tier);
-          const pv = curr === 'SYP' ? prices.syp : prices.usd;
-          priceHtml = curr === 'SYP' ? fmtSypHtml(pv, 0) : `<span class="num">$${fmt(pv, 3)}</span>`;
-        } else {
-          const costUsd = Number(item.avg_cost_usd || 0);
-          if (costUsd > 0) {
-            const pv = curr === 'USD' ? costUsd : roundSyp(costUsd * rate);
-            priceHtml = curr === 'SYP' ? fmtSypHtml(pv, 0) : `<span class="num">$${fmt(pv, 3)}</span>`;
-          } else {
-            priceHtml = `<span class="text-xs text-muted">سعر الشراء</span>`;
-          }
-        }
-
-        let stockHtml = '';
-        if (brId) {
-          const avail = getInvAvailableStock(brId, item.id);
-          const uSuf = unitName ? ` ${escapeHtmlText(unitName)}` : '';
-          if (type === 'purchase') {
-            stockHtml = `<span class="inv-pick-stock st-neutral">بالمخزن: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
-          } else if (avail > 0) {
-            stockHtml = `<span class="inv-pick-stock st-ok">متوفر: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
-          } else {
-            stockHtml = `<span class="inv-pick-stock st-out">نفد: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
-          }
-        }
-
-        const subTxt = [catName, unitName].filter(Boolean).map(escapeHtmlText).join(' • ');
-        return `
-          <div class="inv-pick-row ${isSelected ? 'is-selected' : ''}" onclick="selectInvSmartItem(${item.id})">
-            <div class="inv-pick-info">
-              <div class="inv-pick-name">${escapeHtmlText(item.name)}</div>
-              ${subTxt ? `<div class="inv-pick-sub">${subTxt}</div>` : ''}
-            </div>
-            <div class="inv-pick-right">
-              <div class="inv-pick-price">${priceHtml}</div>
-              ${stockHtml}
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function selectInvSmartItem(itemId) {
-      const sel = document.getElementById('inv-item-select');
-      if (sel) sel.value = String(itemId);
-      const searchEl = document.getElementById('inv-item-search');
-      if (searchEl) searchEl.value = '';
-      document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
-      closeInvPickerResults();
-      onInvItemSelect();
-      setTimeout(() => {
-        const qtyEl = document.getElementById('inv-item-qty');
-        if (qtyEl) { qtyEl.focus(); qtyEl.select?.(); }
-      }, 40);
-    }
-
-    function filterInvItems(preserveSelected = false, skipOnSelect = false) {
-      const eligible = getEligibleInvoiceItems();
-      const sel = document.getElementById('inv-item-select');
-      const prevVal = preserveSelected && sel ? sel.value : '';
-      if (sel) {
-        if (preserveSelected && prevVal && eligible.some(i => String(i.id) === String(prevVal))) {
-          sel.value = prevVal;
-        } else if (!preserveSelected) {
-          sel.value = '';
-        }
-      }
-      renderInvCategoryPills();
-      renderInvSelectedItemChip();
-      if (invPickerOpen) renderInvSmartPickerResults();
-      if (skipOnSelect) updateInvItemStockHintOnly();
-      else onInvItemSelect();
-    }
-
-    // إغلاق قائمة البحث الذكي تلقائياً عند النقر خارجها (الفواتير + جميع شاشات المواد)
-    document.addEventListener('click', (ev) => {
-      if (invPickerOpen) {
-        const root = document.getElementById('inv-smart-picker-root');
-        if (root && !root.contains(ev.target)) closeInvPickerResults();
-      }
-      for (const k of Object.keys(SMART_PICKER_STATE)) {
-        if (!SMART_PICKER_STATE[k].open) continue;
-        const r = document.getElementById(`sp-${k}-root`);
-        if (r && !r.contains(ev.target)) closeSmartPickerResults(k);
-      }
-    });
-
     // =========================================================================
-    // UNIFIED HYBRID SMART ITEM PICKER (Template 3 for Transfers, Adjustments, Mfg, Item Movement)
+    // UNIFIED FULL-HEIGHT MINT ITEM PICKER SHEET (v46 — All 6 Templates)
+    // Keys: 'inv' | 'trf' | 'adj' | 'mfgIn' | 'mfgOut' | 'im'
     // =========================================================================
     const SMART_PICKER_STATE = {
+      inv:    { catId: 'all', open: false, filtered: [] },
       trf:    { catId: 'all', open: false, filtered: [] },
       adj:    { catId: 'all', open: false, filtered: [] },
       mfgIn:  { catId: 'all', open: false, filtered: [] },
       mfgOut: { catId: 'all', open: false, filtered: [] },
       im:     { catId: 'all', open: false, filtered: [] }
     };
+    let activeItemPickerKey = null;
 
     function getMfgAvailableStock(branchId, itemId) {
       const raw = getStockQty(branchId, itemId);
@@ -11907,11 +11802,78 @@
     }
 
     function getSmartPickerConfig(key) {
+      if (key === 'inv') {
+        const type = document.getElementById('inv-type')?.value || 'sale';
+        const isSale = type.startsWith('sale');
+        const curr = document.getElementById('inv-currency')?.value || 'SYP';
+        const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+        const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+        const brId = getActiveBranchId('inv-branch');
+        const titleMap = {
+          sale: 'اختيار مادة لفاتورة البيع',
+          sale_return: 'اختيار مادة لمرتجع البيع',
+          purchase: 'اختيار مادة لفاتورة الشراء',
+          purchase_return: 'اختيار مادة لمرتجع الشراء'
+        };
+        return {
+          title: titleMap[type] || 'اختيار مادة للفاتورة',
+          hiddenId: 'inv-item-select',
+          triggerId: 'inv-picker-trigger',
+          chipId: 'inv-selected-item-chip',
+          chipNameId: 'inv-sel-chip-name',
+          chipMetaId: 'inv-sel-chip-meta',
+          focusAfterId: 'inv-item-qty',
+          getItems: () => getEligibleInvoiceItems(),
+          getRightHtml: (item) => {
+            let priceHtml = '';
+            if (isSale) {
+              const prices = getItemEffectivePrices(item, tier);
+              const pv = curr === 'SYP' ? prices.syp : prices.usd;
+              priceHtml = curr === 'SYP' ? fmtSypHtml(pv, 0) : `<span class="num">$${fmt(pv, 3)}</span>`;
+            } else {
+              const costUsd = Number(item.avg_cost_usd || 0);
+              if (costUsd > 0) {
+                const pv = curr === 'USD' ? costUsd : roundSyp(costUsd * rate);
+                priceHtml = curr === 'SYP' ? fmtSypHtml(pv, 0) : `<span class="num">$${fmt(pv, 3)}</span>`;
+              } else {
+                priceHtml = `<span class="text-xs text-muted">سعر الشراء</span>`;
+              }
+            }
+            let stockHtml = '';
+            if (brId) {
+              const avail = getInvAvailableStock(brId, item.id);
+              const u = getUnitName(item.unit_id);
+              const uSuf = u ? ` ${escapeHtmlText(u)}` : '';
+              if (type === 'purchase') {
+                stockHtml = `<span class="inv-pick-stock st-neutral">بالمخزن: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
+              } else if (avail > 0) {
+                stockHtml = `<span class="inv-pick-stock st-ok">متوفر: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
+              } else {
+                stockHtml = `<span class="inv-pick-stock st-out">نفد: <span class="num">${fmt(avail, 3)}</span>${uSuf}</span>`;
+              }
+            }
+            return `<div class="inv-pick-price">${priceHtml}</div>${stockHtml}`;
+          },
+          getChipMeta: (item) => {
+            const parts = [getCategoryNameById(item.category_id), getUnitName(item.unit_id) ? `الوحدة: ${getUnitName(item.unit_id)}` : ''].filter(Boolean);
+            if (brId) {
+              const avail = getInvAvailableStock(brId, item.id);
+              parts.push(type === 'purchase' ? `الموجود بالمستودع: ${fmt(avail, 3)}` : `المتوفر: ${fmt(avail, 3)}`);
+            }
+            return parts.join(' • ');
+          },
+          onSelect: () => { if (typeof onInvItemSelect === 'function') onInvItemSelect(); }
+        };
+      }
       if (key === 'trf') {
         const fromBr = typeof getTrfFromBranchId === 'function' ? getTrfFromBranchId() : null;
         return {
+          title: 'اختيار مادة للتحويل بين المستودعات',
           hiddenId: 'trf-item-select',
-          searchId: 'trf-item-search',
+          triggerId: 'sp-trf-trigger',
+          chipId: 'sp-trf-chip',
+          chipNameId: 'sp-trf-chip-name',
+          chipMetaId: 'sp-trf-chip-meta',
           focusAfterId: 'trf-item-qty',
           getItems: () => (state.items || []).filter(i => i.is_active),
           getRightHtml: (item) => {
@@ -11934,8 +11896,12 @@
       if (key === 'adj') {
         const brId = Number(document.getElementById('adj-branch')?.value || 0);
         return {
+          title: 'اختيار مادة للتسوية / الافتتاحي',
           hiddenId: 'adj-item',
-          searchId: 'adj-item-search',
+          triggerId: 'sp-adj-trigger',
+          chipId: 'sp-adj-chip',
+          chipNameId: 'sp-adj-chip-name',
+          chipMetaId: 'sp-adj-chip-meta',
           focusAfterId: 'adj-qty',
           getItems: () => (state.items || []).filter(i => i.is_active),
           getRightHtml: (item) => {
@@ -11965,8 +11931,12 @@
         const brId = userProfile?.branch_id || null;
         const isAdmin = userProfile?.role === 'admin';
         return {
+          title: 'اختيار مادة مسحوبة للتصنيع',
           hiddenId: 'mfg-in-item',
-          searchId: 'mfg-in-search',
+          triggerId: 'sp-mfgIn-trigger',
+          chipId: 'sp-mfgIn-chip',
+          chipNameId: 'sp-mfgIn-chip-name',
+          chipMetaId: 'sp-mfgIn-chip-meta',
           focusAfterId: 'mfg-in-qty',
           getItems: () => (state.items || []).filter(i => i.is_active && i.id !== outId),
           getRightHtml: (item) => {
@@ -11992,8 +11962,12 @@
       if (key === 'mfgOut') {
         const brId = userProfile?.branch_id || null;
         return {
+          title: 'اختيار المنتج المُصنّع',
           hiddenId: 'mfg-output-item',
-          searchId: 'mfg-out-search',
+          triggerId: 'sp-mfgOut-trigger',
+          chipId: 'sp-mfgOut-chip',
+          chipNameId: 'sp-mfgOut-chip-name',
+          chipMetaId: 'sp-mfgOut-chip-meta',
           focusAfterId: 'mfg-output-qty',
           getItems: () => (state.items || []).filter(i => i.is_active && i.item_type === 'manufactured'),
           getRightHtml: (item) => {
@@ -12021,8 +11995,12 @@
         return getStockQty(Number(whVal), itemId);
       };
       return {
+        title: 'اختيار مادة لكشف الحركة',
         hiddenId: 'im-item-select',
-        searchId: 'im-item-search',
+        triggerId: 'sp-im-trigger',
+        chipId: 'sp-im-chip',
+        chipNameId: 'sp-im-chip-name',
+        chipMetaId: 'sp-im-chip-meta',
         focusAfterId: null,
         getItems: () => (state.items || []),
         getRightHtml: (item) => {
@@ -12043,73 +12021,140 @@
       };
     }
 
-    function renderSmartPickerCats(key) {
-      const wrap = document.getElementById(`sp-${key}-cats`);
-      if (!wrap) return;
+    function openItemPickerSheet(key) {
+      if (!SMART_PICKER_STATE[key]) return;
+      try { if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch {}
+      activeItemPickerKey = key;
+      SMART_PICKER_STATE[key].open = true;
+      if (key === 'inv') {
+        invPickerOpen = true;
+        SMART_PICKER_STATE.inv.catId = String(invActiveCatId || 'all');
+      }
+
+      const backdrop = document.getElementById('item-picker-sheet-backdrop');
+      const titleEl = document.getElementById('ips-title');
+      const searchEl = document.getElementById('ips-search');
+      const clearBtn = document.getElementById('ips-search-clear');
+      if (!backdrop) return;
+
+      const cfg = getSmartPickerConfig(key);
+      if (titleEl) titleEl.textContent = cfg.title || 'اختيار مادة';
+      if (searchEl) searchEl.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+
+      renderItemPickerSheet();
+      backdrop.classList.remove('hidden');
+
+      // Scroll to currently selected row WITHOUT focusing search input (zero auto-keyboard!)
+      requestAnimationFrame(() => {
+        const listEl = document.getElementById('ips-list');
+        if (!listEl) return;
+        const selRow = listEl.querySelector('.inv-pick-row.is-selected');
+        if (selRow) selRow.scrollIntoView({ block: 'center', behavior: 'instant' });
+        else listEl.scrollTop = 0;
+      });
+    }
+
+    function closeItemPickerSheet() {
+      const backdrop = document.getElementById('item-picker-sheet-backdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+      const searchEl = document.getElementById('ips-search');
+      if (searchEl) {
+        try { searchEl.blur(); } catch {}
+        searchEl.value = '';
+      }
+      document.getElementById('ips-search-clear')?.classList.add('hidden');
+      if (activeItemPickerKey && SMART_PICKER_STATE[activeItemPickerKey]) {
+        SMART_PICKER_STATE[activeItemPickerKey].open = false;
+      }
+      if (activeItemPickerKey === 'inv') invPickerOpen = false;
+      activeItemPickerKey = null;
+    }
+
+    function blurItemPickerSearchOnScroll() {
+      const searchEl = document.getElementById('ips-search');
+      if (searchEl && document.activeElement === searchEl) {
+        try { searchEl.blur(); } catch {}
+      }
+    }
+
+    function selectItemPickerSheetCategory(catId) {
+      if (!activeItemPickerKey) return;
+      const val = String(catId || 'all');
+      SMART_PICKER_STATE[activeItemPickerKey].catId = val;
+      if (activeItemPickerKey === 'inv') invActiveCatId = val;
+      blurItemPickerSearchOnScroll();
+      renderItemPickerSheet();
+      const listEl = document.getElementById('ips-list');
+      if (listEl) listEl.scrollTop = 0;
+    }
+
+    function onItemPickerSheetSearch() {
+      const val = document.getElementById('ips-search')?.value || '';
+      document.getElementById('ips-search-clear')?.classList.toggle('hidden', !val.trim());
+      renderItemPickerSheet();
+    }
+
+    function clearItemPickerSheetSearch() {
+      const el = document.getElementById('ips-search');
+      if (el) el.value = '';
+      document.getElementById('ips-search-clear')?.classList.add('hidden');
+      renderItemPickerSheet();
+      el?.focus();
+    }
+
+    function onItemPickerSheetKeydown(ev) {
+      if (ev.key === 'Escape') {
+        closeItemPickerSheet();
+      } else if (ev.key === 'Enter' && activeItemPickerKey) {
+        ev.preventDefault();
+        const st = SMART_PICKER_STATE[activeItemPickerKey];
+        if (st && st.filtered.length > 0) {
+          selectItemPickerSheetRow(st.filtered[0].id);
+        }
+      }
+    }
+
+    function renderItemPickerSheet() {
+      if (!activeItemPickerKey) return;
+      const key = activeItemPickerKey;
       const cfg = getSmartPickerConfig(key);
       const st = SMART_PICKER_STATE[key];
-      const eligible = cfg.getItems();
-      const catIdsPresent = new Set(eligible.map(i => Number(i.category_id || 0)).filter(Boolean));
+      const catsWrap = document.getElementById('ips-cats');
+      const listEl = document.getElementById('ips-list');
+      const cntBadge = document.getElementById('ips-count-badge');
+      if (!listEl) return;
+
+      const allEligible = cfg.getItems();
+      const catIdsPresent = new Set(allEligible.map(i => Number(i.category_id || 0)).filter(Boolean));
       const cats = (state.categories || [])
         .filter(c => catIdsPresent.has(Number(c.id)))
-        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+        .sort((a, b) => arAlphaCompare(a.name, b.name));
 
-      if (st.catId !== 'all' && !catIdsPresent.has(Number(st.catId))) st.catId = 'all';
-
-      // إخفاء شريط الأصناف تلقائياً إذا كان هناك صنف واحد فقط أو لا توجد أصناف (مثل قائمة منتجات مصنّعة صغيرة)
-      if (cats.length <= 1) {
-        wrap.innerHTML = '';
-        wrap.classList.add('hidden');
-        return;
-      }
-      wrap.classList.remove('hidden');
-      wrap.innerHTML = [
-        `<button type="button" class="inv-cat-pill ${st.catId === 'all' ? 'active' : ''}" onclick="selectSmartPickerCat('${key}','all')">الكل (${eligible.length})</button>`,
-        ...cats.map(c => `<button type="button" class="inv-cat-pill ${String(st.catId) === String(c.id) ? 'active' : ''}" onclick="selectSmartPickerCat('${key}','${c.id}')">${escapeHtmlText(c.name)}</button>`)
-      ].join('');
-    }
-
-    function renderSmartPickerChip(key) {
-      const chip = document.getElementById(`sp-${key}-chip`);
-      if (!chip) return;
-      const cfg = getSmartPickerConfig(key);
-      const itemId = Number(document.getElementById(cfg.hiddenId)?.value || 0);
-      const item = (state.items || []).find(i => i.id === itemId);
-      if (!item) {
-        chip.classList.add('hidden');
-        return;
-      }
-      const nameEl = document.getElementById(`sp-${key}-chip-name`);
-      const metaEl = document.getElementById(`sp-${key}-chip-meta`);
-      if (nameEl) nameEl.textContent = `✓ ${item.name}`;
-      if (metaEl) metaEl.textContent = cfg.getChipMeta(item);
-      chip.classList.remove('hidden');
-    }
-
-    function renderSmartPickerResults(key) {
-      const box = document.getElementById(`sp-${key}-results`);
-      const listEl = document.getElementById(`sp-${key}-list`);
-      const cntEl = document.getElementById(`sp-${key}-count`);
-      const browseBtn = document.getElementById(`sp-${key}-browse`);
-      const st = SMART_PICKER_STATE[key];
-      const cfg = getSmartPickerConfig(key);
-      if (!box || !listEl) return;
-
-      if (!st.open) {
-        box.classList.add('hidden');
-        if (browseBtn) { browseBtn.classList.remove('is-open'); browseBtn.innerHTML = `${uiIcon('list')} تصفح`; }
-        return;
+      if (st.catId !== 'all' && !catIdsPresent.has(Number(st.catId))) {
+        st.catId = 'all';
+        if (key === 'inv') invActiveCatId = 'all';
       }
 
-      if (browseBtn) { browseBtn.classList.add('is-open'); browseBtn.innerHTML = `${uiIcon('x')} إغلاق`; }
-      box.classList.remove('hidden');
+      if (catsWrap) {
+        if (cats.length <= 1) {
+          catsWrap.innerHTML = '';
+          catsWrap.classList.add('hidden');
+        } else {
+          catsWrap.classList.remove('hidden');
+          catsWrap.innerHTML = [
+            `<button type="button" class="inv-cat-pill ${st.catId === 'all' ? 'active' : ''}" onclick="selectItemPickerSheetCategory('all')">الكل (${allEligible.length})</button>`,
+            ...cats.map(c => `<button type="button" class="inv-cat-pill ${String(st.catId) === String(c.id) ? 'active' : ''}" onclick="selectItemPickerSheetCategory('${c.id}')">${escapeHtmlText(c.name)}</button>`)
+          ].join('');
+        }
+      }
 
       const curSelId = Number(document.getElementById(cfg.hiddenId)?.value || 0);
-      const rawQ = (document.getElementById(cfg.searchId)?.value || '').trim();
+      const rawQ = (document.getElementById('ips-search')?.value || '').trim();
       const normQ = normalizeSmartSearch(rawQ);
       const tokens = normQ ? normQ.split(' ').filter(Boolean) : [];
 
-      let eligible = cfg.getItems();
+      let eligible = allEligible;
       if (st.catId !== 'all') {
         eligible = eligible.filter(i => String(i.category_id || '') === String(st.catId));
       }
@@ -12131,22 +12176,22 @@
         scored.push({ item, catName, unitName, rank });
       }
 
-      scored.sort((a, b) => a.rank - b.rank || String(a.item.name || '').localeCompare(String(b.item.name || ''), 'ar'));
+      scored.sort((a, b) => a.rank - b.rank || arAlphaCompare(a.item.name, b.item.name));
       st.filtered = scored.map(x => x.item);
-
-      const activeCatLabel = st.catId === 'all' ? 'كافة الأصناف' : getCategoryNameById(st.catId);
-      if (cntEl) cntEl.textContent = `${activeCatLabel} • ${scored.length} مادة${normQ ? ' مطابقة' : ''}`;
+      if (key === 'inv') invSmartFilteredItems = st.filtered;
+      if (cntBadge) cntBadge.textContent = `${fmt(scored.length, 0)} مادة`;
 
       if (!scored.length) {
-        listEl.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:16px;">لا توجد مواد مطابقة للبحث${st.catId !== 'all' ? ' داخل هذا الصنف — جرّب «الكل»' : ''}</div>`;
+        listEl.innerHTML = `<div class="select-sheet-empty">لا توجد مواد مطابقة${st.catId !== 'all' ? ' داخل هذا الصنف — جرّب «الكل»' : ''}</div>`;
         return;
       }
 
-      listEl.innerHTML = scored.slice(0, 80).map(({ item, catName, unitName }) => {
+      const renderCap = 120;
+      const rowsHtml = scored.slice(0, renderCap).map(({ item, catName, unitName }) => {
         const isSel = curSelId === Number(item.id);
         const subTxt = [catName, unitName].filter(Boolean).map(escapeHtmlText).join(' • ');
         return `
-          <div class="inv-pick-row ${isSel ? 'is-selected' : ''}" onclick="selectSmartPickerItem('${key}', ${item.id})">
+          <div class="inv-pick-row ${isSel ? 'is-selected' : ''}" role="option" aria-selected="${isSel ? 'true' : 'false'}" onclick="selectItemPickerSheetRow(${item.id})">
             <div class="inv-pick-info">
               <div class="inv-pick-name">${escapeHtmlText(item.name)}</div>
               ${subTxt ? `<div class="inv-pick-sub">${subTxt}</div>` : ''}
@@ -12156,91 +12201,89 @@
             </div>
           </div>`;
       }).join('');
+
+      const moreHint = scored.length > renderCap
+        ? `<div class="ips-more-hint">يتم عرض أول ${renderCap} مادة من أصل ${scored.length} — استخدم شرائح الأصناف أو البحث للتضييق</div>`
+        : '';
+      listEl.innerHTML = rowsHtml + moreHint;
     }
 
-    function selectSmartPickerCat(key, catId) {
-      SMART_PICKER_STATE[key].catId = String(catId || 'all');
-      renderSmartPickerCats(key);
-      SMART_PICKER_STATE[key].open = true;
-      renderSmartPickerResults(key);
+    function selectItemPickerSheetRow(itemId) {
+      const key = activeItemPickerKey;
+      if (!key) return;
+      closeItemPickerSheet();
+      if (key === 'inv') selectInvSmartItem(itemId);
+      else selectSmartPickerItem(key, itemId);
     }
 
-    function onSmartPickerInput(key) {
-      const cfg = getSmartPickerConfig(key);
-      const val = document.getElementById(cfg.searchId)?.value || '';
-      document.getElementById(`sp-${key}-clear`)?.classList.toggle('hidden', !val.trim());
-      SMART_PICKER_STATE[key].open = true;
-      renderSmartPickerResults(key);
+    // --- Backward-Compatible Wrappers for Invoices & All Other Templates ---
+    function renderInvSelectedItemChip() {
+      renderSmartPickerChip('inv');
     }
-
-    function onSmartPickerFocus(key) {
-      const cfg = getSmartPickerConfig(key);
-      const st = SMART_PICKER_STATE[key];
-      const val = (document.getElementById(cfg.searchId)?.value || '').trim();
-      if (val || st.catId !== 'all' || !document.getElementById(cfg.hiddenId)?.value) {
-        st.open = true;
-        renderSmartPickerResults(key);
-      }
+    function closeInvPickerResults() {
+      if (activeItemPickerKey === 'inv') closeItemPickerSheet();
+      invPickerOpen = false;
     }
-
-    function onSmartPickerKeydown(key, ev) {
-      if (ev.key === 'Escape') {
-        closeSmartPickerResults(key);
-      } else if (ev.key === 'Enter') {
-        ev.preventDefault();
-        const st = SMART_PICKER_STATE[key];
-        if (!st.open) {
-          st.open = true;
-          renderSmartPickerResults(key);
+    function openInvPickerForChange() {
+      openItemPickerSheet('inv');
+    }
+    function selectInvSmartItem(itemId) {
+      const sel = document.getElementById('inv-item-select');
+      if (sel) sel.value = String(itemId);
+      closeInvPickerResults();
+      onInvItemSelect();
+      setTimeout(() => {
+        const qtyEl = document.getElementById('inv-item-qty');
+        if (qtyEl) { qtyEl.focus(); qtyEl.select?.(); }
+      }, 60);
+    }
+    function filterInvItems(preserveSelected = false, skipOnSelect = false) {
+      const eligible = getEligibleInvoiceItems();
+      const sel = document.getElementById('inv-item-select');
+      const prevVal = preserveSelected && sel ? sel.value : '';
+      if (sel) {
+        if (preserveSelected && prevVal && eligible.some(i => String(i.id) === String(prevVal))) {
+          sel.value = prevVal;
+        } else if (!preserveSelected) {
+          sel.value = '';
         }
-        if (st.filtered.length > 0) {
-          selectSmartPickerItem(key, st.filtered[0].id);
-        }
       }
+      renderInvSelectedItemChip();
+      if (activeItemPickerKey === 'inv') renderItemPickerSheet();
+      if (skipOnSelect) updateInvItemStockHintOnly();
+      else onInvItemSelect();
     }
 
-    function clearSmartPickerSearch(key) {
+    function renderSmartPickerChip(key) {
       const cfg = getSmartPickerConfig(key);
-      const el = document.getElementById(cfg.searchId);
-      if (el) el.value = '';
-      document.getElementById(`sp-${key}-clear`)?.classList.add('hidden');
-      if (SMART_PICKER_STATE[key].open) renderSmartPickerResults(key);
-      el?.focus();
+      const chip = document.getElementById(cfg.chipId);
+      const trig = document.getElementById(cfg.triggerId);
+      if (!chip) return;
+      const itemId = Number(document.getElementById(cfg.hiddenId)?.value || 0);
+      const item = (state.items || []).find(i => i.id === itemId);
+      if (!item) {
+        chip.classList.add('hidden');
+        if (trig) trig.classList.remove('hidden');
+        return;
+      }
+      const nameEl = document.getElementById(cfg.chipNameId);
+      const metaEl = document.getElementById(cfg.chipMetaId);
+      if (nameEl) nameEl.textContent = `✓ ${item.name}`;
+      if (metaEl) metaEl.textContent = cfg.getChipMeta(item);
+      chip.classList.remove('hidden');
+      if (trig) trig.classList.add('hidden');
     }
-
-    function toggleSmartPickerBrowse(key) {
-      SMART_PICKER_STATE[key].open = !SMART_PICKER_STATE[key].open;
-      if (SMART_PICKER_STATE[key].open) renderSmartPickerResults(key);
-      else closeSmartPickerResults(key);
-    }
-
     function closeSmartPickerResults(key) {
-      if (!SMART_PICKER_STATE[key]) return;
-      SMART_PICKER_STATE[key].open = false;
-      document.getElementById(`sp-${key}-results`)?.classList.add('hidden');
-      const btn = document.getElementById(`sp-${key}-browse`);
-      if (btn) { btn.classList.remove('is-open'); btn.innerHTML = `${uiIcon('list')} تصفح`; }
+      if (activeItemPickerKey === key) closeItemPickerSheet();
+      if (SMART_PICKER_STATE[key]) SMART_PICKER_STATE[key].open = false;
     }
-
     function openSmartPickerForChange(key) {
-      const cfg = getSmartPickerConfig(key);
-      const el = document.getElementById(cfg.searchId);
-      if (el) {
-        el.value = '';
-        document.getElementById(`sp-${key}-clear`)?.classList.add('hidden');
-      }
-      SMART_PICKER_STATE[key].open = true;
-      renderSmartPickerResults(key);
-      setTimeout(() => el?.focus(), 40);
+      openItemPickerSheet(key);
     }
-
     function selectSmartPickerItem(key, itemId) {
       const cfg = getSmartPickerConfig(key);
       const hid = document.getElementById(cfg.hiddenId);
       if (hid) hid.value = String(itemId);
-      const searchEl = document.getElementById(cfg.searchId);
-      if (searchEl) searchEl.value = '';
-      document.getElementById(`sp-${key}-clear`)?.classList.add('hidden');
       closeSmartPickerResults(key);
       renderSmartPickerChip(key);
       if (typeof cfg.onSelect === 'function') cfg.onSelect(itemId);
@@ -12248,21 +12291,16 @@
         setTimeout(() => {
           const target = document.getElementById(cfg.focusAfterId);
           if (target) { target.focus(); target.select?.(); }
-        }, 40);
+        }, 60);
       }
     }
-
     function clearSmartPickerSelection(key) {
       const cfg = getSmartPickerConfig(key);
       const hid = document.getElementById(cfg.hiddenId);
       if (hid) hid.value = '';
-      const searchEl = document.getElementById(cfg.searchId);
-      if (searchEl) searchEl.value = '';
-      document.getElementById(`sp-${key}-clear`)?.classList.add('hidden');
       renderSmartPickerChip(key);
-      if (SMART_PICKER_STATE[key].open) renderSmartPickerResults(key);
+      if (activeItemPickerKey === key) renderItemPickerSheet();
     }
-
     function syncSmartItemPicker(key, preserveSelected = true) {
       if (!SMART_PICKER_STATE[key]) return;
       const cfg = getSmartPickerConfig(key);
@@ -12276,9 +12314,8 @@
           hid.value = '';
         }
       }
-      renderSmartPickerCats(key);
       renderSmartPickerChip(key);
-      if (SMART_PICKER_STATE[key].open) renderSmartPickerResults(key);
+      if (activeItemPickerKey === key) renderItemPickerSheet();
     }
 
     function onInvoiceTypeChange() {
@@ -13507,6 +13544,8 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const ips = document.getElementById('item-picker-sheet-backdrop');
+        if (ips && !ips.classList.contains('hidden')) { closeItemPickerSheet(); return; }
         const ss = document.getElementById('select-sheet-backdrop');
         if (ss && !ss.classList.contains('hidden')) { closeSelectSheet(); return; }
         const overlay = document.getElementById('pdf-preview-overlay');
@@ -21296,7 +21335,7 @@ ${reasons.join(' • ')}
       const home = document.getElementById('home-dashboard');
       if (!app || app.classList.contains('hidden')) return false;
       if (!home || home.classList.contains('hidden')) return false;
-      const blockers = ['select-sheet-backdrop', 'custom-modal-backdrop', 'inv-detail-modal', 'trf-detail-modal', 'system-lock-overlay'];
+      const blockers = ['item-picker-sheet-backdrop', 'select-sheet-backdrop', 'custom-modal-backdrop', 'inv-detail-modal', 'trf-detail-modal', 'system-lock-overlay'];
       for (const id of blockers) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) return false;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v47 -->
+<!-- POS SMART HTML Version: v48 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=47" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=47" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=47" />
+  <link rel="manifest" href="manifest.json?v=48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=48" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=48" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1734,11 +1734,36 @@
       margin-bottom: 10px;
       align-items: end;
     }
+    .inv-fin-2col > div {
+      min-width: 0;
+    }
+    .inv-fin-2col label {
+      font-size: 12.5px;
+      line-height: 1.35;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inv-fin-2col input[type="text"],
+    .inv-fin-2col input[type="number"] {
+      height: 46px;
+      min-height: 46px;
+      padding: 8px 12px;
+      line-height: 1.25;
+    }
+    #inv-purch-exp-body .inv-fin-2col input[type="text"],
+    #inv-purch-exp-body .inv-fin-2col input[type="number"] {
+      height: 40px;
+      min-height: 40px;
+      padding: 6px 10px;
+    }
     .inv-sub-pill-box {
       background: #ffffff;
       border: 1.5px solid #b7dcd0;
       border-radius: 10px;
-      min-height: 44px;
+      height: 46px;
+      min-height: 46px;
       padding: 6px 11px;
       display: flex;
       align-items: center;
@@ -4229,7 +4254,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v47</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v48</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -5101,15 +5126,15 @@
                   <div class="inv-sub-pill-box" id="inv-subtotal"><span class="num">0</span> ل.س</div>
                 </div>
                 <div>
-                  <label id="inv-disc-label">الحسم (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(اختياري)</span></label>
+                  <label id="inv-disc-label">الحسم (<span class="inv-curr-lbl">SYP</span>)</label>
                   <div id="inv-disc-mode-toggle" class="inv-disc-toggle hidden">
                     <button type="button" id="btn-disc-mode-amt" class="disc-btn-amt active" onclick="setInvDiscountMode('amount')">حسم مبلغ</button>
                     <button type="button" id="btn-disc-mode-pct" class="disc-btn-pct" onclick="setInvDiscountMode('percent')">حسم نسبة %</button>
                   </div>
                   <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
-                  <div id="inv-disc-pct-hint" class="text-xs font-bold hidden" style="color:#b45309;margin-top:3px;"></div>
                 </div>
               </div>
+              <div id="inv-disc-pct-hint" class="text-xs font-bold hidden" style="color:#b45309;margin:-4px 0 8px 0;text-align:left;"></div>
 
               <!-- الصف الثاني: شريط صافي الفاتورة المطلوب -->
               <div class="inv-net-bar">
@@ -5194,12 +5219,12 @@
                 <div id="inv-purch-exp-body" class="hidden" style="margin-top:9px;padding-top:9px;border-top:1px dashed #99d1bf;">
                   <div class="inv-fin-2col" style="margin-bottom:8px;">
                     <div>
-                      <label>مصاريف بالليرة (ل.س SYP)</label>
-                      <input type="text" id="inv-exp-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;min-height:38px;padding:6px 10px;" />
+                      <label>مصاريف بالليرة (SYP)</label>
+                      <input type="text" id="inv-exp-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
                     </div>
                     <div>
-                      <label>مصاريف بالدولار ($ USD)</label>
-                      <input type="text" id="inv-exp-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;min-height:38px;padding:6px 10px;" />
+                      <label>مصاريف بالدولار (USD)</label>
+                      <input type="text" id="inv-exp-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcInvoiceTotals();saveInvoiceDraft();" style="background:#ffffff;" />
                     </div>
                   </div>
                   <div style="margin-bottom:6px;">
@@ -6145,7 +6170,10 @@
               <label>السبب / البيان (إلزامي)</label>
               <input type="text" id="adj-reason" placeholder="مثال: رصيد افتتاحي 2026..." oninput="saveAdjustmentDraft()" />
             </div>
-            <button type="button" id="btn-post-adj" class="btn-primary" style="width:100%;" onclick="submitAdjustment()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7h6l-3-7z"/><path d="M19 7l-3 7h6l-3-7z"/><path d="M8 21h8"/></svg> ترحيل التسوية المخزنية</button>
+            <div class="inv-footer-actions">
+              <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:122px;" onclick="previewDraftStockAdjustmentPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
+              <button type="button" id="btn-post-adj" class="btn-primary" style="flex:1;" onclick="submitAdjustment()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7h6l-3-7z"/><path d="M19 7l-3 7h6l-3-7z"/><path d="M8 21h8"/></svg> ترحيل التسوية المخزنية</button>
+            </div>
           </div>
 
           <div class="card">
@@ -8076,10 +8104,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v47</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v48</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v47</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v48</button>
               </div>
             </div>
           </div>
@@ -9191,7 +9219,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 47;
+    const APP_VERSION_NUM = 48;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -19906,6 +19934,133 @@ ${reasons.join(' • ')}
       }
     }
 
+    let activePreviewStockAdjId = null;
+
+    function renderStockAdjustmentPdfDoc(adjObj, lines, opts = {}) {
+      const isLoading = opts.loading === true;
+      const isDraft = opts.isDraft === true;
+      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const impactLabels = {
+        capital: 'رأس المال (رصيد افتتاحي أول المدة)',
+        expense: 'مصاريف / فروقات جرد',
+        revenue: 'إيرادات / زيادات جرد'
+      };
+      const adjTypeLbl = adjObj.adj_type === 'in' ? 'إدخال / زيادة مخزنية (+)' : 'إخراج / عجز مخزني (-)';
+      const impactLbl = impactLabels[adjObj.impact_target] || (adjObj.impact_target || '—');
+      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : (adjObj.status === 'posted' ? 'مرحّلة' : 'ملغاة عكسياً');
+      const branchName = getBranchName(adjObj.branch_id);
+      const docNo = adjObj.doc_no || (isDraft ? 'مسودة' : `#${adjObj.id}`);
+
+      const totalQty = (lines || []).reduce((s, r) => s + Number(r.qty || 0), 0);
+      const linesTotalUsd = (lines || []).reduce((s, r) => s + Number(r.total_cost_usd || (Number(r.qty || 0) * Number(r.unit_cost_usd || 0))), 0);
+      const totalUsd = Number(adjObj.total_cost_usd || linesTotalUsd || 0);
+      const eqSyp = roundSyp(totalUsd * rate);
+
+      const rowsHtml = isLoading
+        ? `<tr><td colspan="7" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">جاري تحميل بنود التسوية المخزنية...</td></tr>`
+        : ((lines || []).map((r, idx) => {
+            const it = state.items.find(x => Number(x.id) === Number(r.item_id));
+            const name = r.name || it?.name || getItemName(r.item_id);
+            const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
+            const unitName = it ? (getUnitName(it.unit_id) || '—') : '—';
+            const qty = Number(r.qty || 0);
+            const unitCost = Number(r.unit_cost_usd || 0);
+            const rowTot = Number(r.total_cost_usd != null ? r.total_cost_usd : (qty * unitCost));
+            return `
+              <tr>
+                <td class="center num">${idx + 1}</td>
+                <td class="bold" style="text-align:right;">${escapeHtmlText(name)}</td>
+                <td>${escapeHtmlText(catName)}</td>
+                <td>${escapeHtmlText(unitName)}</td>
+                <td class="num">${fmt(qty, 4)}</td>
+                <td class="num">$${fmt(unitCost, 4)}</td>
+                <td class="num bold">$${fmt(rowTot, 3)}</td>
+              </tr>`;
+          }).join('') || `<tr><td colspan="7" class="center">لا توجد بنود مسجّلة لهذه التسوية</td></tr>`);
+
+      const metaItems = [
+        { label: 'رقم المستند', value: docNo },
+        { label: 'التاريخ', value: adjObj.doc_date || getLocalIsoDate(new Date().toISOString()) },
+        { label: 'المستودع', value: branchName },
+        { label: 'نوع الحركة', value: adjTypeLbl },
+        { label: 'الحساب المقابل', value: impactLbl },
+        { label: 'الحالة', value: statusLbl }
+      ];
+
+      const summaryBoxes = [
+        { label: 'عدد المواد', value: isLoading ? '...' : fmt((lines || []).length, 0), isNum: true },
+        { label: 'إجمالي الكميات', value: isLoading ? '...' : fmt(totalQty, 3), isNum: true },
+        { label: 'إجمالي القيمة ($ USD)', value: `$${fmt(totalUsd, 3)}`, isNum: true, accent: true },
+        { label: `المعادل بالليرة (${fmt(rate, 0)})`, value: fmtSypText(eqSyp, 0) }
+      ];
+
+      const footerParts = [];
+      if (adjObj.reason) footerParts.push(`السبب / البيان: ${adjObj.reason}`);
+      if (adjObj.void_reason) footerParts.push(`سبب الإلغاء العكسي: ${adjObj.void_reason}`);
+
+      openStyledPrintPdf({
+        reportTitle: adjObj.impact_target === 'capital'
+          ? `سند رصيد افتتاحي مخزني — ${docNo}`
+          : `سند تسوية مخزنية — ${docNo}`,
+        metaItems,
+        summaryBoxes,
+        headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية', 'تكلفة الوحدة ($)', 'الإجمالي ($)'],
+        rowsHtml,
+        footerNote: footerParts.join(' • '),
+        showSignatures: true,
+        skipPush: opts.skipPush === true
+      });
+    }
+
+    function previewDraftStockAdjustmentPdf() {
+      if (!adjLines.length && Number(document.getElementById('adj-qty')?.value || 0) > 0) addAdjustmentLine();
+      if (!adjLines.length) {
+        toast('أضف مادة واحدة على الأقل لمعاينة التسوية', 'error');
+        return;
+      }
+      const branchId = Number(document.getElementById('adj-branch')?.value || 0);
+      const adjObj = {
+        doc_no: 'مسودة تسوية',
+        doc_date: getLocalIsoDate(new Date().toISOString()),
+        branch_id: branchId,
+        adj_type: document.getElementById('adj-type')?.value || 'in',
+        impact_target: document.getElementById('adj-impact')?.value || 'capital',
+        reason: (document.getElementById('adj-reason')?.value || '').trim() || 'معاينة قبل الترحيل',
+        status: 'draft',
+        total_cost_usd: adjLines.reduce((s, l) => s + (Number(l.qty || 0) * Number(l.cost_usd || 0)), 0)
+      };
+      const lines = adjLines.map(l => ({
+        item_id: l.item_id,
+        name: l.name,
+        qty: Number(l.qty || 0),
+        unit_cost_usd: Number(l.cost_usd || 0),
+        total_cost_usd: Number(l.qty || 0) * Number(l.cost_usd || 0)
+      }));
+      activePreviewStockAdjId = null;
+      renderStockAdjustmentPdfDoc(adjObj, lines, { isDraft: true });
+    }
+
+    async function openStockAdjustmentPreview(adjId) {
+      const adj = (state.stockAdjustments || []).find(x => Number(x.id) === Number(adjId));
+      if (!adj) return;
+      activePreviewStockAdjId = Number(adj.id);
+      renderStockAdjustmentPdfDoc(adj, [], { loading: true });
+
+      const { data, error } = await sb
+        .from('stock_adjustment_items')
+        .select('id, adjustment_id, item_id, qty, unit_cost_usd, total_cost_usd')
+        .eq('adjustment_id', adj.id)
+        .order('id');
+
+      if (activePreviewStockAdjId !== Number(adj.id)) return;
+      if (error) {
+        toast('خطأ في تحميل بنود التسوية: ' + error.message, 'error');
+        renderStockAdjustmentPdfDoc(adj, [], { loading: false, skipPush: true });
+        return;
+      }
+      renderStockAdjustmentPdfDoc(adj, data || [], { loading: false, skipPush: true });
+    }
+
     function renderStockAdjustmentsTable() {
       const adjBody = document.getElementById('stock-adj-list-body');
       if (!adjBody) return;
@@ -19913,7 +20068,7 @@ ${reasons.join(' • ')}
       adjBody.innerHTML = (state.stockAdjustments || []).map(a => {
         const canRev = isAdmin && a.status === 'posted';
         return `
-          <tr style="${a.status !== 'posted' ? 'opacity:0.6;' : ''}">
+          <tr style="cursor:pointer;${a.status !== 'posted' ? 'opacity:0.68;' : ''}" onclick="openStockAdjustmentPreview(${a.id})">
             <td class="num font-bold">${escapeHtmlText(a.doc_no)}</td>
             <td class="text-xs num">${a.doc_date}</td>
             <td>${escapeHtmlText(getBranchName(a.branch_id))}</td>
@@ -19921,7 +20076,12 @@ ${reasons.join(' • ')}
             <td class="num font-bold">$${fmt(a.total_cost_usd, 3)}</td>
             <td class="text-xs">${escapeHtmlText(a.reason)}${a.void_reason ? ' (إلغاء: ' + escapeHtmlText(a.void_reason) + ')' : ''}</td>
             <td>${a.status === 'posted' ? '<span class="badge badge-success">مرحّلة</span>' : '<span class="badge badge-danger">ملغاة عكسياً</span>'}</td>
-            <td>${canRev ? `<button type="button" class="btn-danger btn-sm" onclick="reverseStockAdjustment(${a.id}, '${escapeHtmlText(a.doc_no)}')">${uiIcon('undo')} إلغاء عكسي</button>` : '—'}</td>
+            <td>
+              <div class="flex items-center gap-1 flex-wrap" style="justify-content:flex-end;">
+                <button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openStockAdjustmentPreview(${a.id})">${uiIcon('eye')} معاينة</button>
+                ${canRev ? `<button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();reverseStockAdjustment(${a.id}, '${escapeHtmlText(a.doc_no)}')">${uiIcon('undo')} إلغاء عكسي</button>` : ''}
+              </div>
+            </td>
           </tr>`;
       }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد تسويات مخزنية مسجلة</td></tr>`;
     }

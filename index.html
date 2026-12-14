@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v50 -->
+<!-- POS SMART HTML Version: v51 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=50" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=50" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=50" />
+  <link rel="manifest" href="manifest.json?v=51" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=51" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=51" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4254,7 +4254,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v50</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v51</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -8119,10 +8119,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v50</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v51</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v50</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v51</button>
               </div>
             </div>
           </div>
@@ -9234,7 +9234,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 50;
+    const APP_VERSION_NUM = 51;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -9600,7 +9600,17 @@
         badge.setAttribute('aria-label', lbl);
       }
     }
-    window.addEventListener('online', () => { updateConnBadge(true); toast('عاد الاتصال بالإنترنت', 'success'); });
+    window.addEventListener('online', async () => {
+      updateConnBadge(true);
+      toast('عاد الاتصال بالإنترنت', 'success');
+      try {
+        if (sb?.auth && typeof sb.auth.startAutoRefresh === 'function') sb.auth.startAutoRefresh();
+        if (userProfile && !sessionExpiredLocked) {
+          await ensureFreshSession(false);
+          runSilentBackgroundSync(0);
+        }
+      } catch {}
+    });
     window.addEventListener('offline', () => { updateConnBadge(false); toast('انقطع الاتصال — المسودات محفوظة محلياً', 'info'); });
 
     // =========================================================================
@@ -10959,31 +10969,273 @@
     });
 
     // =========================================================================
-    // AUTHENTICATION & BOOT
+    // AUTHENTICATION, SESSION KEEP-ALIVE & RPC AUTO-RECOVERY (v51)
     // =========================================================================
+    let sessionRefreshPromise = null;
+    let sessionExpiredLocked = false;
+    let intentionalLogout = false;
+    let sessionKeepAliveAttached = false;
+    const SESSION_EXPIRY_BUFFER_SEC = 180;
+
+    function isTransientNetworkError(err) {
+      if (!navigator.onLine) return true;
+      const msg = String(err?.message || err || '').toLowerCase();
+      const status = Number(err?.status || 0);
+      if (status >= 500) return true;
+      return (
+        msg.includes('failed to fetch') ||
+        msg.includes('networkerror') ||
+        msg.includes('network request failed') ||
+        msg.includes('load failed') ||
+        msg.includes('timeout') ||
+        msg.includes('aborted') ||
+        msg.includes('fetch')
+      );
+    }
+
+    function isAuthSessionError(err) {
+      if (!err) return false;
+      const msg = String(err.message || err.error_description || '').toLowerCase();
+      const code = String(err.code || '').toUpperCase();
+      const status = Number(err.status || 0);
+      return (
+        status === 401 ||
+        code === 'PGRST301' ||
+        code === 'PGRST302' ||
+        code === 'PGRST303' ||
+        msg.includes('jwt expired') ||
+        msg.includes('invalid jwt') ||
+        msg.includes('jws') ||
+        msg.includes('permission denied for function') ||
+        msg.includes('حساب غير مصرح له') ||
+        msg.includes('not authenticated') ||
+        msg.includes('unauthorized')
+      );
+    }
+
+    function isHardRefreshFailure(err) {
+      if (!err || isTransientNetworkError(err)) return false;
+      const msg = String(err.message || err.error_description || '').toLowerCase();
+      const status = Number(err.status || 0);
+      return (
+        status === 400 ||
+        status === 401 ||
+        status === 403 ||
+        msg.includes('invalid refresh token') ||
+        msg.includes('refresh token') ||
+        msg.includes('already used') ||
+        msg.includes('session_not_found') ||
+        msg.includes('session not found') ||
+        msg.includes('invalid_grant') ||
+        msg.includes('auth session missing') ||
+        msg.includes('user_banned')
+      );
+    }
+
+    function saveAllActiveDraftsSafe() {
+      try { if (typeof saveInvoiceDraft === 'function' && invLines?.length) saveInvoiceDraft(); } catch {}
+      try { if (typeof saveTransferDraft === 'function' && trfLines?.length) saveTransferDraft(); } catch {}
+      try { if (typeof saveAdjustmentDraft === 'function' && adjLines?.length) saveAdjustmentDraft(); } catch {}
+    }
+
+    function showSessionExpiredOverlay() {
+      if (sessionExpiredLocked) return;
+      sessionExpiredLocked = true;
+      saveAllActiveDraftsSafe();
+      const overlay = document.getElementById('system-lock-overlay');
+      const icoEl = document.getElementById('sys-lock-ico');
+      const titleEl = document.getElementById('sys-lock-title');
+      const msgEl = document.getElementById('sys-lock-msg');
+      const noteEl = document.getElementById('sys-lock-note');
+      const actEl = document.getElementById('sys-lock-actions');
+      if (!overlay) {
+        toast('انتهت جلسة الدخول — مسوداتك محفوظة، يرجى إعادة تسجيل الدخول', 'error');
+        return;
+      }
+      icoEl.textContent = '🔐';
+      titleEl.textContent = 'انتهت جلسة الدخول';
+      msgEl.textContent = 'انتهت صلاحية الجلسة الحالية (أو تم فتح الحساب من جهاز/متصفح آخر). اضغط الزر أدناه لإعادة تسجيل الدخول والمتابعة فوراً.';
+      noteEl.textContent = '💾 مسوداتك وفواتيرك غير المرحّلة محفوظة بأمان على هذا الجهاز ولن تضيع.';
+      actEl.innerHTML = `<button type="button" class="btn-primary" style="min-width:190px;" onclick="reloginAfterSessionExpired()">إعادة تسجيل الدخول الآن</button>`;
+      overlay.classList.remove('hidden');
+    }
+
+    async function reloginAfterSessionExpired() {
+      saveAllActiveDraftsSafe();
+      intentionalLogout = true;
+      try { if (sb?.auth) await sb.auth.signOut({ scope: 'local' }); } catch {}
+      sessionExpiredLocked = false;
+      currentUser = null;
+      userProfile = null;
+      document.getElementById('system-lock-overlay')?.classList.add('hidden');
+      document.getElementById('app-screen')?.classList.add('hidden');
+      document.getElementById('login-screen')?.classList.remove('hidden');
+      const savedEmail = localStorage.getItem('pos_smart_login_email') || '';
+      const emailEl = document.getElementById('login-email');
+      if (emailEl && savedEmail) emailEl.value = savedEmail;
+      const passEl = document.getElementById('login-password');
+      if (passEl) { passEl.value = ''; setTimeout(() => passEl.focus(), 80); }
+      intentionalLogout = false;
+    }
+
+    async function ensureFreshSession(forceRefresh = false) {
+      if (!sb?.auth) return { ok: false, noClient: true };
+      if (!navigator.onLine) return { ok: true, offline: true };
+
+      if (sessionRefreshPromise) return sessionRefreshPromise;
+
+      sessionRefreshPromise = (async () => {
+        try {
+          const { data: sessData, error: sessErr } = await sb.auth.getSession();
+          const curSess = sessData?.session || null;
+
+          if (!forceRefresh && curSess && curSess.access_token) {
+            const nowSec = Math.floor(Date.now() / 1000);
+            const expSec = Number(curSess.expires_at || 0);
+            const secsLeft = expSec - nowSec;
+            if (expSec > 0 && secsLeft > SESSION_EXPIRY_BUFFER_SEC) {
+              return { ok: true, session: curSess, fresh: true };
+            }
+          }
+
+          if (!curSess && !userProfile && !currentUser && !forceRefresh) {
+            return { ok: false, noSession: true };
+          }
+
+          const { data: refData, error: refErr } = await sb.auth.refreshSession();
+          if (!refErr && refData?.session?.access_token) {
+            currentUser = refData.session.user || currentUser;
+            sessionExpiredLocked = false;
+            return { ok: true, refreshed: true, session: refData.session };
+          }
+
+          const errObj = refErr || sessErr || { message: 'session refresh failed' };
+          if (isTransientNetworkError(errObj)) {
+            return { ok: false, transient: true, error: errObj, session: curSess };
+          }
+          if (isHardRefreshFailure(errObj) || !curSess) {
+            if (userProfile) showSessionExpiredOverlay();
+            return { ok: false, expired: true, error: errObj };
+          }
+          return { ok: false, transient: true, error: errObj, session: curSess };
+        } catch (err) {
+          if (isTransientNetworkError(err)) {
+            return { ok: false, transient: true, error: err };
+          }
+          return { ok: false, error: err };
+        } finally {
+          sessionRefreshPromise = null;
+        }
+      })();
+
+      return sessionRefreshPromise;
+    }
+
+    function installSessionHardening(client) {
+      if (!client || client.__sessionHardened) return client;
+      client.__sessionHardened = true;
+
+      if (typeof client.auth?.startAutoRefresh === 'function') {
+        try { client.auth.startAutoRefresh(); } catch {}
+      }
+
+      const rawRpc = client.rpc.bind(client);
+      client.rpc = async function guardedRpc(fnName, params, options) {
+        if (navigator.onLine && (userProfile || currentUser)) {
+          const pre = await ensureFreshSession(false);
+          if (pre && pre.expired) {
+            return { data: null, error: { message: 'انتهت جلسة الدخول — مسوداتك محفوظة، يرجى إعادة تسجيل الدخول' } };
+          }
+        }
+        let res = await rawRpc(fnName, params, options);
+        if (res && res.error && isAuthSessionError(res.error) && navigator.onLine) {
+          const ref = await ensureFreshSession(true);
+          if (ref && ref.ok && ref.session) {
+            res = await rawRpc(fnName, params, options);
+          } else if (ref && ref.expired) {
+            return { data: null, error: { message: 'انتهت جلسة الدخول — مسوداتك محفوظة، يرجى إعادة تسجيل الدخول' } };
+          }
+        }
+        return res;
+      };
+
+      if (typeof client.auth?.onAuthStateChange === 'function') {
+        client.auth.onAuthStateChange((event, session) => {
+          if (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') {
+            if (session?.user) currentUser = session.user;
+            if (sessionExpiredLocked && session?.access_token) {
+              sessionExpiredLocked = false;
+              document.getElementById('system-lock-overlay')?.classList.add('hidden');
+            }
+          } else if (event === 'SIGNED_OUT') {
+            if (!intentionalLogout && userProfile) {
+              showSessionExpiredOverlay();
+            }
+          }
+        });
+      }
+
+      if (!sessionKeepAliveAttached) {
+        sessionKeepAliveAttached = true;
+        setInterval(() => {
+          if (document.visibilityState === 'visible' && navigator.onLine && userProfile && !sessionExpiredLocked) {
+            ensureFreshSession(false);
+          }
+        }, 240000);
+        window.addEventListener('pageshow', (ev) => {
+          if (ev.persisted && sb?.auth) {
+            try { if (typeof sb.auth.startAutoRefresh === 'function') sb.auth.startAutoRefresh(); } catch {}
+            if (navigator.onLine && userProfile && !sessionExpiredLocked) ensureFreshSession(false);
+          }
+        });
+        window.addEventListener('focus', () => {
+          if (sb?.auth && typeof sb.auth.startAutoRefresh === 'function') {
+            try { sb.auth.startAutoRefresh(); } catch {}
+          }
+          if (navigator.onLine && userProfile && !sessionExpiredLocked) {
+            ensureFreshSession(false);
+          }
+        });
+      }
+
+      return client;
+    }
+
+    function ensureSupabaseClient() {
+      if (!sb && window.supabase) {
+        sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false
+          }
+        });
+      }
+      if (sb) installSessionHardening(sb);
+      return !!sb;
+    }
+
     function initSupabaseClient() {
       try { localStorage.removeItem('pos_smart_login_pass'); } catch {}
       const savedEmail = localStorage.getItem('pos_smart_login_email') || '';
       document.getElementById('login-email').value = savedEmail;
       updateConnBadge(navigator.onLine);
-      if (window.supabase) {
-        sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
-        return true;
-      }
-      return false;
+      return ensureSupabaseClient();
     }
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('login-btn');
       try {
-        if (!sb && window.supabase) sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+        ensureSupabaseClient();
         const rawEmail = document.getElementById('login-email').value.trim();
         const email = rawEmail.includes('@') ? rawEmail : `${rawEmail.toLowerCase()}@company.local`;
         const password = document.getElementById('login-password').value;
         btn.disabled = true; btn.textContent = 'جاري الدخول...';
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) { toast('فشل تسجيل الدخول: ' + error.message, 'error'); return; }
+        sessionExpiredLocked = false;
+        intentionalLogout = false;
         try { localStorage.removeItem('pos_smart_login_pass'); } catch {}
         if (document.getElementById('remember-creds').checked) {
           localStorage.setItem('pos_smart_login_email', rawEmail);
@@ -10998,7 +11250,13 @@
       }
     });
 
-    async function logoutUser() { if (sb) await sb.auth.signOut(); location.reload(); }
+    async function logoutUser() {
+      intentionalLogout = true;
+      if (sb) {
+        try { await sb.auth.signOut(); } catch {}
+      }
+      location.reload();
+    }
 
     async function bootApp(user) {
       currentUser = user;
@@ -17068,6 +17326,7 @@
     }
 
     function applySystemLockState(st) {
+      if (sessionExpiredLocked) return;
       if (!st || !userProfile) return;
       const isAdmin = userProfile.role === 'admin';
       const banner = document.getElementById('admin-maint-banner');
@@ -21677,8 +21936,14 @@ ${reasons.join(' • ')}
 
     function initSilentBackgroundSync() {
       setInterval(() => runSilentBackgroundSync(45000), 60000);
-      document.addEventListener('visibilitychange', () => {
+      document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'visible') {
+          try {
+            if (sb?.auth && typeof sb.auth.startAutoRefresh === 'function') sb.auth.startAutoRefresh();
+            if (navigator.onLine && userProfile && !sessionExpiredLocked) {
+              await ensureFreshSession(false);
+            }
+          } catch {}
           runSilentBackgroundSync(30000);
         }
       });
@@ -21691,7 +21956,20 @@ ${reasons.join(' • ')}
         onPartyTypeChange();
         if (initSupabaseClient()) {
           const { data } = await sb.auth.getSession();
-          if (data?.session?.user) await bootApp(data.session.user);
+          if (data?.session?.user) {
+            if (navigator.onLine) {
+              const fresh = await ensureFreshSession(false);
+              if (fresh?.ok && fresh.session?.user) {
+                await bootApp(fresh.session.user);
+              } else if (fresh?.transient) {
+                await bootApp(data.session.user);
+              } else if (fresh?.expired) {
+                try { await sb.auth.signOut({ scope: 'local' }); } catch {}
+              }
+            } else {
+              await bootApp(data.session.user);
+            }
+          }
         }
       } finally {
         document.documentElement.classList.remove('boot-checking');

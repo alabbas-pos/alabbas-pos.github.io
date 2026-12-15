@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v70 -->
+<!-- POS SMART HTML Version: v71 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=70" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=70" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=70" />
+  <link rel="manifest" href="manifest.json?v=71" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=71" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=71" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4034,6 +4034,472 @@
       border-color: rgba(251, 191, 36, 0.45);
     }
 
+    /* =====================================================================
+       v71: EXECUTIVE STATEMENT REDESIGN (Controls • Hero Summary • Banking Feed)
+       Zero Sudoku grids on mobile, crisp itemized receipts, full dark parity.
+       ===================================================================== */
+    .stmt-controls-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stmt-date-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stmt-date-grid label {
+      font-size: 11.5px;
+      margin-bottom: 3px;
+      color: var(--muted);
+    }
+    .stmt-date-grid input[type="date"] {
+      min-height: 38px;
+      height: 38px;
+      padding: 5px 9px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+    .stmt-seg-bar {
+      display: grid;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: #e1f0ea;
+      border: 1px solid #c3dfd5;
+    }
+    .stmt-seg-bar.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stmt-seg-bar.seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stmt-seg-btn {
+      min-height: 34px;
+      height: 34px;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--secondary);
+      font-size: 12.2px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .stmt-seg-btn:hover { background: rgba(15, 118, 110, 0.08); }
+    .stmt-seg-btn.is-active {
+      background: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.24);
+    }
+    .stmt-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .stmt-chip-btn {
+      min-height: 35px;
+      height: 35px;
+      padding: 0 9px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #f7fcfa;
+      color: var(--secondary);
+      border: 1.5px solid #bddcd2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stmt-chip-btn:hover { border-color: var(--primary); background: #eaf6f2; }
+    .stmt-chip-btn.is-active-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .stmt-chip-btn.is-asc {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    /* Executive Hero Summary Card */
+    .stmt-hero-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #9fd0c0;
+      background: #ffffff;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.07);
+    }
+    .stmt-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 11px 14px;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+    }
+    .stmt-hero-lbl {
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+    .stmt-hero-val {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .stmt-hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: #f6fcfa;
+    }
+    .stmt-metric-col {
+      padding: 9px 6px;
+      text-align: center;
+      border-left: 1px solid #d5ebe4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+    .stmt-metric-col:last-child { border-left: none; }
+    .stmt-metric-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .stmt-metric-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .stmt-metric-val.is-debit { color: #b91c1c; }
+    .stmt-metric-val.is-credit { color: #15803d; }
+
+    /* Desktop Detailed Sub-row (Dedicated full-width clean receipt table) */
+    tr.ps-det-subrow td {
+      background: #f4faf7 !important;
+      padding: 8px 14px 10px !important;
+      border-top: none !important;
+      white-space: normal !important;
+    }
+    .ps-desk-mini-tbl {
+      width: 100%;
+      min-width: 0 !important;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid #cde4dc;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 12.2px;
+    }
+    .ps-desk-mini-tbl th {
+      background: #e3f2ed !important;
+      color: #115e59 !important;
+      padding: 5px 9px !important;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-bottom: 1px solid #c5e3d9 !important;
+    }
+    .ps-desk-mini-tbl td {
+      padding: 5px 9px !important;
+      border-bottom: 1px solid #e7f3ef !important;
+      color: var(--text);
+      white-space: normal;
+    }
+    .ps-desk-mini-tbl tr:last-child td { border-bottom: none !important; }
+    .ps-desk-mini-tbl tr.ps-mini-disc td {
+      background: #fffbeb !important;
+      color: #b45309 !important;
+      font-weight: 800;
+    }
+
+    /* Mobile Banking Statement Feed (Replaces Sudoku Table on Mobile <= 720px) */
+    .stmt-mobile-feed {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+    @media (max-width: 720px) {
+      .stmt-desktop-table { display: none !important; }
+      .stmt-mobile-feed { display: flex !important; }
+    }
+    .stmt-tx-card {
+      --tx-accent: #0f766e;
+      background: #ffffff;
+      border: 1px solid #cce3db;
+      border-right: 4px solid var(--tx-accent);
+      border-radius: 13px;
+      padding: 11px 12px;
+      box-shadow: 0 2px 7px rgba(15, 41, 38, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stmt-tx-card.tx-debit  { --tx-accent: #dc2626; }
+    .stmt-tx-card.tx-credit { --tx-accent: #16a34a; }
+    .stmt-tx-card.tx-warn   { --tx-accent: #d97706; background: #fffdf5; }
+    .stmt-tx-card.tx-pay    { --tx-accent: #15803d; background: #f6fdf8; }
+    .stmt-tx-card.tx-bd     { --tx-accent: #b91c1c; background: #fff7f7; }
+
+    .stmt-tx-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stmt-tx-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .stmt-tx-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .stmt-tx-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .stmt-tx-doc {
+      font-size: 11.2px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #e6f4ef;
+      color: #115e59;
+    }
+    .stmt-tx-amt-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      text-align: left;
+    }
+    .stmt-tx-amt {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .stmt-tx-amt.is-debit  { color: #b91c1c; }
+    .stmt-tx-amt.is-credit { color: #15803d; }
+    .stmt-tx-amt-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Detailed Invoice Clean Mini-Receipt inside Mobile Card */
+    .stmt-rcpt-box {
+      background: #f2faf6;
+      border: 1px solid #cce5dc;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-top: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .stmt-rcpt-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: #115e59;
+      padding-bottom: 5px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #cde4dc;
+    }
+    .stmt-rcpt-item {
+      padding: 5px 0;
+      border-bottom: 1px solid #e1f0ea;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stmt-rcpt-item:last-child { border-bottom: none; padding-bottom: 1px; }
+    .stmt-rcpt-row1 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stmt-rcpt-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f2926;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .stmt-rcpt-tot {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f766e;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stmt-rcpt-calc {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #52706b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .stmt-rcpt-disc {
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #b45309;
+    }
+
+    .stmt-tx-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid #e8f3ef;
+      font-size: 11.8px;
+    }
+    .stmt-tx-bal {
+      font-weight: 800;
+      color: var(--secondary);
+      background: #eef7f4;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.8px;
+    }
+    .stmt-feed-empty {
+      text-align: center;
+      padding: 24px 12px;
+      border-radius: 12px;
+      background: #f7fcfa;
+      border: 1px solid #cce3db;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .stmt-feed-cap {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 11px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 12.2px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Clean Nested Detailed Table inside A4 PDF (White Paper) */
+    #pdf-a4-sheet table.ps-pdf-mini-tbl {
+      width: 100% !important;
+      border-collapse: collapse;
+      margin: 2px 0;
+      font-size: 10.8px;
+      background: #ffffff;
+    }
+    #pdf-a4-sheet table.ps-pdf-mini-tbl th {
+      background: #e6f4ef !important;
+      color: #115e59 !important;
+      border: 1px solid #c5e3d9 !important;
+      padding: 4px 6px !important;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    #pdf-a4-sheet table.ps-pdf-mini-tbl td {
+      background: #ffffff !important;
+      border: 1px solid #d5ebe4 !important;
+      padding: 4px 6px !important;
+      color: #0f2926;
+    }
+    #pdf-a4-sheet table.ps-pdf-mini-tbl tr.ps-pdf-disc-tr td {
+      background: #fffbeb !important;
+      color: #92400e !important;
+      font-weight: 800;
+    }
+
+    /* Dark Mode Parity for Executive Statements (Strictly #app-screen, never #pdf-a4-sheet) */
+    body.dark-mode .stmt-seg-bar { background: #0c1e1c; border-color: #1f4540; }
+    body.dark-mode .stmt-seg-btn { color: #9bc0b9; }
+    body.dark-mode .stmt-seg-btn:hover { background: rgba(45, 212, 191, 0.1); color: #e6f4f1; }
+    body.dark-mode .stmt-seg-btn.is-active { background: #0f766e; color: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+    body.dark-mode .stmt-chip-btn { background: #122c29; border-color: #214a45; color: #d8f3ee; }
+    body.dark-mode .stmt-chip-btn:hover { border-color: #2dd4bf; background: #163633; }
+    body.dark-mode .stmt-chip-btn.is-active-warn,
+    body.dark-mode .stmt-chip-btn.is-asc {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    body.dark-mode .stmt-hero-box { background: #0f2422; border-color: #245750; }
+    body.dark-mode .stmt-hero-top { background: linear-gradient(135deg, #0d4a46 0%, #093533 100%); }
+    body.dark-mode .stmt-hero-metrics { background: #112826; }
+    body.dark-mode .stmt-metric-col { border-left-color: #1e423e; }
+    body.dark-mode .stmt-metric-val { color: #e6f4f1; }
+    body.dark-mode .stmt-metric-val.is-debit { color: #fca5a5; }
+    body.dark-mode .stmt-metric-val.is-credit { color: #86efac; }
+
+    body.dark-mode tr.ps-det-subrow td { background: #0c1f1d !important; }
+    body.dark-mode .ps-desk-mini-tbl { background: #122b28; border-color: #214a45; }
+    body.dark-mode .ps-desk-mini-tbl th { background: #143632 !important; color: #5eead4 !important; border-bottom-color: #245750 !important; }
+    body.dark-mode .ps-desk-mini-tbl td { border-bottom-color: #1b3b37 !important; color: #e6f4f1; }
+    body.dark-mode .ps-desk-mini-tbl tr.ps-mini-disc td { background: rgba(245, 158, 11, 0.16) !important; color: #fde68a !important; }
+
+    body.dark-mode .stmt-tx-card {
+      background: #112826;
+      border-color: #1f4540;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    }
+    body.dark-mode .stmt-tx-card.tx-warn { background: rgba(245, 158, 11, 0.11); }
+    body.dark-mode .stmt-tx-card.tx-pay  { background: rgba(16, 185, 129, 0.10); }
+    body.dark-mode .stmt-tx-card.tx-bd   { background: rgba(239, 68, 68, 0.12); }
+    body.dark-mode .stmt-tx-doc { background: rgba(45, 212, 191, 0.16); color: #99f6e4; }
+    body.dark-mode .stmt-tx-amt.is-debit  { color: #fca5a5; }
+    body.dark-mode .stmt-tx-amt.is-credit { color: #86efac; }
+    body.dark-mode .stmt-rcpt-box { background: #0b1c1a; border-color: #1f4540; }
+    body.dark-mode .stmt-rcpt-hdr { color: #5eead4; border-bottom-color: #1f4540; }
+    body.dark-mode .stmt-rcpt-item { border-bottom-color: #183633; }
+    body.dark-mode .stmt-rcpt-name { color: #eef9f6; }
+    body.dark-mode .stmt-rcpt-tot { color: #5eead4; }
+    body.dark-mode .stmt-rcpt-calc { color: #8cb3ac; }
+    body.dark-mode .stmt-rcpt-disc { border-top-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+    body.dark-mode .stmt-tx-foot { border-top-color: #1c3d39; }
+    body.dark-mode .stmt-tx-bal { background: #163633; color: #d8f3ee; }
+    body.dark-mode .stmt-feed-empty { background: #112826; border-color: #1f4540; }
+    body.dark-mode .stmt-feed-cap { background: rgba(245, 158, 11, 0.15); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
+
 
     /* v45: Clickable Exchange Rate Card in Header (Admin & Purchasing) & Post-Purchase Pricing Filter Bar */
     .hdr-stat-card.is-clickable {
@@ -5052,9 +5518,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v70" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v71" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v70</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v71</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6421,52 +6887,61 @@
                 </div>
               </div>
 
-              <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
-                <div class="admin-only">
-                  <label>الصندوق / الفرع</label>
-                  <select id="cb-st-branch" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+              <div class="stmt-controls-wrap">
+                <div class="grid grid-2" style="gap:8px;">
+                  <div class="admin-only">
+                    <label>الصندوق / الفرع</label>
+                    <select id="cb-st-branch" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+                  </div>
+                  <div>
+                    <label>العملة</label>
+                    <select id="cb-st-currency" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                      <option value="SYP">ليرة سورية (SYP)</option>
+                      <option value="USD">دولار أمريكي (USD)</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label>العملة</label>
-                  <select id="cb-st-currency" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                    <option value="SYP">ليرة سورية (SYP)</option>
-                    <option value="USD">دولار أمريكي (USD)</option>
-                  </select>
+                <div class="stmt-date-grid">
+                  <div>
+                    <label>من تاريخ</label>
+                    <input type="date" id="cb-st-date-from" onchange="markStmtPresetActive('cb-range-seg','');renderCashboxStatement();" />
+                  </div>
+                  <div>
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="cb-st-date-to" onchange="markStmtPresetActive('cb-range-seg','');renderCashboxStatement();" />
+                  </div>
                 </div>
-                <div>
-                  <label>من تاريخ (اختياري)</label>
-                  <input type="date" id="cb-st-date-from" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+                <div id="cb-range-seg" class="stmt-seg-bar seg-4">
+                  <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setCashboxStatementRange('today')">اليوم</button>
+                  <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setCashboxStatementRange('week')">7 أيام</button>
+                  <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setCashboxStatementRange('month')">الشهر</button>
+                  <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setCashboxStatementRange('all')">الكل</button>
                 </div>
-                <div>
-                  <label>إلى تاريخ (اختياري)</label>
-                  <input type="date" id="cb-st-date-to" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+                <button type="button" id="btn-cb-sort-toggle" class="stmt-chip-btn" style="width:100%;" onclick="toggleStmtSortOrder('cashbox')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
+              </div>
+
+              <div id="cb-st-summary" class="stmt-hero-box">
+                <div class="stmt-hero-top">
+                  <span class="stmt-hero-lbl" id="cb-st-final-lbl">الرصيد النهائي</span>
+                  <span class="stmt-hero-val" id="cb-st-final">0</span>
+                </div>
+                <div class="stmt-hero-metrics">
+                  <div class="stmt-metric-col">
+                    <span class="stmt-metric-lbl" id="cb-st-opening-lbl">رصيد سابق</span>
+                    <span class="stmt-metric-val" id="cb-st-opening">0</span>
+                  </div>
+                  <div class="stmt-metric-col">
+                    <span class="stmt-metric-lbl">وارد (+)</span>
+                    <span class="stmt-metric-val is-credit num" id="cb-st-in-sum">0</span>
+                  </div>
+                  <div class="stmt-metric-col">
+                    <span class="stmt-metric-lbl">صادر (-)</span>
+                    <span class="stmt-metric-val is-debit num" id="cb-st-out-sum">0</span>
+                  </div>
                 </div>
               </div>
 
-              <div class="flex gap-1 flex-wrap items-center mb-2">
-                <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('today')">اليوم</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('week')">آخر 7 أيام</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('month')">هذا الشهر</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('all')">الكل</button>
-                <button type="button" id="btn-cb-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('cashbox')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
-              </div>
-
-              <div id="cb-st-summary" class="grid grid-3 mb-2">
-                <div class="stat-box">
-                  <div class="stat-label" id="cb-st-opening-lbl">الرصيد المدوّر السابق</div>
-                  <div class="stat-val" id="cb-st-opening" style="font-size:15px;">0</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label" id="cb-st-io-lbl">حركة الفترة (وارد / صادر)</div>
-                  <div class="stat-val text-xs" id="cb-st-io" style="font-size:13px;line-height:1.5;">وارد: 0 • صادر: 0</div>
-                </div>
-                <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-                  <div class="stat-label" id="cb-st-final-lbl" style="color:var(--primary-dark);">الرصيد النهائي</div>
-                  <div class="stat-val" id="cb-st-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
-                </div>
-              </div>
-
-              <div class="table-wrap">
+              <div class="table-wrap stmt-desktop-table">
                 <table>
                   <thead>
                     <tr>
@@ -6483,6 +6958,7 @@
                   <tbody id="vouchers-list-body"></tbody>
                 </table>
               </div>
+              <div id="vouchers-mobile-feed" class="stmt-mobile-feed"></div>
             </div>
           </div>
         </div>
@@ -6650,45 +7126,52 @@
                   </div>
                 </div>
 
-            <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
+            <div class="stmt-controls-wrap">
               <div class="admin-or-purch">
                 <label>المستودع / الفرع</label>
                 <select id="im-warehouse" onchange="syncSmartItemPicker('im', true);fetchItemMovement();" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
               </div>
-              <div>
-                <label>من تاريخ (اختياري)</label>
-                <input type="date" id="im-date-from" onchange="fetchItemMovement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              <div class="stmt-date-grid">
+                <div>
+                  <label>من تاريخ</label>
+                  <input type="date" id="im-date-from" onchange="markStmtPresetActive('im-range-seg','');fetchItemMovement();" />
+                </div>
+                <div>
+                  <label>إلى تاريخ</label>
+                  <input type="date" id="im-date-to" onchange="markStmtPresetActive('im-range-seg','');fetchItemMovement();" />
+                </div>
               </div>
-              <div>
-                <label>إلى تاريخ (اختياري)</label>
-                <input type="date" id="im-date-to" onchange="fetchItemMovement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              <div id="im-range-seg" class="stmt-seg-bar seg-4">
+                <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setItemMovementRange('today')">اليوم</button>
+                <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setItemMovementRange('week')">7 أيام</button>
+                <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setItemMovementRange('month')">الشهر</button>
+                <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setItemMovementRange('all')">الكل</button>
+              </div>
+              <button type="button" id="btn-im-sort-toggle" class="stmt-chip-btn" style="width:100%;" onclick="toggleStmtSortOrder('item')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
+            </div>
+
+            <div id="im-summary" class="stmt-hero-box hidden">
+              <div class="stmt-hero-top">
+                <span class="stmt-hero-lbl" id="im-final-lbl">الرصيد النهائي</span>
+                <span class="stmt-hero-val num" id="im-final">0</span>
+              </div>
+              <div class="stmt-hero-metrics">
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl" id="im-opening-lbl">رصيد سابق</span>
+                  <span class="stmt-metric-val num" id="im-opening">0</span>
+                </div>
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl">وارد (+)</span>
+                  <span class="stmt-metric-val is-credit num" id="im-in-sum">0</span>
+                </div>
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl">صادر (-)</span>
+                  <span class="stmt-metric-val is-debit num" id="im-out-sum">0</span>
+                </div>
               </div>
             </div>
 
-            <div class="flex gap-1 flex-wrap items-center mb-2">
-              <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('today')">اليوم</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('week')">آخر 7 أيام</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('month')">هذا الشهر</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('all')">الكل</button>
-              <button type="button" id="btn-im-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('item')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
-            </div>
-
-            <div id="im-summary" class="grid grid-3 mb-2 hidden" style="gap:8px;">
-              <div class="stat-box">
-                <div class="stat-label" id="im-opening-lbl">الرصيد المدوّر السابق</div>
-                <div class="stat-val num" id="im-opening" style="font-size:15px;">0</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label" id="im-io-lbl">حركة الفترة (وارد / صادر)</div>
-                <div class="stat-val text-xs" id="im-io" style="font-size:13px;line-height:1.5;">وارد: 0 • صادر: 0</div>
-              </div>
-              <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-                <div class="stat-label" id="im-final-lbl" style="color:var(--primary-dark);">الرصيد النهائي</div>
-                <div class="stat-val num" id="im-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
-              </div>
-            </div>
-
-            <div class="table-wrap">
+            <div class="table-wrap stmt-desktop-table">
               <table>
                 <thead>
                   <tr>
@@ -6705,6 +7188,9 @@
                   <tr><td colspan="7" class="text-muted" style="text-align:center;">اختر مادة لعرض كشف حركتها</td></tr>
                 </tbody>
               </table>
+            </div>
+            <div id="im-mobile-feed" class="stmt-mobile-feed">
+              <div class="stmt-feed-empty">اختر مادة لعرض كشف حركتها</div>
             </div>
           </div>
         </div>
@@ -8596,45 +9082,57 @@
             <input type="text" id="rep-party-search" placeholder="🔍 ابحث عن زبون أو مورد بالاسم..." oninput="filterRepParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
             <select id="rep-party-select" onchange="fetchPartyStatement()"></select>
           </div>
-          <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
-            <div>
-              <label>من تاريخ (اختياري)</label>
-              <input type="date" id="rep-ps-date-from" onchange="fetchPartyStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+          <div class="stmt-controls-wrap">
+            <div class="stmt-date-grid">
+              <div>
+                <label>من تاريخ</label>
+                <input type="date" id="rep-ps-date-from" onchange="markStmtPresetActive('ps-range-seg','');fetchPartyStatement();" />
+              </div>
+              <div>
+                <label>إلى تاريخ</label>
+                <input type="date" id="rep-ps-date-to" onchange="markStmtPresetActive('ps-range-seg','');fetchPartyStatement();" />
+              </div>
             </div>
-            <div>
-              <label>إلى تاريخ (اختياري)</label>
-              <input type="date" id="rep-ps-date-to" onchange="fetchPartyStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+            <div id="ps-range-seg" class="stmt-seg-bar seg-4">
+              <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setPartyStatementRange('today')">اليوم</button>
+              <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setPartyStatementRange('week')">7 أيام</button>
+              <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setPartyStatementRange('month')">الشهر</button>
+              <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setPartyStatementRange('all')">الكل</button>
             </div>
-            <div class="flex gap-1 flex-wrap">
-              <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('today')">اليوم</button>
-              <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('week')">آخر 7 أيام</button>
-              <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('month')">هذا الشهر</button>
-              <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('all')">الكل</button>
+            <div id="rep-ps-mode-bar" class="stmt-seg-bar seg-2">
+              <input type="hidden" id="rep-ps-view-mode" value="summary" />
+              <input type="hidden" id="rep-ps-scope-mode" value="all" />
+              <button type="button" id="btn-ps-mode-summary" class="stmt-seg-btn is-active" onclick="setPartyStatementViewMode('summary')">📋 كشف إجمالي</button>
+              <button type="button" id="btn-ps-mode-detailed" class="stmt-seg-btn" onclick="setPartyStatementViewMode('detailed')">📦 تفصيلي بالمواد</button>
             </div>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap mb-2" id="rep-ps-mode-bar">
-            <input type="hidden" id="rep-ps-view-mode" value="summary" />
-            <input type="hidden" id="rep-ps-scope-mode" value="all" />
-            <button type="button" id="btn-ps-mode-summary" class="btn-primary btn-sm" style="flex:1;min-width:110px;" onclick="setPartyStatementViewMode('summary')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> كشف إجمالي</button>
-            <button type="button" id="btn-ps-mode-detailed" class="btn-outline btn-sm" style="flex:1;min-width:130px;" onclick="setPartyStatementViewMode('detailed')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> كشف تفصيلي (بالمواد)</button>
-            <button type="button" id="btn-ps-scope-toggle" class="btn-outline btn-sm" onclick="togglePartyStatementScopeMode()" title="التبديل بين عرض جميع الحركات (النقدي والآجل) أو الآجل والدفعات فقط">📋 الكل (نقدي + آجل)</button>
-            <button type="button" id="btn-ps-sort-toggle" class="btn-sm stmt-sort-btn" onclick="toggleStmtSortOrder('party')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
-          </div>
-          <div id="rep-party-summary" class="grid grid-3 mb-2 hidden">
-            <div class="stat-box">
-              <div class="stat-label" id="rep-ps-opening-lbl">الرصيد السابق</div>
-              <div class="stat-val" id="rep-ps-opening" style="font-size:15px;">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label" id="rep-ps-io-lbl">حركة الفترة (مدين / دائن)</div>
-              <div class="stat-val text-xs" id="rep-ps-io" style="font-size:13px;line-height:1.5;">0</div>
-            </div>
-            <div class="stat-box" id="rep-ps-final-box" style="background:var(--primary-light);border-color:var(--primary);">
-              <div class="stat-label" id="rep-ps-final-lbl" style="color:var(--primary-dark);">صافي الرصيد النهائي</div>
-              <div class="stat-val" id="rep-ps-final" style="font-size:15.5px;color:var(--primary-dark);">0</div>
+            <div class="stmt-chip-grid">
+              <button type="button" id="btn-ps-scope-toggle" class="stmt-chip-btn" onclick="togglePartyStatementScopeMode()" title="التبديل بين عرض جميع الحركات (النقدي والآجل) أو الآجل والدفعات فقط">📋 الكل (نقدي + آجل)</button>
+              <button type="button" id="btn-ps-sort-toggle" class="stmt-chip-btn" onclick="toggleStmtSortOrder('party')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
             </div>
           </div>
-          <div class="table-wrap">
+
+          <div id="rep-party-summary" class="stmt-hero-box hidden">
+            <div class="stmt-hero-top" id="rep-ps-final-box">
+              <span class="stmt-hero-lbl" id="rep-ps-final-lbl">صافي الرصيد النهائي</span>
+              <span class="stmt-hero-val" id="rep-ps-final">0</span>
+            </div>
+            <div class="stmt-hero-metrics">
+              <div class="stmt-metric-col">
+                <span class="stmt-metric-lbl" id="rep-ps-opening-lbl">رصيد سابق</span>
+                <span class="stmt-metric-val" id="rep-ps-opening">0</span>
+              </div>
+              <div class="stmt-metric-col">
+                <span class="stmt-metric-lbl" id="rep-ps-dr-sum-lbl">عليه (مدين)</span>
+                <span class="stmt-metric-val is-debit num" id="rep-ps-dr-sum">0</span>
+              </div>
+              <div class="stmt-metric-col">
+                <span class="stmt-metric-lbl" id="rep-ps-cr-sum-lbl">دفع (دائن)</span>
+                <span class="stmt-metric-val is-credit num" id="rep-ps-cr-sum">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap stmt-desktop-table">
             <table>
               <thead>
                 <tr>
@@ -8651,6 +9149,9 @@
                 <tr><td colspan="7" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>
               </tbody>
             </table>
+          </div>
+          <div id="rep-party-mobile-feed" class="stmt-mobile-feed">
+            <div class="stmt-feed-empty">اختر حساباً لعرض كشفه</div>
           </div>
         </div>
       </section>
@@ -9235,10 +9736,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v70</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v71</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v70</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v71</button>
                   </div>
                 </div>
               </div>
@@ -10480,7 +10981,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 70;
+    const APP_VERSION_NUM = 71;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -12921,33 +13422,57 @@
       });
     }
 
-    function renderCappedTableRows({ tbodyId, rows, colspan, emptyText, renderRow, expandKey, maxRows = TABLE_RENDER_CAP, showAll = false, newestFirst = false }) {
+    function markStmtPresetActive(segId, preset) {
+      const wrap = document.getElementById(segId);
+      if (!wrap) return;
+      wrap.querySelectorAll('.stmt-seg-btn').forEach(btn => {
+        btn.classList.toggle('is-active', Boolean(preset) && btn.dataset.preset === preset);
+      });
+    }
+
+    function renderCappedTableRows({ tbodyId, mobileFeedId = null, rows, colspan, emptyText, renderRow, renderCard = null, expandKey, maxRows = TABLE_RENDER_CAP, showAll = false, newestFirst = false }) {
       const tbody = document.getElementById(tbodyId);
-      if (!tbody) return;
+      const feedEl = mobileFeedId ? document.getElementById(mobileFeedId) : null;
+      if (!tbody && !feedEl) return;
       const list = Array.isArray(rows) ? rows : [];
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="${colspan}" class="text-muted" style="text-align:center;">${emptyText}</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="${colspan}" class="text-muted" style="text-align:center;">${emptyText}</td></tr>`;
+        if (feedEl) feedEl.innerHTML = `<div class="stmt-feed-empty">${emptyText}</div>`;
         return;
       }
       const isCapped = !showAll && list.length > maxRows;
       const visible = isCapped ? (newestFirst ? list.slice(0, maxRows) : list.slice(-maxRows)) : list;
       if (expandKey) {
-        cappedTableRegistry.set(expandKey, { tbodyId, rows: list, colspan, emptyText, renderRow, expandKey, maxRows, newestFirst });
+        cappedTableRegistry.set(expandKey, { tbodyId, mobileFeedId, rows: list, colspan, emptyText, renderRow, renderCard, expandKey, maxRows, newestFirst });
       }
-      let htmlRows = visible.map(renderRow).join('');
-      if (isCapped) {
-        const noticeRow = `
-          <tr style="background:#fef3c7;">
-            <td colspan="${colspan}" style="text-align:center;padding:10px;color:#92400e;font-weight:700;font-size:12.5px;">
-              ⚡ تم عرض أحدث <span class="num">${fmt(maxRows, 0)}</span> سطر من أصل <span class="num">${fmt(list.length, 0)}</span> لتسريع الجوال (الإجماليات والتصدير PDF/Excel شاملة للكل)
-              ${expandKey ? `<button type="button" class="btn-outline btn-sm" style="margin-right:8px;" onclick="expandCappedTable('${expandKey}')">عرض جميع السطور (${fmt(list.length, 0)})</button>` : ''}
-            </td>
-          </tr>`;
-        htmlRows = newestFirst ? (htmlRows + noticeRow) : (noticeRow + htmlRows);
+      if (tbody) {
+        let htmlRows = visible.map(renderRow).join('');
+        if (isCapped) {
+          const noticeRow = `
+            <tr style="background:#fef3c7;">
+              <td colspan="${colspan}" style="text-align:center;padding:10px;color:#92400e;font-weight:700;font-size:12.5px;">
+                ⚡ تم عرض أحدث <span class="num">${fmt(maxRows, 0)}</span> سطر من أصل <span class="num">${fmt(list.length, 0)}</span> لتسريع الجوال (الإجماليات والتصدير PDF/Excel شاملة للكل)
+                ${expandKey ? `<button type="button" class="btn-outline btn-sm" style="margin-right:8px;" onclick="expandCappedTable('${expandKey}')">عرض جميع السطور (${fmt(list.length, 0)})</button>` : ''}
+              </td>
+            </tr>`;
+          htmlRows = newestFirst ? (htmlRows + noticeRow) : (noticeRow + htmlRows);
+        }
+        tbody.innerHTML = htmlRows;
+        const tbl = tbody.closest('table');
+        if (tbl) applyMobileTableLabels(tbl);
       }
-      tbody.innerHTML = htmlRows;
-      const tbl = tbody.closest('table');
-      if (tbl) applyMobileTableLabels(tbl);
+      if (feedEl && typeof renderCard === 'function') {
+        let cardsHtml = visible.map(renderCard).join('');
+        if (isCapped) {
+          const capBox = `
+            <div class="stmt-feed-cap">
+              <span>⚡ تم عرض أحدث <strong class="num">${fmt(maxRows, 0)}</strong> حركة من أصل <strong class="num">${fmt(list.length, 0)}</strong></span>
+              ${expandKey ? `<button type="button" class="btn-outline btn-sm" style="min-height:32px;padding:3px 12px;" onclick="expandCappedTable('${expandKey}')">عرض الكل (${fmt(list.length, 0)})</button>` : ''}
+            </div>`;
+          cardsHtml = newestFirst ? (cardsHtml + capBox) : (capBox + cardsHtml);
+        }
+        feedEl.innerHTML = cardsHtml;
+      }
     }
 
     function expandCappedTable(expandKey) {
@@ -16803,6 +17328,7 @@
       const r = getDateRangePreset(mode);
       document.getElementById('cb-st-date-from').value = r.from;
       document.getElementById('cb-st-date-to').value = r.to;
+      markStmtPresetActive('cb-range-seg', mode);
       fetchCashboxStatement();
     }
     function renderCashboxStatement() { fetchCashboxStatement(); }
@@ -16838,11 +17364,12 @@
       }
       cachedCashboxStmt = { ...data, branchId: brVal === 'all' ? null : Number(brVal), scopeName: brVal === 'all' ? 'كافة الصناديق' : getBranchName(Number(brVal)), dateFrom, dateTo, dec, unit };
 
-      document.getElementById('cb-st-opening-lbl').textContent = dateFrom
-        ? (friendly ? `الرصيد السابق قبل ${dateFrom}` : `الرصيد المدوّر قبل ${dateFrom}`)
-        : `رصيد البداية (${currLbl})`;
+      document.getElementById('cb-st-opening-lbl').textContent = dateFrom ? `قبل ${dateFrom}` : 'رصيد سابق';
       document.getElementById('cb-st-opening').innerHTML = fmtAmtHtml(data.opening, curr, dec);
-      document.getElementById('cb-st-io').innerHTML = `<span style="color:#15803d;font-weight:800;">وارد: ${fmt(data.total_in, dec)}</span> • <span style="color:#b91c1c;font-weight:800;">صادر: ${fmt(data.total_out, dec)}</span>`;
+      const cbInEl = document.getElementById('cb-st-in-sum');
+      const cbOutEl = document.getElementById('cb-st-out-sum');
+      if (cbInEl) cbInEl.textContent = fmt(data.total_in, dec);
+      if (cbOutEl) cbOutEl.textContent = fmt(data.total_out, dec);
       document.getElementById('cb-st-final-lbl').textContent = `الرصيد النهائي (${currLbl})`;
       document.getElementById('cb-st-final').innerHTML = fmtAmtHtml(data.ending, curr, dec);
 
@@ -16857,8 +17384,10 @@
       const dec = data.dec ?? (data.currency === 'SYP' ? 0 : 3);
       const showBrPrefix = !friendly && data.scopeName === 'كافة الصناديق';
       const displayRows = getSortedStatementRows(data.rows || [], 'cashbox');
+      const cbUnit = data.unit || (data.currency === 'SYP' ? 'ل.س' : '$');
       renderCappedTableRows({
         tbodyId: 'vouchers-list-body',
+        mobileFeedId: 'vouchers-mobile-feed',
         rows: displayRows,
         colspan: 8,
         emptyText: 'لا توجد حركات مسجلة في الفترة المحددة',
@@ -16880,6 +17409,44 @@
           <td class="num font-bold">${fmt(r.balance, dec)}</td>
           <td>${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : '—'}</td>
         </tr>`;
+        },
+        renderCard: r => {
+          const cbHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.amt_in || 0) > 0 && Number(r.amt_out || 0) === 0 } : {};
+          const docDisp = formatFriendlyDocNo(r.doc_no || r.journal_doc_no, r.source_type, r.memo, cbHint);
+          const memoDisp = formatFriendlyMemo(r.memo, r.source_type, r.doc_no || r.journal_doc_no, 'cash', cbHint);
+          const cancelLbl = friendly ? 'إلغاء' : 'إلغاء عكسي';
+          const isIn = Number(r.amt_in || 0) > 0;
+          const isOut = Number(r.amt_out || 0) > 0;
+          const amtText = isIn
+            ? `+${fmt(r.amt_in, dec)} ${cbUnit}`
+            : (isOut ? `-${fmt(r.amt_out, dec)} ${cbUnit}` : '0');
+          const amtCls = isIn ? 'is-credit' : (isOut ? 'is-debit' : '');
+          const cardCls = isIn ? 'tx-credit' : (isOut ? 'tx-debit' : '');
+          const amtLbl = isIn ? 'وارد' : (isOut ? 'صادر' : '');
+          return `
+            <div class="stmt-tx-card ${cardCls}">
+              <div class="stmt-tx-top">
+                <div class="stmt-tx-main">
+                  <div class="stmt-tx-title">${escapeHtmlText(memoDisp)}</div>
+                  <div class="stmt-tx-tags">
+                    <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
+                    ${getCashboxSourceBadge(r)}
+                    ${showBrPrefix && r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}
+                  </div>
+                </div>
+                <div class="stmt-tx-amt-col">
+                  <span class="stmt-tx-amt num ${amtCls}">${amtText}</span>
+                  ${amtLbl ? `<span class="stmt-tx-amt-lbl">${amtLbl}</span>` : ''}
+                </div>
+              </div>
+              <div class="stmt-tx-foot">
+                <span class="text-xs text-muted">${formatDocDateTime(r.entry_date, r.created_at)}</span>
+                <div class="flex items-center gap-1">
+                  <span class="stmt-tx-bal">الرصيد: <span class="num">${fmt(r.balance, dec)}</span> ${cbUnit}</span>
+                  ${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                </div>
+              </div>
+            </div>`;
         }
       });
     }
@@ -17477,19 +18044,27 @@
       const r = getDateRangePreset(mode);
       document.getElementById('im-date-from').value = r.from;
       document.getElementById('im-date-to').value = r.to;
+      markStmtPresetActive('im-range-seg', mode);
       fetchItemMovement();
     }
     async function fetchItemMovement() {
       const itemId = Number(document.getElementById('im-item-select')?.value || 0);
       const tbody = document.getElementById('im-table-body');
+      const feedEl = document.getElementById('im-mobile-feed');
       const sumEl = document.getElementById('im-summary');
-      if (!itemId) { sumEl?.classList.add('hidden'); tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">اختر مادة لعرض حركتها</td></tr>`; return; }
+      if (!itemId) {
+        sumEl?.classList.add('hidden');
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">اختر مادة لعرض حركتها</td></tr>`;
+        if (feedEl) feedEl.innerHTML = `<div class="stmt-feed-empty">اختر مادة لعرض حركتها</div>`;
+        return;
+      }
 
       const whVal = (userProfile.role === 'admin' || userProfile.role === 'purchasing') ? (document.getElementById('im-warehouse')?.value || 'all') : String(userProfile.branch_id);
       const dateFrom = document.getElementById('im-date-from')?.value || null;
       const dateTo = document.getElementById('im-date-to')?.value || null;
 
-      tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>`;
+      if (feedEl) feedEl.innerHTML = `<div class="stmt-feed-empty">جاري التحميل...</div>`;
       const { data, error } = await sb.rpc('rpc_get_item_movement', {
         p_item_id: itemId, p_branch_id: whVal === 'all' ? null : Number(whVal),
         p_date_from: dateFrom, p_date_to: dateTo
@@ -17498,7 +18073,10 @@
       cachedItemMovement = { ...data, branchId: whVal === 'all' ? null : Number(whVal), isAllWh: whVal === 'all', scopeName: whVal === 'all' ? 'كافة المستودعات' : getBranchName(Number(whVal)) };
       sumEl.classList.remove('hidden');
       document.getElementById('im-opening').textContent = fmt(data.opening_qty, 3);
-      document.getElementById('im-io').innerHTML = `<span style="color:#15803d;font-weight:800;">وارد: ${fmt(data.total_in, 3)}</span> • <span style="color:#b91c1c;font-weight:800;">صادر: ${fmt(data.total_out, 3)}</span>`;
+      const imInEl = document.getElementById('im-in-sum');
+      const imOutEl = document.getElementById('im-out-sum');
+      if (imInEl) imInEl.textContent = fmt(data.total_in, 3);
+      if (imOutEl) imOutEl.textContent = fmt(data.total_out, 3);
       document.getElementById('im-final').textContent = `${fmt(data.ending_qty, 3)} ${data.unit_name || ''}`;
 
       renderItemMovementTable();
@@ -17510,9 +18088,11 @@
       syncStmtSortButton('item');
       const friendly = isNonAdminFriendlyUI();
       const showWhPrefix = data.isAllWh === true;
+      const uName = data.unit_name || '';
       const displayRows = getSortedStatementRows(data.rows || [], 'item');
       renderCappedTableRows({
         tbodyId: 'im-table-body',
+        mobileFeedId: 'im-mobile-feed',
         rows: displayRows,
         colspan: 7,
         emptyText: 'لا توجد حركات لهذه المادة',
@@ -17533,6 +18113,38 @@
           <td class="num font-bold" style="color:#b91c1c;">${r.qty_out > 0 ? fmt(r.qty_out, 3) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance_qty, 3)}</td>
         </tr>`;
+        },
+        renderCard: r => {
+          const imHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.qty_out || 0) > 0 && Number(r.qty_in || 0) === 0 } : {};
+          const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
+          const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
+          const typeDisp = getItemMoveSourceBadgeText(r);
+          const isIn = Number(r.qty_in || 0) > 0;
+          const isOut = Number(r.qty_out || 0) > 0;
+          const qtyText = isIn
+            ? `+${fmt(r.qty_in, 3)}${uName ? ' ' + uName : ''}`
+            : (isOut ? `-${fmt(r.qty_out, 3)}${uName ? ' ' + uName : ''}` : '0');
+          return `
+            <div class="stmt-tx-card ${isIn ? 'tx-credit' : (isOut ? 'tx-debit' : '')}">
+              <div class="stmt-tx-top">
+                <div class="stmt-tx-main">
+                  <div class="stmt-tx-title">${escapeHtmlText(noteDisp)}</div>
+                  <div class="stmt-tx-tags">
+                    <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
+                    <span class="badge badge-info">${escapeHtmlText(typeDisp)}</span>
+                    ${showWhPrefix && r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}
+                  </div>
+                </div>
+                <div class="stmt-tx-amt-col">
+                  <span class="stmt-tx-amt num ${isIn ? 'is-credit' : (isOut ? 'is-debit' : '')}">${qtyText}</span>
+                  <span class="stmt-tx-amt-lbl">${isIn ? 'وارد' : (isOut ? 'صادر' : '')}</span>
+                </div>
+              </div>
+              <div class="stmt-tx-foot">
+                <span class="text-xs text-muted">${formatDocDateTime(r.entry_date, r.created_at)}</span>
+                <span class="stmt-tx-bal">الرصيد: <span class="num">${fmt(r.balance_qty, 3)}</span>${uName ? ' ' + escapeHtmlText(uName) : ''}</span>
+              </div>
+            </div>`;
         }
       });
     }
@@ -19197,6 +19809,7 @@
       const r = getDateRangePreset(mode);
       document.getElementById('rep-ps-date-from').value = r.from;
       document.getElementById('rep-ps-date-to').value = r.to;
+      markStmtPresetActive('ps-range-seg', mode);
       fetchPartyStatement();
     }
     let cachedPartyStmtInvMap = {};
@@ -19323,8 +19936,10 @@
         const byInvId = {};
         (items || []).forEach(li => {
           if (!byInvId[li.invoice_id]) byInvId[li.invoice_id] = [];
+          const itObj = (state.items || []).find(x => Number(x.id) === Number(li.item_id));
           byInvId[li.invoice_id].push({
             name: getItemName(li.item_id),
+            unit: itObj ? getUnitName(itObj.unit_id) : '',
             qty: Number(li.qty || 0),
             unit_price: Number(li.unit_price || 0),
             line_total: Number(li.line_total || 0)
@@ -19355,8 +19970,8 @@
       if (inp) inp.value = norm;
       const btnSum = document.getElementById('btn-ps-mode-summary');
       const btnDet = document.getElementById('btn-ps-mode-detailed');
-      if (btnSum) btnSum.className = norm === 'summary' ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
-      if (btnDet) btnDet.className = norm === 'detailed' ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+      if (btnSum) btnSum.classList.toggle('is-active', norm === 'summary');
+      if (btnDet) btnDet.classList.toggle('is-active', norm === 'detailed');
 
       if (cachedPartyStmt) {
         if (norm === 'detailed') {
@@ -19380,13 +19995,9 @@
       const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
       const btn = document.getElementById('btn-ps-scope-toggle');
       if (!btn) return;
-      if (scope === 'credit_only') {
-        btn.className = 'btn-warning btn-sm';
-        btn.textContent = '📌 الآجل والدفعات فقط';
-      } else {
-        btn.className = 'btn-outline btn-sm';
-        btn.textContent = '📋 الكل (نقدي + آجل)';
-      }
+      const isCred = scope === 'credit_only';
+      btn.classList.toggle('is-active-warn', isCred);
+      btn.textContent = isCred ? '📌 الآجل والدفعات فقط' : '📋 الكل (نقدي + آجل)';
     }
 
     function togglePartyStatementScopeMode() {
@@ -19402,8 +20013,8 @@
       const friendly = isNonAdminFriendlyUI();
       const dec = data.currency === 'SYP' ? 0 : 3;
       const isSupp = data.party_type === 'supplier';
-      const drShort = !friendly ? 'مدين' : (isSupp ? 'دفعنا له' : 'عليه');
-      const crShort = !friendly ? 'دائن' : (isSupp ? 'له علينا' : 'دفع لنا');
+      const drShort = !friendly ? 'مدين (عليه)' : (isSupp ? 'دفعنا له' : 'عليه');
+      const crShort = !friendly ? 'دائن (له)' : (isSupp ? 'له علينا' : 'دفع لنا');
       const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
       const pdDr = scope === 'credit_only'
         ? filteredRows.reduce((s, r) => s + Number(r.debit_native || 0), 0)
@@ -19411,16 +20022,21 @@
       const pdCr = scope === 'credit_only'
         ? filteredRows.reduce((s, r) => s + Number(r.credit_native || 0), 0)
         : Number(data.period_credit_native || 0);
-      const ioEl = document.getElementById('rep-ps-io');
-      if (ioEl) {
-        ioEl.innerHTML = `<span style="color:#b91c1c;font-weight:800;">${drShort}: ${fmt(pdDr, dec)}</span> • <span style="color:#15803d;font-weight:800;">${crShort}: ${fmt(pdCr, dec)}</span>`;
-      }
+      const drLblEl = document.getElementById('rep-ps-dr-sum-lbl');
+      const crLblEl = document.getElementById('rep-ps-cr-sum-lbl');
+      const drValEl = document.getElementById('rep-ps-dr-sum');
+      const crValEl = document.getElementById('rep-ps-cr-sum');
+      if (drLblEl) drLblEl.textContent = drShort;
+      if (crLblEl) crLblEl.textContent = crShort;
+      if (drValEl) drValEl.textContent = fmt(pdDr, dec);
+      if (crValEl) crValEl.textContent = fmt(pdCr, dec);
     }
 
     function renderPartyStatementTable() {
       const data = cachedPartyStmt;
       const tbody = document.getElementById('rep-party-body');
-      if (!data || !tbody) return;
+      const feedEl = document.getElementById('rep-party-mobile-feed');
+      if (!data || (!tbody && !feedEl)) return;
       const friendly = isNonAdminFriendlyUI();
       const dec = data.currency === 'SYP' ? 0 : 3;
       const priceDec = data.currency === 'SYP' ? 0 : 4;
@@ -19435,65 +20051,143 @@
 
       const distinctBrs = [...new Set(filteredRows.map(r => (r.branch_name || '').trim()).filter(Boolean))];
       const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
+      const desktopCols = showBranchCol ? 7 : 6;
       document.getElementById('rep-ps-th-br')?.classList.toggle('hidden', !showBranchCol);
+
+      const drShortLbl = !friendly ? 'مدين' : (isSupp ? 'دفعنا له' : 'عليه');
+      const crShortLbl = !friendly ? 'دائن' : (isSupp ? 'له علينا' : 'دفع لنا');
+
+      const buildRowCtx = (r) => {
+        const isInvPay = r.is_invoice_payment === true;
+        const isPRet = r.invoice_type
+          ? (r.invoice_type === 'purchase_return')
+          : (isSupp && r.source_type === 'invoice' && !isInvPay && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
+        const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: isPRet } : {};
+        const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
+        const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
+        const rawDesc = String(r.description || '');
+        const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
+        const isBdRow = r.source_type === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
+        const tagHtml = isBdRow
+          ? '<span class="badge badge-danger">دين معدوم</span>'
+          : (isDiscRow
+            ? '<span class="badge badge-warning">حسم سداد</span>'
+            : (isInvPay
+              ? `<span class="badge ${r.is_fully_cash_invoice ? 'badge-success' : 'badge-info'}">${r.is_fully_cash_invoice ? 'سداد فوري' : 'دفعة فاتورة'}</span>`
+              : (r.is_fully_cash_invoice ? '<span class="badge badge-gray">نقدي</span>' : '')));
+        const invKey = (isDetailed && r.source_type === 'invoice' && !isInvPay) ? getPartyStmtInvoiceKey(r) : null;
+        const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
+        return { isInvPay, docDisp, descDisp, isDiscRow, isBdRow, tagHtml, det };
+      };
 
       syncStmtSortButton('party');
       renderCappedTableRows({
         tbodyId: 'rep-party-body',
+        mobileFeedId: 'rep-party-mobile-feed',
         rows: getSortedStatementRows(filteredRows, 'party'),
         colspan: 7,
         emptyText: 'لا توجد حركات في هذه الفترة',
         expandKey: 'party_stmt',
         newestFirst: stmtSortOrder.party === 'desc',
         renderRow: r => {
-          const isInvPay = r.is_invoice_payment === true;
-          const isPRet = r.invoice_type
-            ? (r.invoice_type === 'purchase_return')
-            : (isSupp && r.source_type === 'invoice' && !isInvPay && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
-          const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: isPRet } : {};
-          const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
-          const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
-          const rawDesc = String(r.description || '');
-          const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
-          const isBdRow = r.source_type === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
+          const { isInvPay, docDisp, descDisp, isDiscRow, isBdRow, tagHtml, det } = buildRowCtx(r);
           const rowBg = isBdRow
             ? 'background:#fef2f2;'
             : (isDiscRow ? 'background:#fffbeb;' : (isInvPay ? 'background:#f0fdf4;' : ''));
-          const tagHtml = isBdRow
-            ? '<span class="badge badge-danger" style="margin-left:4px;">دين معدوم</span>'
-            : (isDiscRow
-              ? '<span class="badge badge-warning" style="margin-left:4px;">حسم سداد</span>'
-              : (isInvPay
-                ? `<span class="badge ${r.is_fully_cash_invoice ? 'badge-success' : 'badge-info'}" style="margin-left:4px;">${r.is_fully_cash_invoice ? 'سداد فوري' : 'دفعة فاتورة'}</span>`
-                : (r.is_fully_cash_invoice ? '<span class="badge badge-gray" style="margin-left:4px;">نقدي</span>' : '')));
-
-          let detailHtml = '';
-          if (isDetailed && r.source_type === 'invoice' && !isInvPay) {
-            const invKey = getPartyStmtInvoiceKey(r);
-            const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
-            if (det && det.lines?.length) {
-              const itemsMarkup = det.lines.map(li => `
-                <div class="ps-item-line">
-                  <span>• <strong>${escapeHtmlText(li.name)}</strong></span>
-                  <span style="white-space:nowrap;"><span class="num">${fmt(li.qty, 4)}</span> × <span class="num">${fmt(li.unit_price, priceDec)}</span> = <strong class="num">${fmt(li.line_total, dec)}</strong> ${currUnit}</span>
-                </div>`).join('');
-              const discMarkup = det.discount_amount > 0
-                ? `<div class="ps-item-line" style="color:#b45309;"><span>• حسم على الفاتورة</span><span class="num">-${fmt(det.discount_amount, dec)} ${currUnit}</span></div>`
-                : '';
-              detailHtml = `<div class="ps-items-detail">${itemsMarkup}${discMarkup}</div>`;
-            }
-          }
-
-          return `
+          let mainRow = `
         <tr class="${showBranchCol && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}" style="${rowBg}">
           <td class="text-xs num">${formatDocDateTime(r.entry_date, r.created_at)}</td>
           <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
           <td class="${showBranchCol ? '' : 'hidden'}">${r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}</td>
-          <td class="text-xs" style="white-space:normal;">${tagHtml}<span class="font-bold">${escapeHtmlText(descDisp)}</span>${detailHtml}</td>
+          <td class="text-xs" style="white-space:normal;">${tagHtml ? tagHtml + ' ' : ''}<span class="font-bold">${escapeHtmlText(descDisp)}</span></td>
           <td class="num font-bold" style="color:#b91c1c;">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td>
           <td class="num font-bold" style="color:#15803d;">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td>
           <td class="num font-bold">${fmtDir(r.balance_native)}</td>
         </tr>`;
+          if (det && det.lines?.length) {
+            const subRows = det.lines.map(li => `
+              <tr>
+                <td class="font-bold" style="text-align:right;">${escapeHtmlText(li.name)}</td>
+                <td class="num" style="text-align:center;">${fmt(li.qty, 4)}${li.unit ? ' ' + escapeHtmlText(li.unit) : ''}</td>
+                <td class="num" style="text-align:center;">${fmt(li.unit_price, priceDec)} ${currUnit}</td>
+                <td class="num font-bold" style="text-align:left;color:var(--primary-dark);">${fmt(li.line_total, dec)} ${currUnit}</td>
+              </tr>`).join('');
+            const discRow = det.discount_amount > 0
+              ? `<tr class="ps-mini-disc"><td colspan="3" style="text-align:right;">حسم على الفاتورة</td><td class="num" style="text-align:left;">-${fmt(det.discount_amount, dec)} ${currUnit}</td></tr>`
+              : '';
+            mainRow += `
+              <tr class="ps-det-subrow">
+                <td colspan="${desktopCols}">
+                  <table class="ps-desk-mini-tbl">
+                    <thead><tr><th style="text-align:right;">المادة</th><th style="text-align:center;">الكمية</th><th style="text-align:center;">السعر</th><th style="text-align:left;">الإجمالي</th></tr></thead>
+                    <tbody>${subRows}${discRow}</tbody>
+                  </table>
+                </td>
+              </tr>`;
+          }
+          return mainRow;
+        },
+        renderCard: r => {
+          const { isInvPay, docDisp, descDisp, isDiscRow, isBdRow, tagHtml, det } = buildRowCtx(r);
+          const isDr = Number(r.debit_native || 0) > 0;
+          const isCr = Number(r.credit_native || 0) > 0;
+          const cardCls = isBdRow ? 'tx-bd' : (isDiscRow ? 'tx-warn' : (isInvPay ? 'tx-pay' : (isDr ? 'tx-debit' : (isCr ? 'tx-credit' : ''))));
+          const amtText = isDr
+            ? `${fmt(r.debit_native, dec)} ${currUnit}`
+            : (isCr ? `${fmt(r.credit_native, dec)} ${currUnit}` : '0');
+          const amtCls = isDr ? 'is-debit' : (isCr ? 'is-credit' : '');
+          const amtLbl = isDr ? drShortLbl : (isCr ? crShortLbl : '');
+
+          let receiptHtml = '';
+          if (det && det.lines?.length) {
+            const linesHtml = det.lines.map(li => `
+              <div class="stmt-rcpt-item">
+                <div class="stmt-rcpt-row1">
+                  <span class="stmt-rcpt-name">${escapeHtmlText(li.name)}</span>
+                  <span class="stmt-rcpt-tot num">${fmt(li.line_total, dec)} ${currUnit}</span>
+                </div>
+                <div class="stmt-rcpt-calc">
+                  <span class="num">${fmt(li.qty, 4)}</span>${li.unit ? `<span>${escapeHtmlText(li.unit)}</span>` : ''}
+                  <span>×</span>
+                  <span class="num">${fmt(li.unit_price, priceDec)} ${currUnit}</span>
+                </div>
+              </div>`).join('');
+            const discHtml = det.discount_amount > 0
+              ? `<div class="stmt-rcpt-disc"><span>🏷️ حسم على الفاتورة</span><span class="num">-${fmt(det.discount_amount, dec)} ${currUnit}</span></div>`
+              : '';
+            receiptHtml = `
+              <div class="stmt-rcpt-box">
+                <div class="stmt-rcpt-hdr">
+                  <span>📦 تفاصيل المواد (${det.lines.length})</span>
+                  <span>الإجمالي</span>
+                </div>
+                ${linesHtml}
+                ${discHtml}
+              </div>`;
+          }
+
+          return `
+            <div class="stmt-tx-card ${cardCls}">
+              <div class="stmt-tx-top">
+                <div class="stmt-tx-main">
+                  <div class="stmt-tx-title">${escapeHtmlText(descDisp)}</div>
+                  <div class="stmt-tx-tags">
+                    <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
+                    ${tagHtml}
+                    ${showBranchCol && r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}
+                  </div>
+                </div>
+                <div class="stmt-tx-amt-col">
+                  <span class="stmt-tx-amt num ${amtCls}">${amtText}</span>
+                  ${amtLbl ? `<span class="stmt-tx-amt-lbl">${amtLbl}</span>` : ''}
+                </div>
+              </div>
+              ${receiptHtml}
+              <div class="stmt-tx-foot">
+                <span class="text-xs text-muted">${formatDocDateTime(r.entry_date, r.created_at)}</span>
+                <span class="stmt-tx-bal">الرصيد: ${escapeHtmlText(fmtDir(r.balance_native))}</span>
+              </div>
+            </div>`;
         }
       });
     }
@@ -19501,9 +20195,15 @@
     async function fetchPartyStatement() {
       const partyId = Number(document.getElementById('rep-party-select')?.value || 0);
       const tbody = document.getElementById('rep-party-body');
+      const feedEl = document.getElementById('rep-party-mobile-feed');
       const sumWrap = document.getElementById('rep-party-summary');
       const friendly = isNonAdminFriendlyUI();
-      if (!partyId) { sumWrap.classList.add('hidden'); tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>`; return; }
+      if (!partyId) {
+        sumWrap.classList.add('hidden');
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>`;
+        if (feedEl) feedEl.innerHTML = `<div class="stmt-feed-empty">اختر حساباً لعرض كشفه</div>`;
+        return;
+      }
 
       const dateFrom = document.getElementById('rep-ps-date-from')?.value || null;
       const dateTo = document.getElementById('rep-ps-date-to')?.value || null;
@@ -19513,7 +20213,11 @@
       if (psCached && ((Date.now() - psCached.ts) < SCREEN_CACHE_TTL_MS)) {
         data = psCached.data;
       } else {
-        if (!psCached) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">${friendly ? 'جاري تحميل كشف الحساب...' : 'جاري التحميل من دفتر الأستاذ...'}</td></tr>`;
+        const loadMsg = friendly ? 'جاري تحميل كشف الحساب...' : 'جاري التحميل من دفتر الأستاذ...';
+        if (!psCached) {
+          if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">${loadMsg}</td></tr>`;
+          if (feedEl) feedEl.innerHTML = `<div class="stmt-feed-empty">${loadMsg}</div>`;
+        }
         const res = await sb.rpc('rpc_get_party_statement', {
           p_party_id: partyId, p_date_from: dateFrom, p_date_to: dateTo, p_branch_id: null
         });
@@ -19527,25 +20231,19 @@
         cachedPartyStmtInvPartyId = partyId;
       }
 
-      const dec = data.currency === 'SYP' ? 0 : 3;
       const isSupp = data.party_type === 'supplier';
       const drLbl = !friendly ? 'مدين (عليه)' : (isSupp ? 'دفعنا له' : 'عليه (مبيعات)');
       const crLbl = !friendly ? 'دائن (له)' : (isSupp ? 'له (مشترياتنا)' : 'دفع لنا');
-      const drShort = !friendly ? 'مدين' : (isSupp ? 'دفعنا له' : 'عليه');
-      const crShort = !friendly ? 'دائن' : (isSupp ? 'له علينا' : 'دفع لنا');
       const fmtDir = (v) => formatPartyDirLabel(v, data.party_type, data.currency);
 
       const thDr = document.getElementById('rep-ps-th-dr');
       const thCr = document.getElementById('rep-ps-th-cr');
-      const ioLbl = document.getElementById('rep-ps-io-lbl');
       if (thDr) thDr.textContent = drLbl;
       if (thCr) thCr.textContent = crLbl;
-      if (ioLbl) ioLbl.textContent = friendly ? `حركة الفترة (${drShort} / ${crShort})` : 'حركة الفترة (مدين / دائن)';
 
       sumWrap.classList.remove('hidden');
-      document.getElementById('rep-ps-opening-lbl').textContent = dateFrom ? `رصيد سابق قبل ${dateFrom}` : 'الرصيد السابق';
+      document.getElementById('rep-ps-opening-lbl').textContent = dateFrom ? `قبل ${dateFrom}` : 'رصيد سابق';
       document.getElementById('rep-ps-opening').textContent = fmtDir(data.opening_native);
-      document.getElementById('rep-ps-io').innerHTML = `<span style="color:#b91c1c;font-weight:800;">${drShort}: ${fmt(data.period_debit_native, dec)}</span> • <span style="color:#15803d;font-weight:800;">${crShort}: ${fmt(data.period_credit_native, dec)}</span>`;
       document.getElementById('rep-ps-final-lbl').textContent = `صافي الرصيد النهائي (${fmtFriendlyCurr(data.currency)})`;
       document.getElementById('rep-ps-final').textContent = fmtDir(data.ending_native);
 
@@ -19599,14 +20297,16 @@
           const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
           if (det && det.lines?.length) {
             const subLines = det.lines.map(li => `
-              <div class="ps-pdf-item-row">
-                <span>• <strong>${escapeHtmlText(li.name)}</strong></span>
-                <span><span class="num">${fmt(li.qty, 4)}</span> × <span class="num">${fmt(li.unit_price, priceDec)}</span> = <strong class="num">${fmt(li.line_total, dec)}</strong> ${currUnit}</span>
-              </div>`).join('');
+              <tr>
+                <td style="text-align:right;font-weight:700;">${escapeHtmlText(li.name)}</td>
+                <td class="num">${fmt(li.qty, 4)}${li.unit ? ' ' + escapeHtmlText(li.unit) : ''}</td>
+                <td class="num">${fmt(li.unit_price, priceDec)} ${currUnit}</td>
+                <td class="num bold">${fmt(li.line_total, dec)} ${currUnit}</td>
+              </tr>`).join('');
             const discLine = det.discount_amount > 0
-              ? `<div class="ps-pdf-item-row" style="color:#b45309;"><span>• حسم على الفاتورة</span><span><strong class="num">-${fmt(det.discount_amount, dec)}</strong> ${currUnit}</span></div>`
+              ? `<tr class="ps-pdf-disc-tr"><td colspan="3" style="text-align:right;">حسم على الفاتورة</td><td class="num">-${fmt(det.discount_amount, dec)} ${currUnit}</td></tr>`
               : '';
-            mainTr += `<tr class="ps-pdf-detail-row"><td colspan="${colSpanAll}"><div class="ps-pdf-items-list">${subLines}${discLine}</div></td></tr>`;
+            mainTr += `<tr class="ps-pdf-detail-row"><td colspan="${colSpanAll}"><table class="ps-pdf-mini-tbl"><thead><tr><th style="text-align:right;">المادة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${subLines}${discLine}</tbody></table></td></tr>`;
           }
         }
         return mainTr;

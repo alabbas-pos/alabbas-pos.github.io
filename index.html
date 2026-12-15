@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v53 -->
+<!-- POS SMART HTML Version: v54 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=53" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=53" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=53" />
+  <link rel="manifest" href="manifest.json?v=54" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=54" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=54" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4454,7 +4454,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v53</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v54</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -8319,10 +8319,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v53</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v54</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v53</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v54</button>
               </div>
             </div>
           </div>
@@ -9535,7 +9535,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 53;
+    const APP_VERSION_NUM = 54;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -11867,12 +11867,20 @@
         const isOwner = userProfile.role === 'owner';
         const isPurch = userProfile.role === 'purchasing';
         const needLogo = !state.settings?.company_logo;
-        const { data: bootData, error: bootErr } = await sb.rpc('rpc_get_boot_payload', { p_include_logo: needLogo });
+        const [bootRes, polRes] = await Promise.all([
+          sb.rpc('rpc_get_boot_payload', { p_include_logo: needLogo }),
+          sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct').eq('id', 1).single()
+        ]);
+        const { data: bootData, error: bootErr } = bootRes;
 
         let bootPendingBadDebts = null;
         if (!bootErr && bootData && bootData.settings) {
           const prevLogo = state.settings?.company_logo || '';
           state.settings = bootData.settings;
+          if (!polRes?.error && polRes?.data) {
+            state.settings.allow_branch_price_edit = polRes.data.allow_branch_price_edit === true;
+            state.settings.branch_max_discount_pct = Number(polRes.data.branch_max_discount_pct || 0);
+          }
           if (!needLogo && !state.settings.company_logo && prevLogo) state.settings.company_logo = prevLogo;
           if (bootData.profile) userProfile = bootData.profile;
           state.branches = bootData.branches || [];
@@ -17677,16 +17685,23 @@
         toast('أقصى نسبة حسم للفروع يجب أن تكون بين 0 (مفتوح) و 99.99%', 'error');
         return;
       }
-      const { error } = await sb.from('settings').update({
+      const updPayload = {
         rounding_step: Number(document.getElementById('set-rounding').value || 100),
         lock_date: document.getElementById('set-lock-date').value || null,
         auto_revalue_fx: document.getElementById('set-auto-revalue-fx')?.checked !== false,
         allow_negative_cash: document.getElementById('set-allow-neg-cash')?.checked === true,
         allow_branch_price_edit: document.getElementById('set-allow-br-price-edit')?.checked === true,
         branch_max_discount_pct: Number(rawMaxDisc.toFixed(2))
-      }).eq('id', 1);
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم حفظ إعدادات النظام والرقابة بنجاح', 'success'); await refreshAllData();
+      };
+      const { data: savedRow, error } = await sb.from('settings')
+        .update(updPayload)
+        .eq('id', 1)
+        .select('rounding_step, lock_date, auto_revalue_fx, allow_negative_cash, allow_branch_price_edit, branch_max_discount_pct')
+        .single();
+      if (error) { toast('خطأ في حفظ الإعدادات: ' + error.message, 'error'); return; }
+      if (savedRow && state.settings) Object.assign(state.settings, savedRow);
+      toast('تم حفظ إعدادات النظام والرقابة بنجاح', 'success');
+      await refreshAllData();
     }
 
     // =========================================================================

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v63 -->
+<!-- POS SMART HTML Version: v64 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=63" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=63" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=63" />
+  <link rel="manifest" href="manifest.json?v=64" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=64" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=64" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4799,7 +4799,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v63</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v64</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -8865,10 +8865,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v63</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v64</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v63</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v64</button>
                   </div>
                 </div>
               </div>
@@ -10007,7 +10007,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 63;
+    const APP_VERSION_NUM = 64;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -11349,6 +11349,7 @@
       });
       onVoucherTypeChange();
       openCashboxSubPanel('cb-vouchers', titleText);
+      if (vType !== 'exchange') fetchPartyBalances();
     }
     function openCashboxSubPanel(panelId, titleText, skipPush = false) {
       document.getElementById('cb-menu').classList.add('hidden');
@@ -15467,7 +15468,10 @@
         contactParts.push(`${admPhLbl}: <span class="num">${escapeHtmlText(adminPhone)}</span>`);
       }
       const legalParts = [];
-      if (comp.cr_no) legalParts.push(`س.ت: <span class="num">${escapeHtmlText(comp.cr_no)}</span>`);
+      if (comp.cr_no) {
+        const cleanCr = String(comp.cr_no).replace(/^س\s*\.?\s*ت\s*[:：\-]?\s*/, '').trim() || String(comp.cr_no).trim();
+        legalParts.push(`س.ت: <span class="num">${escapeHtmlText(cleanCr)}</span>`);
+      }
       if (comp.tax_no) legalParts.push(`الرقم الضريبي: <span class="num">${escapeHtmlText(comp.tax_no)}</span>`);
 
       const companyDetailsHtml = [
@@ -15622,6 +15626,32 @@
       }
     }
 
+    let partyBalancesLoaded = false;
+
+    function formatVoucherPartyBalanceInfo(p) {
+      if (!p) return { text: '', color: 'var(--muted)' };
+      const curr = p.currency || 'SYP';
+      const currTag = curr === 'USD' ? 'USD' : 'ل.س';
+      if (!partyBalancesLoaded && !state.partyBalances.has(Number(p.id))) {
+        return { text: `جاري جلب الرصيد... (${currTag})`, color: 'var(--muted)' };
+      }
+      const b = state.partyBalances.get(Number(p.id));
+      const balNat = Number(b?.balance_native || 0);
+      const tol = curr === 'SYP' ? 1 : 0.005;
+      if (Math.abs(balNat) < tol) {
+        return { text: `خالص (${currTag})`, color: '#15803d' };
+      }
+      const amtStr = curr === 'USD' ? `$${fmt(Math.abs(balNat), 3)}` : `${fmt(Math.abs(balNat), 0)} ل.س`;
+      if (p.party_type === 'supplier') {
+        return balNat < 0
+          ? { text: `له علينا ${amtStr}`, color: '#b45309' }
+          : { text: `لنا عنده ${amtStr}`, color: '#0369a1' };
+      }
+      return balNat > 0
+        ? { text: `عليه ${amtStr}`, color: '#b91c1c' }
+        : { text: `له عندنا ${amtStr}`, color: '#15803d' };
+    }
+
     function filterVchParties() {
       const vType = document.getElementById('vch-type')?.value || 'receipt';
       const targetType = vType === 'receipt' ? 'customer' : (vType === 'payment' ? 'supplier' : null);
@@ -15630,7 +15660,10 @@
       const sel = document.getElementById('vch-party');
       const prevVal = sel.value;
       sel.innerHTML = list.length
-        ? list.map(p => `<option value="${p.id}">${escapeHtmlText(p.name)}${p.phone ? ' • ' + escapeHtmlText(p.phone) : ''} (${p.currency})</option>`).join('')
+        ? list.map(p => {
+            const bi = formatVoucherPartyBalanceInfo(p);
+            return `<option value="${p.id}">${escapeHtmlText(p.name)} • ${escapeHtmlText(bi.text)}</option>`;
+          }).join('')
         : `<option value="">لا توجد حسابات مطابقة</option>`;
       if (prevVal && list.some(p => String(p.id) === String(prevVal))) sel.value = prevVal;
       onVchPartySelect(true);
@@ -15647,7 +15680,8 @@
       if (banner) {
         const currAr = curr === 'USD' ? 'دولار ($)' : 'ليرة سورية (ل.س)';
         if (p) {
-          banner.innerHTML = `💳 <strong>${escapeHtmlText(p.name)}</strong> • العملة: <strong>${currAr}</strong>`;
+          const bi = formatVoucherPartyBalanceInfo(p);
+          banner.innerHTML = `💳 <strong>${escapeHtmlText(p.name)}</strong> • العملة: <strong>${currAr}</strong> • الرصيد: <strong style="color:${bi.color};">${escapeHtmlText(bi.text)}</strong>`;
           banner.classList.remove('hidden');
         } else {
           banner.innerHTML = '';
@@ -16033,6 +16067,7 @@
           resetPartyDualVoucherFields();
           document.getElementById('vch-notes').value = '';
           await refreshPartialData({ cash: true });
+          fetchPartyBalances();
         } catch (err) {
           toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
         } finally {
@@ -18013,8 +18048,16 @@
       const { data, error } = await sb.rpc('rpc_get_party_balances', { p_party_type: null, p_as_of_date: null, p_branch_id: null });
       if (!error && data?.rows) {
         state.partyBalances = new Map(data.rows.map(r => [Number(r.party_id), r]));
+        partyBalancesLoaded = true;
       }
       renderPartiesTable();
+      const cbVch = document.getElementById('cb-vouchers');
+      if (cbVch && !cbVch.classList.contains('hidden')) {
+        filterVchParties();
+        if (typeof activeSelectSheetTarget !== 'undefined' && activeSelectSheetTarget?.id === 'vch-party') {
+          renderSelectSheetOptions();
+        }
+      }
     }
 
     function renderPartiesTable() {
@@ -18778,9 +18821,7 @@
         { label: 'الاسم', value: d.party_name },
         ...(!showBranchCol && distinctBrs.length === 1 ? [{ label: 'الفرع', value: distinctBrs[0] }] : []),
         { label: 'العملة', value: fmtFriendlyCurr(d.currency) },
-        { label: 'نوع الكشف', value: isDetailed ? 'تفصيلي (بالمواد)' : 'إجمالي' },
-        { label: 'النطاق', value: scope === 'credit_only' ? 'الآجل والدفعات فقط' : 'الكل (نقدي + آجل)' },
-        { label: 'الترتيب', value: getStmtSortLabel('party') }
+        { label: 'نوع الكشف', value: isDetailed ? 'تفصيلي (بالمواد)' : 'إجمالي' }
       ];
       const pdfPdDr = scope === 'credit_only'
         ? filteredRows.reduce((s, r) => s + Number(r.debit_native || 0), 0)

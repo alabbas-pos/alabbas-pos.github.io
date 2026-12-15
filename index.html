@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v60 -->
+<!-- POS SMART HTML Version: v61 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=60" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=60" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=60" />
+  <link rel="manifest" href="manifest.json?v=61" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=61" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=61" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -798,6 +798,11 @@
       #trf-detail-modal tbody td:last-child {
         border-bottom: none;
       }
+      .table-wrap:not(.inv-desktop-table) tbody td.num,
+      #inv-detail-modal tbody td.num,
+      #trf-detail-modal tbody td.num {
+        flex-direction: row-reverse;
+      }
       .table-wrap:not(.inv-desktop-table) tbody td::before,
       #inv-detail-modal tbody td::before,
       #trf-detail-modal tbody td::before {
@@ -806,8 +811,16 @@
         font-size: 12px;
         color: var(--muted);
         text-align: right;
+        direction: rtl;
+        unicode-bidi: isolate;
         flex-shrink: 0;
         margin-left: 8px;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td.num::before,
+      #inv-detail-modal tbody td.num::before,
+      #trf-detail-modal tbody td.num::before {
+        margin-left: 0;
+        margin-right: 0;
       }
       .table-wrap:not(.inv-desktop-table) tbody td.low-br-cell {
         display: flex !important;
@@ -4328,6 +4341,48 @@
       }
     }
 
+    /* v61: Clean Stacked Multi-Line Table Cells (Never Squish Phone Numbers on Mobile) */
+    .td-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+    }
+    .td-stack-inline {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+    }
+    .td-phone-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 720px) {
+      .td-stack {
+        align-items: flex-end;
+        text-align: left;
+      }
+      .td-stack-inline {
+        justify-content: flex-end;
+      }
+      .pass-reset-zone {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .pass-reset-zone > button {
+        width: 100%;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4719,7 +4774,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v60</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v61</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -6870,18 +6925,18 @@
             </div>
             <input type="hidden" id="edit-branch-id" />
             <input type="hidden" id="edit-branch-user-id" />
-            <div class="grid grid-4 mb-2">
+            <div class="grid grid-4 mb-2" style="align-items:end;">
               <div>
                 <label>اسم الفرع / الصندوق</label>
                 <input type="text" id="edit-branch-name" />
               </div>
               <div>
                 <label>اسم المستخدم</label>
-                <input type="text" id="edit-branch-username" dir="ltr" placeholder="مثال: branch1" />
+                <input type="text" id="edit-branch-username" dir="ltr" placeholder="branch1" />
               </div>
               <div>
                 <label>رقم الهاتف (لـ PDF)</label>
-                <input type="text" id="edit-branch-phone" dir="ltr" placeholder="اختياري: 09xx..." />
+                <input type="text" id="edit-branch-phone" dir="ltr" placeholder="09xx..." />
               </div>
               <div>
                 <label>حالة الحساب</label>
@@ -6902,21 +6957,21 @@
           <div id="br-sub-pos" class="br-sub-panel hidden">
             <div class="card">
               <div class="card-title"><span>➕ إضافة فرع (نقطة بيع) جديد مع حساب دخول وصناديق تلقائية</span></div>
-              <div class="grid grid-4 mb-2">
+              <div class="grid grid-4 mb-2" style="align-items:end;">
                 <div>
                   <label>اسم الفرع الجديد</label>
-                  <input type="text" id="branch-name" placeholder="مثال: فرع الدبلان / فرع الوعر" />
+                  <input type="text" id="branch-name" placeholder="مثال: فرع الدبلان" />
                 </div>
                 <div>
                   <label>اسم المستخدم</label>
-                  <input type="text" id="branch-username" dir="ltr" placeholder="مثال: branch2" />
+                  <input type="text" id="branch-username" dir="ltr" placeholder="branch2" />
                 </div>
                 <div>
                   <label>كلمة المرور (6 أحرف+)</label>
-                  <input type="text" id="branch-password" dir="ltr" placeholder="مثال: 123456" />
+                  <input type="text" id="branch-password" dir="ltr" placeholder="123456" />
                 </div>
                 <div>
-                  <label>رقم الهاتف (اختياري لـ PDF)</label>
+                  <label>رقم الهاتف (لـ PDF)</label>
                   <input type="text" id="branch-phone" dir="ltr" placeholder="09xx..." />
                 </div>
               </div>
@@ -6962,21 +7017,21 @@
           <div id="br-sub-purchasing" class="br-sub-panel hidden">
             <div class="card" style="border:1.5px solid #0f766e;">
               <div class="card-title"><span>🛒 إضافة مستخدم لقسم المشتريات (يُفتح له صندوق عهدة مستقل تلقائياً)</span></div>
-              <div class="grid grid-4 mb-2">
+              <div class="grid grid-4 mb-2" style="align-items:end;">
                 <div>
-                  <label>اسم الموظف / صندوق المشتريات</label>
+                  <label>اسم الصندوق / الموظف</label>
                   <input type="text" id="purch-box-name" placeholder="مثال: مشتريات - أحمد" />
                 </div>
                 <div>
                   <label>اسم المستخدم</label>
-                  <input type="text" id="purch-username" dir="ltr" placeholder="مثال: purch1@pos.com" />
+                  <input type="text" id="purch-username" dir="ltr" placeholder="purch1" />
                 </div>
                 <div>
                   <label>كلمة المرور (6 أحرف+)</label>
-                  <input type="text" id="purch-password" dir="ltr" placeholder="مثال: 123456" />
+                  <input type="text" id="purch-password" dir="ltr" placeholder="123456" />
                 </div>
                 <div>
-                  <label>رقم الهاتف (اختياري لـ PDF)</label>
+                  <label>رقم الهاتف (لـ PDF)</label>
                   <input type="text" id="purch-phone" dir="ltr" placeholder="09xx..." />
                 </div>
               </div>
@@ -7009,18 +7064,18 @@
           <div id="br-sub-owners" class="br-sub-panel hidden">
             <div class="card" style="border:1.5px solid #b45309;background:#fffdf7;">
               <div class="card-title"><span>👑 إضافة حساب لمالك / شريك (تقارير فقط — قراءة فقط)</span></div>
-              <div class="grid grid-3 mb-2">
+              <div class="grid grid-3 mb-2" style="align-items:end;">
                 <div>
                   <label>اسم المالك / الشريك</label>
-                  <input type="text" id="owner-fullname" placeholder="مثال: أبو محمد (شريك)" />
+                  <input type="text" id="owner-fullname" placeholder="مثال: أبو محمد" />
                 </div>
                 <div>
-                  <label>اسم المستخدم للدخول (بدون مسافات)</label>
-                  <input type="text" id="owner-username" dir="ltr" placeholder="مثال: owner1" />
+                  <label>اسم المستخدم</label>
+                  <input type="text" id="owner-username" dir="ltr" placeholder="owner1" />
                 </div>
                 <div>
-                  <label>كلمة المرور (6 أحرف على الأقل)</label>
-                  <input type="text" id="owner-password" dir="ltr" placeholder="مثال: 123456" />
+                  <label>كلمة المرور (6 أحرف+)</label>
+                  <input type="text" id="owner-password" dir="ltr" placeholder="123456" />
                 </div>
               </div>
               <button type="button" id="btn-create-owner-user" class="btn-warning" style="width:100%;" onclick="createOwnerUser()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-7 3 7 5-4 2 11H2z"/><line x1="3" y1="21" x2="21" y2="21"/></svg> إنشاء حساب مالك / شريك (قراءة فقط)</button>
@@ -7033,7 +7088,7 @@
                 <button type="button" class="btn-outline btn-sm" onclick="closeEditOwner()">إغلاق</button>
               </div>
               <input type="hidden" id="edit-owner-id" />
-              <div class="grid grid-3 mb-2">
+              <div class="grid grid-3 mb-2" style="align-items:end;">
                 <div>
                   <label>الاسم</label>
                   <input type="text" id="edit-owner-fullname" />
@@ -8782,10 +8837,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v60</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v61</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v60</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v61</button>
                   </div>
                 </div>
               </div>
@@ -9924,7 +9979,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 60;
+    const APP_VERSION_NUM = 61;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -17893,13 +17948,13 @@
         const tierBadge = p.party_type === 'customer'
           ? (p.price_tier === 'wholesale' ? '<span class="badge badge-warning">📦 جملة</span>' : '<span class="badge badge-gray">🛒 مفرق</span>')
           : '';
-        const phoneHtml = p.phone ? `<div class="text-xs text-muted num">📞 ${escapeHtmlText(p.phone)}</div>` : '';
+        const phoneHtml = p.phone ? `<div class="td-phone-line">📞 ${escapeHtmlText(p.phone)}</div>` : '';
         return `
           <tr>
-            <td><div class="font-bold">${escapeHtmlText(p.name)} ${tierBadge} ${scopeBadge}</div>${phoneHtml}</td>
+            <td><div class="td-stack"><div class="font-bold td-stack-inline">${escapeHtmlText(p.name)} ${tierBadge} ${scopeBadge}</div>${phoneHtml}</div></td>
             <td>${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
             <td>${p.currency}</td>
-            <td class="num font-bold">${fmt(Math.abs(balNat), dec)} ${p.currency} <span class="text-xs text-muted">(${dirLbl})</span></td>
+            <td class="num font-bold"><div class="td-stack-inline"><span>${fmt(Math.abs(balNat), dec)} ${p.currency}</span><span class="text-xs text-muted" style="direction:rtl;">(${dirLbl})</span></div></td>
             <td class="num">$${fmt(Math.abs(balUsd), 3)}</td>
             <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openPartyStatementDirect(${p.id})">${uiIcon('book')} كشف</button>${(p.party_type === 'customer' && balNat > (p.currency === 'SYP' ? 1 : 0.01) && (isAdmin || isBranch)) ? `<button type="button" class="btn-outline btn-sm" style="border-color:#fca5a5;color:#b91c1c;" onclick="openBadDebtDirect(${p.id})">${uiIcon('alert')} إعدام</button>` : ''}</div></td>
             <td class="admin-only"><button type="button" class="btn-outline btn-sm" onclick="editParty(${p.id})">${uiIcon('edit')} تعديل</button></td>
@@ -20294,10 +20349,10 @@
         const stBadge = p.is_active ? '' : ' <span class="badge badge-gray">موقوف</span>';
         return `
           <tr style="${p.is_active ? '' : 'opacity:0.6;'}">
-            <td><div class="font-bold">${escapeHtmlText(p.name)}${stBadge}</div>${p.phone ? `<div class="text-xs text-muted num">📞 ${escapeHtmlText(p.phone)}</div>` : ''}</td>
+            <td><div class="td-stack"><div class="font-bold td-stack-inline">${escapeHtmlText(p.name)}${stBadge}</div>${p.phone ? `<div class="td-phone-line">📞 ${escapeHtmlText(p.phone)}</div>` : ''}</div></td>
             <td class="num font-bold">${fmt(p.share_pct, 2)}%</td>
-            <td class="num font-bold">$${fmt(p.capital_usd, 3)} <div class="text-xs text-muted">[${p.capital_code}]</div></td>
-            <td class="num font-bold" style="color:${curColor};">$${fmt(Math.abs(curUsd), 3)} <div class="text-xs text-muted">[${p.current_code}] ${curLbl}</div></td>
+            <td class="num font-bold"><div class="td-stack"><span>$${fmt(p.capital_usd, 3)}</span><span class="text-xs text-muted">[${p.capital_code}]</span></div></td>
+            <td class="num font-bold" style="color:${curColor};"><div class="td-stack"><span>$${fmt(Math.abs(curUsd), 3)}</span><span class="text-xs text-muted" style="direction:rtl;">[${p.current_code}] ${curLbl}</span></div></td>
             <td class="num font-bold" style="color:${Number(p.total_equity_usd) < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${Number(p.total_equity_usd) < 0 ? '-' : ''}$${fmt(Math.abs(p.total_equity_usd), 3)}</td>
             <td class="num">${p.is_active ? `${p.est_unclosed_share_usd < 0 ? '-' : ''}$${fmt(Math.abs(p.est_unclosed_share_usd), 3)}` : '—'}</td>
             <td>
@@ -21936,7 +21991,7 @@ ${reasons.join(' • ')}
         const isAct = prof ? (prof.is_active !== false) : true;
         const pwdPendingBadge = prof?.must_change_password === true ? ' <span class="badge badge-warning">⏳ رمز مؤقت</span>' : '';
         const userBadge = prof
-          ? `${escapeHtmlText(prof.username)} ${isAct ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}${pwdPendingBadge}`
+          ? `<div class="td-stack-inline"><span class="num text-xs" style="font-weight:700;">${escapeHtmlText(prof.username)}</span>${isAct ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}${pwdPendingBadge}</div>`
           : (b.branch_type === 'hq' ? 'المحاسب الرئيسي' : '—');
         const resetPassBtn = prof
           ? `<button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(b.name)}" data-user="${escapeHtmlText(prof.username || '')}" onclick="adminResetUserPassword('${prof.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} تعيين</button>`
@@ -21944,8 +21999,9 @@ ${reasons.join(' • ')}
         const toggleBtn = prof
           ? `<button type="button" class="${isAct ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(b.name)}" onclick="quickToggleUserActive('${prof.id}', ${!isAct}, this.dataset.label)">${isAct ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button>`
           : '';
-        const phoneSub = (b.phone || '').trim() ? ` <span class="text-xs text-muted num" style="margin-right:4px;">📞 ${escapeHtmlText(b.phone)}</span>` : '';
-        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? ' <span class="badge badge-info">مركزي</span>' : ''}${phoneSub}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${resetPassBtn}${toggleBtn}</div></td></tr>`;
+        const phoneSub = (b.phone || '').trim() ? `<div class="td-phone-line">📞 ${escapeHtmlText(b.phone)}</div>` : '';
+        const brCellHtml = `<div class="td-stack"><div class="td-stack-inline">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? '<span class="badge badge-info">مركزي</span>' : ''}</div>${phoneSub}</div>`;
+        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${brCellHtml}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${resetPassBtn}${toggleBtn}</div></td></tr>`;
       };
       const hqBr = state.branches.find(b => b.branch_type === 'hq');
       if (hqBr) {
@@ -21964,7 +22020,7 @@ ${reasons.join(' • ')}
         ownBody.innerHTML = owners.map(p => `
           <tr>
             <td class="font-bold">👑 ${escapeHtmlText(p.full_name || p.username)}</td>
-            <td class="num text-xs">${escapeHtmlText(p.username)}${p.must_change_password === true ? ' <span class="badge badge-warning">⏳ رمز مؤقت</span>' : ''}</td>
+            <td><div class="td-stack-inline"><span class="num text-xs" style="font-weight:700;">${escapeHtmlText(p.username)}</span>${p.must_change_password === true ? '<span class="badge badge-warning">⏳ رمز مؤقت</span>' : ''}</div></td>
             <td>${p.is_active ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}</td>
             <td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">${uiIcon('edit')} تعديل</button><button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" data-user="${escapeHtmlText(p.username || '')}" onclick="adminResetUserPassword('${p.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} تعيين</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button></div></td>
           </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا يوجد حسابات لصاحب العمل بعد</td></tr>`;
@@ -23234,7 +23290,7 @@ ${reasons.join(' • ')}
       document.getElementById('aud-inv-disc-branch-body').innerHTML = (d.by_branch || []).map(b => `
         <tr class="tr-br-accent ${getBranchColorClass(b.branch_id, b.branch_name)}">
           <td class="font-bold">${renderBranchBadge(b.branch_id, b.branch_name)}</td>
-          <td class="num font-bold">${fmt(b.disc_count, 0)} <span class="text-xs text-muted">/ ${fmt(b.total_inv_count, 0)}</span></td>
+          <td class="num font-bold"><span>${fmt(b.disc_count, 0)} <span class="text-xs text-muted">/ ${fmt(b.total_inv_count, 0)}</span></span></td>
           <td class="num font-bold" style="color:#b45309;">${fmt(b.disc_syp, 0)} ل.س</td>
           <td class="num">$${fmt(b.disc_usd, 3)}</td>
           <td class="num font-bold" style="color:#b91c1c;">$${fmt(b.disc_all_usd, 3)}</td>
@@ -23272,7 +23328,7 @@ ${reasons.join(' • ')}
               <td class="font-bold">${escapeHtmlText(r.party_name || 'نقدي')}</td>
               <td>${tierBadge}</td>
               <td class="num">${fmt(r.subtotal, dec)} ${r.currency}</td>
-              <td class="num font-bold" style="color:#b91c1c;">${fmt(r.discount_amount, dec)} ${r.currency} <span class="text-xs text-muted">($${fmt(r.discount_usd, 3)})</span></td>
+              <td class="num font-bold" style="color:#b91c1c;"><span>${fmt(r.discount_amount, dec)} ${r.currency} <span class="text-xs text-muted">($${fmt(r.discount_usd, 3)})</span></span></td>
               <td class="num font-bold" style="color:${highDisc ? '#b91c1c' : '#b45309'};">${fmt(r.discount_pct, 2)}%</td>
               <td class="num font-bold">${fmt(r.net_total, dec)} ${r.currency}</td>
               <td class="text-xs text-muted">${escapeHtmlText(r.notes || '—')}</td>
@@ -23559,7 +23615,7 @@ ${reasons.join(' • ')}
             <td>${renderBranchBadge(r.branch_id, r.branch_name)}</td>
             <td class="font-bold">${escapeHtmlText(r.party_name)}</td>
             <td class="text-xs">${cashParts.join(' + ') || '—'}</td>
-            <td class="num font-bold" style="color:${isCust ? '#b45309' : '#15803d'};">${fmt(r.discount_amount, dec)} ${r.currency} <span class="text-xs text-muted">($${fmt(r.discount_usd, 3)})</span></td>
+            <td class="num font-bold" style="color:${isCust ? '#b45309' : '#15803d'};"><span>${fmt(r.discount_amount, dec)} ${r.currency} <span class="text-xs text-muted">($${fmt(r.discount_usd, 3)})</span></span></td>
             <td class="num font-bold">${fmt(r.settled_amount, dec)} ${r.currency}</td>
             <td class="text-xs text-muted">${escapeHtmlText(r.notes || '—')}</td>
           </tr>`;

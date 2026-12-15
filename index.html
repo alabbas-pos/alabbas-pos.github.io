@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v68 -->
+<!-- POS SMART HTML Version: v69 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=68" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=68" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=68" />
+  <link rel="manifest" href="manifest.json?v=69" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=69" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=69" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,13 +188,22 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      border-radius: 50%;
+      gap: 6px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
       background: rgba(255,255,255,0.18);
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.22);
       flex-shrink: 0;
+      direction: ltr;
+    }
+    .conn-ver-txt {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      opacity: 0.94;
+      letter-spacing: 0.3px;
+      line-height: 1;
     }
     .dot-online { width: 10px; height: 10px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
     .dot-offline { width: 10px; height: 10px; border-radius: 50%; background: #f87171; box-shadow: 0 0 8px #f87171; }
@@ -2843,7 +2852,6 @@
     body.dark-mode .conn-badge { background: rgba(255, 255, 255, 0.14); border-color: rgba(45, 212, 191, 0.25); }
     body.dark-mode .topbar-icon-btn { background: rgba(255, 255, 255, 0.15); }
     body.dark-mode .topbar-icon-btn:hover { background: rgba(255, 255, 255, 0.24); }
-    body.dark-mode #btn-theme-toggle,
     body.dark-mode #btn-login-theme-toggle { color: #fde68a; }
     body.dark-mode .login-theme-btn { background: rgba(45, 212, 191, 0.14); border-color: rgba(94, 234, 212, 0.34); }
     body.dark-mode .login-theme-btn:hover { background: rgba(45, 212, 191, 0.24); border-color: #5eead4; }
@@ -5041,16 +5049,15 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v68</span>
+            <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v69" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v69</span>
             </span>
-            <button type="button" id="btn-user-pass-modal" class="btn-sm topbar-icon-btn hidden" onclick="openUserChangePasswordModal(false)" title="تغيير كلمة المرور" aria-label="تغيير كلمة المرور"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg></button>
-            <button type="button" id="btn-theme-toggle" class="btn-sm topbar-icon-btn" onclick="toggleDarkMode()" title="الوضع الليلي" aria-label="تبديل الوضع الليلي"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-            <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث" aria-label="تحديث"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
-            <button type="button" class="btn-sm" style="background:#b91c1c;color:#fff;" onclick="logoutUser()">خروج</button>
+            <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+            <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
           </div>
         </div>
 
@@ -5140,6 +5147,15 @@
     </svg></div>
             <div class="tile-title">الكشوفات</div>
             <div class="tile-sub">ملخص اليوم • مبيعات الفرع</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات')">
+            <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="24" cy="23.5" r="5.5" stroke="var(--ico-accent)" stroke-width="2.8"/>
+    </svg></div>
+            <div class="tile-title">الإعدادات</div>
+            <div class="tile-sub">اسم العرض • المظهر • كلمة المرور • خروج</div>
           </button>
         </div>
 
@@ -9022,6 +9038,65 @@
             <div class="tile-title">النسخ الاحتياطي</div>
             <div class="tile-sub">تحميل JSON • استعادة كاملة</div>
           </button>
+
+          <button type="button" id="tile-theme-admin" class="tile-btn" onclick="toggleDarkMode()">
+            <div class="tile-icon ti-amber" id="tile-theme-admin-ico"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M36 29.5A14.5 14.5 0 1 1 18.5 12a11.5 11.5 0 0 0 17.5 17.5z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title" id="tile-theme-admin-title">الوضع الليلي</div>
+            <div class="tile-sub" id="tile-theme-admin-sub">الوضع النهاري مفعّل • اضغط لليلي</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="confirmLogoutUser()">
+            <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M20 9H12C9.8 9 8 10.8 8 13V35C8 37.2 9.8 39 12 39H20" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M31 16L39 24L31 32" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M39 24H18" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title" style="color:var(--danger);">تسجيل الخروج</div>
+            <div class="tile-sub">إغلاق الجلسة الحالية بأمان</div>
+          </button>
+        </div>
+
+        <!-- Step A2: Unified User Settings Hub (Branch / Purchasing / Owner — 4 Balanced Tiles, Logout LAST) -->
+        <div id="user-settings-hub" class="home-grid hidden">
+          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-display-name', 'الاسم الظاهر والحساب')">
+            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="10" width="34" height="28" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <circle cx="18" cy="22" r="4.5" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-accent)" stroke-width="2.4"/>
+      <path d="M12.5 32C13.3 29.2 15.4 27.6 18 27.6C20.6 27.6 22.7 29.2 23.5 32" stroke="var(--ico-accent)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M27 20H35M27 27H33" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">الاسم الظاهر والحساب</div>
+            <div class="tile-sub">اسم الشريط العلوي • بيانات الحساب</div>
+          </button>
+
+          <button type="button" id="tile-theme-user" class="tile-btn" onclick="toggleDarkMode()">
+            <div class="tile-icon ti-amber" id="tile-theme-user-ico"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M36 29.5A14.5 14.5 0 1 1 18.5 12a11.5 11.5 0 0 0 17.5 17.5z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title" id="tile-theme-user-title">الوضع الليلي</div>
+            <div class="tile-sub" id="tile-theme-user-sub">الوضع النهاري مفعّل • اضغط لليلي</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openUserChangePasswordModal(false)">
+            <div class="tile-icon ti-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="17" cy="27" r="9" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M24 20L39 9M33 13.5L38 18.5" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">تغيير كلمة المرور</div>
+            <div class="tile-sub">تحديث كلمة مرور الدخول الخاصة بك</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="confirmLogoutUser()">
+            <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M20 9H12C9.8 9 8 10.8 8 13V35C8 37.2 9.8 39 12 39H20" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M31 16L39 24L31 32" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M39 24H18" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title" style="color:var(--danger);">تسجيل الخروج</div>
+            <div class="tile-sub">إغلاق الجلسة الحالية بأمان</div>
+          </button>
         </div>
 
         <!-- Step B: Settings Sub-Panels -->
@@ -9156,10 +9231,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v68</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v69</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v68</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v69</button>
                   </div>
                 </div>
               </div>
@@ -9221,6 +9296,39 @@
                   <button type="button" class="btn-outline" onclick="clearBackupRestoreSelection()">إلغاء</button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 7: الاسم الظاهر في الشريط العلوي وبيانات الحساب (للعرض فقط — v69) -->
+          <div id="set-sub-display-name" class="set-sub-panel hidden">
+            <div class="card" style="border:1.5px solid #0f766e;">
+              <div class="card-title"><span>🪪 الاسم الظاهر في الشريط العلوي</span></div>
+              <div class="mb-2">
+                <label>الاسم الظاهر في الأعلى (للعرض فقط على هذا الجهاز)</label>
+                <input type="text" id="usr-display-name-input" maxlength="36" placeholder="اتركه فارغاً لإظهار الاسم الرسمي..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveCustomDisplayName();}" />
+                <div class="text-xs text-muted mt-1" style="line-height:1.55;">
+                  ℹ️ يُستخدم هذا الاسم للعرض في الشريط العلوي فقط ولا علاقة له بالاسم الرسمي للفرع أو الحساب في التحويلات والفواتير والتقارير.
+                </div>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" class="btn-primary" style="flex:1;" onclick="saveCustomDisplayName()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ الاسم الظاهر</button>
+                <button type="button" class="btn-outline" onclick="resetCustomDisplayName()">↺ العودة للاسم الرسمي</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>ℹ️ بيانات الحساب والنظام</span></div>
+              <div class="grid grid-2 mb-2" style="gap:8px;">
+                <div class="stat-box" style="padding:9px 11px;">
+                  <div class="stat-label">الاسم الرسمي في النظام</div>
+                  <div class="stat-val" id="usr-acct-official-name" style="font-size:14.5px;">—</div>
+                </div>
+                <div class="stat-box" style="padding:9px 11px;">
+                  <div class="stat-label">اسم المستخدم / الصلاحية</div>
+                  <div class="stat-val" id="usr-acct-meta" style="font-size:13.5px;">—</div>
+                </div>
+              </div>
+              <button type="button" class="btn-outline" style="width:100%;" onclick="hardRefreshUserApp()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث البيانات وتنظيف الذاكرة المؤقتة</button>
             </div>
           </div>
 
@@ -10368,7 +10476,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 68;
+    const APP_VERSION_NUM = 69;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -10719,17 +10827,26 @@
     const THEME_STORAGE_KEY = 'pos_smart_dark_mode';
     const THEME_MOON_SVG = '<svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const THEME_SUN_SVG = '<svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const THEME_TILE_MOON_SVG = '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M36 29.5A14.5 14.5 0 1 1 18.5 12a11.5 11.5 0 0 0 17.5 17.5z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const THEME_TILE_SUN_SVG = '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="24" cy="24" r="8" fill="var(--ico-main)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 7v4M24 37v4M7 24h4M37 24h4M12 12l2.8 2.8M33.2 33.2L36 36M36 12l-2.8 2.8M14.8 33.2L12 36" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
     function applyDarkModeUI(isDark) {
       document.body.classList.toggle('dark-mode', Boolean(isDark));
       const mt = document.querySelector('meta[name="theme-color"]');
       if (mt) mt.setAttribute('content', isDark ? '#0b3634' : '#0f766e');
-      ['btn-theme-toggle', 'btn-login-theme-toggle'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        btn.innerHTML = isDark ? THEME_SUN_SVG : THEME_MOON_SVG;
-        btn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
-        btn.setAttribute('aria-label', isDark ? 'تبديل إلى الوضع النهاري' : 'تبديل إلى الوضع الليلي');
+      const loginBtn = document.getElementById('btn-login-theme-toggle');
+      if (loginBtn) {
+        loginBtn.innerHTML = isDark ? THEME_SUN_SVG : THEME_MOON_SVG;
+        loginBtn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+        loginBtn.setAttribute('aria-label', isDark ? 'تبديل إلى الوضع النهاري' : 'تبديل إلى الوضع الليلي');
+      }
+      ['admin', 'user'].forEach(prefix => {
+        const ico = document.getElementById(`tile-theme-${prefix}-ico`);
+        const ttl = document.getElementById(`tile-theme-${prefix}-title`);
+        const sub = document.getElementById(`tile-theme-${prefix}-sub`);
+        if (ico) ico.innerHTML = isDark ? THEME_TILE_SUN_SVG : THEME_TILE_MOON_SVG;
+        if (ttl) ttl.textContent = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+        if (sub) sub.textContent = isDark ? 'الوضع الليلي مفعّل • اضغط للنهاري' : 'الوضع النهاري مفعّل • اضغط لليلي';
       });
     }
     function toggleDarkMode() {
@@ -10744,7 +10861,7 @@
       const badge = document.getElementById('conn-status-badge');
       if (!dot) return;
       dot.className = isOnline ? 'dot-online' : 'dot-offline';
-      const lbl = isOnline ? 'متصل' : 'غير متصل';
+      const lbl = isOnline ? `متصل — v${APP_VERSION_NUM}` : `غير متصل — v${APP_VERSION_NUM}`;
       if (badge) {
         badge.title = lbl;
         badge.setAttribute('aria-label', lbl);
@@ -11669,14 +11786,15 @@
         document.getElementById('pricing-hub-menu').classList.remove('hidden');
         document.getElementById('pricing-detail-wrap').classList.add('hidden');
       } else if (secId === 'sec-settings') {
+        settingsDirectRateFromHeader = false;
+        document.getElementById('settings-detail-wrap')?.classList.add('hidden');
+        document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
         if (isAdmin) {
           document.getElementById('settings-hub-menu')?.classList.remove('hidden');
-          document.getElementById('settings-detail-wrap')?.classList.add('hidden');
+          document.getElementById('user-settings-hub')?.classList.add('hidden');
         } else {
           document.getElementById('settings-hub-menu')?.classList.add('hidden');
-          document.getElementById('settings-detail-wrap')?.classList.remove('hidden');
-          document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
-          document.getElementById('set-sub-rate')?.classList.remove('hidden');
+          document.getElementById('user-settings-hub')?.classList.remove('hidden');
         }
       } else if (secId === 'sec-warehouse') {
         document.getElementById('wh-menu').classList.remove('hidden');
@@ -11808,28 +11926,114 @@
       setSubScreenTitle('التسعير والنشرات');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    let settingsDirectRateFromHeader = false;
+
+    function openSettingsFromHeader() {
+      if (!userProfile) return;
+      const inSettings = !document.getElementById('sec-settings')?.classList.contains('hidden');
+      const inDetail = !document.getElementById('settings-detail-wrap')?.classList.contains('hidden');
+      if (inSettings && !inDetail) return;
+      openSection('sec-settings', 'الإعدادات');
+    }
     function openSettingsSubPanel(panelId, titleText, skipPush = false) {
       document.getElementById('settings-hub-menu')?.classList.add('hidden');
+      document.getElementById('user-settings-hub')?.classList.add('hidden');
       document.getElementById('settings-detail-wrap')?.classList.remove('hidden');
       setSubScreenTitle(titleText);
       document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId)?.classList.remove('hidden');
       if (panelId === 'set-sub-maint') renderMaintenanceSettingsUI();
+      if (panelId === 'set-sub-display-name') populateUserDisplayNamePanel();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
     }
     function backToSettingsHubMenu() {
+      settingsDirectRateFromHeader = false;
       document.getElementById('settings-detail-wrap')?.classList.add('hidden');
-      document.getElementById('settings-hub-menu')?.classList.remove('hidden');
+      document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
+      if (userProfile?.role === 'admin') {
+        document.getElementById('settings-hub-menu')?.classList.remove('hidden');
+        document.getElementById('user-settings-hub')?.classList.add('hidden');
+      } else {
+        document.getElementById('settings-hub-menu')?.classList.add('hidden');
+        document.getElementById('user-settings-hub')?.classList.remove('hidden');
+      }
       setSubScreenTitle('الإعدادات');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function openRateFromHeader() {
       const role = userProfile?.role;
       if (role !== 'admin' && role !== 'purchasing') return;
-      openSection('sec-settings', role === 'admin' ? 'الإعدادات' : 'سعر الصرف', true);
-      if (role === 'admin') openSettingsSubPanel('set-sub-rate', 'سعر الصرف والنظام');
-      else pushNavHistory('set-sub-rate');
+      openSection('sec-settings', 'الإعدادات', true);
+      settingsDirectRateFromHeader = (role !== 'admin');
+      openSettingsSubPanel('set-sub-rate', role === 'admin' ? 'سعر الصرف والنظام' : 'تعديل سعر الصرف');
+    }
+
+    function getCustomDisplayNameStorageKey() {
+      return `pos_smart_hdr_display_name_${userProfile?.id || 'default'}`;
+    }
+    function getOfficialHeaderDisplayName() {
+      if (!userProfile) return 'SMART POS';
+      if (userProfile.role === 'admin') return 'SMART POS';
+      if (userProfile.role === 'owner') return userProfile.full_name || getCompanyName();
+      return getBranchName(userProfile.branch_id);
+    }
+    function getEffectiveHeaderDisplayName() {
+      try {
+        const custom = (localStorage.getItem(getCustomDisplayNameStorageKey()) || '').trim();
+        if (custom) return custom;
+      } catch {}
+      return getOfficialHeaderDisplayName();
+    }
+    function applyHeaderDisplayName() {
+      const el = document.getElementById('hdr-user');
+      if (el) el.textContent = getEffectiveHeaderDisplayName();
+    }
+    function populateUserDisplayNamePanel() {
+      const inp = document.getElementById('usr-display-name-input');
+      const offEl = document.getElementById('usr-acct-official-name');
+      const metaEl = document.getElementById('usr-acct-meta');
+      const official = getOfficialHeaderDisplayName();
+      let custom = '';
+      try { custom = (localStorage.getItem(getCustomDisplayNameStorageKey()) || '').trim(); } catch {}
+      if (inp) {
+        inp.value = custom;
+        inp.placeholder = official || 'الاسم الرسمي...';
+      }
+      if (offEl) offEl.textContent = official;
+      const roleLabels = { admin: 'المحاسب الرئيسي', branch: 'نقطة بيع (فرع)', purchasing: 'قسم المشتريات', owner: 'مالك (قراءة فقط)' };
+      if (metaEl) metaEl.textContent = `${userProfile?.username || '—'} • ${roleLabels[userProfile?.role] || ''} • v${APP_VERSION_NUM}`;
+    }
+    function saveCustomDisplayName() {
+      const val = (document.getElementById('usr-display-name-input')?.value || '').trim();
+      try {
+        if (val) localStorage.setItem(getCustomDisplayNameStorageKey(), val);
+        else localStorage.removeItem(getCustomDisplayNameStorageKey());
+      } catch {}
+      applyHeaderDisplayName();
+      toast(val ? `تم تحديث الاسم الظاهر في الشريط العلوي إلى «${val}» ✓` : 'تمت العودة إلى الاسم الرسمي للنظام ✓', 'success');
+    }
+    function resetCustomDisplayName() {
+      try { localStorage.removeItem(getCustomDisplayNameStorageKey()); } catch {}
+      const inp = document.getElementById('usr-display-name-input');
+      if (inp) inp.value = '';
+      applyHeaderDisplayName();
+      toast('تمت العودة للاسم الرسمي في الشريط العلوي ✓', 'info');
+    }
+    async function hardRefreshUserApp() {
+      invalidateScreenCaches('all');
+      lastPurchaseCostFetchedAt = 0;
+      await refreshAllData(false);
+      populateUserDisplayNamePanel();
+      toast('تم تحديث كافة البيانات وتنظيف الذاكرة المؤقتة بنجاح ✓', 'success');
+    }
+    async function confirmLogoutUser() {
+      const ok = await uiConfirm(
+        'هل تريد تسجيل الخروج من هذا الحساب الآن؟',
+        'تأكيد تسجيل الخروج',
+        'تسجيل الخروج'
+      );
+      if (ok) logoutUser();
     }
     function openPurchasingLowStock() {
       openSection('sec-warehouse', 'المخازن والنواقص', true);
@@ -12155,7 +12359,12 @@
         if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
       }
       if (!document.getElementById('sec-settings').classList.contains('hidden')) {
-        if (isAdmin && !document.getElementById('settings-detail-wrap')?.classList.contains('hidden')) {
+        if (!document.getElementById('settings-detail-wrap')?.classList.contains('hidden')) {
+          if (settingsDirectRateFromHeader && !isAdmin) {
+            settingsDirectRateFromHeader = false;
+            renderHomeUI(true);
+            return;
+          }
           backToSettingsHubMenu(); return;
         }
       }
@@ -12575,7 +12784,7 @@
       document.getElementById('bnav-owner-inner')?.classList.toggle('hidden', !isOwner);
       document.getElementById('bnav-purch-inner')?.classList.toggle('hidden', !isPurch);
       document.getElementById('bnav-staff-inner')?.classList.toggle('hidden', isAdmin || isOwner || isPurch);
-      document.getElementById('btn-user-pass-modal')?.classList.toggle('hidden', isAdmin);
+      applyDarkModeUI(document.body.classList.contains('dark-mode'));
       const hdrRateCard = document.getElementById('hdr-card-rate');
       if (hdrRateCard) {
         hdrRateCard.classList.toggle('is-clickable', isAdmin || isPurch);
@@ -13157,7 +13366,7 @@
       const isAdmin = role === 'admin';
       const isPurch = role === 'purchasing';
       const isOwner = role === 'owner';
-      document.getElementById('hdr-user').textContent = isAdmin ? 'SMART POS' : (isOwner ? (userProfile.full_name || getCompanyName()) : getBranchName(userProfile.branch_id));
+      applyHeaderDisplayName();
 
       const targetBr = isAdmin ? null : userProfile.branch_id;
       const cbs = targetBr ? state.cashboxes.filter(c => c.branch_id === targetBr) : state.cashboxes;

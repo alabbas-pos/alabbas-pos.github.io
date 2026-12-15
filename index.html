@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v57 -->
+<!-- POS SMART HTML Version: v59 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=57" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=57" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=57" />
+  <link rel="manifest" href="manifest.json?v=59" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=59" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=59" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2381,13 +2381,38 @@
       color: #ffffff;
     }
     .pdf-btn-zoom:hover { background: rgba(255, 255, 255, 0.26); }
+    .pdf-btn-wa {
+      background: #25d366;
+      border-color: #4ade80;
+      color: #052e16;
+      box-shadow: 0 2px 10px rgba(37, 211, 102, 0.34);
+    }
+    .pdf-btn-wa:hover:not(:disabled) { background: #22c55e; }
+    .pdf-btn-wa-img {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.30);
+    }
+    .pdf-btn-wa-img:hover:not(:disabled) { background: #0284c7; }
     .pdf-btn-save {
       background: #10b981;
       border-color: #34d399;
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(16, 185, 129, 0.32);
     }
-    .pdf-btn-save:hover { background: #059669; }
+    .pdf-btn-save:hover:not(:disabled) { background: #059669; }
+    @media (max-width: 580px) {
+      #pdf-preview-bar { padding: 8px 9px; gap: 6px; }
+      .pdf-bar-actions { gap: 6px; }
+      .pdf-bar-btn {
+        min-height: 38px;
+        padding: 6px 10px;
+        font-size: 12px;
+        gap: 5px;
+      }
+      .pdf-bar-btn svg { width: 15px; height: 15px; }
+    }
     .pdf-btn-danger {
       background: #dc2626;
       border-color: #f87171;
@@ -2440,7 +2465,15 @@
       width: 60px; height: 60px; object-fit: contain; border-radius: 10px;
       border: 1px solid #b7dcd0; padding: 3px; background: #ffffff; flex-shrink: 0;
     }
-    #pdf-a4-sheet .company-name { font-size: 20px; font-weight: 800; color: #0f766e; margin: 0; line-height: 1.25; }
+    #pdf-a4-sheet .company-name {
+      font-size: 20px; font-weight: 800; color: #0f766e; margin: 0; line-height: 1.3;
+      display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px;
+    }
+    #pdf-a4-sheet .pdf-branch-tag {
+      font-size: 12.8px; font-weight: 700; color: #134e4a;
+      background: #e6f4ef; border: 1px solid #99d1bf; border-radius: 999px;
+      padding: 1px 10px; line-height: 1.45; white-space: nowrap;
+    }
     #pdf-a4-sheet .company-sub { font-size: 11.2px; color: #475569; margin-top: 2px; font-weight: 600; }
     #pdf-a4-sheet .report-title { font-size: 14.5px; font-weight: 800; color: #134e4a; margin: 4px 0 0; }
     #pdf-a4-sheet .print-stamp {
@@ -2665,6 +2698,7 @@
       #pdf-a4-sheet tr.pl-chg-up td,
       #pdf-a4-sheet tr.pl-chg-down td,
       #pdf-a4-sheet tr.pl-chg-new td,
+      #pdf-a4-sheet .pdf-branch-tag,
       #pdf-a4-sheet .meta-bar,
       #pdf-a4-sheet .sum-box,
       #pdf-a4-sheet .sum-accent,
@@ -4567,14 +4601,19 @@
         <span class="text-xs" style="opacity:0.88;font-weight:700;white-space:nowrap;" id="pdf-preview-scale-lbl">A4</span>
       </div>
       <div class="pdf-bar-actions">
-        <button type="button" id="pdf-zoom-btn" class="pdf-bar-btn pdf-btn-zoom" onclick="togglePdfPreviewZoom()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            <line x1="11" y1="8" x2="11" y2="14"/>
-            <line x1="8" y1="11" x2="14" y2="11"/>
+        <button type="button" id="pdf-wa-pdf-btn" class="pdf-bar-btn pdf-btn-wa" onclick="shareActivePdfViaWhatsApp('pdf')" title="مشاركة ملف PDF عبر واتساب مباشرةً">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
           </svg>
-          <span id="pdf-zoom-btn-lbl">تكبير 100%</span>
+          <span id="pdf-wa-pdf-lbl">واتساب PDF</span>
+        </button>
+        <button type="button" id="pdf-wa-img-btn" class="pdf-bar-btn pdf-btn-wa-img" onclick="shareActivePdfViaWhatsApp('image')" title="مشاركة كصورة عالية الوضوح عبر واتساب">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span id="pdf-wa-img-lbl">واتساب صورة</span>
         </button>
         <button type="button" id="pdf-print-btn" class="pdf-bar-btn pdf-btn-save" onclick="printActivePdfPreview()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4583,6 +4622,15 @@
             <rect x="6" y="14" width="12" height="8"/>
           </svg>
           <span>حفظ PDF</span>
+        </button>
+        <button type="button" id="pdf-zoom-btn" class="pdf-bar-btn pdf-btn-zoom" onclick="togglePdfPreviewZoom()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+          <span id="pdf-zoom-btn-lbl">تكبير 100%</span>
         </button>
         <button type="button" id="pdf-reverse-btn" class="pdf-bar-btn pdf-btn-danger hidden" onclick="reverseActiveInvoice()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4653,7 +4701,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v57</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v59</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -7052,19 +7100,28 @@
            SECTION 5: PARTIES (الزبائن والموردون)
       ========================================================== -->
       <section id="sec-parties" class="sec-panel hidden">
-        <!-- Step A: Two Icon Tiles -->
+        <!-- Step A: 4 Independent Balanced Icon Tiles (Add | Directory | Statement | Bad Debts) -->
         <div id="parties-menu" class="home-grid">
-          <button type="button" class="tile-btn" onclick="openPartiesSubPanel('parties-cards-panel')">
+          <button type="button" class="tile-btn" onclick="openAddNewPartyPanel(false)">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="19" cy="17" r="6.5" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M7 38C7 32.2 12.2 28 19 28C25.8 28 31 32.2 31 38" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="35.5" cy="21" r="6.5" fill="var(--ico-accent)" fill-opacity="0.18" stroke="var(--ico-accent)" stroke-width="2.4"/>
+      <path d="M35.5 18V24M32.5 21H38.5" stroke="var(--ico-accent)" stroke-width="2.4" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title" id="parties-tile-add-title">إضافة زبون أو مورد</div>
+            <div class="tile-sub" id="parties-tile-add-sub">فتح بطاقة جديدة • العملة • مفرق / جملة</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openPartiesSubPanel('parties-list-panel')">
             <div class="tile-icon ti-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="6" y="11" width="32" height="27" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <rect x="6" y="11" width="36" height="27" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
       <circle cx="17" cy="22" r="4.3" fill="var(--ico-accent)" fill-opacity="0.25" stroke="var(--ico-accent)" stroke-width="2.4"/>
       <path d="M11.5 32C12.3 29.2 14.4 27.6 17 27.6C19.6 27.6 21.7 29.2 22.5 32" stroke="var(--ico-accent)" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M25.5 21H33M25.5 27H32" stroke="var(--ico-dark)" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="37.5" cy="13.5" r="7" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.4"/>
-      <path d="M37.5 10.5V16.5M34.5 13.5H40.5" stroke="var(--ico-accent)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M26 20H36M26 27H34" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title" id="parties-tile-cards-title">فتح البطاقة والدليل</div>
-            <div class="tile-sub" id="parties-tile-cards-sub">إضافة وتعديل الحسابات والأرصدة الفعلية</div>
+            <div class="tile-title" id="parties-tile-list-title">دليل الزبائن والموردين</div>
+            <div class="tile-sub" id="parties-tile-list-sub">البحث • الأرصدة الفعلية • تعديل البطاقات</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openPartiesSubPanel('parties-statement-panel')">
@@ -7091,18 +7148,19 @@
         <!-- Step B: Dedicated Sub-Panel View -->
         <div id="parties-detail-wrap" class="hidden">
 
-          <div id="parties-cards-panel" class="sub-panel hidden">
+          <!-- Sub-Panel 1A: إضافة / تعديل بطاقة زبون أو مورد (مستقلة تماماً عن الدليل) -->
+          <div id="parties-add-panel" class="sub-panel hidden">
             <div class="card" id="party-form-card">
               <div class="card-title">
                 <span id="party-form-title">➕ إضافة زبون أو مورد جديد</span>
-                <button type="button" id="btn-party-reset" class="btn-outline btn-sm hidden" onclick="resetPartyForm()">جديد / إلغاء التعديل</button>
+                <button type="button" id="btn-party-reset" class="btn-outline btn-sm hidden" onclick="cancelPartyForm()">إلغاء التعديل</button>
               </div>
               <input type="hidden" id="party-edit-id" value="" />
               <div class="grid grid-2 mb-2" style="gap:10px;">
                 <div id="party-type-wrap">
                   <label>النوع</label>
                   <select id="party-type" onchange="onPartyTypeChange();schedulePartyDuplicateCheck();">
-                    <option value="customer">زبون (ليرة سورية SYP)</option>
+                    <option value="customer">زبون</option>
                     <option value="supplier">مورد</option>
                   </select>
                 </div>
@@ -7121,12 +7179,13 @@
                   <label id="party-phone-label">الهاتف (اختياري — يُفحص لمنع التكرار)</label>
                   <input type="text" id="party-phone" dir="ltr" placeholder="09xx..." oninput="schedulePartyDuplicateCheck()" />
                 </div>
-                <div id="party-price-tier-wrap" style="grid-column:1 / -1;">
-                  <label>فئة تسعير الزبون</label>
-                  <select id="party-price-tier">
-                    <option value="retail">🛒 مفرق (الافتراضي)</option>
-                    <option value="wholesale">📦 جملة</option>
-                  </select>
+              </div>
+              <div id="party-price-tier-wrap" class="mb-2" style="background:#eaf5f1;border:1.5px solid #b7dcd0;border-radius:11px;padding:10px 12px;">
+                <input type="hidden" id="party-price-tier" value="retail" />
+                <label style="margin-bottom:7px;color:var(--secondary);">🏷️ فئة تسعير الزبون (مفرق / جملة)</label>
+                <div class="flex gap-2">
+                  <button type="button" id="btn-party-tier-retail" class="btn-primary btn-sm" style="flex:1;" onclick="setPartyPriceTier('retail')">🛒 مفرق (الافتراضي)</button>
+                  <button type="button" id="btn-party-tier-wholesale" class="btn-outline btn-sm" style="flex:1;" onclick="setPartyPriceTier('wholesale')">📦 جملة</button>
                 </div>
               </div>
               <div id="party-branch-row" class="grid grid-2 mb-2">
@@ -7136,17 +7195,21 @@
                 </div>
               </div>
               <div id="party-dup-warning" class="hidden mb-2" style="border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;"></div>
-              <div class="flex gap-2">
-                <button type="button" id="btn-save-party" class="btn-primary" onclick="saveParty()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ البطاقة</button>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" id="btn-save-party" class="btn-primary" style="flex:1;" onclick="saveParty()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ البطاقة</button>
               </div>
             </div>
+          </div>
 
+          <!-- Sub-Panel 1B: دليل الزبائن والموردين (مستقل بالكامل مع زر إضافة سريع) -->
+          <div id="parties-list-panel" class="sub-panel hidden">
             <div class="card">
               <div class="card-title">
                 <span id="parties-list-heading">دليل الزبائن والموردين (بالأرصدة الفعلية)</span>
-                <div class="flex gap-1">
-                  <button type="button" class="btn-outline btn-sm" onclick="fetchPartyBalances()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث الأرصدة</button>
-                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('parties')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
+                <div class="flex gap-1 flex-wrap">
+                  <button type="button" class="btn-primary btn-sm" onclick="openAddNewPartyPanel(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchPartyBalances()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
+                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('parties')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
                 </div>
               </div>
               <div class="grid grid-2 mb-2">
@@ -8701,10 +8764,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v57</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v59</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v57</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v59</button>
                   </div>
                 </div>
               </div>
@@ -9817,7 +9880,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 57;
+    const APP_VERSION_NUM = 59;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -11311,27 +11374,44 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    let partyEditReturnToList = false;
+
+    function openAddNewPartyPanel(fromList = false) {
+      partyEditReturnToList = fromList === true;
+      resetPartyForm();
+      openPartiesSubPanel('parties-add-panel', false, true);
+    }
+
     function openPartiesSubPanel(panelId, skipPush = false, skipAutoFetch = false) {
       const isPurch = userProfile?.role === 'purchasing';
       const isBranch = userProfile?.role === 'branch';
+      if (panelId === 'parties-cards-panel') panelId = 'parties-list-panel';
       document.getElementById('parties-menu').classList.add('hidden');
       document.getElementById('parties-detail-wrap').classList.remove('hidden');
       document.querySelectorAll('#sec-parties .sub-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(panelId).classList.remove('hidden');
+      document.getElementById(panelId)?.classList.remove('hidden');
       setSubScreenTitle(
         panelId === 'parties-bad-debts-panel'
           ? (isBranch ? 'الديون المعدومة (رفع طلب للاعتماد)' : 'إدارة واعتماد الديون المعدومة')
           : (panelId === 'parties-statement-panel'
             ? (isBranch ? 'كشف حساب زبائن' : (isPurch ? 'كشف حساب مورد' : 'كشف حساب زبون أو مورد'))
-            : (isBranch ? 'إضافة زبون ودليل الزبائن' : (isPurch ? 'إضافة مورد ودليل الموردين' : 'فتح البطاقة والدليل')))
+            : (panelId === 'parties-add-panel'
+              ? (isBranch ? 'إضافة زبون جديد' : (isPurch ? 'إضافة مورد جديد' : 'إضافة زبون أو مورد'))
+              : (isBranch ? 'دليل الزبائن' : (isPurch ? 'دليل الموردين' : 'دليل الزبائن والموردين'))))
       );
-      if (panelId === 'parties-cards-panel' && !skipAutoFetch) { hidePartyDupWarning(); fetchPartyBalances(); }
+      if (panelId === 'parties-add-panel') {
+        hidePartyDupWarning();
+        onPartyTypeChange();
+      }
+      if (panelId === 'parties-list-panel' && !skipAutoFetch) { fetchPartyBalances(); }
       if (panelId === 'parties-statement-panel' && !skipAutoFetch) { filterRepParties(false); fetchPartyStatement(); }
       if (panelId === 'parties-bad-debts-panel' && !skipAutoFetch) { initBadDebtPanel(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
     }
     function backToPartiesMenu() {
+      partyEditReturnToList = false;
+      resetPartyForm();
       document.getElementById('parties-detail-wrap').classList.add('hidden');
       document.getElementById('parties-menu').classList.remove('hidden');
       setSubScreenTitle(currentSectionTitle || (userProfile?.role === 'branch' ? 'الزبائن' : (userProfile?.role === 'purchasing' ? 'الموردون' : 'الزبائن والموردون')));
@@ -11547,6 +11627,16 @@
         closeAccountPermModal();
         return;
       }
+      const atpModal = document.getElementById('admin-temp-pass-modal');
+      if (atpModal && !atpModal.classList.contains('hidden')) {
+        closeAdminTempPassModal();
+        return;
+      }
+      const usrPwdModal = document.getElementById('user-password-modal');
+      if (usrPwdModal && !usrPwdModal.classList.contains('hidden')) {
+        if (!userPasswordModalMandatory) closeUserChangePasswordModal();
+        return;
+      }
 
       // 2) Walk back step-by-step from sub-screens to parent menus
       if (!document.getElementById('sec-invoices').classList.contains('hidden')) {
@@ -11591,6 +11681,9 @@
         backToBranchesHubMenu(); return;
       }
       if (!document.getElementById('sec-parties').classList.contains('hidden') && !document.getElementById('parties-detail-wrap').classList.contains('hidden')) {
+        if (!document.getElementById('parties-add-panel')?.classList.contains('hidden') && partyEditReturnToList) {
+          cancelPartyForm(); return;
+        }
         backToPartiesMenu(); return;
       }
       if (!document.getElementById('sec-reports').classList.contains('hidden') && isAdmin) {
@@ -11982,8 +12075,10 @@
       enforceMandatoryPasswordChange();
 
       if (isBranch) {
-        document.getElementById('parties-tile-cards-title').textContent = 'إضافة زبون ودليل الزبائن';
-        document.getElementById('parties-tile-cards-sub').textContent = 'فتح بطاقة زبون للفرع • عرض الأرصدة';
+        document.getElementById('parties-tile-add-title').textContent = 'إضافة زبون جديد';
+        document.getElementById('parties-tile-add-sub').textContent = 'فتح بطاقة زبون • العملة • مفرق / جملة';
+        document.getElementById('parties-tile-list-title').textContent = 'دليل الزبائن';
+        document.getElementById('parties-tile-list-sub').textContent = 'زبائن الفرع والمشتركين • الأرصدة الفعلية';
         document.getElementById('parties-tile-stmt-title').textContent = 'كشف حساب زبائن';
         document.getElementById('parties-tile-stmt-sub').textContent = 'كشف حساب تفصيلي للزبون والرصيد المتبقي';
         document.getElementById('party-form-title').textContent = '➕ إضافة زبون جديد للفرع';
@@ -11992,7 +12087,6 @@
         document.getElementById('party-phone-label').textContent = 'رقم الهاتف (إلزامي لمنع التكرار)';
         document.getElementById('btn-save-party').innerHTML = `${uiIcon('save')} إضافة الزبون`;
         document.getElementById('party-type-wrap').classList.add('hidden');
-        document.getElementById('party-currency-wrap').classList.add('hidden');
         document.getElementById('party-branch-row').classList.add('hidden');
         const ptEl = document.getElementById('party-type'); if (ptEl) { ptEl.value = 'customer'; ptEl.disabled = true; onPartyTypeChange(); }
         document.getElementById('parties-list-heading').textContent = 'دليل زبائن الفرع والزبائن المشتركين';
@@ -12003,8 +12097,10 @@
         document.getElementById('rep-party-search').placeholder = '🔍 ابحث عن زبون بالاسم أو رقم الهاتف...';
         const bdSub = document.getElementById('parties-tile-bd-sub'); if (bdSub) bdSub.textContent = 'رفع طلب إعدام دين للاعتماد من المحاسب';
       } else if (isPurch) {
-        document.getElementById('parties-tile-cards-title').textContent = 'إضافة مورد ودليل الموردين';
-        document.getElementById('parties-tile-cards-sub').textContent = 'فتح بطاقة مورد • عرض الأرصدة الفعلية';
+        document.getElementById('parties-tile-add-title').textContent = 'إضافة مورد جديد';
+        document.getElementById('parties-tile-add-sub').textContent = 'فتح بطاقة مورد جديد وتحديد العملة';
+        document.getElementById('parties-tile-list-title').textContent = 'دليل الموردين';
+        document.getElementById('parties-tile-list-sub').textContent = 'البحث • الأرصدة الفعلية للموردين';
         document.getElementById('parties-tile-stmt-title').textContent = 'كشف حساب مورد';
         document.getElementById('parties-tile-stmt-sub').textContent = 'كشف حساب المورد والرصيد المتبقي';
         document.getElementById('party-form-title').textContent = '➕ إضافة مورد جديد';
@@ -12234,11 +12330,12 @@
         const isOwner = userProfile.role === 'owner';
         const isPurch = userProfile.role === 'purchasing';
         const needLogo = !state.settings?.company_logo;
-        const [bootRes, polRes, myPwdRes, allPwdRes] = await Promise.all([
+        const [bootRes, polRes, myPwdRes, allPwdRes, brPhoneRes] = await Promise.all([
           sb.rpc('rpc_get_boot_payload', { p_include_logo: needLogo }),
           sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct').eq('id', 1).single(),
           currentUser?.id ? sb.from('user_profiles').select('must_change_password').eq('id', currentUser.id).single() : Promise.resolve({ data: null }),
-          isAdmin ? sb.from('user_profiles').select('id, must_change_password') : Promise.resolve({ data: null })
+          isAdmin ? sb.from('user_profiles').select('id, must_change_password') : Promise.resolve({ data: null }),
+          sb.from('branches').select('id, phone')
         ]);
         const { data: bootData, error: bootErr } = bootRes;
 
@@ -12256,6 +12353,10 @@
             userProfile.must_change_password = myPwdRes.data.must_change_password === true;
           }
           state.branches = bootData.branches || [];
+          if (!brPhoneRes?.error && Array.isArray(brPhoneRes?.data)) {
+            const phMap = new Map(brPhoneRes.data.map(r => [Number(r.id), r.phone || '']));
+            state.branches.forEach(b => { if (phMap.has(Number(b.id))) b.phone = phMap.get(Number(b.id)); });
+          }
           state.cashboxes = bootData.cashboxes || [];
           state.categories = bootData.categories || [];
           state.units = bootData.units || [];
@@ -14587,6 +14688,7 @@
 
       openStyledPrintPdf({
         reportTitle: `سجل ${typeNames[typeVal] || 'الفواتير'}`,
+        branchId: brVal === 'all' ? null : Number(brVal),
         metaItems: [
           { label: 'الفترة', value: `${dateFrom} ← ${dateTo}` },
           { label: 'النطاق', value: scopeName },
@@ -14702,8 +14804,12 @@
       const canReverse = userProfile?.role === 'admin' && inv.status === 'posted';
       const titleSuffix = friendly ? docDisp : `${typeLabels[inv.invoice_type] || 'فاتورة'} — ${inv.doc_no || inv.id}`;
 
+      const invPdfBranchId = (inv.invoice_type?.startsWith('purchase') && inv.cash_branch_id && (state.branches || []).some(b => Number(b.id) === Number(inv.cash_branch_id) && b.branch_type === 'purchasing'))
+        ? Number(inv.cash_branch_id)
+        : (inv.branch_id ? Number(inv.branch_id) : null);
       openStyledPrintPdf({
         reportTitle: titleSuffix,
+        branchId: invPdfBranchId,
         metaItems,
         summaryBoxes,
         headers: ['#', 'المادة', 'الكمية', `سعر الوحدة (${currUnit})`, `الإجمالي (${currUnit})`],
@@ -14771,12 +14877,332 @@
       }
     }
 
+    let activePdfShareMeta = { reportTitle: 'تقرير', printDate: '', branchName: '' };
+    let activePdfShareCache = { pdfFile: null, imgFile: null };
+    let pdfShareBusy = false;
+    let html2canvasLoadPromise = null;
+    let jspdfLoadPromise = null;
+
+    function resetPdfShareState() {
+      activePdfShareCache = { pdfFile: null, imgFile: null };
+      const pdfLbl = document.getElementById('pdf-wa-pdf-lbl');
+      const imgLbl = document.getElementById('pdf-wa-img-lbl');
+      if (pdfLbl) pdfLbl.textContent = 'واتساب PDF';
+      if (imgLbl) imgLbl.textContent = 'واتساب صورة';
+      const pdfBtn = document.getElementById('pdf-wa-pdf-btn');
+      const imgBtn = document.getElementById('pdf-wa-img-btn');
+      if (pdfBtn) pdfBtn.disabled = false;
+      if (imgBtn) imgBtn.disabled = false;
+    }
+
+    function loadScriptWithFallback(urls, checkReady) {
+      return new Promise((resolve) => {
+        if (checkReady()) { resolve(true); return; }
+        let idx = 0;
+        const tryNext = () => {
+          if (checkReady()) { resolve(true); return; }
+          if (idx >= urls.length) { resolve(false); return; }
+          const sc = document.createElement('script');
+          sc.src = urls[idx++];
+          sc.async = true;
+          sc.crossOrigin = 'anonymous';
+          sc.onload = () => {
+            if (checkReady()) resolve(true);
+            else tryNext();
+          };
+          sc.onerror = () => {
+            try { sc.remove(); } catch {}
+            tryNext();
+          };
+          document.head.appendChild(sc);
+        };
+        tryNext();
+      });
+    }
+
+    function ensureHtml2CanvasLoaded() {
+      if (typeof window.html2canvas === 'function') return Promise.resolve(true);
+      if (!html2canvasLoadPromise) {
+        html2canvasLoadPromise = loadScriptWithFallback([
+          'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+          'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'
+        ], () => typeof window.html2canvas === 'function').then(ok => {
+          if (!ok) html2canvasLoadPromise = null;
+          return ok;
+        });
+      }
+      return html2canvasLoadPromise;
+    }
+
+    function ensureJsPdfLoaded() {
+      const hasJsPdf = () => Boolean(window.jspdf?.jsPDF || window.jsPDF);
+      if (hasJsPdf()) return Promise.resolve(true);
+      if (!jspdfLoadPromise) {
+        jspdfLoadPromise = loadScriptWithFallback([
+          'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+          'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
+        ], hasJsPdf).then(ok => {
+          if (!ok) jspdfLoadPromise = null;
+          return ok;
+        });
+      }
+      return jspdfLoadPromise;
+    }
+
+    function preloadPdfShareLibs() {
+      if (!navigator.onLine) return;
+      ensureHtml2CanvasLoaded();
+      ensureJsPdfLoaded();
+    }
+
+    function buildPdfShareFilename(ext) {
+      const rawTitle = String(activePdfShareMeta?.reportTitle || 'تقرير')
+        .replace(/[\/:*?"<>|]+/g, ' ')
+        .replace(/\s+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 56);
+      const dt = activePdfShareMeta?.printDate || getLocalIsoDate(new Date().toISOString());
+      return `${rawTitle || 'تقرير'}_${dt}.${ext}`;
+    }
+
+    function triggerDirectFileDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { a.remove(); } catch {}
+        try { URL.revokeObjectURL(url); } catch {}
+      }, 1500);
+    }
+
+    async function captureActivePdfCanvas(mode = 'pdf') {
+      const sheet = document.getElementById('pdf-a4-sheet');
+      if (!sheet) throw new Error('ورقة التقرير غير متوفرة');
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1400))]);
+      }
+
+      const sheetRect = sheet.getBoundingClientRect();
+      const cssW = Math.max(760, sheet.offsetWidth || 760);
+      const cssH = Math.max(200, sheet.scrollHeight || sheet.offsetHeight || 1000);
+      const liveScale = (sheet.offsetWidth > 0 && sheetRect.width > 0) ? (sheetRect.width / sheet.offsetWidth) : 1;
+
+      const blocks = [];
+      sheet.querySelectorAll('tr, .sum-box, .signatures, .footer-note, .meta-bar, .pdf-header').forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (!r || r.height <= 0) return;
+        const top = (r.top - sheetRect.top) / liveScale;
+        const bottom = (r.bottom - sheetRect.top) / liveScale;
+        if (bottom > top && top >= 0 && bottom <= cssH + 4) {
+          blocks.push({ top, bottom, height: bottom - top });
+        }
+      });
+
+      const maxCanvasH = mode === 'image' ? 9500 : 12000;
+      const targetScale = cssH > 3500
+        ? Math.max(1.15, Math.min(2, Math.floor((maxCanvasH / cssH) * 100) / 100))
+        : 2;
+
+      const canvas = await window.html2canvas(sheet, {
+        scale: targetScale,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        allowTaint: false,
+        logging: false,
+        width: cssW,
+        height: cssH,
+        windowWidth: 920,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: (clonedDoc) => {
+          clonedDoc.body.classList.remove('dark-mode');
+          const cSheet = clonedDoc.getElementById('pdf-a4-sheet');
+          const cBox = clonedDoc.getElementById('pdf-scale-box');
+          const cStage = clonedDoc.getElementById('pdf-preview-stage');
+          if (cStage) {
+            cStage.style.overflow = 'visible';
+            cStage.style.padding = '0';
+          }
+          if (cBox) {
+            cBox.style.width = cssW + 'px';
+            cBox.style.height = 'auto';
+            cBox.style.margin = '0';
+          }
+          if (cSheet) {
+            cSheet.style.transform = 'none';
+            cSheet.style.width = cssW + 'px';
+            cSheet.style.boxShadow = 'none';
+            cSheet.style.border = 'none';
+            cSheet.style.borderRadius = '0';
+            cSheet.style.margin = '0';
+          }
+        }
+      });
+      return { canvas, cssW, cssH, blocks };
+    }
+
+    function buildMultiPagePdfBlob({ canvas, cssW, cssH, blocks }) {
+      const JsPDFCtor = window.jspdf?.jsPDF || window.jsPDF;
+      const doc = new JsPDFCtor({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+      const pageW = 210;
+      const pageH = 297;
+      const margin = 8;
+      const contentW = pageW - margin * 2;
+      const contentH = pageH - margin * 2;
+      const cssPageH = cssW * (contentH / contentW);
+      const pxPerCss = canvas.width / cssW;
+
+      const slices = [];
+      let yCss = 0;
+      let guard = 0;
+      while (yCss < cssH - 1 && guard++ < 60) {
+        let cutCss = Math.min(cssH, yCss + cssPageH);
+        if (cutCss < cssH - 2) {
+          let bestCut = cutCss;
+          for (const b of blocks) {
+            if (b.top < bestCut && b.bottom > bestCut && b.height < cssPageH * 0.45 && b.top > yCss + cssPageH * 0.22) {
+              bestCut = Math.min(bestCut, Math.floor(b.top) - 2);
+            }
+          }
+          if (bestCut > yCss + 120) cutCss = bestCut;
+        }
+        slices.push({ yStart: yCss, yEnd: cutCss });
+        yCss = cutCss;
+      }
+
+      const totalPages = slices.length;
+      const sliceCanvas = document.createElement('canvas');
+      const sliceCtx = sliceCanvas.getContext('2d');
+
+      slices.forEach((sl, idx) => {
+        if (idx > 0) doc.addPage();
+        const sy = Math.max(0, Math.round(sl.yStart * pxPerCss));
+        const sh = Math.max(1, Math.min(canvas.height - sy, Math.round((sl.yEnd - sl.yStart) * pxPerCss)));
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = sh;
+        sliceCtx.fillStyle = '#ffffff';
+        sliceCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+        sliceCtx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
+
+        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.92);
+        const drawH = (sh / canvas.width) * contentW;
+        doc.addImage(imgData, 'JPEG', margin, margin, contentW, Math.min(contentH, drawH), undefined, 'FAST');
+
+        if (totalPages > 1) {
+          doc.setFontSize(8.5);
+          doc.setTextColor(115, 130, 128);
+          doc.text(`${idx + 1} / ${totalPages}`, pageW / 2, pageH - 3.2, { align: 'center' });
+        }
+      });
+
+      return doc.output('blob');
+    }
+
+    async function dispatchOrDownloadShareFile(file, mode) {
+      const title = `${getCompanyName()} — ${activePdfShareMeta?.reportTitle || 'تقرير'}`;
+      const canNativeFileShare = typeof navigator.share === 'function'
+        && typeof navigator.canShare === 'function'
+        && navigator.canShare({ files: [file] });
+
+      if (canNativeFileShare) {
+        try {
+          await navigator.share({ files: [file], title, text: title });
+          return 'shared';
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'aborted';
+          if (err && err.name === 'NotAllowedError') {
+            const lblEl = document.getElementById(mode === 'pdf' ? 'pdf-wa-pdf-lbl' : 'pdf-wa-img-lbl');
+            if (lblEl) lblEl.textContent = mode === 'pdf' ? 'إرسال PDF الآن ✓' : 'إرسال الصورة الآن ✓';
+            toast('✅ الملف جاهز! اضغط على الزر مرة ثانية لفتح واتساب فوراً', 'info');
+            return 'retry_tap';
+          }
+          triggerDirectFileDownload(file, file.name);
+          toast(`📥 تم تنزيل الملف (${file.name}) — يمكنك إرساله عبر واتساب الآن`, 'success');
+          return 'downloaded';
+        }
+      }
+
+      triggerDirectFileDownload(file, file.name);
+      toast(`📥 تم تنزيل الملف (${file.name}) — اسحبه إلى محادثة واتساب`, 'success');
+      return 'downloaded';
+    }
+
+    async function shareActivePdfViaWhatsApp(mode = 'pdf') {
+      if (pdfShareBusy) return;
+      const isPdf = mode === 'pdf';
+      const cachedFile = isPdf ? activePdfShareCache.pdfFile : activePdfShareCache.imgFile;
+      if (cachedFile) {
+        await dispatchOrDownloadShareFile(cachedFile, mode);
+        return;
+      }
+
+      const btn = document.getElementById(isPdf ? 'pdf-wa-pdf-btn' : 'pdf-wa-img-btn');
+      const otherBtn = document.getElementById(isPdf ? 'pdf-wa-img-btn' : 'pdf-wa-pdf-btn');
+      const lbl = document.getElementById(isPdf ? 'pdf-wa-pdf-lbl' : 'pdf-wa-img-lbl');
+      const origLbl = isPdf ? 'واتساب PDF' : 'واتساب صورة';
+
+      pdfShareBusy = true;
+      if (btn) btn.disabled = true;
+      if (otherBtn) otherBtn.disabled = true;
+      if (lbl) lbl.textContent = 'جاري التجهيز...';
+
+      try {
+        const okCanvas = await ensureHtml2CanvasLoaded();
+        const okPdf = isPdf ? await ensureJsPdfLoaded() : true;
+        if (!okCanvas || !okPdf) {
+          toast('تعذّر تحميل مكتبة التصدير؛ تأكد من اتصال الإنترنت أو استخدم زر «حفظ PDF»', 'error');
+          return;
+        }
+
+        const captured = await captureActivePdfCanvas(mode);
+        let blob = null;
+        let fileName = '';
+        let mime = '';
+
+        if (isPdf) {
+          blob = buildMultiPagePdfBlob(captured);
+          fileName = buildPdfShareFilename('pdf');
+          mime = 'application/pdf';
+        } else {
+          if (captured.cssH > 3200) {
+            toast('ملاحظة: التقرير طويل — يفضّل استخدام «واتساب PDF» لوضوح أفضل', 'info');
+          }
+          blob = await new Promise((resolve) => captured.canvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('تعذّر إنشاء الصورة');
+          fileName = buildPdfShareFilename('png');
+          mime = 'image/png';
+        }
+
+        const file = new File([blob], fileName, { type: mime });
+        if (isPdf) activePdfShareCache.pdfFile = file;
+        else activePdfShareCache.imgFile = file;
+
+        const outcome = await dispatchOrDownloadShareFile(file, mode);
+        if (outcome !== 'retry_tap' && lbl) lbl.textContent = origLbl;
+      } catch (err) {
+        console.error('WhatsApp share error:', err);
+        toast('حدث خطأ أثناء تجهيز الملف — يمكنك استخدام زر «حفظ PDF» كبديل', 'error');
+        if (lbl) lbl.textContent = origLbl;
+      } finally {
+        pdfShareBusy = false;
+        if (btn) btn.disabled = false;
+        if (otherBtn) otherBtn.disabled = false;
+        if (lbl && lbl.textContent === 'جاري التجهيز...') lbl.textContent = origLbl;
+      }
+    }
+
     function closePdfPreview() {
       const overlay = document.getElementById('pdf-preview-overlay');
       if (overlay) overlay.classList.add('hidden');
       document.getElementById('pdf-reverse-btn')?.classList.add('hidden');
       document.body.style.overflow = '';
       document.title = pdfPreviewOrigTitle || 'POS SMART';
+      resetPdfShareState();
     }
 
     function printActivePdfPreview() {
@@ -14830,6 +15256,14 @@
       const pdfBranch = resolvePdfBranchContext(branchId, metaItems);
       const branchPhone = String(pdfBranch?.phone || '').trim();
       const adminPhone = String(comp.phone || '').trim();
+      let pdfBranchTagHtml = '';
+      if (pdfBranch && pdfBranch.branch_type !== 'hq' && String(pdfBranch.name || '').trim()) {
+        const rawBrName = String(pdfBranch.name).trim();
+        const dispBrName = pdfBranch.branch_type === 'purchasing'
+          ? (rawBrName.includes('مشتريات') ? rawBrName : `المشتريات — ${rawBrName}`)
+          : (rawBrName.startsWith('فرع') ? rawBrName : `فرع ${rawBrName}`);
+        pdfBranchTagHtml = `<span class="pdf-branch-tag">${escapeHtmlText(dispBrName)}</span>`;
+      }
       const now = new Date();
       const printDate = getLocalIsoDate(now.toISOString());
       const printTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
@@ -14881,7 +15315,7 @@
           <div class="pdf-header-brand">
             ${logoHtml}
             <div>
-              <h1 class="company-name">${escapeHtmlText(comp.name)}</h1>
+              <h1 class="company-name"><span>${escapeHtmlText(comp.name)}</span>${pdfBranchTagHtml}</h1>
               ${companyDetailsHtml}
               <div class="report-title">${escapeHtmlText(reportTitle)}</div>
             </div>
@@ -14912,6 +15346,10 @@
           el.style.whiteSpace = 'nowrap';
         }
       });
+
+      activePdfShareMeta = { reportTitle: reportTitle || 'تقرير', printDate, branchName: pdfBranch?.name || '' };
+      resetPdfShareState();
+      setTimeout(preloadPdfShareLibs, 350);
 
       pdfPreviewOrigTitle = document.title || 'POS SMART';
       document.title = `${getCompanyName()} - ${reportTitle}`;
@@ -15541,7 +15979,7 @@
         data = res.data;
         screenCache.cashbox.set(cbKey, { data, ts: Date.now() });
       }
-      cachedCashboxStmt = { ...data, scopeName: brVal === 'all' ? 'كافة الصناديق' : getBranchName(Number(brVal)), dateFrom, dateTo, dec, unit };
+      cachedCashboxStmt = { ...data, branchId: brVal === 'all' ? null : Number(brVal), scopeName: brVal === 'all' ? 'كافة الصناديق' : getBranchName(Number(brVal)), dateFrom, dateTo, dec, unit };
 
       document.getElementById('cb-st-opening-lbl').textContent = dateFrom
         ? (friendly ? `الرصيد السابق قبل ${dateFrom}` : `الرصيد المدوّر قبل ${dateFrom}`)
@@ -15617,6 +16055,7 @@
         : ['#', 'التاريخ', 'المرجع', 'البيان', 'وارد (+)', 'صادر (-)', 'الرصيد'];
       openStyledPrintPdf({
         reportTitle: `كشف حركة الصندوق (${currLbl})`,
+        branchId: d.branchId || null,
         metaItems: [{ label: 'الصندوق', value: d.scopeName }, { label: 'العملة', value: currLbl }, { label: 'الترتيب', value: getStmtSortLabel('cashbox') }],
         summaryBoxes: [
           { label: 'الرصيد السابق', value: `${fmt(d.opening, d.dec)} ${d.unit}`, num: true },
@@ -15730,8 +16169,10 @@
         return `<tr><td class="center num">${i + 1}</td><td class="bold">${escapeHtmlText(r.name)}</td><td>${escapeHtmlText(r.category_name)}</td><td>${escapeHtmlText(r.unit_name)}</td><td class="num bold">${fmt(pRet.syp, 0)}</td><td class="num bold">${fmt(pWh.syp, 0)}</td><td class="num bold">${fmt(r.qty, 3)}</td></tr>`;
       }).join('');
       const totVal = cachedStockAsOf?.total_value_usd;
+      const stockWhVal = canManage ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile.branch_id);
       openStyledPrintPdf({
         reportTitle: `تقرير جرد المخزون التاريخي حتى ${dateVal}`,
+        branchId: stockWhVal === 'all' ? null : Number(stockWhVal),
         metaItems: [
           { label: 'المستودع', value: canManage ? ((document.getElementById('inv-report-warehouse')?.value || 'all') === 'all' ? 'كافة المستودعات' : getBranchName(Number(document.getElementById('inv-report-warehouse').value))) : getBranchName(userProfile.branch_id) },
           { label: 'تاريخ الجرد', value: dateVal },
@@ -16141,6 +16582,7 @@
 
       openStyledPrintPdf({
         reportTitle: isCompanyMode ? 'تقرير النواقص على مستوى الشركة (شراء وتحويل داخلي)' : `تقرير نواقص ${scopeName}`,
+        branchId: isCompanyMode ? null : (Number(whVal) || null),
         metaItems: [
           { label: 'النطاق', value: scopeName },
           ...(canFilterAll ? [{ label: 'الإجراء', value: actionLabel }] : []),
@@ -16196,7 +16638,7 @@
         p_date_from: dateFrom, p_date_to: dateTo
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      cachedItemMovement = { ...data, isAllWh: whVal === 'all', scopeName: whVal === 'all' ? 'كافة المستودعات' : getBranchName(Number(whVal)) };
+      cachedItemMovement = { ...data, branchId: whVal === 'all' ? null : Number(whVal), isAllWh: whVal === 'all', scopeName: whVal === 'all' ? 'كافة المستودعات' : getBranchName(Number(whVal)) };
       sumEl.classList.remove('hidden');
       document.getElementById('im-opening').textContent = fmt(data.opening_qty, 3);
       document.getElementById('im-io').innerHTML = `<span style="color:#15803d;font-weight:800;">وارد: ${fmt(data.total_in, 3)}</span> • <span style="color:#b91c1c;font-weight:800;">صادر: ${fmt(data.total_out, 3)}</span>`;
@@ -16254,6 +16696,7 @@
         : ['#', 'التاريخ', 'المرجع', 'البيان', 'وارد', 'صادر', 'الرصيد'];
       openStyledPrintPdf({
         reportTitle: `كشف حركة مادة: ${d.item_name}`,
+        branchId: d.branchId || null,
         metaItems: [
           { label: 'المادة', value: d.item_name },
           { label: 'المستودع', value: d.scopeName || '-' },
@@ -17240,30 +17683,52 @@
       return data;
     }
 
+    function setPartyPriceTier(tier) {
+      const t = tier === 'wholesale' ? 'wholesale' : 'retail';
+      const el = document.getElementById('party-price-tier');
+      if (el) el.value = t;
+      const bRet = document.getElementById('btn-party-tier-retail');
+      const bWh = document.getElementById('btn-party-tier-wholesale');
+      if (bRet) bRet.className = t === 'retail' ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+      if (bWh) bWh.className = t === 'wholesale' ? 'btn-warning btn-sm' : 'btn-outline btn-sm';
+    }
     function onPartyTypeChange() {
-      const pt = document.getElementById('party-type').value;
+      const isBranch = userProfile?.role === 'branch';
+      const isPurch = userProfile?.role === 'purchasing';
+      const pt = isBranch ? 'customer' : (isPurch ? 'supplier' : (document.getElementById('party-type')?.value || 'customer'));
       const curr = document.getElementById('party-currency');
-      if (pt === 'customer') curr.value = 'SYP';
-      curr.disabled = pt === 'customer';
+      if (curr) curr.disabled = false;
       const tierWrap = document.getElementById('party-price-tier-wrap');
       if (tierWrap) tierWrap.classList.toggle('hidden', pt !== 'customer');
+      if (pt === 'customer') {
+        const curTier = document.getElementById('party-price-tier')?.value || 'retail';
+        setPartyPriceTier(curTier);
+      }
     }
     function editParty(id) {
       if (userProfile?.role !== 'admin') return;
       const p = state.parties.find(x => x.id === id); if (!p) return;
+      partyEditReturnToList = true;
       document.getElementById('party-edit-id').value = p.id;
       document.getElementById('party-type').value = p.party_type;
-      onPartyTypeChange();
       document.getElementById('party-name').value = p.name;
       document.getElementById('party-phone').value = p.phone || '';
       document.getElementById('party-currency').value = p.currency;
-      const tierEl = document.getElementById('party-price-tier');
-      if (tierEl) tierEl.value = p.price_tier === 'wholesale' ? 'wholesale' : 'retail';
+      setPartyPriceTier(p.price_tier === 'wholesale' ? 'wholesale' : 'retail');
       document.getElementById('party-branch').value = p.branch_id ? String(p.branch_id) : '';
+      openPartiesSubPanel('parties-add-panel', false, true);
+      onPartyTypeChange();
       document.getElementById('party-form-title').textContent = `✏️ تعديل بطاقة: ${p.name}`;
+      setSubScreenTitle(`تعديل: ${p.name}`);
       document.getElementById('btn-party-reset').classList.remove('hidden');
       hidePartyDupWarning();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function cancelPartyForm() {
+      const goList = partyEditReturnToList;
+      partyEditReturnToList = false;
+      resetPartyForm();
+      if (goList) openPartiesSubPanel('parties-list-panel', true, true);
     }
     function resetPartyForm() {
       const isBranch = userProfile?.role === 'branch';
@@ -17271,10 +17736,13 @@
       document.getElementById('party-edit-id').value = '';
       document.getElementById('party-name').value = '';
       document.getElementById('party-phone').value = '';
-      document.getElementById('party-type').value = isPurch ? 'supplier' : 'customer';
-      const tierEl = document.getElementById('party-price-tier');
-      if (tierEl) tierEl.value = 'retail';
-      document.getElementById('party-branch').value = isBranch ? String(userProfile.branch_id || '') : '';
+      const ptEl = document.getElementById('party-type');
+      if (ptEl) ptEl.value = isPurch ? 'supplier' : 'customer';
+      const currEl = document.getElementById('party-currency');
+      if (currEl && !isPurch) currEl.value = 'SYP';
+      setPartyPriceTier('retail');
+      const brEl = document.getElementById('party-branch');
+      if (brEl) brEl.value = isBranch ? String(userProfile.branch_id || '') : '';
       onPartyTypeChange();
       document.getElementById('party-form-title').textContent = isBranch
         ? '➕ إضافة زبون جديد للفرع'
@@ -17330,7 +17798,7 @@
           party_type: pt,
           name,
           phone,
-          currency: pt === 'customer' ? 'SYP' : document.getElementById('party-currency').value,
+          currency: (document.getElementById('party-currency')?.value === 'USD') ? 'USD' : 'SYP',
           price_tier: pt === 'customer' ? (document.getElementById('party-price-tier')?.value === 'wholesale' ? 'wholesale' : 'retail') : 'retail',
           branch_id: isBranch ? userProfile.branch_id : (document.getElementById('party-branch').value ? Number(document.getElementById('party-branch').value) : null)
         };
@@ -17339,9 +17807,12 @@
           : await sb.from('parties').insert(payload);
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
         toast(isBranch ? 'تمت إضافة الزبون بنجاح' : 'تم حفظ البطاقة بنجاح', 'success');
+        const returnToList = partyEditReturnToList || Boolean(editId);
+        partyEditReturnToList = false;
         resetPartyForm();
         await refreshPartialData({ parties: true });
         fetchPartyBalances();
+        if (returnToList) openPartiesSubPanel('parties-list-panel', true, true);
       } finally {
         btn.disabled = false;
       }
@@ -18033,8 +18504,10 @@
       const headers = showBranchCol
         ? ['#', 'التاريخ', 'المرجع', 'الفرع', 'البيان', drHdr, crHdr, 'الرصيد']
         : ['#', 'التاريخ', 'المرجع', 'البيان', drHdr, crHdr, 'الرصيد'];
+      const psPartyObj = (state.parties || []).find(p => Number(p.id) === Number(d.party_id || document.getElementById('rep-party-select')?.value || 0));
       openStyledPrintPdf({
         reportTitle: `${isSupp ? 'كشف حساب مورد' : 'كشف حساب زبون'} — ${isDetailed ? 'تفصيلي' : 'إجمالي'}`,
+        branchId: (!showBranchCol && psPartyObj?.branch_id) ? Number(psPartyObj.branch_id) : null,
         metaItems,
         summaryBoxes: [
           { label: 'رصيد سابق', value: fmtDir(d.opening_native) },
@@ -19426,6 +19899,7 @@
         : ['#', 'التاريخ', 'المرجع', 'البيان', 'مدين', 'دائن', 'الرصيد'];
       openStyledPrintPdf({
         reportTitle: `كشف حساب: [${d.code}] ${d.title}`,
+        branchId: d.branchId ? Number(d.branchId) : null,
         metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }, { label: 'الترتيب', value: getStmtSortLabel('account') }],
         summaryBoxes: [
           { label: 'رصيد سابق', value: fBal(d.opening_usd) },
@@ -21556,6 +22030,7 @@ ${reasons.join(' • ')}
         reportTitle: adjObj.impact_target === 'capital'
           ? `سند رصيد افتتاحي مخزني — ${docNo}`
           : `سند تسوية مخزنية — ${docNo}`,
+        branchId: adjObj.branch_id ? Number(adjObj.branch_id) : null,
         metaItems,
         summaryBoxes,
         headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية', 'تكلفة الوحدة ($)', 'الإجمالي ($)'],
@@ -21645,7 +22120,7 @@ ${reasons.join(' • ')}
       if (forceAll || (isPanelVisible('sec-cashbox') && isPanelVisible('cb-transfers')) || (isPanelVisible('sec-warehouse') && isPanelVisible('wh-transfer'))) renderTransfersTables();
       if (forceAll || (isPanelVisible('sec-cards') && isPanelVisible('card-sub-items-list'))) renderCardsItemsCatalog();
       if (forceAll || (isPanelVisible('sec-cards') && (isPanelVisible('card-sub-categories') || isPanelVisible('card-sub-units')))) renderCategoriesAndUnitsTables();
-      if (forceAll || (isPanelVisible('sec-parties') && isPanelVisible('parties-cards-panel'))) renderPartiesTable();
+      if (forceAll || (isPanelVisible('sec-parties') && isPanelVisible('parties-list-panel'))) renderPartiesTable();
       if (forceAll || isPanelVisible('sec-branches')) renderBranchesAndUsersTables();
       if (forceAll || (isPanelVisible('sec-warehouse') && isPanelVisible('wh-adjust'))) renderStockAdjustmentsTable();
       if (forceAll || (isPanelVisible('sec-reports') && isPanelVisible('rep-panel-accounts'))) renderAccountsTreeTable();

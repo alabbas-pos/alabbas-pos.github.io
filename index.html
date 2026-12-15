@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v69 -->
+<!-- POS SMART HTML Version: v70 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=69" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=69" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=69" />
+  <link rel="manifest" href="manifest.json?v=70" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=70" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=70" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5052,9 +5052,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v69" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v70" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v69</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v70</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -9160,6 +9160,10 @@
                   <input type="checkbox" id="set-allow-br-price-edit" style="width:18px;height:18px;min-height:auto;" />
                   <span>السماح للفروع بتعديل السعر يدوياً</span>
                 </label>
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
+                  <input type="checkbox" id="set-hide-usd-stmt-branding" checked style="width:18px;height:18px;min-height:auto;" />
+                  <span>إخفاء بيانات الشركة والفرع في كشف حساب زبائن الدولار ($ PDF)</span>
+                </label>
               </div>
               <div class="mb-2">
                 <label style="color:#92400e;">أقصى نسبة حسم للفروع (%) — 0 مفتوح</label>
@@ -9231,10 +9235,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v69</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v70</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v69</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v70</button>
                   </div>
                 </div>
               </div>
@@ -10476,7 +10480,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 69;
+    const APP_VERSION_NUM = 70;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -13534,6 +13538,8 @@
       if (negCashEl) negCashEl.checked = state.settings.allow_negative_cash === true;
       const brPriceEl = document.getElementById('set-allow-br-price-edit');
       if (brPriceEl) brPriceEl.checked = state.settings.allow_branch_price_edit === true;
+      const hideUsdEl = document.getElementById('set-hide-usd-stmt-branding');
+      if (hideUsdEl) hideUsdEl.checked = isHideUsdStmtBrandingEnabled();
       const brDiscEl = document.getElementById('set-br-max-disc-pct');
       if (brDiscEl) brDiscEl.value = Number(state.settings.branch_max_discount_pct || 0);
       if (typeof syncBranchPriceLockUI === 'function') syncBranchPriceLockUI();
@@ -15676,7 +15682,11 @@
       }
     }
 
-    let activePdfShareMeta = { reportTitle: 'تقرير', printDate: '', branchName: '' };
+    let activePdfShareMeta = { reportTitle: 'تقرير', printDate: '', branchName: '', hideBranding: false };
+
+    function isHideUsdStmtBrandingEnabled() {
+      return state.settings?.owner_permissions?.hide_usd_stmt_branding !== false;
+    }
     let activePdfShareCache = { pdfFile: null, imgFile: null };
     let pdfShareBusy = false;
     let html2canvasLoadPromise = null;
@@ -15903,7 +15913,9 @@
     }
 
     async function dispatchOrDownloadShareFile(file, mode) {
-      const title = `${getCompanyName()} — ${activePdfShareMeta?.reportTitle || 'تقرير'}`;
+      const title = activePdfShareMeta?.hideBranding
+        ? (activePdfShareMeta?.reportTitle || 'كشف حساب')
+        : `${getCompanyName()} — ${activePdfShareMeta?.reportTitle || 'تقرير'}`;
       const canNativeFileShare = typeof navigator.share === 'function'
         && typeof navigator.canShare === 'function'
         && navigator.canShare({ files: [file] });
@@ -16045,7 +16057,7 @@
       return null;
     }
 
-    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, showInvoiceReverse = false, skipPush = false, branchId = null }) {
+    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false }) {
       const overlay = document.getElementById('pdf-preview-overlay');
       const sheet = document.getElementById('pdf-a4-sheet');
       const barTitle = document.getElementById('pdf-preview-bar-title');
@@ -16093,7 +16105,8 @@
         ? `<img src="${comp.logo}" alt="شعار الشركة" class="company-logo" onload="updatePdfPreviewScale()" />`
         : '';
 
-      const finalFooterText = comp.footer || footerNote;
+      const finalFooterText = hideBranding ? '' : (comp.footer || footerNote);
+      const effShowSignatures = hideBranding ? false : showSignatures;
 
       const metaHtml = metaItems.map(m =>
         `<div class="meta-item"><span class="meta-lbl">${escapeHtmlText(m.label)}:</span> <strong>${escapeHtmlText(m.value)}</strong></div>`
@@ -16112,16 +16125,24 @@
 
       const thHtml = headers.map(h => `<th>${escapeHtmlText(h)}</th>`).join('');
 
-      sheet.innerHTML = `
-        <div class="pdf-header">
-          <div class="pdf-header-brand">
+      const headerBrandHtml = hideBranding
+        ? `<div class="pdf-header-brand">
+            <div>
+              <h1 class="company-name" style="margin:0;"><span>${escapeHtmlText(reportTitle)}</span></h1>
+            </div>
+          </div>`
+        : `<div class="pdf-header-brand">
             ${logoHtml}
             <div>
               <h1 class="company-name"><span>${escapeHtmlText(comp.name)}</span>${pdfBranchTagHtml}</h1>
               ${companyDetailsHtml}
               <div class="report-title">${escapeHtmlText(reportTitle)}</div>
             </div>
-          </div>
+          </div>`;
+
+      sheet.innerHTML = `
+        <div class="pdf-header">
+          ${headerBrandHtml}
           <div class="print-stamp">
             <div>تاريخ التصدير: <span class="num">${printDate}</span></div>
             <div>الوقت: <span class="num">${printTime}</span></div>
@@ -16134,7 +16155,7 @@
           <tbody>${rowsHtml}</tbody>
         </table>`}
         ${finalFooterText ? `<div class="footer-note">${escapeHtmlText(finalFooterText)}</div>` : ''}
-        ${showSignatures ? `<div class="signatures">
+        ${effShowSignatures ? `<div class="signatures">
           <div>توقيع أمين المستودع / الفرع<div class="sig-line"></div></div>
           <div>اعتماد المحاسب الرئيسي<div class="sig-line"></div></div>
         </div>` : ''}
@@ -16149,12 +16170,12 @@
         }
       });
 
-      activePdfShareMeta = { reportTitle: reportTitle || 'تقرير', printDate, branchName: pdfBranch?.name || '' };
+      activePdfShareMeta = { reportTitle: reportTitle || 'تقرير', printDate, branchName: hideBranding ? '' : (pdfBranch?.name || ''), hideBranding: Boolean(hideBranding) };
       resetPdfShareState();
       setTimeout(preloadPdfShareLibs, 350);
 
       pdfPreviewOrigTitle = document.title || 'POS SMART';
-      document.title = `${getCompanyName()} - ${reportTitle}`;
+      document.title = hideBranding ? (reportTitle || 'كشف حساب') : `${getCompanyName()} - ${reportTitle}`;
       if (barTitle) barTitle.textContent = `معاينة PDF — ${reportTitle}`;
 
       const revBtn = document.getElementById('pdf-reverse-btn');
@@ -19555,8 +19576,9 @@
       const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
       const filteredRows = getFilteredPartyStmtRows(d);
       if (!filteredRows.length) { toast('لا توجد حركات مطابقة للفلتر الحالي للتصدير', 'info'); return; }
+      const isUsdCustBlank = !isSupp && d.currency === 'USD' && isHideUsdStmtBrandingEnabled();
       const distinctBrs = [...new Set(filteredRows.map(r => (r.branch_name || '').trim()).filter(Boolean))];
-      const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
+      const showBranchCol = !isUsdCustBlank && userProfile.role !== 'branch' && distinctBrs.length > 1;
       const colSpanAll = showBranchCol ? 8 : 7;
 
       const pdfRows = getSortedStatementRows(filteredRows, 'party');
@@ -19592,7 +19614,7 @@
 
       const metaItems = [
         { label: 'الاسم', value: d.party_name },
-        ...(!showBranchCol && distinctBrs.length === 1 ? [{ label: 'الفرع', value: distinctBrs[0] }] : []),
+        ...(!isUsdCustBlank && !showBranchCol && distinctBrs.length === 1 ? [{ label: 'الفرع', value: distinctBrs[0] }] : []),
         { label: 'العملة', value: fmtFriendlyCurr(d.currency) },
         { label: 'نوع الكشف', value: isDetailed ? 'تفصيلي (بالمواد)' : 'إجمالي' }
       ];
@@ -19608,7 +19630,9 @@
       const psPartyObj = (state.parties || []).find(p => Number(p.id) === Number(d.party_id || document.getElementById('rep-party-select')?.value || 0));
       openStyledPrintPdf({
         reportTitle: `${isSupp ? 'كشف حساب مورد' : 'كشف حساب زبون'} — ${isDetailed ? 'تفصيلي' : 'إجمالي'}`,
-        branchId: (!showBranchCol && psPartyObj?.branch_id) ? Number(psPartyObj.branch_id) : null,
+        branchId: (!isUsdCustBlank && !showBranchCol && psPartyObj?.branch_id) ? Number(psPartyObj.branch_id) : null,
+        hideBranding: isUsdCustBlank,
+        showSignatures: !isUsdCustBlank,
         metaItems,
         summaryBoxes: [
           { label: 'رصيد سابق', value: fmtDir(d.opening_native) },
@@ -19618,7 +19642,7 @@
         ],
         headers,
         rowsHtml,
-        footerNote: (friendly ? 'كشف حساب — ' : 'كشف حساب مطابق لدفتر الأستاذ — ') + getCompanyName()
+        footerNote: isUsdCustBlank ? '' : ((friendly ? 'كشف حساب — ' : 'كشف حساب مطابق لدفتر الأستاذ — ') + getCompanyName())
       });
     }
 
@@ -19955,6 +19979,10 @@ ${parts.join(' • ')}
       const retStep = Math.max(1, Math.round(Number(document.getElementById('set-rounding')?.value || 100)));
       const whStep = Math.max(1, Math.round(Number(document.getElementById('set-wh-rounding')?.value || retStep)));
       const rndModeVal = document.getElementById('set-rounding-mode')?.value || 'nearest';
+      const curOp = (state.settings?.owner_permissions && typeof state.settings.owner_permissions === 'object')
+        ? { ...state.settings.owner_permissions }
+        : { ...DEFAULT_OWNER_PERMS };
+      curOp.hide_usd_stmt_branding = document.getElementById('set-hide-usd-stmt-branding')?.checked !== false;
       const updPayload = {
         rounding_step: retStep,
         wholesale_rounding_step: whStep,
@@ -19963,12 +19991,13 @@ ${parts.join(' • ')}
         auto_revalue_fx: document.getElementById('set-auto-revalue-fx')?.checked !== false,
         allow_negative_cash: document.getElementById('set-allow-neg-cash')?.checked === true,
         allow_branch_price_edit: document.getElementById('set-allow-br-price-edit')?.checked === true,
-        branch_max_discount_pct: Number(rawMaxDisc.toFixed(2))
+        branch_max_discount_pct: Number(rawMaxDisc.toFixed(2)),
+        owner_permissions: curOp
       };
       const { data: savedRow, error } = await sb.from('settings')
         .update(updPayload)
         .eq('id', 1)
-        .select('rounding_step, wholesale_rounding_step, rounding_mode, lock_date, auto_revalue_fx, allow_negative_cash, allow_branch_price_edit, branch_max_discount_pct')
+        .select('rounding_step, wholesale_rounding_step, rounding_mode, lock_date, auto_revalue_fx, allow_negative_cash, allow_branch_price_edit, branch_max_discount_pct, owner_permissions')
         .single();
       if (error) { toast('خطأ في حفظ الإعدادات: ' + error.message, 'error'); return; }
       if (savedRow && state.settings) Object.assign(state.settings, savedRow);
@@ -23709,10 +23738,13 @@ ${reasons.join(' • ')}
       });
       const btn = document.getElementById('btn-save-owner-perms');
       btn.disabled = true;
+      const prevHideUsd = isHideUsdStmtBrandingEnabled();
       try {
         const { data, error } = await sb.rpc('rpc_update_owner_permissions', { p_permissions: perms });
         if (error) { toast('خطأ في حفظ الصلاحيات: ' + error.message, 'error'); return; }
-        if (state.settings) state.settings.owner_permissions = data || perms;
+        const mergedPerms = { ...(data || perms), hide_usd_stmt_branding: prevHideUsd };
+        try { await sb.from('settings').update({ owner_permissions: mergedPerms }).eq('id', 1); } catch {}
+        if (state.settings) state.settings.owner_permissions = mergedPerms;
         toast('تم حفظ صلاحيات تقارير صاحب العمل بنجاح ✓', 'success');
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
@@ -25589,7 +25621,11 @@ ${reasons.join(' • ')}
           state.settings.maintenance_mode = hb.maintenance_mode === true;
           state.settings.maintenance_message = hb.maintenance_message || state.settings.maintenance_message;
           state.settings.min_app_version = Number(hb.min_app_version || 1);
-          if (hb.owner_permissions) state.settings.owner_permissions = hb.owner_permissions;
+          if (hb.owner_permissions) {
+            state.settings.owner_permissions = hb.owner_permissions;
+            const hideUsdCb = document.getElementById('set-hide-usd-stmt-branding');
+            if (hideUsdCb && document.activeElement !== hideUsdCb) hideUsdCb.checked = isHideUsdStmtBrandingEnabled();
+          }
           if (Array.isArray(hb.cashboxes) && userProfile.role !== 'owner') {
             state.cashboxes = hb.cashboxes;
             updateHeaderCashBalances();

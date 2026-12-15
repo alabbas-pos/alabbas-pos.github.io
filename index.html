@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v56 -->
+<!-- POS SMART HTML Version: v57 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=56" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=56" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=56" />
+  <link rel="manifest" href="manifest.json?v=57" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=57" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=57" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4241,6 +4241,41 @@
       border-color: rgba(251, 191, 36, 0.5);
     }
 
+
+    /* =====================================================================
+       v57: CLEAN HORIZONTAL ACTION ROW ON MOBILE (BRANCHES / PURCH / OWNERS)
+       ===================================================================== */
+    .tbl-actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .table-wrap:not(.inv-desktop-table) tbody td.tbl-actions-cell {
+        display: block !important;
+        padding: 9px 0 2px !important;
+        text-align: center !important;
+      }
+      .table-wrap:not(.inv-desktop-table) tbody td.tbl-actions-cell::before {
+        display: none !important;
+        content: none !important;
+      }
+      .tbl-actions-cell .tbl-actions-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+      }
+      .tbl-actions-cell .tbl-actions-row > button {
+        width: 100%;
+        padding: 6px 4px;
+        font-size: 12px;
+        min-height: 38px;
+        white-space: nowrap;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4618,7 +4653,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v56</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v57</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -6769,27 +6804,29 @@
             </div>
             <input type="hidden" id="edit-branch-id" />
             <input type="hidden" id="edit-branch-user-id" />
-            <div class="grid grid-3 mb-2">
+            <div class="grid grid-4 mb-2">
               <div>
                 <label>اسم الفرع / الصندوق</label>
                 <input type="text" id="edit-branch-name" />
               </div>
               <div>
-                <label>اسم المستخدم للدخول</label>
+                <label>اسم المستخدم</label>
                 <input type="text" id="edit-branch-username" dir="ltr" placeholder="مثال: branch1" />
               </div>
               <div>
-                <label>حالة حساب الدخول</label>
+                <label>رقم الهاتف (لـ PDF)</label>
+                <input type="text" id="edit-branch-phone" dir="ltr" placeholder="اختياري: 09xx..." />
+              </div>
+              <div>
+                <label>حالة الحساب</label>
                 <select id="edit-branch-active">
-                  <option value="true">✅ فعّال (مسموح بالعمل)</option>
-                  <option value="false">⛔ موقوف مؤقتاً</option>
+                  <option value="true">✅ فعّال</option>
+                  <option value="false">⛔ موقوف</option>
                 </select>
               </div>
             </div>
             <div id="edit-branch-reset-zone" class="pass-reset-zone">
-              <div class="text-xs" style="color:#92400e;font-weight:700;flex:1;min-width:190px;line-height:1.5;">
-                🔐 حماية كلمة المرور: لا يمكن للمحاسب وضع كلمة دائمة؛ عند النسيان أو تبديل الموظف استخدم إعادة التعيين لتوليد رمز مؤقت يُلزم المستخدم بتعيين كلمة جديدة فور دخوله.
-              </div>
+              <span class="text-xs font-bold" style="color:#92400e;">🔑 كلمة المرور (برمز مؤقت)</span>
               <button type="button" id="btn-edit-branch-reset-pass" class="btn-warning btn-sm" onclick="triggerAdminResetFromEditBranch()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg> إعادة تعيين كلمة المرور</button>
             </div>
             <button type="button" id="btn-update-branch" class="btn-primary" style="width:100%;" onclick="submitEditBranch()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ التعديلات</button>
@@ -6799,18 +6836,22 @@
           <div id="br-sub-pos" class="br-sub-panel hidden">
             <div class="card">
               <div class="card-title"><span>➕ إضافة فرع (نقطة بيع) جديد مع حساب دخول وصناديق تلقائية</span></div>
-              <div class="grid grid-3 mb-2">
+              <div class="grid grid-4 mb-2">
                 <div>
                   <label>اسم الفرع الجديد</label>
                   <input type="text" id="branch-name" placeholder="مثال: فرع الدبلان / فرع الوعر" />
                 </div>
                 <div>
-                  <label>اسم المستخدم للدخول (بدون مسافات)</label>
+                  <label>اسم المستخدم</label>
                   <input type="text" id="branch-username" dir="ltr" placeholder="مثال: branch2" />
                 </div>
                 <div>
-                  <label>كلمة المرور (6 أحرف على الأقل)</label>
+                  <label>كلمة المرور (6 أحرف+)</label>
                   <input type="text" id="branch-password" dir="ltr" placeholder="مثال: 123456" />
+                </div>
+                <div>
+                  <label>رقم الهاتف (اختياري لـ PDF)</label>
+                  <input type="text" id="branch-phone" dir="ltr" placeholder="09xx..." />
                 </div>
               </div>
               <button type="button" id="btn-create-branch" class="btn-primary" style="width:100%;" onclick="saveBranchWithUser()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/></svg> إنشاء الفرع وحساب الدخول معاً</button>
@@ -6855,18 +6896,22 @@
           <div id="br-sub-purchasing" class="br-sub-panel hidden">
             <div class="card" style="border:1.5px solid #0f766e;">
               <div class="card-title"><span>🛒 إضافة مستخدم لقسم المشتريات (يُفتح له صندوق عهدة مستقل تلقائياً)</span></div>
-              <div class="grid grid-3 mb-2">
+              <div class="grid grid-4 mb-2">
                 <div>
                   <label>اسم الموظف / صندوق المشتريات</label>
                   <input type="text" id="purch-box-name" placeholder="مثال: مشتريات - أحمد" />
                 </div>
                 <div>
-                  <label>اسم المستخدم للدخول (بدون مسافات)</label>
+                  <label>اسم المستخدم</label>
                   <input type="text" id="purch-username" dir="ltr" placeholder="مثال: purch1@pos.com" />
                 </div>
                 <div>
-                  <label>كلمة المرور (6 أحرف على الأقل)</label>
+                  <label>كلمة المرور (6 أحرف+)</label>
                   <input type="text" id="purch-password" dir="ltr" placeholder="مثال: 123456" />
+                </div>
+                <div>
+                  <label>رقم الهاتف (اختياري لـ PDF)</label>
+                  <input type="text" id="purch-phone" dir="ltr" placeholder="09xx..." />
                 </div>
               </div>
               <button type="button" id="btn-create-purch-user" class="btn-secondary" style="width:100%;" onclick="createPurchasingUser()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> إنشاء حساب وصندوق مشتريات مستقل</button>
@@ -6940,9 +6985,7 @@
                 </div>
               </div>
               <div class="pass-reset-zone">
-                <div class="text-xs" style="color:#92400e;font-weight:700;flex:1;min-width:190px;line-height:1.5;">
-                  🔐 عند نسيان كلمة المرور، ولّد رمزاً مؤقتاً يُلزم صاحب العمل بتعيين كلمة سر جديدة خاصة به فور الدخول.
-                </div>
+                <span class="text-xs font-bold" style="color:#92400e;">🔑 كلمة المرور (برمز مؤقت)</span>
                 <button type="button" id="btn-edit-owner-reset-pass" class="btn-warning btn-sm" onclick="triggerAdminResetFromEditOwner()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg> إعادة تعيين كلمة المرور</button>
               </div>
               <button type="button" id="btn-update-owner" class="btn-warning" style="width:100%;" onclick="submitEditOwner()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ تعديلات حساب المالك</button>
@@ -8478,191 +8521,255 @@
       </section>
 
       <section id="sec-settings" class="sec-panel hidden">
-        <!-- Maintenance Mode & Force Version Update Card (Admin Only) -->
-        <div class="card admin-only" style="border:2px solid #d97706;background:#fffdf7;">
-          <div class="card-title">
-            <span>🛠️ وضع الصيانة والتحديث وإلزام إصدار الواجهة</span>
-            <span class="badge badge-success" id="set-maint-badge">🟢 النظام يعمل بشكل طبيعي</span>
-          </div>
-          <div class="mb-2">
-            <button type="button" id="btn-toggle-maint" class="btn-warning" style="width:100%;" onclick="toggleMaintenanceMode()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> تفعيل وضع الصيانة وإيقاف المستخدمين</button>
-          </div>
+        <!-- Step A: 6-Tile Settings Hub (Admin Only) -->
+        <div id="settings-hub-menu" class="home-grid admin-only">
+          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-rate', 'سعر الصرف والنظام')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="15.5" cy="17.5" r="8.5" fill="var(--ico-accent)" fill-opacity="0.18" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M15.5 13.5V21.5M13.5 15.8C13.5 14.8 14.4 14.2 15.5 14.2C16.6 14.2 17.5 14.8 17.5 15.8C17.5 16.9 13.5 17.5 13.5 18.6C13.5 19.6 14.4 20.2 15.5 20.2C16.6 20.2 17.5 19.6 17.5 18.6" stroke="var(--ico-accent)" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="32.5" cy="30.5" r="8.5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.6"/>
+      <path d="M32.5 26.5V34.5M30.5 28.8C30.5 27.8 31.4 27.2 32.5 27.2C33.6 27.2 34.5 27.8 34.5 28.8C34.5 29.9 30.5 30.5 30.5 31.6C30.5 32.6 31.4 33.2 32.5 33.2C33.6 33.2 34.5 32.6 34.5 31.6" stroke="var(--ico-main)" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M26.5 14H33.5V20M21.5 34H14.5V28" stroke="var(--ico-dark)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">سعر الصرف والنظام</div>
+            <div class="tile-sub">الصرف • التقريب • الإقفال</div>
+          </button>
 
-          <div class="grid grid-2 mb-2" style="align-items:end;">
-            <div>
-              <label>رسالة الصيانة الظاهرة للمستخدمين</label>
-              <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
-            </div>
-            <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v56</strong>)</span></label>
-              <div class="flex gap-1">
-                <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v56</button>
-              </div>
-            </div>
-          </div>
+          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-controls', 'ضوابط الرقابة والفروع')">
+            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="10" y="21" width="28" height="20" rx="5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/>
+      <path d="M16 21V15C16 10.6 19.6 7 24 7C28.4 7 32 10.6 32 15V21" stroke="var(--ico-main)" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="24" cy="31" r="3" fill="var(--ico-accent)"/>
+    </svg></div>
+            <div class="tile-title">ضوابط الرقابة والفروع</div>
+            <div class="tile-sub">السعر • سقف الحسم • الصندوق</div>
+          </button>
 
-          <button type="button" id="btn-save-maint-cfg" class="btn-secondary" style="width:100%;" onclick="saveMaintenanceSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ رسالة الصيانة والإصدار المطلوب</button>
+          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-company', 'بطاقة الشركة وPDF')">
+            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="7" width="30" height="34" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M16 15H32M16 22H32M16 29H24" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="31.5" cy="31.5" r="4.5" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-accent)" stroke-width="2.2"/>
+    </svg></div>
+            <div class="tile-title">بطاقة الشركة وPDF</div>
+            <div class="tile-sub">الاسم • هاتف الإدارة • الشعار</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-maint', 'الصيانة والإصدارات')">
+            <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="24" cy="23.5" r="5.5" stroke="var(--ico-accent)" stroke-width="2.8"/>
+    </svg></div>
+            <div class="tile-title">الصيانة والإصدارات</div>
+            <div class="tile-sub">وضع الصيانة • أدنى إصدار</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-pass', 'كلمة مرور المحاسب')">
+            <div class="tile-icon ti-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="17" cy="27" r="9" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M24 20L39 9M33 13.5L38 18.5" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">كلمة مرور المحاسب</div>
+            <div class="tile-sub">تغيير كلمة المرور الخاصة بك</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-backup', 'النسخ الاحتياطي والاستعادة')">
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 6L39 12V24C39 33.5 32.5 39.8 24 42C15.5 39.8 9 33.5 9 24V12L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M18 24L22.5 28.5L31 19.5" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">النسخ الاحتياطي</div>
+            <div class="tile-sub">تحميل JSON • استعادة كاملة</div>
+          </button>
         </div>
 
-        <!-- Company Profile Card (Admin Only) -->
-        <div class="card admin-only" style="border:1.5px solid var(--primary);">
-          <div class="card-title">
-            <span>🏢 بطاقة تعريف الشركة (تظهر في ترويسة وتذييل تقارير PDF)</span>
-          </div>
-          <div class="grid grid-2 mb-2">
-            <div>
-              <label>اسم الشركة</label>
-              <input type="text" id="set-company-name" placeholder="مثال: العباس لتجارة الأعلاف" />
-            </div>
-            <div>
-              <label>رقم الهاتف / الجوال</label>
-              <input type="text" id="set-company-phone" dir="ltr" placeholder="مثال: 09xx xxx xxx" />
-            </div>
-          </div>
-          <div class="mb-2">
-            <label>عنوان الشركة</label>
-            <input type="text" id="set-company-address" placeholder="مثال: حمص - ..." />
-          </div>
-          <div class="grid grid-2 mb-2">
-            <div>
-              <label>رقم السجل التجاري</label>
-              <input type="text" id="set-company-cr" dir="ltr" placeholder="رقم السجل التجاري (اختياري)" />
-            </div>
-            <div>
-              <label>الرقم الضريبي</label>
-              <input type="text" id="set-company-tax" dir="ltr" placeholder="الرقم الضريبي (اختياري)" />
-            </div>
-          </div>
-          <div class="mb-2">
-            <label>نص التذييل أسفل تقارير PDF (اختياري)</label>
-            <input type="text" id="set-company-footer" placeholder="مثال: نشكركم على حسن تعاملكم معنا..." />
-          </div>
-          <div class="mb-2" style="background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #c5e3d9;">
-            <label>شعار الشركة (اختياري — يظهر في ترويسة PDF)</label>
-            <div class="flex items-center gap-2 flex-wrap mt-1">
-              <img id="set-company-logo-preview" src="" alt="شعار الشركة" class="hidden" style="width:62px;height:62px;object-fit:contain;border-radius:10px;background:#fff;border:1.5px solid #b7dcd0;padding:3px;" />
-              <div style="flex:1;min-width:190px;">
-                <input type="file" id="set-company-logo-file" accept="image/*" onchange="onCompanyLogoFileChange(event)" style="padding:7px;min-height:40px;font-size:13px;" />
-              </div>
-              <button type="button" id="btn-remove-company-logo" class="btn-outline btn-sm hidden" onclick="removeCompanyLogo()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> إزالة الشعار</button>
-            </div>
-          </div>
-          <button type="button" id="btn-save-company-profile" class="btn-primary" style="width:100%;" onclick="saveCompanyProfile()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ بطاقة الشركة</button>
-        </div>
+        <!-- Step B: Settings Sub-Panels -->
+        <div id="settings-detail-wrap" class="hidden">
 
-        <div class="card">
-          <div class="card-title"><span>💱 سعر الصرف وإعدادات النظام</span></div>
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>سعر صرف الدولار المعتمد (SYP)</label>
-              <div class="flex gap-1">
-                <input type="number" id="set-rate" step="any" min="1" />
-                <button type="button" class="btn-primary admin-or-purch" onclick="updateRate()">اعتماد</button>
+          <!-- Sub-panel 1: سعر الصرف والنظام -->
+          <div id="set-sub-rate" class="set-sub-panel hidden">
+            <div class="card">
+              <div class="card-title"><span>💱 سعر الصرف وإعدادات النظام</span></div>
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>سعر صرف الدولار (SYP)</label>
+                  <div class="flex gap-1">
+                    <input type="number" id="set-rate" step="any" min="1" />
+                    <button type="button" class="btn-primary admin-or-purch" onclick="updateRate()">اعتماد</button>
+                  </div>
+                </div>
+                <div class="admin-only">
+                  <label>خطوة تقريب الليرة</label>
+                  <input type="number" id="set-rounding" step="1" min="1" />
+                </div>
+                <div class="admin-only">
+                  <label>تاريخ الإقفال المحاسبي</label>
+                  <input type="date" id="set-lock-date" />
+                </div>
               </div>
-            </div>
-            <div class="admin-only">
-              <label>خطوة تقريب الليرة</label>
-              <input type="number" id="set-rounding" step="1" min="1" />
-            </div>
-            <div class="admin-only">
-              <label>تاريخ الإقفال المحاسبي</label>
-              <input type="date" id="set-lock-date" />
+              <div class="admin-only mb-2" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1px solid #c5e3d9;">
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
+                  <input type="checkbox" id="set-auto-revalue-fx" checked style="width:18px;height:18px;min-height:auto;" />
+                  <span>إعادة تقييم الليرة تلقائياً عند تعديل الصرف</span>
+                </label>
+              </div>
+              <button type="button" class="btn-secondary admin-only" style="width:100%;" onclick="saveGeneralSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ إعدادات النظام</button>
             </div>
           </div>
-          <div class="admin-only mb-2" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1px solid #c5e3d9;display:flex;flex-direction:column;gap:8px;">
-            <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-              <input type="checkbox" id="set-auto-revalue-fx" checked style="width:18px;height:18px;min-height:auto;" />
-              <span>إعادة تقييم أرصدة الليرة السورية تلقائياً عند كل تعديل لسعر الصرف (موصى به لتقلب الصرف اليومي)</span>
-            </label>
-            <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-              <input type="checkbox" id="set-allow-neg-cash" style="width:18px;height:18px;min-height:auto;" />
-              <span>السماح برصيد صندوق سالب (مقفل افتراضياً لتشديد الرقابة النقدية على الفروع)</span>
-            </label>
-          </div>
-          <div class="admin-only mb-2" style="background:#fffdf7;padding:11px 12px;border-radius:10px;border:1.5px solid #fcd34d;display:flex;flex-direction:column;gap:9px;">
-            <div class="font-bold text-sm" style="color:#92400e;">🔒 ضوابط التسعير والحسم لنقاط البيع (الفروع)</div>
-            <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-              <input type="checkbox" id="set-allow-br-price-edit" style="width:18px;height:18px;min-height:auto;" />
-              <span>السماح للفروع بتعديل سعر المادة يدوياً (مقفل افتراضياً على فواتير البيع ومرتجع البيع — يعتمد الكاشير على الكمية والإجمالي والحسم)</span>
-            </label>
-            <div class="grid grid-2" style="gap:8px;align-items:end;">
-              <div>
-                <label style="color:#92400e;">أقصى نسبة حسم مسموحة للفروع في الفاتورة (%)</label>
+
+          <!-- Sub-panel 2: ضوابط الرقابة والفروع -->
+          <div id="set-sub-controls" class="set-sub-panel admin-only hidden">
+            <div class="card" style="border:1.5px solid #fcd34d;background:#fffdf7;">
+              <div class="card-title"><span>🔒 ضوابط الرقابة والفروع</span></div>
+              <div class="mb-2" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1px solid #c5e3d9;display:flex;flex-direction:column;gap:10px;">
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
+                  <input type="checkbox" id="set-allow-neg-cash" style="width:18px;height:18px;min-height:auto;" />
+                  <span>السماح برصيد صندوق سالب</span>
+                </label>
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
+                  <input type="checkbox" id="set-allow-br-price-edit" style="width:18px;height:18px;min-height:auto;" />
+                  <span>السماح للفروع بتعديل السعر يدوياً</span>
+                </label>
+              </div>
+              <div class="mb-2">
+                <label style="color:#92400e;">أقصى نسبة حسم للفروع (%) — 0 مفتوح</label>
                 <input type="number" id="set-br-max-disc-pct" min="0" max="99" step="0.5" dir="ltr" placeholder="0" style="min-height:40px;" />
               </div>
-              <div class="text-xs text-muted" style="line-height:1.5;padding-bottom:4px;">
-                القيمة <strong>0</strong> تعني أن الحسم مفتوح بلا سقف؛ وعند وضع نسبة مثل <strong>5</strong> أو <strong>10</strong> يمنع السيرفر والواجهة أي حسم أعلى منها للفروع (المحاسب الرئيسي مستثنى دائماً).
+              <button type="button" class="btn-secondary" style="width:100%;" onclick="saveGeneralSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ ضوابط الرقابة</button>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: بطاقة الشركة وPDF -->
+          <div id="set-sub-company" class="set-sub-panel admin-only hidden">
+            <div class="card" style="border:1.5px solid var(--primary);">
+              <div class="card-title"><span>🏢 بطاقة الشركة وPDF</span></div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>اسم الشركة</label>
+                  <input type="text" id="set-company-name" placeholder="مثال: العباس لتجارة الأعلاف" />
+                </div>
+                <div>
+                  <label>رقم الإدارة العام (اختياري — يظهر في PDF)</label>
+                  <input type="text" id="set-company-phone" dir="ltr" placeholder="اتركه فارغاً لعدم إظهاره" />
+                </div>
+              </div>
+              <div class="mb-2">
+                <label>عنوان الشركة</label>
+                <input type="text" id="set-company-address" placeholder="مثال: حمص - ..." />
+              </div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>السجل التجاري</label>
+                  <input type="text" id="set-company-cr" dir="ltr" placeholder="اختياري" />
+                </div>
+                <div>
+                  <label>الرقم الضريبي</label>
+                  <input type="text" id="set-company-tax" dir="ltr" placeholder="اختياري" />
+                </div>
+              </div>
+              <div class="mb-2">
+                <label>نص التذييل أسفل PDF</label>
+                <input type="text" id="set-company-footer" placeholder="اختياري..." />
+              </div>
+              <div class="mb-2" style="background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #c5e3d9;">
+                <label>شعار الشركة</label>
+                <div class="flex items-center gap-2 flex-wrap mt-1">
+                  <img id="set-company-logo-preview" src="" alt="شعار الشركة" class="hidden" style="width:62px;height:62px;object-fit:contain;border-radius:10px;background:#fff;border:1.5px solid #b7dcd0;padding:3px;" />
+                  <div style="flex:1;min-width:190px;">
+                    <input type="file" id="set-company-logo-file" accept="image/*" onchange="onCompanyLogoFileChange(event)" style="padding:7px;min-height:40px;font-size:13px;" />
+                  </div>
+                  <button type="button" id="btn-remove-company-logo" class="btn-outline btn-sm hidden" onclick="removeCompanyLogo()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> إزالة الشعار</button>
+                </div>
+              </div>
+              <button type="button" id="btn-save-company-profile" class="btn-primary" style="width:100%;" onclick="saveCompanyProfile()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ بطاقة الشركة</button>
+            </div>
+          </div>
+
+          <!-- Sub-panel 4: الصيانة والإصدارات -->
+          <div id="set-sub-maint" class="set-sub-panel admin-only hidden">
+            <div class="card" style="border:2px solid #d97706;background:#fffdf7;">
+              <div class="card-title">
+                <span>🛠️ الصيانة والإصدارات</span>
+                <span class="badge badge-success" id="set-maint-badge">🟢 يعمل بشكل طبيعي</span>
+              </div>
+              <div class="mb-2">
+                <button type="button" id="btn-toggle-maint" class="btn-warning" style="width:100%;" onclick="toggleMaintenanceMode()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> تفعيل وضع الصيانة</button>
+              </div>
+              <div class="grid grid-2 mb-2" style="align-items:end;">
+                <div>
+                  <label>رسالة الصيانة</label>
+                  <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
+                </div>
+                <div>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v57</strong>)</label>
+                  <div class="flex gap-1">
+                    <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v57</button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btn-save-maint-cfg" class="btn-secondary" style="width:100%;" onclick="saveMaintenanceSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ إعدادات الصيانة</button>
+            </div>
+          </div>
+
+          <!-- Sub-panel 5: كلمة مرور المحاسب -->
+          <div id="set-sub-pass" class="set-sub-panel admin-only hidden">
+            <div class="card" style="border:1.5px solid #0f766e;">
+              <div class="card-title"><span>🔐 تغيير كلمة مرور المحاسب الرئيسي</span></div>
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>كلمة المرور الحالية</label>
+                  <input type="password" id="admin-cur-pass" dir="ltr" placeholder="••••••••" autocomplete="current-password" />
+                </div>
+                <div>
+                  <label>كلمة المرور الجديدة (6 أحرف+)</label>
+                  <input type="password" id="admin-new-pass" dir="ltr" placeholder="••••••••" autocomplete="new-password" />
+                </div>
+                <div>
+                  <label>تأكيد كلمة المرور</label>
+                  <input type="password" id="admin-new-pass-confirm" dir="ltr" placeholder="••••••••" autocomplete="new-password" />
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="admin-show-pass" onchange="toggleAdminPassVisibility()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>إظهار كلمات المرور</span>
+                </label>
+              </div>
+              <button type="button" id="btn-change-admin-pass" class="btn-primary" style="width:100%;" onclick="submitAdminChangePassword()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg> حفظ كلمة المرور الجديدة</button>
+            </div>
+          </div>
+
+          <!-- Sub-panel 6: النسخ الاحتياطي والاستعادة -->
+          <div id="set-sub-backup" class="set-sub-panel admin-only hidden">
+            <div class="card" style="border:1.5px solid #0f766e;">
+              <div class="card-title">
+                <span>🛡️ النسخ الاحتياطي والاستعادة</span>
+                <span class="badge badge-info">JSON</span>
+              </div>
+              <div class="grid grid-2 mb-2" style="gap:10px;">
+                <div style="background:#f7fcfa;border:1.5px solid #b7dcd0;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                  <div class="font-bold text-sm" style="color:var(--primary-dark);">📥 تحميل نسخة احتياطية</div>
+                  <button type="button" id="btn-export-backup" class="btn-primary" style="width:100%;" onclick="downloadFullBackupJson()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> تحميل الآن (JSON)</button>
+                </div>
+                <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                  <div class="font-bold text-sm" style="color:#92400e;">♻️ استعادة نسخة سابقة</div>
+                  <input type="file" id="backup-restore-file" accept=".json,application/json" onchange="onBackupFileSelected(event)" style="padding:7px;min-height:40px;font-size:13px;background:#fff;" />
+                </div>
+              </div>
+              <div id="backup-last-status" class="text-xs text-muted hidden mb-2" style="background:#dcfce7;color:#14532d;padding:8px 12px;border-radius:10px;font-weight:700;"></div>
+              <div id="backup-preview-box" class="hidden" style="background:#fef2f2;border:1.5px solid #dc2626;border-radius:12px;padding:12px;margin-top:8px;">
+                <div class="font-bold text-sm mb-2" style="color:#991b1b;">⚠️ معاينة النسخة المختارة:</div>
+                <div id="backup-preview-meta" class="text-xs mb-2" style="color:#7f1d1d;line-height:1.7;"></div>
+                <div class="flex gap-2 flex-wrap">
+                  <button type="button" id="btn-run-restore" class="btn-danger" style="flex:1;" onclick="submitRestoreFullBackup()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> تنفيذ الاستعادة</button>
+                  <button type="button" class="btn-outline" onclick="clearBackupRestoreSelection()">إلغاء</button>
+                </div>
               </div>
             </div>
           </div>
-          <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ إعدادات النظام والرقابة</button>
+
         </div>
-
-        <!-- Admin Change Password Card (Admin Only) -->
-        <div class="card admin-only" style="border:1.5px solid #0f766e;">
-          <div class="card-title">
-            <span>🔐 تغيير كلمة مرور الأدمن (المحاسب الرئيسي)</span>
-          </div>
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>كلمة المرور الحالية</label>
-              <input type="password" id="admin-cur-pass" dir="ltr" placeholder="••••••••" autocomplete="current-password" />
-            </div>
-            <div>
-              <label>كلمة المرور الجديدة (6 أحرف على الأقل)</label>
-              <input type="password" id="admin-new-pass" dir="ltr" placeholder="••••••••" autocomplete="new-password" />
-            </div>
-            <div>
-              <label>تأكيد كلمة المرور الجديدة</label>
-              <input type="password" id="admin-new-pass-confirm" dir="ltr" placeholder="••••••••" autocomplete="new-password" />
-            </div>
-          </div>
-          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-            <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
-              <input type="checkbox" id="admin-show-pass" onchange="toggleAdminPassVisibility()" style="width:18px;height:18px;min-height:auto;" />
-              <span>إظهار كلمات المرور للتأكد من الكتابة</span>
-            </label>
-          </div>
-          <button type="button" id="btn-change-admin-pass" class="btn-primary" style="width:100%;" onclick="submitAdminChangePassword()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg> حفظ كلمة المرور الجديدة</button>
-        </div>
-
-        <!-- Full Database Backup & Atomic Restore Card (Admin Only) -->
-        <div class="card admin-only" style="border:1.5px solid #0f766e;">
-          <div class="card-title">
-            <span>🛡️ النسخ الاحتياطي والاستعادة الكاملة لقاعدة البيانات</span>
-            <span class="badge badge-info">JSON ذري ومتوازن 100%</span>
-          </div>
-
-          <div class="grid grid-2 mb-2" style="gap:10px;">
-            <div style="background:#f7fcfa;border:1.5px solid #b7dcd0;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-              <div>
-                <div class="font-bold text-sm" style="color:var(--primary-dark);">📥 1) تحميل نسخة احتياطية كاملة</div>
-              </div>
-              <button type="button" id="btn-export-backup" class="btn-primary" style="width:100%;" onclick="downloadFullBackupJson()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> تحميل نسخة احتياطية الآن (JSON)</button>
-            </div>
-
-            <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-              <div>
-                <div class="font-bold text-sm" style="color:#92400e;">♻️ 2) استعادة نسخة احتياطية سابقة</div>
-              </div>
-              <input type="file" id="backup-restore-file" accept=".json,application/json" onchange="onBackupFileSelected(event)" style="padding:7px;min-height:40px;font-size:13px;background:#fff;" />
-            </div>
-          </div>
-
-          <div id="backup-last-status" class="text-xs text-muted hidden mb-2" style="background:#dcfce7;color:#14532d;padding:8px 12px;border-radius:10px;font-weight:700;"></div>
-
-          <!-- Selected Backup Preview & Execute Box -->
-          <div id="backup-preview-box" class="hidden" style="background:#fef2f2;border:1.5px solid #dc2626;border-radius:12px;padding:12px;margin-top:8px;">
-            <div class="font-bold text-sm mb-2" style="color:#991b1b;">⚠️ معاينة ملف النسخة المختار قبل الاستعادة النهائية:</div>
-            <div id="backup-preview-meta" class="text-xs mb-2" style="color:#7f1d1d;line-height:1.7;"></div>
-            <div class="flex gap-2 flex-wrap">
-              <button type="button" id="btn-run-restore" class="btn-danger" style="flex:1;" onclick="submitRestoreFullBackup()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> تنفيذ الاستعادة الكاملة الآن</button>
-              <button type="button" class="btn-outline" onclick="clearBackupRestoreSelection()">إلغاء</button>
-            </div>
-          </div>
-        </div>
-
       </section>
 
       <!-- =========================================================
@@ -9710,7 +9817,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 56;
+    const APP_VERSION_NUM = 57;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -10991,6 +11098,16 @@
       } else if (secId === 'sec-pricing-hub') {
         document.getElementById('pricing-hub-menu').classList.remove('hidden');
         document.getElementById('pricing-detail-wrap').classList.add('hidden');
+      } else if (secId === 'sec-settings') {
+        if (isAdmin) {
+          document.getElementById('settings-hub-menu')?.classList.remove('hidden');
+          document.getElementById('settings-detail-wrap')?.classList.add('hidden');
+        } else {
+          document.getElementById('settings-hub-menu')?.classList.add('hidden');
+          document.getElementById('settings-detail-wrap')?.classList.remove('hidden');
+          document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('set-sub-rate')?.classList.remove('hidden');
+        }
       } else if (secId === 'sec-warehouse') {
         document.getElementById('wh-menu').classList.remove('hidden');
         document.getElementById('wh-detail-wrap').classList.add('hidden');
@@ -11120,10 +11237,28 @@
       setSubScreenTitle('التسعير والنشرات');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    function openSettingsSubPanel(panelId, titleText, skipPush = false) {
+      document.getElementById('settings-hub-menu')?.classList.add('hidden');
+      document.getElementById('settings-detail-wrap')?.classList.remove('hidden');
+      setSubScreenTitle(titleText);
+      document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(panelId)?.classList.remove('hidden');
+      if (panelId === 'set-sub-maint') renderMaintenanceSettingsUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory(panelId);
+    }
+    function backToSettingsHubMenu() {
+      document.getElementById('settings-detail-wrap')?.classList.add('hidden');
+      document.getElementById('settings-hub-menu')?.classList.remove('hidden');
+      setSubScreenTitle('الإعدادات');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     function openRateFromHeader() {
       const role = userProfile?.role;
       if (role !== 'admin' && role !== 'purchasing') return;
-      openSection('sec-settings', role === 'admin' ? 'الإعدادات وسعر الصرف' : 'سعر الصرف');
+      openSection('sec-settings', role === 'admin' ? 'الإعدادات' : 'سعر الصرف', true);
+      if (role === 'admin') openSettingsSubPanel('set-sub-rate', 'سعر الصرف والنظام');
+      else pushNavHistory('set-sub-rate');
     }
     function openPurchasingLowStock() {
       openSection('sec-warehouse', 'المخازن والنواقص', true);
@@ -11419,6 +11554,11 @@
           backToInvoiceTypeMenu(); return;
         }
         if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
+      }
+      if (!document.getElementById('sec-settings').classList.contains('hidden')) {
+        if (isAdmin && !document.getElementById('settings-detail-wrap')?.classList.contains('hidden')) {
+          backToSettingsHubMenu(); return;
+        }
       }
       if (!document.getElementById('sec-cashbox').classList.contains('hidden')) {
         if (!document.getElementById('cb-detail-wrap').classList.contains('hidden')) {
@@ -14659,20 +14799,51 @@
       }
     });
 
-    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, showInvoiceReverse = false, skipPush = false }) {
+    function resolvePdfBranchContext(explicitBranchId = null, metaItems = []) {
+      const branches = state.branches || [];
+      if (explicitBranchId) {
+        const b = branches.find(x => Number(x.id) === Number(explicitBranchId));
+        if (b && b.branch_type !== 'hq') return b;
+      }
+      if (userProfile?.role === 'branch' || userProfile?.role === 'purchasing') {
+        const b = branches.find(x => Number(x.id) === Number(userProfile.branch_id));
+        if (b) return b;
+      }
+      const scopeLabels = new Set(['الفرع', 'الصندوق', 'المستودع', 'النطاق', 'الفرع / المستودع']);
+      for (const m of (metaItems || [])) {
+        if (!scopeLabels.has(String(m?.label || '').trim())) continue;
+        const val = String(m?.value || '').trim();
+        if (!val || val.includes('كافة') || val.includes('الكل') || val.includes('الشركة')) continue;
+        const b = branches.find(x => x.branch_type !== 'hq' && String(x.name || '').trim() === val);
+        if (b) return b;
+      }
+      return null;
+    }
+
+    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, showInvoiceReverse = false, skipPush = false, branchId = null }) {
       const overlay = document.getElementById('pdf-preview-overlay');
       const sheet = document.getElementById('pdf-a4-sheet');
       const barTitle = document.getElementById('pdf-preview-bar-title');
       if (!overlay || !sheet) return;
 
       const comp = getCompanyProfile();
+      const pdfBranch = resolvePdfBranchContext(branchId, metaItems);
+      const branchPhone = String(pdfBranch?.phone || '').trim();
+      const adminPhone = String(comp.phone || '').trim();
       const now = new Date();
       const printDate = getLocalIsoDate(now.toISOString());
       const printTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
       const contactParts = [];
       if (comp.address) contactParts.push(`العنوان: ${escapeHtmlText(comp.address)}`);
-      if (comp.phone) contactParts.push(`هاتف: <span class="num">${escapeHtmlText(comp.phone)}</span>`);
+      if (branchPhone) {
+        const brPhLbl = pdfBranch?.branch_type === 'purchasing' ? 'هاتف المشتريات' : 'هاتف الفرع';
+        contactParts.push(`${brPhLbl}: <span class="num">${escapeHtmlText(branchPhone)}</span>`);
+      }
+      if (adminPhone) {
+        const admPhLbl = branchPhone ? 'الإدارة' : 'هاتف الإدارة';
+        contactParts.push(`${admPhLbl}: <span class="num">${escapeHtmlText(adminPhone)}</span>`);
+      }
       const legalParts = [];
       if (comp.cr_no) legalParts.push(`س.ت: <span class="num">${escapeHtmlText(comp.cr_no)}</span>`);
       if (comp.tax_no) legalParts.push(`الرقم الضريبي: <span class="num">${escapeHtmlText(comp.tax_no)}</span>`);
@@ -16602,10 +16773,19 @@
       if (!branchName || !username || password.length < 6) { toast('أدخل اسم الفرع والمستخدم وكلمة مرور 6 أحرف على الأقل', 'error'); return; }
       const btn = document.getElementById('btn-create-branch'); btn.disabled = true;
       try {
-        const { error } = await sb.rpc('rpc_create_branch_with_user', { p_branch_name: branchName, p_username: username, p_password: password });
+        const phoneVal = (document.getElementById('branch-phone')?.value || '').trim();
+        const { data: createdBr, error } = await sb.rpc('rpc_create_branch_with_user', { p_branch_name: branchName, p_username: username, p_password: password });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        if (phoneVal) {
+          let newBrId = Number(createdBr?.branch_id || createdBr?.id || 0);
+          if (!newBrId) {
+            const { data: brRow } = await sb.from('branches').select('id').eq('name', branchName).order('id', { ascending: false }).limit(1).maybeSingle();
+            newBrId = Number(brRow?.id || 0);
+          }
+          if (newBrId) await sb.rpc('rpc_admin_set_branch_phone', { p_branch_id: newBrId, p_phone: phoneVal });
+        }
         toast(`تم إنشاء الفرع "${branchName}" وحساباته التلقائية في الشجرة بنجاح!`, 'success');
-        ['branch-name', 'branch-username', 'branch-password'].forEach(id => document.getElementById(id).value = '');
+        ['branch-name', 'branch-username', 'branch-password', 'branch-phone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         await refreshAllData();
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
@@ -16621,10 +16801,19 @@
       if (!boxName || !username || password.length < 6) { toast('أدخل اسم الصندوق والمستخدم وكلمة مرور 6 أحرف على الأقل', 'error'); return; }
       const btn = document.getElementById('btn-create-purch-user'); btn.disabled = true;
       try {
-        const { error } = await sb.rpc('rpc_create_purchasing_user', { p_box_name: boxName, p_username: username, p_password: password });
+        const phoneVal = (document.getElementById('purch-phone')?.value || '').trim();
+        const { data: createdPur, error } = await sb.rpc('rpc_create_purchasing_user', { p_box_name: boxName, p_username: username, p_password: password });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        if (phoneVal) {
+          let newBrId = Number(createdPur?.branch_id || createdPur?.id || 0);
+          if (!newBrId) {
+            const { data: brRow } = await sb.from('branches').select('id').eq('name', boxName).order('id', { ascending: false }).limit(1).maybeSingle();
+            newBrId = Number(brRow?.id || 0);
+          }
+          if (newBrId) await sb.rpc('rpc_admin_set_branch_phone', { p_branch_id: newBrId, p_phone: phoneVal });
+        }
         toast(`تم إنشاء عهدة المشتريات "${boxName}" وحساباتها التلقائية بنجاح!`, 'success');
-        ['purch-box-name', 'purch-username', 'purch-password'].forEach(id => document.getElementById(id).value = '');
+        ['purch-box-name', 'purch-username', 'purch-password', 'purch-phone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         await refreshAllData();
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
@@ -16641,6 +16830,8 @@
       if (uidEl) uidEl.value = prof ? prof.id : '';
       document.getElementById('edit-branch-name').value = b.name;
       document.getElementById('edit-branch-username').value = prof ? prof.username : '';
+      const phEl = document.getElementById('edit-branch-phone');
+      if (phEl) phEl.value = b.phone || '';
       const resetZone = document.getElementById('edit-branch-reset-zone');
       if (resetZone) resetZone.classList.toggle('hidden', !prof);
       const actEl = document.getElementById('edit-branch-active');
@@ -16666,6 +16857,12 @@
           p_password: null
         });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        const newPhone = (document.getElementById('edit-branch-phone')?.value || '').trim();
+        const curBranch = state.branches.find(x => x.id === branchId);
+        if (curBranch && String(curBranch.phone || '').trim() !== newPhone) {
+          const { error: phErr } = await sb.rpc('rpc_admin_set_branch_phone', { p_branch_id: branchId, p_phone: newPhone });
+          if (phErr) { toast('تم حفظ البيانات لكن تعذر حفظ رقم الهاتف: ' + phErr.message, 'error'); await refreshAllData(); return; }
+        }
         if (prof && (prof.is_active !== false) !== newActive) {
           const { error: actErr } = await sb.rpc('rpc_admin_set_user_active', {
             p_user_id: prof.id, p_is_active: newActive
@@ -21224,12 +21421,13 @@ ${reasons.join(' • ')}
           ? `${escapeHtmlText(prof.username)} ${isAct ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}${pwdPendingBadge}`
           : (b.branch_type === 'hq' ? 'المحاسب الرئيسي' : '—');
         const resetPassBtn = prof
-          ? `<button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(b.name)}" data-user="${escapeHtmlText(prof.username || '')}" onclick="adminResetUserPassword('${prof.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} إعادة تعيين</button>`
+          ? `<button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(b.name)}" data-user="${escapeHtmlText(prof.username || '')}" onclick="adminResetUserPassword('${prof.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} تعيين</button>`
           : '';
         const toggleBtn = prof
           ? `<button type="button" class="${isAct ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(b.name)}" onclick="quickToggleUserActive('${prof.id}', ${!isAct}, this.dataset.label)">${isAct ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button>`
           : '';
-        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? ' <span class="badge badge-info">مركزي</span>' : ''}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${resetPassBtn}${toggleBtn}</div></td></tr>`;
+        const phoneSub = (b.phone || '').trim() ? ` <span class="text-xs text-muted num" style="margin-right:4px;">📞 ${escapeHtmlText(b.phone)}</span>` : '';
+        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? ' <span class="badge badge-info">مركزي</span>' : ''}${phoneSub}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${resetPassBtn}${toggleBtn}</div></td></tr>`;
       };
       const hqBr = state.branches.find(b => b.branch_type === 'hq');
       if (hqBr) {
@@ -21250,7 +21448,7 @@ ${reasons.join(' • ')}
             <td class="font-bold">👑 ${escapeHtmlText(p.full_name || p.username)}</td>
             <td class="num text-xs">${escapeHtmlText(p.username)}${p.must_change_password === true ? ' <span class="badge badge-warning">⏳ رمز مؤقت</span>' : ''}</td>
             <td>${p.is_active ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}</td>
-            <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">${uiIcon('edit')} تعديل</button><button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" data-user="${escapeHtmlText(p.username || '')}" onclick="adminResetUserPassword('${p.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} إعادة تعيين</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button></div></td>
+            <td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">${uiIcon('edit')} تعديل</button><button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" data-user="${escapeHtmlText(p.username || '')}" onclick="adminResetUserPassword('${p.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} تعيين</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button></div></td>
           </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا يوجد حسابات لصاحب العمل بعد</td></tr>`;
       }
     }

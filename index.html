@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v55 -->
+<!-- POS SMART HTML Version: v56 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=55" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=55" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=55" />
+  <link rel="manifest" href="manifest.json?v=56" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=56" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=56" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4174,6 +4174,73 @@
       border-color: rgba(251, 191, 36, 0.45);
     }
 
+
+    /* =====================================================================
+       v56: SELF-SERVICE PASSWORD CHANGE & ADMIN TEMP-CODE RESET MODALS
+       ===================================================================== */
+    .pass-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pass-field-wrap input {
+      padding-left: 42px;
+    }
+    .pass-eye-btn {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      min-height: 32px;
+      padding: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+    }
+    .pass-eye-btn:hover { background: rgba(15, 118, 110, 0.1); color: var(--primary-dark); }
+    .temp-pass-code-box {
+      background: #e6f4ef;
+      border: 2px dashed #0f766e;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .temp-pass-code-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #0f4c46;
+      user-select: all;
+      direction: ltr;
+      display: inline-block;
+    }
+    .pass-reset-zone {
+      background: #fffbeb;
+      border: 1.5px dashed #d97706;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    body.dark-mode .temp-pass-code-box {
+      background: rgba(20, 184, 166, 0.14);
+      border-color: #2dd4bf;
+    }
+    body.dark-mode .temp-pass-code-val {
+      color: #a7f3d0;
+    }
+    body.dark-mode .pass-reset-zone {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
   </style>
 </head>
 <body>
@@ -4387,6 +4454,68 @@
     </div>
   </div>
 
+  <!-- User Self-Service & Mandatory Password Change Modal (Branch / Purchasing / Owner — v56) -->
+  <div id="user-password-modal" class="custom-modal-backdrop hidden" style="z-index:10095;" role="dialog" aria-modal="true" onclick="if(event.target===this && !userPasswordModalMandatory) closeUserChangePasswordModal()">
+    <div class="custom-modal-card" style="max-width:440px;">
+      <div class="custom-modal-title" id="upm-title">🔑 تغيير كلمة المرور</div>
+      <div id="upm-mandatory-banner" class="hidden mb-2" style="background:#fef3c7;border:1.5px solid #d97706;color:#92400e;border-radius:10px;padding:9px 11px;font-size:12.5px;font-weight:700;line-height:1.55;">
+        🔐 قام المحاسب الرئيسي بإعادة تعيين كلمة مرور حسابك برمز مؤقت. يرجى تعيين كلمة مرور جديدة خاصة بك الآن قبل متابعة العمل (لن يعرفها أحد سواك).
+      </div>
+      <div id="upm-voluntary-sub" class="text-xs text-muted mb-2" style="line-height:1.5;">
+        أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة لا تقل عن 6 أحرف.
+      </div>
+      <form id="user-password-form" onsubmit="event.preventDefault();submitUserChangePassword();">
+        <div id="usr-cur-pass-wrap" class="mb-2">
+          <label>كلمة المرور الحالية</label>
+          <div class="pass-field-wrap">
+            <input type="password" id="usr-cur-pass" dir="ltr" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="pass-eye-btn" onclick="togglePassFieldVis('usr-cur-pass')" aria-label="إظهار أو إخفاء"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label>كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+          <div class="pass-field-wrap">
+            <input type="password" id="usr-new-pass" dir="ltr" placeholder="••••••••" autocomplete="new-password" />
+            <button type="button" class="pass-eye-btn" onclick="togglePassFieldVis('usr-new-pass')" aria-label="إظهار أو إخفاء"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label>تأكيد كلمة المرور الجديدة</label>
+          <div class="pass-field-wrap">
+            <input type="password" id="usr-new-pass-confirm" dir="ltr" placeholder="••••••••" autocomplete="new-password" />
+            <button type="button" class="pass-eye-btn" onclick="togglePassFieldVis('usr-new-pass-confirm')" aria-label="إظهار أو إخفاء"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="custom-modal-actions" style="flex-wrap:wrap;">
+          <button type="button" id="upm-cancel-btn" class="btn-outline btn-sm" onclick="closeUserChangePasswordModal()">إلغاء</button>
+          <button type="button" id="upm-logout-btn" class="btn-danger btn-sm hidden" onclick="logoutUser()">خروج</button>
+          <button type="submit" id="btn-submit-user-pass" class="btn-primary btn-sm" style="flex:1;"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg> حفظ كلمة المرور الجديدة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Temporary Password Result Modal (One-Time Code Display & Copy — v56) -->
+  <div id="admin-temp-pass-modal" class="custom-modal-backdrop hidden" style="z-index:10120;" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAdminTempPassModal()">
+    <div class="custom-modal-card" style="max-width:440px;">
+      <div class="custom-modal-title">🔑 تم إعادة تعيين كلمة المرور بنجاح</div>
+      <div class="text-sm mb-1" id="atp-target-info" style="line-height:1.55;"></div>
+      <div class="temp-pass-code-box">
+        <div class="text-xs text-muted font-bold" style="margin-bottom:4px;">الرمز المؤقت للدخول لمرة واحدة</div>
+        <div class="temp-pass-code-val num" id="atp-code">00000000</div>
+      </div>
+      <div class="text-xs" style="background:#f0fdfa;border:1px solid #b7dcd0;border-radius:10px;padding:8px 10px;color:#115e59;line-height:1.6;font-weight:700;">
+        ✓ تم إنهاء كافة الجلسات المفتوحة لهذا الحساب فوراً.<br />
+        ✓ عند تسجيل دخوله بهذا الرمز المؤقت سيطالبه التطبيق تلقائياً بتعيين كلمة مرور جديدة خاصة به قبل تنفيذ أي عملية.
+      </div>
+      <div class="custom-modal-actions" style="flex-wrap:wrap;justify-content:stretch;">
+        <button type="button" class="btn-primary btn-sm" style="flex:1;" onclick="copyAdminTempPassword(false)">📋 نسخ الرمز</button>
+        <button type="button" class="btn-secondary btn-sm" style="flex:1;" onclick="copyAdminTempPassword(true)">💬 نسخ رسالة للموظف</button>
+        <button type="button" class="btn-outline btn-sm" onclick="closeAdminTempPassModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <!-- In-App Smart-Scaled A4 PDF Preview Overlay (Mint Theme) -->
   <div id="pdf-preview-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="معاينة PDF">
     <div id="pdf-preview-bar">
@@ -4489,12 +4618,13 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v55</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v56</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
             </span>
+            <button type="button" id="btn-user-pass-modal" class="btn-sm topbar-icon-btn hidden" onclick="openUserChangePasswordModal(false)" title="تغيير كلمة المرور" aria-label="تغيير كلمة المرور"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg></button>
             <button type="button" id="btn-theme-toggle" class="btn-sm topbar-icon-btn" onclick="toggleDarkMode()" title="الوضع الليلي" aria-label="تبديل الوضع الليلي"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث" aria-label="تحديث"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" class="btn-sm" style="background:#b91c1c;color:#fff;" onclick="logoutUser()">خروج</button>
@@ -6638,7 +6768,8 @@
               <button type="button" class="btn-outline btn-sm" onclick="closeEditBranch()">إغلاق</button>
             </div>
             <input type="hidden" id="edit-branch-id" />
-            <div class="grid grid-4 mb-2">
+            <input type="hidden" id="edit-branch-user-id" />
+            <div class="grid grid-3 mb-2">
               <div>
                 <label>اسم الفرع / الصندوق</label>
                 <input type="text" id="edit-branch-name" />
@@ -6648,16 +6779,18 @@
                 <input type="text" id="edit-branch-username" dir="ltr" placeholder="مثال: branch1" />
               </div>
               <div>
-                <label>كلمة مرور جديدة (اختياري)</label>
-                <input type="text" id="edit-branch-password" dir="ltr" placeholder="6 أحرف على الأقل..." />
-              </div>
-              <div>
                 <label>حالة حساب الدخول</label>
                 <select id="edit-branch-active">
                   <option value="true">✅ فعّال (مسموح بالعمل)</option>
                   <option value="false">⛔ موقوف مؤقتاً</option>
                 </select>
               </div>
+            </div>
+            <div id="edit-branch-reset-zone" class="pass-reset-zone">
+              <div class="text-xs" style="color:#92400e;font-weight:700;flex:1;min-width:190px;line-height:1.5;">
+                🔐 حماية كلمة المرور: لا يمكن للمحاسب وضع كلمة دائمة؛ عند النسيان أو تبديل الموظف استخدم إعادة التعيين لتوليد رمز مؤقت يُلزم المستخدم بتعيين كلمة جديدة فور دخوله.
+              </div>
+              <button type="button" id="btn-edit-branch-reset-pass" class="btn-warning btn-sm" onclick="triggerAdminResetFromEditBranch()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg> إعادة تعيين كلمة المرور</button>
             </div>
             <button type="button" id="btn-update-branch" class="btn-primary" style="width:100%;" onclick="submitEditBranch()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ التعديلات</button>
           </div>
@@ -6789,7 +6922,7 @@
                 <button type="button" class="btn-outline btn-sm" onclick="closeEditOwner()">إغلاق</button>
               </div>
               <input type="hidden" id="edit-owner-id" />
-              <div class="grid grid-4 mb-2">
+              <div class="grid grid-3 mb-2">
                 <div>
                   <label>الاسم</label>
                   <input type="text" id="edit-owner-fullname" />
@@ -6799,16 +6932,18 @@
                   <input type="text" id="edit-owner-username" dir="ltr" />
                 </div>
                 <div>
-                  <label>كلمة مرور جديدة (اختياري)</label>
-                  <input type="text" id="edit-owner-password" dir="ltr" placeholder="اتركها فارغة للإبقاء على القديمة" />
-                </div>
-                <div>
                   <label>حالة الحساب</label>
                   <select id="edit-owner-active">
                     <option value="true">فعّال</option>
                     <option value="false">موقوف</option>
                   </select>
                 </div>
+              </div>
+              <div class="pass-reset-zone">
+                <div class="text-xs" style="color:#92400e;font-weight:700;flex:1;min-width:190px;line-height:1.5;">
+                  🔐 عند نسيان كلمة المرور، ولّد رمزاً مؤقتاً يُلزم صاحب العمل بتعيين كلمة سر جديدة خاصة به فور الدخول.
+                </div>
+                <button type="button" id="btn-edit-owner-reset-pass" class="btn-warning btn-sm" onclick="triggerAdminResetFromEditOwner()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg> إعادة تعيين كلمة المرور</button>
               </div>
               <button type="button" id="btn-update-owner" class="btn-warning" style="width:100%;" onclick="submitEditOwner()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ تعديلات حساب المالك</button>
             </div>
@@ -8359,10 +8494,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v55</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v56</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v55</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v56</button>
               </div>
             </div>
           </div>
@@ -9575,7 +9710,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 55;
+    const APP_VERSION_NUM = 56;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -11627,6 +11762,7 @@
         btn.disabled = true; btn.textContent = 'جاري الدخول...';
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) { toast('فشل تسجيل الدخول: ' + error.message, 'error'); return; }
+        lastLoginPasswordMem = password;
         sessionExpiredLocked = false;
         intentionalLogout = false;
         try { localStorage.removeItem('pos_smart_login_pass'); } catch {}
@@ -11697,11 +11833,13 @@
       document.getElementById('bnav-owner-inner')?.classList.toggle('hidden', !isOwner);
       document.getElementById('bnav-purch-inner')?.classList.toggle('hidden', !isPurch);
       document.getElementById('bnav-staff-inner')?.classList.toggle('hidden', isAdmin || isOwner || isPurch);
+      document.getElementById('btn-user-pass-modal')?.classList.toggle('hidden', isAdmin);
       const hdrRateCard = document.getElementById('hdr-card-rate');
       if (hdrRateCard) {
         hdrRateCard.classList.toggle('is-clickable', isAdmin || isPurch);
         hdrRateCard.title = (isAdmin || isPurch) ? 'اضغط لتعديل سعر الصرف' : '';
       }
+      enforceMandatoryPasswordChange();
 
       if (isBranch) {
         document.getElementById('parties-tile-cards-title').textContent = 'إضافة زبون ودليل الزبائن';
@@ -11956,9 +12094,11 @@
         const isOwner = userProfile.role === 'owner';
         const isPurch = userProfile.role === 'purchasing';
         const needLogo = !state.settings?.company_logo;
-        const [bootRes, polRes] = await Promise.all([
+        const [bootRes, polRes, myPwdRes, allPwdRes] = await Promise.all([
           sb.rpc('rpc_get_boot_payload', { p_include_logo: needLogo }),
-          sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct').eq('id', 1).single()
+          sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct').eq('id', 1).single(),
+          currentUser?.id ? sb.from('user_profiles').select('must_change_password').eq('id', currentUser.id).single() : Promise.resolve({ data: null }),
+          isAdmin ? sb.from('user_profiles').select('id, must_change_password') : Promise.resolve({ data: null })
         ]);
         const { data: bootData, error: bootErr } = bootRes;
 
@@ -11972,6 +12112,9 @@
           }
           if (!needLogo && !state.settings.company_logo && prevLogo) state.settings.company_logo = prevLogo;
           if (bootData.profile) userProfile = bootData.profile;
+          if (!myPwdRes?.error && myPwdRes?.data) {
+            userProfile.must_change_password = myPwdRes.data.must_change_password === true;
+          }
           state.branches = bootData.branches || [];
           state.cashboxes = bootData.cashboxes || [];
           state.categories = bootData.categories || [];
@@ -11981,6 +12124,10 @@
           state.parties = bootData.parties || [];
           state.accounts = bootData.accounts || [];
           state.profiles = bootData.profiles || [];
+          if (isAdmin && !allPwdRes?.error && Array.isArray(allPwdRes?.data)) {
+            const pwdMap = new Map(allPwdRes.data.map(r => [r.id, r.must_change_password === true]));
+            state.profiles.forEach(p => { if (pwdMap.has(p.id)) p.must_change_password = pwdMap.get(p.id); });
+          }
           bootPendingBadDebts = Number(bootData.pending_bad_debts || 0);
           if (!document.getElementById('wh-mfg')?.classList.contains('hidden')) await ensureLazyLoaded('mfg', true);
           if (!document.getElementById('cb-transfers')?.classList.contains('hidden') || !document.getElementById('wh-transfer')?.classList.contains('hidden')) await ensureLazyLoaded('transfers', true);
@@ -12039,6 +12186,7 @@
           maintenance_message: state.settings.maintenance_message,
           min_app_version: Number(state.settings.min_app_version || 1)
         });
+        enforceMandatoryPasswordChange();
         renderHeaderAndSelectors();
         renderAllTables();
         updateLowStockAlertBadges();
@@ -16489,9 +16637,12 @@
       const b = state.branches.find(x => x.id === branchId); if (!b) return;
       const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
       document.getElementById('edit-branch-id').value = b.id;
+      const uidEl = document.getElementById('edit-branch-user-id');
+      if (uidEl) uidEl.value = prof ? prof.id : '';
       document.getElementById('edit-branch-name').value = b.name;
       document.getElementById('edit-branch-username').value = prof ? prof.username : '';
-      document.getElementById('edit-branch-password').value = '';
+      const resetZone = document.getElementById('edit-branch-reset-zone');
+      if (resetZone) resetZone.classList.toggle('hidden', !prof);
       const actEl = document.getElementById('edit-branch-active');
       if (actEl) {
         actEl.value = prof && prof.is_active === false ? 'false' : 'true';
@@ -16512,7 +16663,7 @@
         const { error } = await sb.rpc('rpc_admin_update_branch', {
           p_branch_id: branchId, p_branch_name: branchName,
           p_username: document.getElementById('edit-branch-username').value.trim() || null,
-          p_password: document.getElementById('edit-branch-password').value.trim() || null
+          p_password: null
         });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
         if (prof && (prof.is_active !== false) !== newActive) {
@@ -17798,6 +17949,192 @@
       }
     }
 
+    // =========================================================================
+    // v56: USER SELF-SERVICE PASSWORD CHANGE & ADMIN TEMP-CODE RESET (ALL ROLES)
+    // =========================================================================
+    let lastLoginPasswordMem = '';
+    let userPasswordModalMandatory = false;
+    let activeAdminTempPassInfo = null;
+
+    function togglePassFieldVis(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function enforceMandatoryPasswordChange() {
+      if (!userProfile || userProfile.role === 'admin' || sessionExpiredLocked) return;
+      const sysOverlayVisible = !document.getElementById('system-lock-overlay')?.classList.contains('hidden');
+      if (sysOverlayVisible) return;
+      if (userProfile.must_change_password === true) {
+        openUserChangePasswordModal(true);
+      }
+    }
+
+    function openUserChangePasswordModal(mandatory = false) {
+      if (!userProfile) return;
+      userPasswordModalMandatory = mandatory === true;
+      const modal = document.getElementById('user-password-modal');
+      if (!modal) return;
+
+      document.getElementById('upm-title').textContent = userPasswordModalMandatory
+        ? '🔐 مطلوب تعيين كلمة مرور جديدة خاصة بك'
+        : '🔑 تغيير كلمة المرور الخاصة بحسابك';
+      document.getElementById('upm-mandatory-banner')?.classList.toggle('hidden', !userPasswordModalMandatory);
+      document.getElementById('upm-voluntary-sub')?.classList.toggle('hidden', userPasswordModalMandatory);
+      document.getElementById('usr-cur-pass-wrap')?.classList.toggle('hidden', userPasswordModalMandatory);
+      document.getElementById('upm-cancel-btn')?.classList.toggle('hidden', userPasswordModalMandatory);
+      document.getElementById('upm-logout-btn')?.classList.toggle('hidden', !userPasswordModalMandatory);
+
+      const submitBtn = document.getElementById('btn-submit-user-pass');
+      if (submitBtn) {
+        submitBtn.innerHTML = userPasswordModalMandatory
+          ? `${uiIcon('key')} اعتماد كلمة المرور ومتابعة العمل`
+          : `${uiIcon('key')} حفظ كلمة المرور الجديدة`;
+      }
+
+      ['usr-cur-pass', 'usr-new-pass', 'usr-new-pass-confirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ''; el.type = 'password'; }
+      });
+
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        const focusId = userPasswordModalMandatory ? 'usr-new-pass' : 'usr-cur-pass';
+        document.getElementById(focusId)?.focus();
+      }, 60);
+    }
+
+    function closeUserChangePasswordModal(force = false) {
+      if (userPasswordModalMandatory && !force) return;
+      userPasswordModalMandatory = false;
+      document.getElementById('user-password-modal')?.classList.add('hidden');
+    }
+
+    async function submitUserChangePassword() {
+      if (!currentUser || !userProfile) return;
+      const isMand = userPasswordModalMandatory === true;
+      const curPass = document.getElementById('usr-cur-pass')?.value || '';
+      const newPass = document.getElementById('usr-new-pass')?.value || '';
+      const confirmPass = document.getElementById('usr-new-pass-confirm')?.value || '';
+
+      if (!isMand && !curPass) { toast('يرجى إدخال كلمة المرور الحالية', 'error'); return; }
+      if (!newPass || newPass.length < 6) { toast('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل', 'error'); return; }
+      if (newPass !== confirmPass) { toast('تأكيد كلمة المرور الجديدة غير متطابق', 'error'); return; }
+      if (!isMand && newPass === curPass) { toast('كلمة المرور الجديدة يجب أن تختلف عن الحالية', 'error'); return; }
+      if (isMand && lastLoginPasswordMem && newPass === lastLoginPasswordMem) {
+        toast('يرجى اختيار كلمة مرور جديدة تختلف عن الرمز المؤقت', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-user-pass');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري حفظ كلمة المرور...'; }
+      try {
+        if (!isMand) {
+          const { error: authErr } = await sb.auth.signInWithPassword({ email: currentUser.email, password: curPass });
+          if (authErr) {
+            toast('كلمة المرور الحالية غير صحيحة', 'error');
+            return;
+          }
+        }
+        const { error: updErr } = await sb.auth.updateUser({ password: newPass });
+        if (updErr) {
+          toast('تعذر تحديث كلمة المرور: ' + updErr.message, 'error');
+          return;
+        }
+        const { error: flagErr } = await sb.rpc('rpc_complete_password_change');
+        if (flagErr && isMand) {
+          toast('تم تغيير كلمة المرور لكن تعذر إنهاء القفل: ' + flagErr.message, 'error');
+          return;
+        }
+        userProfile.must_change_password = false;
+        lastLoginPasswordMem = '';
+        try { localStorage.removeItem('pos_smart_login_pass'); } catch {}
+        closeUserChangePasswordModal(true);
+        toast(isMand ? 'تم اعتماد كلمة مرورك الجديدة بنجاح — مرحباً بك!' : 'تم تغيير كلمة المرور الخاصة بك بنجاح ✓', 'success');
+      } catch (err) {
+        toast('حدث خطأ أثناء تغيير كلمة المرور: ' + (err?.message || err), 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = userPasswordModalMandatory
+            ? `${uiIcon('key')} اعتماد كلمة المرور ومتابعة العمل`
+            : `${uiIcon('key')} حفظ كلمة المرور الجديدة`;
+        }
+      }
+    }
+
+    function triggerAdminResetFromEditBranch() {
+      const uid = document.getElementById('edit-branch-user-id')?.value || '';
+      const name = document.getElementById('edit-branch-name')?.value?.trim() || 'الفرع';
+      const uname = document.getElementById('edit-branch-username')?.value?.trim() || '';
+      if (!uid) { toast('لا يوجد حساب دخول مرتبط بهذا الفرع', 'error'); return; }
+      adminResetUserPassword(uid, name, uname);
+    }
+
+    function triggerAdminResetFromEditOwner() {
+      const uid = document.getElementById('edit-owner-id')?.value || '';
+      const name = document.getElementById('edit-owner-fullname')?.value?.trim() || 'المالك';
+      const uname = document.getElementById('edit-owner-username')?.value?.trim() || '';
+      if (!uid) { toast('لا يوجد حساب محدد', 'error'); return; }
+      adminResetUserPassword(uid, name, uname);
+    }
+
+    async function adminResetUserPassword(userId, displayName, username) {
+      if (userProfile?.role !== 'admin') return;
+      const ok = await uiConfirm(
+        `سيتم إلغاء كلمة المرور الحالية لحساب «${displayName}» (${username || '—'})، وإنهاء جميع جلساته المفتوحة فوراً، وتوليد رمز مؤقت لمرة واحدة يُجبر المستخدم على تعيين كلمة سر جديدة خاصة به فور الدخول. هل تريد المتابعة؟`,
+        '🔑 إعادة تعيين كلمة المرور',
+        'توليد رمز مؤقت الآن'
+      );
+      if (!ok) return;
+      try {
+        const { data, error } = await sb.rpc('rpc_admin_reset_user_password', { p_user_id: userId });
+        if (error) {
+          toast('تعذر إعادة التعيين: ' + error.message, 'error');
+          return;
+        }
+        activeAdminTempPassInfo = {
+          displayName: displayName || data?.full_name || data?.username || 'المستخدم',
+          username: data?.username || username || '',
+          tempPassword: data?.temp_password || ''
+        };
+        document.getElementById('atp-target-info').innerHTML = `الحساب: <strong>${escapeHtmlText(activeAdminTempPassInfo.displayName)}</strong> &nbsp;•&nbsp; اسم المستخدم: <strong class="num">${escapeHtmlText(activeAdminTempPassInfo.username)}</strong>`;
+        document.getElementById('atp-code').textContent = activeAdminTempPassInfo.tempPassword;
+        document.getElementById('admin-temp-pass-modal')?.classList.remove('hidden');
+        await refreshAllData();
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      }
+    }
+
+    function closeAdminTempPassModal() {
+      document.getElementById('admin-temp-pass-modal')?.classList.add('hidden');
+      activeAdminTempPassInfo = null;
+    }
+
+    async function copyAdminTempPassword(asMessage = false) {
+      if (!activeAdminTempPassInfo?.tempPassword) return;
+      const text = asMessage
+        ? `تم إعادة تعيين كلمة مرور حساب (${activeAdminTempPassInfo.displayName})
+اسم المستخدم: ${activeAdminTempPassInfo.username}
+الرمز المؤقت: ${activeAdminTempPassInfo.tempPassword}
+ملاحظة: فور تسجيل الدخول بهذا الرمز سيطلب منك التطبيق تعيين كلمة مرور جديدة خاصة بك.`
+        : activeAdminTempPassInfo.tempPassword;
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(asMessage ? 'تم نسخ الرسالة الجاهزة للإرسال ✓' : 'تم نسخ الرمز المؤقت ✓', 'success');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast(asMessage ? 'تم نسخ الرسالة الجاهزة للإرسال ✓' : 'تم نسخ الرمز المؤقت ✓', 'success');
+      }
+    }
+
     async function saveGeneralSettings() {
       const rawMaxDisc = Number(document.getElementById('set-br-max-disc-pct')?.value || 0);
       if (!Number.isFinite(rawMaxDisc) || rawMaxDisc < 0 || rawMaxDisc >= 100) {
@@ -17998,18 +18335,33 @@
     async function checkSystemLockStatus(showToastIfClear = false) {
       if (!sb || !userProfile) return;
       try {
-        const { data, error } = await sb.rpc('rpc_get_system_status');
+        const [stRes, pwdRes] = await Promise.all([
+          sb.rpc('rpc_get_system_status'),
+          userProfile.role !== 'admin' && currentUser?.id
+            ? sb.from('user_profiles').select('must_change_password').eq('id', currentUser.id).single()
+            : Promise.resolve({ data: null })
+        ]);
+        const { data, error } = stRes;
         if (error || !data) {
+          const em = String(error?.message || '').toLowerCase();
+          if (error?.status === 401 || em.includes('jwt') || em.includes('session') || em.includes('unauthorized')) {
+            showSessionExpiredOverlay();
+            return;
+          }
           if (showToastIfClear) toast('تعذر التحقق من حالة النظام حالياً، تأكد من الاتصال بالإنترنت', 'error');
           return;
         }
         userProfile.is_active = data.is_active !== false;
+        if (!pwdRes?.error && pwdRes?.data) {
+          userProfile.must_change_password = pwdRes.data.must_change_password === true;
+        }
         state.settings.maintenance_mode = data.maintenance_mode === true;
         state.settings.maintenance_message = data.maintenance_message || state.settings.maintenance_message;
         state.settings.min_app_version = Number(data.min_app_version || 1);
 
         const wasLocked = !document.getElementById('system-lock-overlay')?.classList.contains('hidden');
         applySystemLockState(data);
+        enforceMandatoryPasswordChange();
         if (userProfile.role === 'admin') renderMaintenanceSettingsUI();
 
         const isNowLocked = !document.getElementById('system-lock-overlay')?.classList.contains('hidden');
@@ -20867,13 +21219,17 @@ ${reasons.join(' • ')}
         const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
         const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
         const isAct = prof ? (prof.is_active !== false) : true;
+        const pwdPendingBadge = prof?.must_change_password === true ? ' <span class="badge badge-warning">⏳ رمز مؤقت</span>' : '';
         const userBadge = prof
-          ? `${escapeHtmlText(prof.username)} ${isAct ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}`
+          ? `${escapeHtmlText(prof.username)} ${isAct ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}${pwdPendingBadge}`
           : (b.branch_type === 'hq' ? 'المحاسب الرئيسي' : '—');
+        const resetPassBtn = prof
+          ? `<button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(b.name)}" data-user="${escapeHtmlText(prof.username || '')}" onclick="adminResetUserPassword('${prof.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} إعادة تعيين</button>`
+          : '';
         const toggleBtn = prof
           ? `<button type="button" class="${isAct ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(b.name)}" onclick="quickToggleUserActive('${prof.id}', ${!isAct}, this.dataset.label)">${isAct ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button>`
           : '';
-        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? ' <span class="badge badge-info">مركزي</span>' : ''}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${toggleBtn}</div></td></tr>`;
+        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? ' <span class="badge badge-info">مركزي</span>' : ''}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${resetPassBtn}${toggleBtn}</div></td></tr>`;
       };
       const hqBr = state.branches.find(b => b.branch_type === 'hq');
       if (hqBr) {
@@ -20892,9 +21248,9 @@ ${reasons.join(' • ')}
         ownBody.innerHTML = owners.map(p => `
           <tr>
             <td class="font-bold">👑 ${escapeHtmlText(p.full_name || p.username)}</td>
-            <td class="num text-xs">${escapeHtmlText(p.username)}</td>
+            <td class="num text-xs">${escapeHtmlText(p.username)}${p.must_change_password === true ? ' <span class="badge badge-warning">⏳ رمز مؤقت</span>' : ''}</td>
             <td>${p.is_active ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}</td>
-            <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">${uiIcon('edit')} تعديل</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button></div></td>
+            <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">${uiIcon('edit')} تعديل</button><button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" data-user="${escapeHtmlText(p.username || '')}" onclick="adminResetUserPassword('${p.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} إعادة تعيين</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button></div></td>
           </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا يوجد حسابات لصاحب العمل بعد</td></tr>`;
       }
     }
@@ -21288,7 +21644,6 @@ ${reasons.join(' • ')}
       document.getElementById('edit-owner-id').value = p.id;
       document.getElementById('edit-owner-fullname').value = p.full_name || '';
       document.getElementById('edit-owner-username').value = p.username || '';
-      document.getElementById('edit-owner-password').value = '';
       document.getElementById('edit-owner-active').value = p.is_active ? 'true' : 'false';
       document.getElementById('edit-owner-card').classList.remove('hidden');
       document.getElementById('edit-owner-card').scrollIntoView({ behavior: 'smooth' });
@@ -21299,16 +21654,14 @@ ${reasons.join(' • ')}
       const id = document.getElementById('edit-owner-id').value;
       const fullName = document.getElementById('edit-owner-fullname').value.trim();
       const username = document.getElementById('edit-owner-username').value.trim();
-      const password = document.getElementById('edit-owner-password').value.trim();
       const isActive = document.getElementById('edit-owner-active').value === 'true';
       if (!id || !fullName || !username) { toast('أدخل الاسم واسم المستخدم', 'error'); return; }
-      if (password && password.length < 6) { toast('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل', 'error'); return; }
       const btn = document.getElementById('btn-update-owner');
       btn.disabled = true;
       try {
         const { error } = await sb.rpc('rpc_admin_update_owner_user', {
           p_user_id: id, p_full_name: fullName, p_username: username,
-          p_password: password || null, p_is_active: isActive
+          p_password: null, p_is_active: isActive
         });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
         toast('تم تحديث حساب صاحب العمل بنجاح!', 'success');

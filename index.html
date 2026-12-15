@@ -5544,10 +5544,11 @@
               </div>
             </div>
 
-            <div class="flex gap-1 flex-wrap mb-2">
+            <div class="flex gap-1 flex-wrap items-center mb-2">
               <button type="button" class="btn-outline btn-sm" onclick="setInvoiceHistoryRange('today')">اليوم</button>
               <button type="button" class="btn-outline btn-sm" onclick="setInvoiceHistoryRange('week')">آخر 7 أيام</button>
               <button type="button" class="btn-outline btn-sm" onclick="setInvoiceHistoryRange('month')">هذا الشهر</button>
+              <button type="button" id="btn-inv-hist-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('invoices')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
             </div>
 
             <div class="mb-2">
@@ -5842,7 +5843,7 @@
                 <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('week')">آخر 7 أيام</button>
                 <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('month')">هذا الشهر</button>
                 <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('all')">الكل</button>
-                <button type="button" id="btn-cb-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('cashbox')" title="تبديل ترتيب العرض على الشاشة (PDF وExcel يبقيان تصاعدياً)">⬇️ الأحدث أولاً</button>
+                <button type="button" id="btn-cb-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('cashbox')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
               </div>
 
               <div id="cb-st-summary" class="grid grid-3 mb-2">
@@ -6064,7 +6065,7 @@
               <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('week')">آخر 7 أيام</button>
               <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('month')">هذا الشهر</button>
               <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('all')">الكل</button>
-              <button type="button" id="btn-im-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('item')" title="تبديل ترتيب العرض على الشاشة (PDF وExcel يبقيان تصاعدياً)">⬇️ الأحدث أولاً</button>
+              <button type="button" id="btn-im-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('item')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
             </div>
 
             <div id="im-summary" class="grid grid-3 mb-2 hidden" style="gap:8px;">
@@ -7654,7 +7655,7 @@
 
               <div class="flex items-center gap-2 flex-wrap mb-2">
                 <input type="text" id="rep-acc-row-search" placeholder="🔍 بحث داخل سطور الكشف..." oninput="renderAccountStatementTable()" style="flex:1;min-width:180px;min-height:38px;padding:6px 10px;font-size:13px;" />
-                <button type="button" id="btn-acc-sort-toggle" class="btn-sm stmt-sort-btn" style="min-height:38px;" onclick="toggleStmtSortOrder('account')" title="تبديل ترتيب العرض على الشاشة (PDF وExcel يبقيان تصاعدياً)">⬇️ الأحدث أولاً</button>
+                <button type="button" id="btn-acc-sort-toggle" class="btn-sm stmt-sort-btn" style="min-height:38px;" onclick="toggleStmtSortOrder('account')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
               </div>
 
               <div class="table-wrap">
@@ -7982,7 +7983,7 @@
             <input type="hidden" id="rep-ps-view-mode" value="summary" />
             <button type="button" id="btn-ps-mode-summary" class="btn-primary btn-sm" style="flex:1;min-width:110px;" onclick="setPartyStatementViewMode('summary')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> كشف إجمالي</button>
             <button type="button" id="btn-ps-mode-detailed" class="btn-outline btn-sm" style="flex:1;min-width:130px;" onclick="setPartyStatementViewMode('detailed')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> كشف تفصيلي (بالمواد)</button>
-            <button type="button" id="btn-ps-sort-toggle" class="btn-sm stmt-sort-btn" onclick="toggleStmtSortOrder('party')" title="تبديل ترتيب العرض على الشاشة (PDF وExcel يبقيان تصاعدياً)">⬇️ الأحدث أولاً</button>
+            <button type="button" id="btn-ps-sort-toggle" class="btn-sm stmt-sort-btn" onclick="toggleStmtSortOrder('party')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
           </div>
           <div id="rep-party-summary" class="grid grid-3 mb-2 hidden">
             <div class="stat-box">
@@ -11775,15 +11776,20 @@
     const cappedTableRegistry = new Map();
 
     // Smart row cap for detailed ledger/audit tables (keeps all rows in memory for exact totals & PDF/Excel)
-    const stmtSortOrder = { cashbox: 'desc', party: 'desc', item: 'desc', account: 'desc' };
+    const stmtSortOrder = { invoices: 'desc', cashbox: 'desc', party: 'desc', item: 'desc', account: 'desc' };
 
     function getSortedStatementRows(rows, key) {
       const arr = Array.isArray(rows) ? rows : [];
       return stmtSortOrder[key] === 'desc' ? [...arr].reverse() : arr;
     }
 
+    function getStmtSortLabel(key) {
+      return stmtSortOrder[key] === 'asc' ? 'الأقدم أولاً' : 'الأحدث أولاً';
+    }
+
     function syncStmtSortButton(key) {
       const btnMap = {
+        invoices: 'btn-inv-hist-sort-toggle',
         cashbox: 'btn-cb-sort-toggle',
         party: 'btn-ps-sort-toggle',
         item: 'btn-im-sort-toggle',
@@ -11800,7 +11806,8 @@
       if (!Object.prototype.hasOwnProperty.call(stmtSortOrder, key)) return;
       stmtSortOrder[key] = stmtSortOrder[key] === 'desc' ? 'asc' : 'desc';
       syncStmtSortButton(key);
-      if (key === 'cashbox') renderCashboxStatementTable();
+      if (key === 'invoices') renderInvoicesHistoryTable();
+      else if (key === 'cashbox') renderCashboxStatementTable();
       else if (key === 'party') renderPartyStatementTable();
       else if (key === 'item') renderItemMovementTable();
       else if (key === 'account') renderAccountStatementTable();
@@ -14146,11 +14153,13 @@
         purchase: '<span class="badge badge-info">شراء</span>',
         purchase_return: '<span class="badge badge-danger">مرتجع شراء</span>'
       };
-      const filtered = invoiceHistoryRows.filter(inv => {
+      syncStmtSortButton('invoices');
+      const matched = invoiceHistoryRows.filter(inv => {
         if (!q) return true;
         const party = inv.party_id ? getPartyName(inv.party_id) : 'نقدي';
         return String(inv.doc_no || inv.id).toLowerCase().includes(q) || party.toLowerCase().includes(q) || (inv.notes || '').toLowerCase().includes(q);
       });
+      const filtered = stmtSortOrder.invoices === 'asc' ? [...matched].reverse() : matched;
       lastFilteredInvoiceHistoryRows = filtered;
 
       const posted = filtered.filter(i => i.status === 'posted');
@@ -14240,7 +14249,7 @@
     }
 
     function exportInvoicesHistoryPdf() {
-      const rows = sortInvoicesAscending(lastFilteredInvoiceHistoryRows || []);
+      const rows = lastFilteredInvoiceHistoryRows || [];
       if (!rows.length) { toast('لا توجد فواتير في القائمة الحالية للتصدير', 'info'); return; }
       const dateFrom = document.getElementById('inv-hist-date-from')?.value || '-';
       const dateTo = document.getElementById('inv-hist-date-to')?.value || '-';
@@ -14293,7 +14302,8 @@
         metaItems: [
           { label: 'الفترة', value: `${dateFrom} ← ${dateTo}` },
           { label: 'النطاق', value: scopeName },
-          { label: 'النوع', value: typeNames[typeVal] || typeVal }
+          { label: 'النوع', value: typeNames[typeVal] || typeVal },
+          { label: 'الترتيب', value: getStmtSortLabel('invoices') }
         ],
         summaryBoxes: [
           { label: 'عدد الفواتير المرحّلة', value: fmt(posted.length, 0), num: true },
@@ -15266,7 +15276,8 @@
       const friendly = isNonAdminFriendlyUI();
       const currLbl = fmtFriendlyCurr(d.currency);
       const showBranchCol = d.scopeName === 'كافة الصناديق';
-      const rowsHtml = d.rows.map((r, i) => {
+      const pdfRows = getSortedStatementRows(d.rows, 'cashbox');
+      const rowsHtml = pdfRows.map((r, i) => {
         const cbHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.amt_in || 0) > 0 && Number(r.amt_out || 0) === 0 } : {};
         const docDisp = formatFriendlyDocNo(r.doc_no || r.journal_doc_no, r.source_type, r.memo, cbHint);
         const memoDisp = formatFriendlyMemo(r.memo, r.source_type, r.doc_no || r.journal_doc_no, 'cash', cbHint);
@@ -15287,7 +15298,7 @@
         : ['#', 'التاريخ', 'المرجع', 'البيان', 'وارد (+)', 'صادر (-)', 'الرصيد'];
       openStyledPrintPdf({
         reportTitle: `كشف حركة الصندوق (${currLbl})`,
-        metaItems: [{ label: 'الصندوق', value: d.scopeName }, { label: 'العملة', value: currLbl }],
+        metaItems: [{ label: 'الصندوق', value: d.scopeName }, { label: 'العملة', value: currLbl }, { label: 'الترتيب', value: getStmtSortLabel('cashbox') }],
         summaryBoxes: [
           { label: 'الرصيد السابق', value: `${fmt(d.opening, d.dec)} ${d.unit}`, num: true },
           { label: 'وارد / صادر', value: `+${fmt(d.total_in, d.dec)} / -${fmt(d.total_out, d.dec)}` },
@@ -15911,7 +15922,8 @@
       if (!cachedItemMovement || !(cachedItemMovement.rows || []).length) { toast('لا توجد حركات للتصدير', 'error'); return; }
       const d = cachedItemMovement;
       const showWhCol = d.isAllWh === true;
-      const rowsHtml = d.rows.map((r, i) => {
+      const pdfRows = getSortedStatementRows(d.rows, 'item');
+      const rowsHtml = pdfRows.map((r, i) => {
         const imHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.qty_out || 0) > 0 && Number(r.qty_in || 0) === 0 } : {};
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
         const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
@@ -15926,7 +15938,8 @@
         metaItems: [
           { label: 'المادة', value: d.item_name },
           { label: 'المستودع', value: d.scopeName || '-' },
-          { label: 'الوحدة', value: d.unit_name || '-' }
+          { label: 'الوحدة', value: d.unit_name || '-' },
+          { label: 'الترتيب', value: getStmtSortLabel('item') }
         ],
         summaryBoxes: [
           { label: 'رصيد سابق', value: fmt(d.opening_qty, 3), num: true },
@@ -17636,7 +17649,8 @@
       const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
       const colSpanAll = showBranchCol ? 8 : 7;
 
-      const rowsHtml = d.rows.map((r, i) => {
+      const pdfRows = getSortedStatementRows(d.rows, 'party');
+      const rowsHtml = pdfRows.map((r, i) => {
         const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
         const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
@@ -17665,7 +17679,8 @@
         { label: 'الاسم', value: d.party_name },
         ...(!showBranchCol && distinctBrs.length === 1 ? [{ label: 'الفرع', value: distinctBrs[0] }] : []),
         { label: 'العملة', value: fmtFriendlyCurr(d.currency) },
-        { label: 'نوع الكشف', value: isDetailed ? 'تفصيلي (بالمواد)' : 'إجمالي' }
+        { label: 'نوع الكشف', value: isDetailed ? 'تفصيلي (بالمواد)' : 'إجمالي' },
+        { label: 'الترتيب', value: getStmtSortLabel('party') }
       ];
       const headers = showBranchCol
         ? ['#', 'التاريخ', 'المرجع', 'الفرع', 'البيان', drHdr, crHdr, 'الرصيد']
@@ -18854,14 +18869,15 @@
       const r = d.exchange_rate || 15000;
       const fBal = (v) => Math.abs(v) < 0.0001 ? '0 (متوازن)' : `${fmtMoney(Math.abs(v), curr, r)} (${v > 0 ? 'مدين' : 'دائن'})`;
       const showBranchCol = !d.branchId;
-      const rowsHtml = (d.rows || []).map((row, i) => `
+      const pdfRows = getSortedStatementRows(d.rows || [], 'account');
+      const rowsHtml = pdfRows.map((row, i) => `
         <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(row.entry_date, row.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(row.doc_no)}</td>${showBranchCol ? `<td>${escapeHtmlText(row.branch_name)}</td>` : ''}<td>${escapeHtmlText(row.memo)}</td><td class="num bold">${row.debit_usd > 0 ? fmtMoney(row.debit_usd, curr, r) : '—'}</td><td class="num bold">${row.credit_usd > 0 ? fmtMoney(row.credit_usd, curr, r) : '—'}</td><td class="bold">${escapeHtmlText(fBal(row.balance_usd))}</td></tr>`).join('');
       const accHeaders = showBranchCol
         ? ['#', 'التاريخ', 'المرجع', 'الفرع', 'البيان', 'مدين', 'دائن', 'الرصيد']
         : ['#', 'التاريخ', 'المرجع', 'البيان', 'مدين', 'دائن', 'الرصيد'];
       openStyledPrintPdf({
         reportTitle: `كشف حساب: [${d.code}] ${d.title}`,
-        metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }],
+        metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }, { label: 'الترتيب', value: getStmtSortLabel('account') }],
         summaryBoxes: [
           { label: 'رصيد سابق', value: fBal(d.opening_usd) },
           { label: 'حركة الفترة', value: `مدين ${fmtMoney(d.period_debit_usd, curr, r)} / دائن ${fmtMoney(d.period_credit_usd, curr, r)}` },

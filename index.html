@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v59 -->
+<!-- POS SMART HTML Version: v60 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=59" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=59" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=59" />
+  <link rel="manifest" href="manifest.json?v=60" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=60" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=60" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -483,9 +483,17 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #ecf7f3; }
     tr.pl-cat-row td { background: #d5ebe4 !important; color: #115e59; font-weight: 800; font-size: 13.5px; border-top: 1.5px solid #99d1bf; }
-    tr.pl-chg-up td { background: #fef3c7 !important; }
-    tr.pl-chg-down td { background: #dcfce7 !important; }
+    tr.pl-chg-up td { background: #dcfce7 !important; }
+    tr.pl-chg-down td { background: #fee2e2 !important; }
     tr.pl-chg-new td { background: #e0f2fe !important; }
+    .pl-price-badge {
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+      padding: 2px 8px; border-radius: 8px; font-weight: 800; line-height: 1.4;
+    }
+    .pl-price-up { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .pl-price-down { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .pl-arrow-up { color: #15803d; font-size: 12.5px; font-weight: 900; line-height: 1; }
+    .pl-arrow-down { color: #b91c1c; font-size: 12.5px; font-weight: 900; line-height: 1; }
     .pl-snap-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       background: #f0fdfa; border: 1px solid #b7dcd0; border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; font-size: 12.5px;
@@ -2614,9 +2622,13 @@
     #pdf-a4-sheet tr.row-return td { color: #b91c1c !important; background: #fef2f2 !important; font-weight: 700; }
     #pdf-a4-sheet tr.row-opening td { background: #fefce8 !important; }
     #pdf-a4-sheet tr.pl-cat-row td { background: #d5ebe4 !important; color: #115e59 !important; font-weight: 800; border-top: 1.5px solid #99d1bf; }
-    #pdf-a4-sheet tr.pl-chg-up td { background: #fef3c7 !important; }
-    #pdf-a4-sheet tr.pl-chg-down td { background: #dcfce7 !important; }
+    #pdf-a4-sheet tr.pl-chg-up td { background: #dcfce7 !important; }
+    #pdf-a4-sheet tr.pl-chg-down td { background: #fee2e2 !important; }
     #pdf-a4-sheet tr.pl-chg-new td { background: #e0f2fe !important; }
+    #pdf-a4-sheet td.pl-td-up { background: #dcfce7 !important; color: #14532d !important; font-weight: 800; }
+    #pdf-a4-sheet td.pl-td-down { background: #fee2e2 !important; color: #991b1b !important; font-weight: 800; }
+    #pdf-a4-sheet .pl-arr-up { color: #15803d !important; font-weight: 900; font-size: 12px; margin-right: 4px; }
+    #pdf-a4-sheet .pl-arr-down { color: #b91c1c !important; font-weight: 900; font-size: 12px; margin-right: 4px; }
     #pdf-a4-sheet .footer-note {
       margin-top: 12px; font-size: 11.2px; color: #64748b; text-align: center;
       border-top: 1px dashed #cde4dc; padding-top: 8px;
@@ -2698,6 +2710,8 @@
       #pdf-a4-sheet tr.pl-chg-up td,
       #pdf-a4-sheet tr.pl-chg-down td,
       #pdf-a4-sheet tr.pl-chg-new td,
+      #pdf-a4-sheet td.pl-td-up,
+      #pdf-a4-sheet td.pl-td-down,
       #pdf-a4-sheet .pdf-branch-tag,
       #pdf-a4-sheet .meta-bar,
       #pdf-a4-sheet .sum-box,
@@ -2859,9 +2873,13 @@
     body.dark-mode #app-screen tr:hover td,
     body.dark-mode .custom-modal-card tr:hover td { background: #14322f; }
     body.dark-mode #app-screen tr.pl-cat-row td { background: #133834 !important; color: #5eead4; border-top-color: #265f58; }
-    body.dark-mode #app-screen tr.pl-chg-up td { background: rgba(245, 158, 11, 0.16) !important; }
-    body.dark-mode #app-screen tr.pl-chg-down td { background: rgba(34, 197, 94, 0.16) !important; }
+    body.dark-mode #app-screen tr.pl-chg-up td { background: rgba(34, 197, 94, 0.16) !important; }
+    body.dark-mode #app-screen tr.pl-chg-down td { background: rgba(239, 68, 68, 0.16) !important; }
     body.dark-mode #app-screen tr.pl-chg-new td { background: rgba(14, 165, 233, 0.16) !important; }
+    body.dark-mode #app-screen .pl-price-up { background: rgba(34, 197, 94, 0.18); color: #86efac; border-color: rgba(74, 222, 128, 0.42); }
+    body.dark-mode #app-screen .pl-price-down { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(248, 113, 113, 0.42); }
+    body.dark-mode #app-screen .pl-arrow-up { color: #4ade80; }
+    body.dark-mode #app-screen .pl-arrow-down { color: #f87171; }
     body.dark-mode .pl-snap-bar { background: #122c29; border-color: #214a45; color: #d8f3ee; }
 
     @media (max-width: 720px) {
@@ -4701,7 +4719,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v59</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v60</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -5321,8 +5339,8 @@
                   <button type="button" class="btn-outline btn-sm" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="resetPricingSession()">✨ جلسة جديدة (تصفير القائمة)</button>
                 </div>
                 <div class="pr-session-actions">
-                  <button type="button" id="btn-pr-pdf-branch-top" class="btn-primary btn-sm" onclick="exportPricingSessionPdf('branch')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF تعديلات الفروع (القديم ← الجديد)</button>
-                  <button type="button" id="btn-pr-pdf-wh-top" class="btn-secondary btn-sm" onclick="exportPricingSessionPdf('wholesale')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF تعديلات الجملة (الجديد فقط)</button>
+                  <button type="button" id="btn-pr-pdf-branch-top" class="btn-primary btn-sm" onclick="exportPricingSessionPdf('branch')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF تعديلات الفروع (المعتمد ▲▼)</button>
+                  <button type="button" id="btn-pr-pdf-wh-top" class="btn-secondary btn-sm" onclick="exportPricingSessionPdf('wholesale')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF تعديلات الجملة (المعتمد ▲▼)</button>
                 </div>
               </div>
 
@@ -8764,10 +8782,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v59</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v60</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v59</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v60</button>
                   </div>
                 </div>
               </div>
@@ -9085,6 +9103,13 @@
               </div>
             </div>
 
+            <div class="pl-snap-bar" id="own-wh-snap-bar">
+              <div class="flex items-center gap-2 flex-wrap" id="own-wh-snap-info">
+                <span class="text-xs font-bold text-muted">📌 المرجع: جاري التحميل...</span>
+              </div>
+              <button type="button" id="btn-wh-approve-snap" class="btn-outline btn-sm admin-or-purch" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="approvePriceListBaseline('wholesale')">📌 اعتماد النشرة كمرجع</button>
+            </div>
+
             <div class="grid grid-2 mb-2" style="gap:8px;">
               <div>
                 <label>تصفية حسب الصنف</label>
@@ -9099,10 +9124,16 @@
             </div>
 
             <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-              <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
-                <input type="checkbox" id="own-wh-hide-zero" onchange="renderWholesalePriceList()" style="width:18px;height:18px;min-height:auto;" />
-                <span>إخفاء المواد التي سعرها صفر</span>
-              </label>
+              <div class="flex items-center gap-3 flex-wrap">
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="own-wh-hide-zero" onchange="renderWholesalePriceList()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>إخفاء المواد التي سعرها صفر</span>
+                </label>
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="own-wh-only-changed" onchange="renderWholesalePriceList()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>عرض المتغيّرة فقط (<span style="color:#15803d;font-weight:800;">▲</span> <span style="color:#b91c1c;font-weight:800;">▼</span>)</span>
+                </label>
+              </div>
               <span class="badge badge-info" id="own-wh-count-badge">0 مادة</span>
             </div>
 
@@ -9132,6 +9163,13 @@
               </div>
             </div>
 
+            <div class="pl-snap-bar" id="own-bp-snap-bar">
+              <div class="flex items-center gap-2 flex-wrap" id="own-bp-snap-info">
+                <span class="text-xs font-bold text-muted">📌 المرجع: جاري التحميل...</span>
+              </div>
+              <button type="button" id="btn-bp-approve-snap" class="btn-outline btn-sm admin-or-purch" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="approvePriceListBaseline('branch')">📌 اعتماد النشرة كمرجع</button>
+            </div>
+
             <div class="grid grid-2 mb-2" style="gap:8px;">
               <div>
                 <label>تصفية حسب الصنف</label>
@@ -9146,10 +9184,16 @@
             </div>
 
             <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-              <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
-                <input type="checkbox" id="own-bp-hide-zero" onchange="renderBranchPriceList()" style="width:18px;height:18px;min-height:auto;" />
-                <span>إخفاء المواد التي سعرها صفر</span>
-              </label>
+              <div class="flex items-center gap-3 flex-wrap">
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="own-bp-hide-zero" onchange="renderBranchPriceList()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>إخفاء المواد التي سعرها صفر</span>
+                </label>
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="own-bp-only-changed" onchange="renderBranchPriceList()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>عرض المتغيّرة فقط (<span style="color:#15803d;font-weight:800;">▲</span> <span style="color:#b91c1c;font-weight:800;">▼</span>)</span>
+                </label>
+              </div>
               <span class="badge badge-info" id="own-bp-count-badge">0 مادة</span>
             </div>
 
@@ -9880,7 +9924,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 59;
+    const APP_VERSION_NUM = 60;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -12330,12 +12374,14 @@
         const isOwner = userProfile.role === 'owner';
         const isPurch = userProfile.role === 'purchasing';
         const needLogo = !state.settings?.company_logo;
-        const [bootRes, polRes, myPwdRes, allPwdRes, brPhoneRes] = await Promise.all([
+        const canSeePlSnaps = isAdmin || isPurch || isOwner;
+        const [bootRes, polRes, myPwdRes, allPwdRes, brPhoneRes, plSnapRes] = await Promise.all([
           sb.rpc('rpc_get_boot_payload', { p_include_logo: needLogo }),
           sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct').eq('id', 1).single(),
           currentUser?.id ? sb.from('user_profiles').select('must_change_password').eq('id', currentUser.id).single() : Promise.resolve({ data: null }),
           isAdmin ? sb.from('user_profiles').select('id, must_change_password') : Promise.resolve({ data: null }),
-          sb.from('branches').select('id, phone')
+          sb.from('branches').select('id, phone'),
+          canSeePlSnaps ? sb.from('price_list_snapshots').select('list_type, snapshot, exchange_rate, saved_at') : Promise.resolve({ data: [] })
         ]);
         const { data: bootData, error: bootErr } = bootRes;
 
@@ -12370,6 +12416,7 @@
             state.profiles.forEach(p => { if (pwdMap.has(p.id)) p.must_change_password = pwdMap.get(p.id); });
           }
           bootPendingBadDebts = Number(bootData.pending_bad_debts || 0);
+          applyLoadedPriceListSnapshots(plSnapRes);
           if (!document.getElementById('wh-mfg')?.classList.contains('hidden')) await ensureLazyLoaded('mfg', true);
           if (!document.getElementById('cb-transfers')?.classList.contains('hidden') || !document.getElementById('wh-transfer')?.classList.contains('hidden')) await ensureLazyLoaded('transfers', true);
           if (isAdmin && !document.getElementById('wh-adjust')?.classList.contains('hidden')) await ensureLazyLoaded('adjustments', true);
@@ -12388,7 +12435,7 @@
             isOwner ? Promise.resolve({ data: [] }) : sb.from('transfers').select(TRANSFERS_SAFE_COLS).order('id', { ascending: false }).limit(40),
             isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] }),
             isAdmin ? sb.from('stock_adjustments').select('*').order('id', { ascending: false }).limit(60) : Promise.resolve({ data: [] }),
-            Promise.resolve({ data: [] }),
+            canSeePlSnaps ? sb.from('price_list_snapshots').select('list_type, snapshot, exchange_rate, saved_at') : Promise.resolve({ data: [] }),
             (isAdmin || isPurch) ? sb.rpc('rpc_get_cost_overlay') : Promise.resolve({ data: null })
           ];
           const [
@@ -12410,10 +12457,7 @@
           state.profiles = resProf.data || [];
           state.stockAdjustments = resStockAdj.data || [];
           if (!resCostOv?.error && resCostOv?.data) applyCostOverlay(resCostOv.data);
-          state.priceListSnapshots = {};
-          if (!resPlSnap?.error && Array.isArray(resPlSnap?.data)) {
-            resPlSnap.data.forEach(row => { state.priceListSnapshots[row.list_type] = row; });
-          }
+          applyLoadedPriceListSnapshots(resPlSnap);
         }
 
         rebuildStateMaps();
@@ -17377,6 +17421,9 @@
         is_active: document.getElementById('item-active').value === 'true'
       };
       if (!payload.name) { toast('أدخل اسم المادة', 'error'); return; }
+      if (editId && !isRaw) {
+        await ensurePriceListBaselinesBeforeEdit([Number(editId)]);
+      }
       const { error } = editId ? await sb.from('items').update(payload).eq('id', Number(editId)) : await sb.from('items').insert(payload);
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       const shouldReturnToCatalog = itemEditReturnToCatalog;
@@ -19176,6 +19223,7 @@
           return;
         }
         clearBackupRestoreSelection();
+        clearLocalPriceListSnapshotCache();
         let msg = `تمت الاستعادة بنجاح! (قيود: ${fmt(data?.journal_entries, 0)} • فواتير: ${fmt(data?.invoices, 0)} • سندات: ${fmt(data?.vouchers, 0)})`;
         if (Number(data?.disabled_orphan_profiles || 0) > 0) {
           msg += ` — تنبيه: تم إيقاف ${data.disabled_orphan_profiles} حساب موظف أُنشئ بعد تاريخ النسخة.`;
@@ -21476,6 +21524,7 @@
       let done = 0;
       let failed = 0;
       try {
+        await ensurePriceListBaselinesBeforeEdit(targets.map(t => Number(t.it.id)));
         const chunkSize = 8;
         for (let i = 0; i < targets.length; i += chunkSize) {
           const slice = targets.slice(i, i + chunkSize);
@@ -21655,76 +21704,71 @@ ${reasons.join(' • ')}
 
       const todayStr = getLocalIsoDate(new Date().toISOString());
       if (isWh) {
-        const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة الجديد (ل.س)'];
+        const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة المعتمد (ل.س)'];
         let seq = 0;
         const rowsHtml = groups.map(g => {
           const grpHdr = `<tr class="pdf-t-sec"><td colspan="4" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
           const itemRows = g.items.map(r => {
             seq += 1;
+            const effOldWh = r.oldWhSyp > 0 ? r.oldWhSyp : r.oldRetSyp;
             const effNewWh = r.newWhSyp > 0 ? r.newWhSyp : r.newRetSyp;
+            const dir = comparePriceDirection(effNewWh, effOldWh);
             return `<tr>
               <td class="center num">${seq}</td>
               <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
               <td>${escapeHtmlText(r.unitName)}</td>
-              <td class="num bold" style="font-size:13px;color:#0f766e;">${fmt(effNewWh, 0)} ل.س</td>
+              ${renderApprovedPricePdfTd(effNewWh, dir, true)}
             </tr>`;
           }).join('');
           return grpHdr + itemRows;
         }).join('');
 
         openStyledPrintPdf({
-          reportTitle: 'تحديث أسعار الجملة (ل.س)',
+          reportTitle: 'نشرة تحديث أسعار الجملة المعتمدة (ل.س)',
           metaItems: [
             { label: 'التاريخ', value: todayStr },
-            { label: 'عدد المواد المحدّثة', value: `${fmt(rows.length, 0)} مادة` }
+            { label: 'عدد المواد المحدّثة', value: `${fmt(rows.length, 0)} مادة` },
+            { label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' }
           ],
           summaryBoxes: [],
           headers,
           rowsHtml,
-          footerNote: 'نشرة تحديث أسعار الجملة — ' + getCompanyName(),
+          footerNote: 'نشرة أسعار الجملة المعتمدة — ' + getCompanyName(),
           showSignatures: false
         });
       } else {
-        const headers = ['#', 'المادة', 'الوحدة', 'مفرق قديم', 'مفرق جديد (ل.س)', 'جملة قديم', 'جملة جديد (ل.س)'];
+        const headers = ['#', 'المادة', 'الوحدة', 'سعر المفرق المعتمد (ل.س)', 'سعر الجملة المعتمد (ل.س)'];
         let seq = 0;
-        const fmtCellNew = (oldV, newV, chg) => {
-          if (!chg) return `<td class="num" style="color:#64748b;">${newV > 0 ? fmt(newV, 0) : '—'}</td>`;
-          const up = newV > oldV;
-          const bg = up ? '#fef3c7' : '#dcfce7';
-          const col = up ? '#92400e' : '#14532d';
-          const arrow = up ? ' ⬆️' : ' ⬇️';
-          return `<td class="num bold" style="background:${bg};color:${col};">${fmt(newV, 0)}${arrow}</td>`;
-        };
         const rowsHtml = groups.map(g => {
-          const grpHdr = `<tr class="pdf-t-sec"><td colspan="7" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
+          const grpHdr = `<tr class="pdf-t-sec"><td colspan="5" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
           const itemRows = g.items.map(r => {
             seq += 1;
-            const oldWhDisp = r.oldWhSyp > 0 ? fmt(r.oldWhSyp, 0) : '—';
-            const newWhVal = r.newWhSyp > 0 ? r.newWhSyp : 0;
+            const effOldWh = r.oldWhSyp > 0 ? r.oldWhSyp : r.oldRetSyp;
+            const effNewWh = r.newWhSyp > 0 ? r.newWhSyp : r.newRetSyp;
+            const retDir = r.retChanged ? comparePriceDirection(r.newRetSyp, r.oldRetSyp) : 'same';
+            const whDir = r.whChanged ? comparePriceDirection(effNewWh, effOldWh) : 'same';
             return `<tr>
               <td class="center num">${seq}</td>
               <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
               <td>${escapeHtmlText(r.unitName)}</td>
-              <td class="num" style="color:#64748b;">${r.oldRetSyp > 0 ? fmt(r.oldRetSyp, 0) : '—'}</td>
-              ${fmtCellNew(r.oldRetSyp, r.newRetSyp, r.retChanged)}
-              <td class="num" style="color:#64748b;">${oldWhDisp}</td>
-              ${fmtCellNew(r.oldWhSyp, newWhVal, r.whChanged)}
+              ${renderApprovedPricePdfTd(r.newRetSyp, retDir, false)}
+              ${renderApprovedPricePdfTd(effNewWh, whDir, false)}
             </tr>`;
           }).join('');
           return grpHdr + itemRows;
         }).join('');
 
         openStyledPrintPdf({
-          reportTitle: 'تعميم تعديل أسعار البيع لنقاط البيع (القديم ← الجديد)',
+          reportTitle: 'نشرة تعديل أسعار البيع المعتمدة لنقاط البيع',
           metaItems: [
             { label: 'التاريخ', value: todayStr },
             { label: 'عدد المواد المعدّلة', value: `${fmt(rows.length, 0)} مادة` },
-            { label: 'دليل التعديل', value: 'أصفر ⬆️ ارتفع • أخضر ⬇️ انخفض' }
+            { label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' }
           ],
           summaryBoxes: [],
           headers,
           rowsHtml,
-          footerNote: 'تعميم تعديل أسعار معتمد لنقاط البيع — ' + getCompanyName(),
+          footerNote: 'تعميم أسعار معتمد لنقاط البيع — ' + getCompanyName(),
           showSignatures: false
         });
       }
@@ -22706,16 +22750,245 @@ ${reasons.join(' • ')}
       return { totalCount: rows.length, groups };
     }
 
+    const PL_SNAP_LOCAL_KEY = 'pos_smart_price_list_snapshots_v60';
+
+    function loadLocalPriceListSnapshotCache() {
+      try {
+        const raw = localStorage.getItem(PL_SNAP_LOCAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch { return {}; }
+    }
+
+    function saveLocalPriceListSnapshotCache(mapObj) {
+      try { localStorage.setItem(PL_SNAP_LOCAL_KEY, JSON.stringify(mapObj || {})); } catch {}
+    }
+
+    function clearLocalPriceListSnapshotCache() {
+      try { localStorage.removeItem(PL_SNAP_LOCAL_KEY); } catch {}
+      state.priceListSnapshots = {};
+    }
+
+    function applyLoadedPriceListSnapshots(resPlSnap) {
+      const next = {};
+      if (!resPlSnap?.error && Array.isArray(resPlSnap?.data)) {
+        resPlSnap.data.forEach(row => {
+          if (row && row.list_type) next[row.list_type] = row;
+        });
+        state.priceListSnapshots = next;
+        saveLocalPriceListSnapshotCache(next);
+      } else {
+        state.priceListSnapshots = loadLocalPriceListSnapshotCache();
+      }
+    }
+
+    function comparePriceDirection(curSyp, baseSyp) {
+      const c = Math.round(Number(curSyp || 0));
+      const b = Math.round(Number(baseSyp || 0));
+      if (b <= 0 || c <= 0 || c === b) return 'same';
+      return c > b ? 'up' : 'down';
+    }
+
+    function getPriceListBaselineEntry(listType, itemId) {
+      const snap = state.priceListSnapshots?.[listType]?.snapshot;
+      if (!snap || typeof snap !== 'object') return null;
+      const raw = snap[String(itemId)];
+      if (raw === undefined || raw === null) return null;
+      if (typeof raw === 'number') return { ret: Math.round(raw), wh: Math.round(raw) };
+      if (typeof raw === 'object') {
+        const ret = Math.round(Number(raw.ret ?? raw.ret_syp ?? raw.sale_syp ?? 0));
+        const wh = Math.round(Number(raw.wh ?? raw.wh_syp ?? raw.wholesale_syp ?? ret));
+        return { ret, wh };
+      }
+      return null;
+    }
+
+    function buildCurrentPriceListSnapshotObj(listType) {
+      const snap = {};
+      (state.items || []).forEach(it => {
+        if (!it.is_active || it.item_type === 'raw') return;
+        const pRet = Math.round(Number(getItemEffectivePrices(it, 'retail').syp || 0));
+        const pWh = Math.round(Number(getItemEffectivePrices(it, 'wholesale').syp || 0));
+        snap[String(it.id)] = listType === 'wholesale'
+          ? { wh: pWh }
+          : { ret: pRet, wh: pWh };
+      });
+      return snap;
+    }
+
+    async function persistPriceListSnapshot(listType, snapshotObj, silent = false) {
+      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const savedAt = new Date().toISOString();
+      const localRow = { list_type: listType, snapshot: snapshotObj, exchange_rate: rate, saved_at: savedAt };
+      state.priceListSnapshots = { ...(state.priceListSnapshots || {}), [listType]: localRow };
+      saveLocalPriceListSnapshotCache(state.priceListSnapshots);
+
+      let rpcErr = null;
+      try {
+        const { data, error } = await sb.rpc('rpc_save_price_list_snapshot', {
+          p_list_type: listType,
+          p_snapshot: snapshotObj,
+          p_exchange_rate: rate
+        });
+        if (!error) {
+          if (data?.saved_at) {
+            state.priceListSnapshots[listType].saved_at = data.saved_at;
+            saveLocalPriceListSnapshotCache(state.priceListSnapshots);
+          }
+          return true;
+        }
+        rpcErr = error;
+      } catch (e) { rpcErr = e; }
+
+      try {
+        const { error: upErr } = await sb.from('price_list_snapshots').upsert({
+          list_type: listType,
+          snapshot: snapshotObj,
+          exchange_rate: rate,
+          saved_at: savedAt,
+          saved_by: currentUser?.id || null
+        }, { onConflict: 'list_type' });
+        if (!upErr) return true;
+        if (!silent) toast('تم حفظ المرجع محلياً — يرجى تنفيذ تحديث SQL v60 لمزامنته مع السيرفر والنسخ الاحتياطي', 'info');
+      } catch {
+        if (!silent && rpcErr) toast('تم حفظ المرجع محلياً فقط', 'info');
+      }
+      return false;
+    }
+
+    async function ensurePriceListBaselinesBeforeEdit(editedItemIds = []) {
+      const ids = Array.isArray(editedItemIds) ? editedItemIds.map(Number).filter(Boolean) : [];
+      for (const listType of ['branch', 'wholesale']) {
+        const curSnap = state.priceListSnapshots?.[listType]?.snapshot;
+        const hasSnap = curSnap && typeof curSnap === 'object' && Object.keys(curSnap).length > 0;
+        if (!hasSnap) {
+          const fresh = buildCurrentPriceListSnapshotObj(listType);
+          if (Object.keys(fresh).length > 0) {
+            await persistPriceListSnapshot(listType, fresh, true);
+          }
+        } else if (ids.length > 0) {
+          let dirty = false;
+          const merged = { ...curSnap };
+          for (const id of ids) {
+            const key = String(id);
+            if (merged[key] !== undefined && merged[key] !== null) continue;
+            const it = (state.items || []).find(x => Number(x.id) === id);
+            if (!it || it.item_type === 'raw') continue;
+            const pRet = Math.round(Number(getItemEffectivePrices(it, 'retail').syp || 0));
+            const pWh = Math.round(Number(getItemEffectivePrices(it, 'wholesale').syp || 0));
+            merged[key] = listType === 'wholesale' ? { wh: pWh } : { ret: pRet, wh: pWh };
+            dirty = true;
+          }
+          if (dirty) await persistPriceListSnapshot(listType, merged, true);
+        }
+      }
+    }
+
+    async function approvePriceListBaseline(listType) {
+      const isWh = listType === 'wholesale';
+      const ok = await uiConfirm(
+        isWh
+          ? 'سيتم اعتماد أسعار نشرة الجملة الحالية كمرجع جديد وتصفير الأسهم الحالية، لتظهر الأسهم الخضراء (▲) والحمراء (▼) تلقائياً عند التعديلات القادمة.'
+          : 'سيتم اعتماد أسعار نشرة البيع الحالية (مفرق وجملة) كمرجع جديد وتصفير الأسهم الحالية، لتظهر الأسهم الخضراء (▲) والحمراء (▼) تلقائياً عند التعديلات القادمة.',
+        'اعتماد النشرة الحالية كمرجع',
+        '📌 اعتماد الآن'
+      );
+      if (!ok) return;
+      const btn = document.getElementById(isWh ? 'btn-wh-approve-snap' : 'btn-bp-approve-snap');
+      if (btn) btn.disabled = true;
+      try {
+        const snapObj = buildCurrentPriceListSnapshotObj(listType);
+        const synced = await persistPriceListSnapshot(listType, snapObj, false);
+        if (synced) toast('تم اعتماد النشرة الحالية كمرجع وحفظها في السيرفر بنجاح ✓', 'success');
+        if (isWh) renderWholesalePriceList();
+        else renderBranchPriceList();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function renderApprovedPriceAppHtml(priceSyp, dir, defaultColor = 'var(--primary-dark)') {
+      const val = Math.round(Number(priceSyp || 0));
+      if (val <= 0) return `<span class="text-muted">—</span>`;
+      if (dir === 'up') {
+        return `<span class="pl-price-badge pl-price-up">${fmtSypHtml(val, 0)} <span class="pl-arrow-up" aria-label="أعلى">▲</span></span>`;
+      }
+      if (dir === 'down') {
+        return `<span class="pl-price-badge pl-price-down">${fmtSypHtml(val, 0)} <span class="pl-arrow-down" aria-label="أدنى">▼</span></span>`;
+      }
+      return `<span class="font-bold" style="color:${defaultColor};">${fmtSypHtml(val, 0)}</span>`;
+    }
+
+    function renderApprovedPricePdfTd(priceSyp, dir, showUnit = false) {
+      const val = Math.round(Number(priceSyp || 0));
+      if (val <= 0) return `<td class="num" style="color:#64748b;">—</td>`;
+      const unitStr = showUnit ? ' ل.س' : '';
+      if (dir === 'up') {
+        return `<td class="pl-td-up" style="direction:rtl;white-space:nowrap;"><span class="num">${fmt(val, 0)}</span>${unitStr}<span class="pl-arr-up">▲</span></td>`;
+      }
+      if (dir === 'down') {
+        return `<td class="pl-td-down" style="direction:rtl;white-space:nowrap;"><span class="num">${fmt(val, 0)}</span>${unitStr}<span class="pl-arr-down">▼</span></td>`;
+      }
+      return `<td class="bold" style="direction:rtl;white-space:nowrap;color:#0f2926;"><span class="num">${fmt(val, 0)}</span>${unitStr}</td>`;
+    }
+
+    function updatePriceListSnapBarUI(listType, upCount, downCount) {
+      const infoEl = document.getElementById(listType === 'wholesale' ? 'own-wh-snap-info' : 'own-bp-snap-info');
+      if (!infoEl) return;
+      const snapRow = state.priceListSnapshots?.[listType];
+      const hasSnap = Boolean(snapRow?.snapshot && Object.keys(snapRow.snapshot).length > 0);
+      const dateStr = snapRow?.saved_at ? formatDocDateTime(getLocalIsoDate(snapRow.saved_at), snapRow.saved_at, { html: false }) : '';
+      const parts = [];
+      if (hasSnap) {
+        parts.push(`<span class="text-xs font-bold" style="color:var(--secondary);">📌 مرجع المقارنة: <span class="num">${escapeHtmlText(dateStr || 'محفوظ')}</span></span>`);
+        if (upCount > 0) parts.push(`<span class="badge badge-success">▲ ارتفع: ${fmt(upCount, 0)}</span>`);
+        if (downCount > 0) parts.push(`<span class="badge badge-danger">▼ انخفض: ${fmt(downCount, 0)}</span>`);
+        if (upCount === 0 && downCount === 0) parts.push(`<span class="badge badge-gray">لا توجد تغييرات عن المرجع</span>`);
+      } else {
+        parts.push(`<span class="text-xs font-bold text-muted">📌 لا يوجد مرجع محفوظ بعد — ستظهر الأسهم تلقائياً فور أول تعديل سعر أو بعد الاعتماد</span>`);
+      }
+      infoEl.innerHTML = parts.join('');
+    }
+
+    function enrichPriceListGroups(groups, listType, onlyChanged = false) {
+      let upCount = 0;
+      let downCount = 0;
+      let totalShown = 0;
+      const outGroups = [];
+      for (const g of groups) {
+        const items = [];
+        for (const r of g.items) {
+          const base = getPriceListBaselineEntry(listType, r.id);
+          const retDir = base ? comparePriceDirection(r.ret_syp, base.ret) : 'same';
+          const whDir = base ? comparePriceDirection(r.wh_syp, base.wh) : 'same';
+          const isUp = listType === 'wholesale' ? (whDir === 'up') : (retDir === 'up' || whDir === 'up');
+          const isDown = listType === 'wholesale' ? (whDir === 'down') : (retDir === 'down' || whDir === 'down');
+          if (isUp) upCount++;
+          if (isDown) downCount++;
+          if (onlyChanged && !isUp && !isDown) continue;
+          items.push({ ...r, retDir, whDir });
+        }
+        if (items.length > 0) {
+          totalShown += items.length;
+          outGroups.push({ category: g.category, items });
+        }
+      }
+      return { totalShown, upCount, downCount, groups: outGroups };
+    }
+
     function renderWholesalePriceList() {
       const tbody = document.getElementById('own-wh-list-body');
       if (!tbody) return;
       const catVal = document.getElementById('own-wh-cat')?.value || 'all';
       const q = document.getElementById('own-wh-search')?.value || '';
       const hideZero = document.getElementById('own-wh-hide-zero')?.checked === true;
+      const onlyChanged = document.getElementById('own-wh-only-changed')?.checked === true;
 
-      const { totalCount, groups } = getGroupedSellableItems(catVal, q, hideZero, 'wholesale');
+      const raw = getGroupedSellableItems(catVal, q, hideZero, 'wholesale');
+      const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'wholesale', onlyChanged);
+      updatePriceListSnapBarUI('wholesale', upCount, downCount);
       const badge = document.getElementById('own-wh-count-badge');
-      if (badge) badge.textContent = `${fmt(totalCount, 0)} مادة`;
+      if (badge) badge.textContent = `${fmt(totalShown, 0)} مادة`;
 
       let seq = 0;
       const htmlRows = [];
@@ -22728,7 +23001,7 @@ ${reasons.join(' • ')}
               <td class="num font-bold" style="text-align:center;">${seq}</td>
               <td class="font-bold">${escapeHtmlText(r.name)}</td>
               <td>${escapeHtmlText(r.unit_name)}</td>
-              <td class="font-bold" style="color:var(--primary-dark);">${fmtSypHtml(r.wh_syp, 0)}</td>
+              <td>${renderApprovedPriceAppHtml(r.wh_syp, r.whDir, 'var(--primary-dark)')}</td>
             </tr>`);
         }
       }
@@ -22739,12 +23012,14 @@ ${reasons.join(' • ')}
       const catVal = document.getElementById('own-wh-cat')?.value || 'all';
       const q = document.getElementById('own-wh-search')?.value || '';
       const hideZero = document.getElementById('own-wh-hide-zero')?.checked === true;
+      const onlyChanged = document.getElementById('own-wh-only-changed')?.checked === true;
 
-      const { totalCount, groups } = getGroupedSellableItems(catVal, q, hideZero, 'wholesale');
-      if (!totalCount) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
+      const raw = getGroupedSellableItems(catVal, q, hideZero, 'wholesale');
+      const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'wholesale', onlyChanged);
+      if (!totalShown) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
       const catName = catVal === 'all' ? 'كافة الأصناف' : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
 
-      const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة (ل.س)'];
+      const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة المعتمد (ل.س)'];
       let seq = 0;
       const rowsHtml = groups.map(g => {
         const grpHdr = `<tr class="pdf-t-sec"><td colspan="4" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
@@ -22754,19 +23029,24 @@ ${reasons.join(' • ')}
             <td class="center num">${seq}</td>
             <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
             <td>${escapeHtmlText(r.unit_name)}</td>
-            <td class="num bold" style="color:#0f766e;">${fmt(r.wh_syp, 0)} ل.س</td>
+            ${renderApprovedPricePdfTd(r.wh_syp, r.whDir, true)}
           </tr>`;
         }).join('');
         return grpHdr + itemRows;
       }).join('');
 
+      const metaItems = [
+        { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
+        { label: 'التصنيف', value: catName },
+        { label: 'عدد المواد', value: `${fmt(totalShown, 0)} مادة` }
+      ];
+      if (upCount > 0 || downCount > 0) {
+        metaItems.push({ label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' });
+      }
+
       openStyledPrintPdf({
-        reportTitle: 'نشرة أسعار الجملة المعتمدة (ل.س)',
-        metaItems: [
-          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
-          { label: 'التصنيف', value: catName },
-          { label: 'عدد المواد', value: `${fmt(totalCount, 0)} مادة` }
-        ],
+        reportTitle: onlyChanged ? 'نشرة تعديلات أسعار الجملة المعتمدة (ل.س)' : 'نشرة أسعار الجملة المعتمدة (ل.س)',
+        metaItems,
         summaryBoxes: [],
         headers,
         rowsHtml,
@@ -22781,10 +23061,13 @@ ${reasons.join(' • ')}
       const catVal = document.getElementById('own-bp-cat')?.value || 'all';
       const q = document.getElementById('own-bp-search')?.value || '';
       const hideZero = document.getElementById('own-bp-hide-zero')?.checked === true;
+      const onlyChanged = document.getElementById('own-bp-only-changed')?.checked === true;
 
-      const { totalCount, groups } = getGroupedSellableItems(catVal, q, hideZero, 'both');
+      const raw = getGroupedSellableItems(catVal, q, hideZero, 'both');
+      const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'branch', onlyChanged);
+      updatePriceListSnapBarUI('branch', upCount, downCount);
       const badge = document.getElementById('own-bp-count-badge');
-      if (badge) badge.textContent = `${fmt(totalCount, 0)} مادة`;
+      if (badge) badge.textContent = `${fmt(totalShown, 0)} مادة`;
 
       let seq = 0;
       const htmlRows = [];
@@ -22797,8 +23080,8 @@ ${reasons.join(' • ')}
               <td class="num font-bold" style="text-align:center;">${seq}</td>
               <td class="font-bold">${escapeHtmlText(r.name)}</td>
               <td>${escapeHtmlText(r.unit_name)}</td>
-              <td class="font-bold" style="color:var(--primary-dark);">${fmtSypHtml(r.ret_syp, 0)}</td>
-              <td class="font-bold" style="color:#b45309;">${fmtSypHtml(r.wh_syp, 0)}</td>
+              <td>${renderApprovedPriceAppHtml(r.ret_syp, r.retDir, 'var(--primary-dark)')}</td>
+              <td>${renderApprovedPriceAppHtml(r.wh_syp, r.whDir, '#b45309')}</td>
             </tr>`);
         }
       }
@@ -22809,12 +23092,14 @@ ${reasons.join(' • ')}
       const catVal = document.getElementById('own-bp-cat')?.value || 'all';
       const q = document.getElementById('own-bp-search')?.value || '';
       const hideZero = document.getElementById('own-bp-hide-zero')?.checked === true;
+      const onlyChanged = document.getElementById('own-bp-only-changed')?.checked === true;
 
-      const { totalCount, groups } = getGroupedSellableItems(catVal, q, hideZero, 'both');
-      if (!totalCount) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
+      const raw = getGroupedSellableItems(catVal, q, hideZero, 'both');
+      const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'branch', onlyChanged);
+      if (!totalShown) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
       const catName = catVal === 'all' ? 'كافة الأصناف' : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
 
-      const headers = ['#', 'المادة', 'الوحدة', 'سعر المفرق (ل.س)', 'سعر الجملة (ل.س)'];
+      const headers = ['#', 'المادة', 'الوحدة', 'سعر المفرق المعتمد (ل.س)', 'سعر الجملة المعتمد (ل.س)'];
       let seq = 0;
       const rowsHtml = groups.map(g => {
         const grpHdr = `<tr class="pdf-t-sec"><td colspan="5" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
@@ -22824,20 +23109,25 @@ ${reasons.join(' • ')}
             <td class="center num">${seq}</td>
             <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
             <td>${escapeHtmlText(r.unit_name)}</td>
-            <td class="num bold">${fmt(r.ret_syp, 0)}</td>
-            <td class="num bold">${fmt(r.wh_syp, 0)}</td>
+            ${renderApprovedPricePdfTd(r.ret_syp, r.retDir, false)}
+            ${renderApprovedPricePdfTd(r.wh_syp, r.whDir, false)}
           </tr>`;
         }).join('');
         return grpHdr + itemRows;
       }).join('');
 
+      const metaItems = [
+        { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
+        { label: 'التصنيف', value: catName },
+        { label: 'عدد المواد', value: `${fmt(totalShown, 0)} مادة` }
+      ];
+      if (upCount > 0 || downCount > 0) {
+        metaItems.push({ label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' });
+      }
+
       openStyledPrintPdf({
-        reportTitle: 'نشرة أسعار البيع المعتمدة لنقاط البيع (مفرق وجملة)',
-        metaItems: [
-          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
-          { label: 'التصنيف', value: catName },
-          { label: 'عدد المواد', value: `${fmt(totalCount, 0)} مادة` }
-        ],
+        reportTitle: onlyChanged ? 'نشرة تعديلات أسعار البيع المعتمدة لنقاط البيع' : 'نشرة أسعار البيع المعتمدة لنقاط البيع (مفرق وجملة)',
+        metaItems,
         summaryBoxes: [],
         headers,
         rowsHtml,

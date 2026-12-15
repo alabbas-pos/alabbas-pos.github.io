@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v67 -->
+<!-- POS SMART HTML Version: v68 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=67" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=67" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=67" />
+  <link rel="manifest" href="manifest.json?v=68" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=68" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=68" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3965,6 +3965,67 @@
       color: #bae6fd;
     }
 
+    /* v68: Major Units USD Display-Only List Inline Editor */
+    .mu-edit-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+    }
+    .mu-price-inp {
+      width: 112px !important;
+      min-height: 36px !important;
+      height: 36px !important;
+      padding: 4px 8px !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      text-align: center;
+      border-radius: 8px !important;
+      background: #ffffff !important;
+      border: 1.5px solid #99d1bf !important;
+      color: #0f4c46 !important;
+    }
+    .mu-price-inp.is-manual {
+      background: #fffbeb !important;
+      border-color: #d97706 !important;
+      color: #92400e !important;
+    }
+    .mu-reset-btn {
+      width: 30px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      flex-shrink: 0;
+    }
+    .mu-auto-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    body.dark-mode .mu-price-inp {
+      background: #132d2a !important;
+      border-color: #2dd4bf !important;
+      color: #a7f3d0 !important;
+    }
+    body.dark-mode .mu-price-inp.is-manual {
+      background: rgba(245, 158, 11, 0.16) !important;
+      border-color: #fbbf24 !important;
+      color: #fde68a !important;
+    }
+    body.dark-mode .mu-reset-btn {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
 
     /* v45: Clickable Exchange Rate Card in Header (Admin & Purchasing) & Post-Purchase Pricing Filter Bar */
     .hdr-stat-card.is-clickable {
@@ -4980,7 +5041,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v67</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v68</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -5399,8 +5460,8 @@
               </div>
               <div class="grid grid-2 mb-2">
                 <div>
-                  <label>وحدة القياس</label>
-                  <select id="item-unit"></select>
+                  <label>وحدة القياس الصغرى (الأساسية)</label>
+                  <select id="item-unit" onchange="updateItemCardUsdHints()"></select>
                 </div>
                 <div id="item-price-curr-wrap">
                   <label>نمط تسعير الجملة</label>
@@ -5438,6 +5499,19 @@
                   <input type="number" id="item-target-ret-margin" step="0.1" min="0" max="999" dir="ltr" placeholder="تلقائي أو أدخل النسبة..." />
                 </div>
                 <div id="item-margin-cost-hint" class="text-xs text-muted" style="grid-column:1 / -1;"></div>
+              </div>
+              <div id="item-major-unit-row" class="grid grid-2 mb-2" style="background:#f0f9ff;border:1px dashed #7dd3fc;border-radius:10px;padding:10px 11px;">
+                <div>
+                  <label>📦 الوحدة الكبرى (للعرض فقط — اختياري)</label>
+                  <select id="item-major-unit" onchange="updateItemCardUsdHints()">
+                    <option value="">-- بدون وحدة كبرى --</option>
+                  </select>
+                </div>
+                <div>
+                  <label>🔢 معامل التحويل (كم وحدة صغرى فيها)</label>
+                  <input type="number" id="item-major-factor" step="any" min="0.0001" dir="ltr" placeholder="مثال: 1000 للطن أو 5 للعلبة" oninput="updateItemCardUsdHints()" />
+                </div>
+                <div id="item-major-unit-hint" class="text-xs text-muted" style="grid-column:1 / -1;">تُستخدم فقط لإصدار «كشف الوحدات الكبرى ($)» ولا تؤثر على المخزون أو الفواتير.</div>
               </div>
               <div class="grid grid-2 mb-2">
                 <div>
@@ -5588,6 +5662,15 @@
     </svg></div>
             <div class="tile-title">نشرة أسعار الجملة</div>
             <div class="tile-sub">قائمة الجملة الكاملة بالليرة PDF للواتساب</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openOwnerReport('own-panel-major-units', 'كشف أسعار الوحدات الكبرى ($ USD)')">
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M24 16V32M20.5 19.5C20.5 18 22 17 24 17C26 17 27.5 18 27.5 19.5C27.5 21.5 20.5 22.5 20.5 24.5C20.5 26 22 27 24 27C26 27 27.5 26 27.5 24.5" stroke="var(--ico-dark)" stroke-width="2.4" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">كشف الوحدات الكبرى ($)</div>
+            <div class="tile-sub">طن • علبة • طرد — بالدولار مع تعديل للعرض PDF</div>
           </button>
         </div>
 
@@ -9073,10 +9156,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v67</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v68</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v67</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v68</button>
                   </div>
                 </div>
               </div>
@@ -9500,6 +9583,76 @@
                   </tr>
                 </thead>
                 <tbody id="own-bp-list-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3B: Major Units Display-Only Price List (كشف الوحدات الكبرى بسعر الدولار فقط — v68) -->
+        <div id="own-panel-major-units" class="own-sub-panel hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>📦 كشف أسعار الوحدات الكبرى ($ USD — للعرض فقط)</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" id="btn-mu-reset-all" class="btn-outline btn-sm hidden" onclick="clearAllMajorUnitOverrides()">↺ تصفير التعديلات (0)</button>
+                <button type="button" class="btn-primary btn-sm" onclick="exportMajorUnitPriceListPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF للواتساب</button>
+              </div>
+            </div>
+
+            <div class="pl-snap-bar" style="background:#f0f9ff;border-color:#7dd3fc;">
+              <span class="text-xs font-bold" style="color:#075985;">ℹ️ أي تعديل يدوي على الأسعار هنا لإصلاح الفواصل والفروقات مخصص <strong>للعرض وتصدير PDF فقط</strong> ولا يؤثر على البطاقات أو الفواتير أو المخزون.</span>
+              <span class="badge badge-info num" id="own-mu-count-badge">0 مادة</span>
+            </div>
+
+            <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
+              <div>
+                <label>الصنف</label>
+                <select id="own-mu-cat" onchange="renderMajorUnitPriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="all">كافة الأصناف</option>
+                </select>
+              </div>
+              <div>
+                <label>حساب السعر على أساس</label>
+                <select id="own-mu-tier" onchange="renderMajorUnitPriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="wholesale">سعر الجملة ($)</option>
+                  <option value="retail">سعر المفرق ($)</option>
+                </select>
+              </div>
+              <div>
+                <label>تقريب تلقائي للعرض ($)</label>
+                <select id="own-mu-round" onchange="renderMajorUnitPriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="none">دقيق (بلا تقريب)</option>
+                  <option value="0.5">أقرب $0.5</option>
+                  <option value="1">أقرب $1</option>
+                  <option value="5">أقرب $5</option>
+                </select>
+              </div>
+              <div>
+                <label>بحث سريع</label>
+                <input type="text" id="own-mu-search" placeholder="🔍 ابحث باسم المادة أو الوحدة..." oninput="renderMajorUnitPriceList()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                <input type="checkbox" id="own-mu-hide-zero" onchange="renderMajorUnitPriceList()" style="width:18px;height:18px;min-height:auto;" />
+                <span>إخفاء المواد التي سعرها صفر</span>
+              </label>
+              <button type="button" class="btn-outline btn-sm" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="openCardsItemsToSetupMajorUnits()">✏️ ضبط الوحدات الكبرى من دليل المواد</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:48px;text-align:center;">#</th>
+                    <th>المادة</th>
+                    <th>الوحدة الكبرى</th>
+                    <th>التعبئة (المعامل)</th>
+                    <th>السعر ($ USD) — قابل للتعديل للعرض</th>
+                  </tr>
+                </thead>
+                <tbody id="own-mu-list-body"></tbody>
               </table>
             </div>
           </div>
@@ -10215,7 +10368,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 67;
+    const APP_VERSION_NUM = 68;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -10250,7 +10403,7 @@
 
 
     // قوائم الأعمدة الآمنة (بلا أعمدة التكلفة) لضمان التوافق مع سحب SELECT عن أعمدة التكلفة
-    const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp, target_retail_margin_pct, target_wholesale_margin_pct';
+    const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, major_unit_id, major_unit_factor, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp, target_retail_margin_pct, target_wholesale_margin_pct';
     const BRANCH_STOCK_SAFE_COLS = 'branch_id, item_id, qty, updated_at, min_qty';
     const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price';
     const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
@@ -13103,7 +13256,14 @@
       }
 
       document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
-      document.getElementById('item-unit').innerHTML = state.units.map(u => `<option value="${u.id}">${escapeHtmlText(u.name)}</option>`).join('');
+      const unitOptsHtml = state.units.map(u => `<option value="${u.id}">${escapeHtmlText(u.name)}</option>`).join('');
+      document.getElementById('item-unit').innerHTML = unitOptsHtml;
+      const majorUnitEl = document.getElementById('item-major-unit');
+      if (majorUnitEl) {
+        const prevMu = majorUnitEl.value;
+        majorUnitEl.innerHTML = `<option value="">-- بدون وحدة كبرى --</option>` + unitOptsHtml;
+        if (prevMu && [...majorUnitEl.options].some(o => o.value === prevMu)) majorUnitEl.value = prevMu;
+      }
       const sortedCats = [...state.categories].sort((a, b) => arAlphaCompare(a.name, b.name));
       const catOptsHtml = sortedCats.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
       setFilter('cards-items-category', 'كافة الأصناف', catOptsHtml);
@@ -13113,6 +13273,7 @@
       setFilter('low-stock-category', 'الكل', catOptsHtml);
       setFilter('own-wh-cat', 'كافة الأصناف', catOptsHtml);
       setFilter('own-bp-cat', 'كافة الأصناف', catOptsHtml);
+      setFilter('own-mu-cat', 'كافة الأصناف', catOptsHtml);
       if (isAdmin) populateOwnerPermissionCheckboxes();
 
       // Parent account selector for adding new accounts in Chart of Accounts
@@ -17837,6 +17998,24 @@
           costHint.textContent = 'تُستخدم النسبتان في شاشة «التسعير الذكي» لفرز المواد تلقائياً بالطبقات الأربع (🔴 خطر • 🟠 متوسط • 🟢 طبيعي • 🔵 فوق الحد).';
         }
       }
+
+      const muHint = document.getElementById('item-major-unit-hint');
+      if (muHint) {
+        const muId = Number(document.getElementById('item-major-unit')?.value || 0);
+        const muFac = Number(document.getElementById('item-major-factor')?.value || 0);
+        const smId = Number(document.getElementById('item-unit')?.value || 0);
+        if (!isRaw && muId && muFac > 0) {
+          const muName = getUnitName(muId) || 'الوحدة الكبرى';
+          const smName = getUnitName(smId) || 'وحدة';
+          const whUsdEff = pCurr === 'USD'
+            ? (uWh > 0 ? uWh : (sRet > 0 ? sRet / rate : 0))
+            : ((sWh > 0 ? sWh : sRet) / rate);
+          const majUsd = whUsdEff > 0 ? whUsdEff * muFac : 0;
+          muHint.innerHTML = `✅ معاينة: كل <strong>1 ${escapeHtmlText(muName)}</strong> = <strong class="num">${fmt(muFac, 4)}</strong> ${escapeHtmlText(smName)}${majUsd > 0 ? ` ← سعر الجملة التقديري: <strong class="num" style="color:var(--primary-dark);">$${fmt(majUsd, 2)}</strong>` : ''}`;
+        } else {
+          muHint.textContent = 'تُستخدم فقط لإصدار «كشف الوحدات الكبرى ($)» ولا تؤثر على المخزون أو الفواتير.';
+        }
+      }
     }
     function onItemCardPriceInput(which) {
       const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
@@ -17875,10 +18054,11 @@
     }
     function onItemTypeFormChange() {
       const isRaw = document.getElementById('item-type').value === 'raw';
-      ['item-price-curr', 'item-wholesale-price', 'item-sale-price-syp', 'item-wholesale-price-syp', 'item-target-ret-margin', 'item-target-wh-margin'].forEach(id => {
+      ['item-price-curr', 'item-wholesale-price', 'item-sale-price-syp', 'item-wholesale-price-syp', 'item-target-ret-margin', 'item-target-wh-margin', 'item-major-unit', 'item-major-factor'].forEach(id => {
         const el = document.getElementById(id); if (el) el.disabled = isRaw;
       });
       document.getElementById('item-target-margins-row')?.classList.toggle('hidden', isRaw);
+      document.getElementById('item-major-unit-row')?.classList.toggle('hidden', isRaw);
       updateItemCardUsdHints();
     }
     async function saveItem() {
@@ -17905,11 +18085,33 @@
       const targetRetMargin = !isRaw ? parseNullableMarginVal(document.getElementById('item-target-ret-margin')?.value) : null;
       const targetWhMargin = !isRaw ? parseNullableMarginVal(document.getElementById('item-target-wh-margin')?.value) : null;
 
+      const unitIdVal = Number(document.getElementById('item-unit').value) || null;
+      const rawMuId = !isRaw ? (Number(document.getElementById('item-major-unit')?.value || 0) || null) : null;
+      const rawMuFacStr = !isRaw ? String(document.getElementById('item-major-factor')?.value || '').trim() : '';
+      const rawMuFac = rawMuFacStr !== '' ? Number(rawMuFacStr) : null;
+
+      if (!isRaw) {
+        if (rawMuId && (!rawMuFac || !Number.isFinite(rawMuFac) || rawMuFac <= 0)) {
+          toast('يرجى إدخال معامل التحويل (أكبر من الصفر) للوحدة الكبرى المختارة', 'error');
+          return;
+        }
+        if (!rawMuId && rawMuFac !== null && rawMuFac > 0) {
+          toast('يرجى اختيار الوحدة الكبرى أو تفريغ معامل التحويل', 'error');
+          return;
+        }
+        if (rawMuId && unitIdVal && Number(rawMuId) === Number(unitIdVal)) {
+          toast('الوحدة الكبرى يجب أن تختلف عن الوحدة الصغرى الأساسية', 'error');
+          return;
+        }
+      }
+
       const payload = {
         name: document.getElementById('item-name').value.trim(),
         item_type: document.getElementById('item-type').value,
         category_id: Number(document.getElementById('item-category').value) || null,
-        unit_id: Number(document.getElementById('item-unit').value) || null,
+        unit_id: unitIdVal,
+        major_unit_id: rawMuId,
+        major_unit_factor: (rawMuId && rawMuFac > 0) ? Number(rawMuFac.toFixed(4)) : null,
         price_currency: pCurr,
         sale_price_syp: retSyp,
         wholesale_price_syp: whSyp,
@@ -17960,6 +18162,10 @@
       const tWhEl = document.getElementById('item-target-wh-margin');
       if (tRetEl) tRetEl.value = (it.target_retail_margin_pct !== null && it.target_retail_margin_pct !== undefined) ? it.target_retail_margin_pct : '';
       if (tWhEl) tWhEl.value = (it.target_wholesale_margin_pct !== null && it.target_wholesale_margin_pct !== undefined) ? it.target_wholesale_margin_pct : '';
+      const muSel = document.getElementById('item-major-unit');
+      const muFacEl = document.getElementById('item-major-factor');
+      if (muSel) muSel.value = it.major_unit_id ? String(it.major_unit_id) : '';
+      if (muFacEl) muFacEl.value = (it.major_unit_factor && Number(it.major_unit_factor) > 0) ? Number(it.major_unit_factor) : '';
       document.getElementById('item-decimals').value = String(it.allow_decimals);
       document.getElementById('item-active').value = String(it.is_active);
       onItemPriceCurrChange(false); onItemTypeFormChange();
@@ -17976,7 +18182,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function resetItemForm() {
-      ['item-edit-id', 'item-name', 'item-sale-price', 'item-wholesale-price', 'item-sale-price-syp', 'item-wholesale-price-syp', 'item-target-ret-margin', 'item-target-wh-margin'].forEach(id => {
+      ['item-edit-id', 'item-name', 'item-sale-price', 'item-wholesale-price', 'item-sale-price-syp', 'item-wholesale-price-syp', 'item-target-ret-margin', 'item-target-wh-margin', 'item-major-unit', 'item-major-factor'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
       document.getElementById('item-type').value = 'commercial';
@@ -18123,7 +18329,7 @@
     async function deleteUnit(id) {
       const u = state.units.find(x => Number(x.id) === Number(id));
       if (!u) return;
-      const usedCnt = state.items.filter(it => Number(it.unit_id) === Number(id)).length;
+      const usedCnt = state.items.filter(it => Number(it.unit_id) === Number(id) || Number(it.major_unit_id) === Number(id)).length;
       if (usedCnt > 0) {
         toast(`لا يمكن حذف الوحدة «${u.name}» لارتباطها بـ ${usedCnt} مادة؛ يمكنك تعديل اسمها فقط`, 'error');
         return;
@@ -22870,6 +23076,7 @@ ${reasons.join(' • ')}
       for (const it of (state.items || [])) {
         if (it.category_id) catCounts.set(Number(it.category_id), (catCounts.get(Number(it.category_id)) || 0) + 1);
         if (it.unit_id) unitCounts.set(Number(it.unit_id), (unitCounts.get(Number(it.unit_id)) || 0) + 1);
+        if (it.major_unit_id && Number(it.major_unit_id) !== Number(it.unit_id)) unitCounts.set(Number(it.major_unit_id), (unitCounts.get(Number(it.major_unit_id)) || 0) + 1);
       }
       const catBody = document.getElementById('categories-table-body');
       if (catBody) {
@@ -23155,7 +23362,7 @@ ${reasons.join(' • ')}
       const isOwner = userProfile?.role === 'owner';
       const isAdmin = userProfile?.role === 'admin';
       const isPurch = userProfile?.role === 'purchasing';
-      const isPriceListPanel = (panelId === 'own-panel-wholesale' || panelId === 'own-panel-branch-prices');
+      const isPriceListPanel = (panelId === 'own-panel-wholesale' || panelId === 'own-panel-branch-prices' || panelId === 'own-panel-major-units');
       if (isPriceListPanel && !isAdmin && !isPurch) return;
       if (!isPriceListPanel && !isOwner && !isAdmin) return;
       if (isOwner) {
@@ -23205,6 +23412,7 @@ ${reasons.join(' • ')}
       if (panelId === 'own-panel-exec') fetchOwnerFinancialCockpit();
       else if (panelId === 'own-panel-wholesale') renderWholesalePriceList();
       else if (panelId === 'own-panel-branch-prices') renderBranchPriceList();
+      else if (panelId === 'own-panel-major-units') renderMajorUnitPriceList();
       else if (panelId === 'own-panel-price-audit') backToAuditHubMenu(true);
       else if (panelId === 'own-panel-liquidity') fetchOwnerDistAndBranches();
 
@@ -24041,6 +24249,280 @@ ${reasons.join(' • ')}
         headers,
         rowsHtml,
         footerNote: 'تعميم أسعار معتمد لنقاط البيع — ' + getCompanyName(),
+        showSignatures: false
+      });
+    }
+
+    // --- 3B) Major Units Display-Only USD Price List (v68 — Purely Visual, Zero Impact on DB/Stock/Invoices) ---
+    const MU_OVERRIDE_STORAGE_KEY = 'pos_smart_major_unit_overrides_v1';
+
+    function loadMajorUnitOverrides() {
+      try {
+        const raw = localStorage.getItem(MU_OVERRIDE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveMajorUnitOverrides(mapObj) {
+      try { localStorage.setItem(MU_OVERRIDE_STORAGE_KEY, JSON.stringify(mapObj || {})); } catch {}
+    }
+
+    function getMajorUnitOverrideKey(itemId, tier) {
+      return `${Number(itemId)}_${tier === 'retail' ? 'ret' : 'wh'}`;
+    }
+
+    function applyMajorUnitDisplayRound(valUsd, roundMode) {
+      const v = Number(valUsd || 0);
+      if (v <= 0) return 0;
+      if (roundMode === '0.5') return Math.round(v * 2) / 2;
+      if (roundMode === '1') return Math.round(v);
+      if (roundMode === '5') return Math.round(v / 5) * 5;
+      return Number(v.toFixed(3));
+    }
+
+    function getMajorUnitAutoUsd(it, tier = 'wholesale', roundMode = 'none') {
+      const factor = Number(it.major_unit_factor || 0);
+      if (factor <= 0) return 0;
+      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      let smallUsd = 0;
+      if (tier === 'wholesale') {
+        if (it.price_currency !== 'SYP' && Number(it.wholesale_price_usd || 0) > 0) {
+          smallUsd = Number(it.wholesale_price_usd);
+        } else {
+          const whSyp = Number(it.wholesale_price_syp || 0) > 0 ? Number(it.wholesale_price_syp) : Number(it.sale_price_syp || 0);
+          smallUsd = whSyp > 0 ? (whSyp / rate) : Number(it.wholesale_price_usd || it.sale_price_usd || 0);
+        }
+      } else {
+        const retSyp = Number(it.sale_price_syp || 0);
+        smallUsd = retSyp > 0 ? (retSyp / rate) : Number(it.sale_price_usd || 0);
+      }
+      if (smallUsd <= 0) return 0;
+      return applyMajorUnitDisplayRound(smallUsd * factor, roundMode);
+    }
+
+    function getGroupedMajorUnitItems() {
+      const catVal = document.getElementById('own-mu-cat')?.value || 'all';
+      const tier = document.getElementById('own-mu-tier')?.value || 'wholesale';
+      const roundMode = document.getElementById('own-mu-round')?.value || 'none';
+      const q = normalizeSelectSearchText(document.getElementById('own-mu-search')?.value || '');
+      const hideZero = document.getElementById('own-mu-hide-zero')?.checked === true;
+      const overrides = loadMajorUnitOverrides();
+      const catMap = new Map((state.categories || []).map(c => [Number(c.id), c.name]));
+      const unitMap = new Map((state.units || []).map(u => [Number(u.id), u.name]));
+
+      const rows = (state.items || []).filter(it => {
+        if (!it.is_active || it.item_type === 'raw') return false;
+        if (!it.major_unit_id || Number(it.major_unit_factor || 0) <= 0) return false;
+        if (catVal !== 'all' && String(it.category_id) !== String(catVal)) return false;
+        const catName = catMap.get(Number(it.category_id)) || 'أصناف عامة';
+        const majorName = unitMap.get(Number(it.major_unit_id)) || 'وحدة كبرى';
+        const smallName = unitMap.get(Number(it.unit_id)) || 'وحدة';
+        if (q) {
+          const hay = normalizeSelectSearchText(`${it.name} ${catName} ${majorName} ${smallName}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).map(it => {
+        const id = Number(it.id);
+        const autoUsd = getMajorUnitAutoUsd(it, tier, roundMode);
+        const oKey = getMajorUnitOverrideKey(id, tier);
+        const hasManual = Object.prototype.hasOwnProperty.call(overrides, oKey) && Number.isFinite(Number(overrides[oKey]));
+        const dispUsd = hasManual ? Number(overrides[oKey]) : autoUsd;
+        return {
+          id,
+          name: it.name,
+          category_name: catMap.get(Number(it.category_id)) || 'أصناف عامة',
+          major_unit_name: unitMap.get(Number(it.major_unit_id)) || 'وحدة كبرى',
+          small_unit_name: unitMap.get(Number(it.unit_id)) || 'وحدة',
+          factor: Number(it.major_unit_factor || 0),
+          autoUsd,
+          dispUsd,
+          hasManual
+        };
+      }).filter(r => !hideZero || r.dispUsd > 0);
+
+      rows.sort((a, b) => arAlphaCompare(a.category_name, b.category_name) || arAlphaCompare(a.name, b.name));
+      const groups = [];
+      let curCat = null;
+      let curArr = null;
+      for (const r of rows) {
+        if (r.category_name !== curCat) {
+          curCat = r.category_name;
+          curArr = [];
+          groups.push({ category: curCat, items: curArr });
+        }
+        curArr.push(r);
+      }
+      const manualCount = rows.filter(r => r.hasManual).length;
+      return { totalShown: rows.length, manualCount, tier, roundMode, groups };
+    }
+
+    function updateMajorUnitResetAllButton(manualCount) {
+      const btn = document.getElementById('btn-mu-reset-all');
+      if (!btn) return;
+      btn.classList.toggle('hidden', manualCount <= 0);
+      btn.textContent = `↺ تصفير التعديلات (${fmt(manualCount, 0)})`;
+    }
+
+    function renderMajorUnitPriceList() {
+      const tbody = document.getElementById('own-mu-list-body');
+      if (!tbody) return;
+      const { totalShown, manualCount, groups } = getGroupedMajorUnitItems();
+      const badge = document.getElementById('own-mu-count-badge');
+      if (badge) badge.textContent = `${fmt(totalShown, 0)} مادة`;
+      updateMajorUnitResetAllButton(manualCount);
+
+      if (!totalShown) {
+        const hasAnyMajor = (state.items || []).some(it => it.is_active && it.item_type !== 'raw' && it.major_unit_id && Number(it.major_unit_factor || 0) > 0);
+        tbody.innerHTML = hasAnyMajor
+          ? `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة للبحث أو الصنف المختار</td></tr>`
+          : `<tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px 10px;line-height:1.7;">لم يتم تحديد <strong>الوحدة الكبرى ومعامل التحويل</strong> لأي مادة بعد.<br />افتح <strong>بطاقات التأسيس ← دليل المواد</strong> وعدّل أي مادة لإضافة وحدتها الكبرى (مثل: طن = 1000 أو علبة = 5) لتظهر هنا فوراً.</td></tr>`;
+        return;
+      }
+
+      let seq = 0;
+      const htmlRows = [];
+      for (const g of groups) {
+        htmlRows.push(`<tr class="pl-cat-row"><td colspan="5">📂 ${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
+        for (const r of g.items) {
+          seq += 1;
+          const valStr = r.dispUsd > 0 ? String(Number(r.dispUsd.toFixed(3))) : '';
+          const autoHint = r.hasManual
+            ? `<div class="mu-auto-sub">المحسوب تلقائياً: <span class="num">$${fmt(r.autoUsd, 2)}</span></div>`
+            : '';
+          const resetBtn = r.hasManual
+            ? `<button type="button" class="mu-reset-btn" onclick="resetSingleMajorUnitOverride(${r.id})" title="العودة للسعر المحسوب تلقائياً">↺</button>`
+            : '';
+          htmlRows.push(`
+            <tr>
+              <td class="num font-bold" style="text-align:center;">${seq}</td>
+              <td class="font-bold">${escapeHtmlText(r.name)}</td>
+              <td><span class="badge badge-info">${escapeHtmlText(r.major_unit_name)}</span></td>
+              <td class="text-xs font-bold text-muted"><span class="num">${fmt(r.factor, 4)}</span> ${escapeHtmlText(r.small_unit_name)}</td>
+              <td>
+                <div class="td-stack">
+                  <div class="mu-edit-cell">
+                    <span class="font-bold num" style="color:var(--primary-dark);">$</span>
+                    <input type="text" inputmode="decimal" dir="ltr" class="mu-price-inp ${r.hasManual ? 'is-manual' : ''}" id="mu-inp-${r.id}" value="${escapeHtmlText(valStr)}" placeholder="0" oninput="onMajorUnitPriceManualInput(${r.id}, this)" />
+                    <span id="mu-rst-${r.id}">${resetBtn}</span>
+                  </div>
+                  <div id="mu-sub-${r.id}">${autoHint}</div>
+                </div>
+              </td>
+            </tr>`);
+        }
+      }
+      tbody.innerHTML = htmlRows.join('');
+    }
+
+    function onMajorUnitPriceManualInput(itemId, inputEl) {
+      const id = Number(itemId);
+      const tier = document.getElementById('own-mu-tier')?.value || 'wholesale';
+      const roundMode = document.getElementById('own-mu-round')?.value || 'none';
+      const it = (state.items || []).find(x => Number(x.id) === id);
+      if (!it) return;
+      const norm = String(inputEl.value || '')
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[٫,]/g, '.')
+        .replace(/[^0-9.]/g, '');
+      const autoUsd = getMajorUnitAutoUsd(it, tier, roundMode);
+      const overrides = loadMajorUnitOverrides();
+      const oKey = getMajorUnitOverrideKey(id, tier);
+
+      const numVal = norm === '' ? NaN : Number(norm);
+      let isManual = false;
+      if (Number.isFinite(numVal) && numVal >= 0 && Math.abs(numVal - autoUsd) > 0.0005) {
+        overrides[oKey] = Number(numVal.toFixed(3));
+        isManual = true;
+      } else {
+        delete overrides[oKey];
+      }
+      saveMajorUnitOverrides(overrides);
+
+      inputEl.classList.toggle('is-manual', isManual);
+      const rstWrap = document.getElementById(`mu-rst-${id}`);
+      if (rstWrap) {
+        rstWrap.innerHTML = isManual
+          ? `<button type="button" class="mu-reset-btn" onclick="resetSingleMajorUnitOverride(${id})" title="العودة للسعر المحسوب تلقائياً">↺</button>`
+          : '';
+      }
+      const subWrap = document.getElementById(`mu-sub-${id}`);
+      if (subWrap) {
+        subWrap.innerHTML = isManual
+          ? `<div class="mu-auto-sub">المحسوب تلقائياً: <span class="num">$${fmt(autoUsd, 2)}</span></div>`
+          : '';
+      }
+      const { manualCount } = getGroupedMajorUnitItems();
+      updateMajorUnitResetAllButton(manualCount);
+    }
+
+    function resetSingleMajorUnitOverride(itemId) {
+      const tier = document.getElementById('own-mu-tier')?.value || 'wholesale';
+      const overrides = loadMajorUnitOverrides();
+      delete overrides[getMajorUnitOverrideKey(itemId, tier)];
+      saveMajorUnitOverrides(overrides);
+      renderMajorUnitPriceList();
+    }
+
+    function clearAllMajorUnitOverrides() {
+      const tier = document.getElementById('own-mu-tier')?.value || 'wholesale';
+      const suffix = tier === 'retail' ? '_ret' : '_wh';
+      const overrides = loadMajorUnitOverrides();
+      Object.keys(overrides).forEach(k => { if (k.endsWith(suffix)) delete overrides[k]; });
+      saveMajorUnitOverrides(overrides);
+      renderMajorUnitPriceList();
+      toast('تم تصفير التعديلات اليدوية للعرض والعودة للأسعار المحسوبة تلقائياً ✓', 'info');
+    }
+
+    function openCardsItemsToSetupMajorUnits() {
+      openSection('sec-cards', 'بطاقات التأسيس', true);
+      openCardSubPanel('card-sub-items-list', 'دليل المواد');
+    }
+
+    function exportMajorUnitPriceListPdf() {
+      const { totalShown, tier, groups } = getGroupedMajorUnitItems();
+      if (!totalShown) { toast('لا توجد مواد بوحدات كبرى في الكشف للتصدير', 'info'); return; }
+      const catVal = document.getElementById('own-mu-cat')?.value || 'all';
+      const catName = catVal === 'all' ? 'كافة الأصناف' : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
+      const tierTitle = tier === 'retail' ? 'مفرق' : 'جملة';
+
+      const headers = ['#', 'المادة', 'الوحدة الكبرى', 'التعبئة', 'السعر ($ USD)'];
+      let seq = 0;
+      const rowsHtml = groups.map(g => {
+        const grpHdr = `<tr class="pdf-t-sec"><td colspan="5" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
+        const itemRows = g.items.map(r => {
+          seq += 1;
+          const dec = (r.dispUsd > 0 && r.dispUsd < 10) ? 3 : 2;
+          const priceCell = r.dispUsd > 0
+            ? `<td class="num bold" style="color:#0f4c46;">$${fmt(r.dispUsd, dec)}</td>`
+            : `<td class="num" style="color:#64748b;">—</td>`;
+          return `<tr>
+            <td class="center num">${seq}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
+            <td class="bold">${escapeHtmlText(r.major_unit_name)}</td>
+            <td><span class="num">${fmt(r.factor, 4)}</span> ${escapeHtmlText(r.small_unit_name)}</td>
+            ${priceCell}
+          </tr>`;
+        }).join('');
+        return grpHdr + itemRows;
+      }).join('');
+
+      openStyledPrintPdf({
+        reportTitle: `نشرة أسعار الوحدات الكبرى — ${tierTitle} ($ USD)`,
+        metaItems: [
+          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
+          { label: 'التصنيف', value: catName },
+          { label: 'العملة', value: 'دولار أمريكي ($ USD)' },
+          { label: 'عدد المواد', value: `${fmt(totalShown, 0)} مادة` }
+        ],
+        summaryBoxes: [],
+        headers,
+        rowsHtml,
+        footerNote: 'نشرة أسعار الوحدات الكبرى ($ USD) — ' + getCompanyName(),
         showSignatures: false
       });
     }

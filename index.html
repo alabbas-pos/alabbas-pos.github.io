@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v61 -->
+<!-- POS SMART HTML Version: v62 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=61" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=61" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=61" />
+  <link rel="manifest" href="manifest.json?v=62" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=62" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=62" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4774,7 +4774,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v61</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v62</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -5569,6 +5569,7 @@
                     <select id="inv-party" onchange="onInvPartyChange()"></select>
                   </div>
                 </div>
+                <div id="inv-gross-party-hint" class="hidden mt-2 text-xs font-bold" style="padding:7px 10px;border-radius:9px;line-height:1.5;"></div>
               </div>
             </div>
 
@@ -8295,8 +8296,10 @@
           </div>
           <div class="flex items-center gap-2 flex-wrap mb-2" id="rep-ps-mode-bar">
             <input type="hidden" id="rep-ps-view-mode" value="summary" />
+            <input type="hidden" id="rep-ps-scope-mode" value="all" />
             <button type="button" id="btn-ps-mode-summary" class="btn-primary btn-sm" style="flex:1;min-width:110px;" onclick="setPartyStatementViewMode('summary')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> كشف إجمالي</button>
             <button type="button" id="btn-ps-mode-detailed" class="btn-outline btn-sm" style="flex:1;min-width:130px;" onclick="setPartyStatementViewMode('detailed')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> كشف تفصيلي (بالمواد)</button>
+            <button type="button" id="btn-ps-scope-toggle" class="btn-outline btn-sm" onclick="togglePartyStatementScopeMode()" title="التبديل بين عرض جميع الحركات (النقدي والآجل) أو الآجل والدفعات فقط">📋 الكل (نقدي + آجل)</button>
             <button type="button" id="btn-ps-sort-toggle" class="btn-sm stmt-sort-btn" onclick="toggleStmtSortOrder('party')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
           </div>
           <div id="rep-party-summary" class="grid grid-3 mb-2 hidden">
@@ -8837,10 +8840,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v61</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v62</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v61</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v62</button>
                   </div>
                 </div>
               </div>
@@ -9979,7 +9982,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 61;
+    const APP_VERSION_NUM = 62;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -12955,6 +12958,7 @@
       chips.push(`<span class="inv-hdr-chip num">💱 ${curr}</span>`);
       chips.push(`<span class="inv-hdr-chip chip-party">${isSale ? '👤' : '🤝'} ${partyTxt}</span>`);
       sum.innerHTML = chips.join('');
+      if (typeof updateInvoiceGrossPartyHint === 'function') updateInvoiceGrossPartyHint();
     }
 
     function setInvoicePriceTier(tier, opts = {}) {
@@ -12987,21 +12991,81 @@
       onInvItemSelect();
       if (invPickerOpen) renderInvSmartPickerResults();
       updateInvoiceHeaderSummary();
+      updateInvoiceGrossPartyHint();
       if (!opts.skipSave) saveInvoiceDraft();
+    }
+
+    function updateInvoiceGrossPartyHint() {
+      const box = document.getElementById('inv-gross-party-hint');
+      if (!box) return;
+      const type = document.getElementById('inv-type')?.value || '';
+      const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+      const partyId = Number(document.getElementById('inv-party')?.value || 0);
+      const p = partyId ? state.parties.find(x => Number(x.id) === partyId) : null;
+
+      if (type.startsWith('sale') && tier === 'wholesale' && !p) {
+        box.style.background = '#fffbeb';
+        box.style.border = '1.5px solid #f59e0b';
+        box.style.color = '#92400e';
+        box.innerHTML = '💡 <strong>تنبيه فواتير الجملة:</strong> لتوثيق هذه الفاتورة (نقداً أو آجلاً) داخل كشف حساب زبون الجملة، اختر اسمه من خانة «الزبون» أعلاه.';
+        box.classList.remove('hidden');
+        return;
+      }
+
+      if (p && ((type.startsWith('sale') && p.price_tier === 'wholesale') || (type.startsWith('purchase') && p.party_type === 'supplier'))) {
+        const kindTxt = p.party_type === 'supplier' ? 'المورد' : 'زبون الجملة';
+        box.style.background = '#ecfdf5';
+        box.style.border = '1px solid #86efac';
+        box.style.color = '#14532d';
+        box.innerHTML = `✅ ستُوثّق هذه الفاتورة بالكامل (نقداً أو دفعة جزئية أو آجلاً) داخل كشف حساب ${kindTxt} <strong>${escapeHtmlText(p.name)}</strong> (${p.currency}).`;
+        box.classList.remove('hidden');
+        return;
+      }
+
+      box.classList.add('hidden');
+      box.innerHTML = '';
     }
 
     function onInvPartyChange() {
       const type = document.getElementById('inv-type')?.value || '';
+      const partyId = Number(document.getElementById('inv-party')?.value || 0);
+      const p = partyId ? state.parties.find(x => Number(x.id) === partyId) : null;
+      const currSel = document.getElementById('inv-currency');
+      const prevCurr = currSel?.value || 'SYP';
+      let currSwitched = false;
+
+      if (p && currSel && p.currency && p.currency !== prevCurr) {
+        if (type.startsWith('sale') || invLines.length === 0) {
+          currSel.value = p.currency;
+          currSwitched = true;
+          if (type.startsWith('sale') && invLines.length > 0) {
+            const targetTier = p.price_tier === 'wholesale' ? 'wholesale' : 'retail';
+            invLines.forEach(l => {
+              const it = state.items.find(x => x.id === l.item_id);
+              if (it) {
+                const pr = getItemEffectivePrices(it, targetTier);
+                l.unit_price = p.currency === 'SYP' ? pr.syp : pr.usd;
+                delete l.fixed_line_total;
+              }
+            });
+            renderInvoiceLines();
+          }
+          onInvoiceCurrencyChange();
+          toast(`تم ضبط عملة الفاتورة تلقائياً على (${p.currency}) لتطابق بطاقة ${p.name}`, 'info');
+        } else {
+          toast(`تنبيه: عملة بطاقة ${p.name} هي (${p.currency}) بينما عملة الفاتورة الحالية (${prevCurr})`, 'info');
+        }
+      }
+
       if (type.startsWith('sale')) {
-        const partyId = Number(document.getElementById('inv-party')?.value || 0);
-        if (partyId) {
-          const p = state.parties.find(x => x.id === partyId);
-          const targetTier = p?.price_tier === 'wholesale' ? 'wholesale' : 'retail';
-          setInvoicePriceTier(targetTier, { silent: false });
+        if (p) {
+          const targetTier = p.price_tier === 'wholesale' ? 'wholesale' : 'retail';
+          setInvoicePriceTier(targetTier, { silent: currSwitched });
         } else {
           setInvoicePriceTier('retail', { silent: true });
         }
       } else {
+        updateInvoiceGrossPartyHint();
         saveInvoiceDraft();
       }
       updateInvoiceHeaderSummary();
@@ -18317,12 +18381,29 @@
         }
         return `إلغاء حركة${numSuffix}`;
       }
-      // 5) الفواتير (بيع / شراء / مرتجعات) — بيان صافٍ بدون مبالغ أو تفاصيل مشوّشة
+      // 5A) سداد / دفعة نقدية فورية مرافقة لفاتورة (الترحيل الإجمالي لزبائن الجملة والموردين)
+      if (r.is_invoice_payment === true) {
+        const numSuffix = refNum ? ` رقم ${refNum}` : '';
+        const invT = String(r.invoice_type || '');
+        const isFullCash = r.is_fully_cash_invoice === true;
+        if (invT === 'sale_return' || /رد نقدي/.test(raw)) {
+          return `${isFullCash ? 'رد نقدي فوري' : 'رد نقدي جزئي'} — مرتجع مبيعات${numSuffix}`;
+        }
+        if (invT === 'purchase_return' || /استرداد نقدي/.test(raw)) {
+          return `${isFullCash ? 'استرداد نقدي فوري' : 'استرداد نقدي جزئي'} — مرتجع مشتريات${numSuffix}`;
+        }
+        if (isSupp || invT === 'purchase') {
+          return `${isFullCash ? 'سداد نقدي فوري' : 'دفعة نقدية'} — فاتورة مشتريات${numSuffix}`;
+        }
+        return `${isFullCash ? 'سداد نقدي فوري' : 'دفعة نقدية'} — فاتورة مبيعات${numSuffix}`;
+      }
+      // 5B) الفواتير (بيع / شراء / مرتجعات) — بيان صافٍ بدون مبالغ أو تفاصيل مشوّشة
       if (st === 'invoice' || (code && ['SL', 'SR', 'PU', 'PUR', 'PR', 'PRR', 'PRT', 'PT', 'RP'].includes(code.prefix))) {
         const numSuffix = refNum ? ` رقم ${refNum}` : '';
-        if (code?.prefix === 'SR' || /مرتجع\s*(?:بيع|مبيعات)/.test(raw)) return `مرتجع مبيعات${numSuffix}`;
-        if (isPurchaseReturnHint(r.doc_no, raw, psHint)) return `مرتجع مشتريات${numSuffix}`;
-        if (isSupp || (code && ['PU', 'PUR', 'PR'].includes(code.prefix)) || /شراء|مشتريات/.test(raw)) {
+        const invT = String(r.invoice_type || '');
+        if (invT === 'sale_return' || code?.prefix === 'SR' || /مرتجع\s*(?:بيع|مبيعات)/.test(raw)) return `مرتجع مبيعات${numSuffix}`;
+        if (invT === 'purchase_return' || isPurchaseReturnHint(r.doc_no, raw, psHint)) return `مرتجع مشتريات${numSuffix}`;
+        if (isSupp || invT === 'purchase' || (code && ['PU', 'PUR', 'PR'].includes(code.prefix)) || /شراء|مشتريات/.test(raw)) {
           return `فاتورة مشتريات${numSuffix}`;
         }
         return `فاتورة مبيعات${numSuffix}`;
@@ -18353,7 +18434,7 @@
       if (!partyId || !rows?.length) return;
       const docNos = [...new Set(
         rows
-          .filter(r => r.source_type === 'invoice')
+          .filter(r => r.source_type === 'invoice' && r.is_invoice_payment !== true)
           .map(r => getPartyStmtInvoiceKey(r))
           .filter(Boolean)
       )];
@@ -18424,6 +18505,56 @@
       }
     }
 
+    function getFilteredPartyStmtRows(data) {
+      const allRows = data?.rows || [];
+      const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
+      if (scope === 'credit_only') {
+        return allRows.filter(r => r.is_fully_cash_invoice !== true);
+      }
+      return allRows;
+    }
+
+    function syncPartyStatementScopeButton() {
+      const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
+      const btn = document.getElementById('btn-ps-scope-toggle');
+      if (!btn) return;
+      if (scope === 'credit_only') {
+        btn.className = 'btn-warning btn-sm';
+        btn.textContent = '📌 الآجل والدفعات فقط';
+      } else {
+        btn.className = 'btn-outline btn-sm';
+        btn.textContent = '📋 الكل (نقدي + آجل)';
+      }
+    }
+
+    function togglePartyStatementScopeMode() {
+      const inp = document.getElementById('rep-ps-scope-mode');
+      if (!inp) return;
+      inp.value = inp.value === 'credit_only' ? 'all' : 'credit_only';
+      syncPartyStatementScopeButton();
+      if (cachedPartyStmt) renderPartyStatementTable();
+    }
+
+    function updatePartyStatementSummaryBoxes(data, filteredRows) {
+      if (!data) return;
+      const friendly = isNonAdminFriendlyUI();
+      const dec = data.currency === 'SYP' ? 0 : 3;
+      const isSupp = data.party_type === 'supplier';
+      const drShort = !friendly ? 'مدين' : (isSupp ? 'دفعنا له' : 'عليه');
+      const crShort = !friendly ? 'دائن' : (isSupp ? 'له علينا' : 'دفع لنا');
+      const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
+      const pdDr = scope === 'credit_only'
+        ? filteredRows.reduce((s, r) => s + Number(r.debit_native || 0), 0)
+        : Number(data.period_debit_native || 0);
+      const pdCr = scope === 'credit_only'
+        ? filteredRows.reduce((s, r) => s + Number(r.credit_native || 0), 0)
+        : Number(data.period_credit_native || 0);
+      const ioEl = document.getElementById('rep-ps-io');
+      if (ioEl) {
+        ioEl.innerHTML = `<span style="color:#b91c1c;font-weight:800;">${drShort}: ${fmt(pdDr, dec)}</span> • <span style="color:#15803d;font-weight:800;">${crShort}: ${fmt(pdCr, dec)}</span>`;
+      }
+    }
+
     function renderPartyStatementTable() {
       const data = cachedPartyStmt;
       const tbody = document.getElementById('rep-party-body');
@@ -18435,33 +18566,47 @@
       const isSupp = data.party_type === 'supplier';
       const isDetailed = (document.getElementById('rep-ps-view-mode')?.value || 'summary') === 'detailed';
       const fmtDir = (v) => formatPartyDirLabel(v, data.party_type, data.currency);
+      const filteredRows = getFilteredPartyStmtRows(data);
 
-      const distinctBrs = [...new Set((data.rows || []).map(r => (r.branch_name || '').trim()).filter(Boolean))];
+      updatePartyStatementSummaryBoxes(data, filteredRows);
+      syncPartyStatementScopeButton();
+
+      const distinctBrs = [...new Set(filteredRows.map(r => (r.branch_name || '').trim()).filter(Boolean))];
       const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
       document.getElementById('rep-ps-th-br')?.classList.toggle('hidden', !showBranchCol);
 
       syncStmtSortButton('party');
       renderCappedTableRows({
         tbodyId: 'rep-party-body',
-        rows: getSortedStatementRows(data.rows || [], 'party'),
+        rows: getSortedStatementRows(filteredRows, 'party'),
         colspan: 7,
         emptyText: 'لا توجد حركات في هذه الفترة',
         expandKey: 'party_stmt',
         newestFirst: stmtSortOrder.party === 'desc',
         renderRow: r => {
-          const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
+          const isInvPay = r.is_invoice_payment === true;
+          const isPRet = r.invoice_type
+            ? (r.invoice_type === 'purchase_return')
+            : (isSupp && r.source_type === 'invoice' && !isInvPay && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
+          const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: isPRet } : {};
           const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
           const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
           const rawDesc = String(r.description || '');
           const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
           const isBdRow = r.source_type === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
-          const rowBg = isBdRow ? 'background:#fef2f2;' : (isDiscRow ? 'background:#fffbeb;' : '');
+          const rowBg = isBdRow
+            ? 'background:#fef2f2;'
+            : (isDiscRow ? 'background:#fffbeb;' : (isInvPay ? 'background:#f0fdf4;' : ''));
           const tagHtml = isBdRow
             ? '<span class="badge badge-danger" style="margin-left:4px;">دين معدوم</span>'
-            : (isDiscRow ? '<span class="badge badge-warning" style="margin-left:4px;">حسم سداد</span>' : '');
+            : (isDiscRow
+              ? '<span class="badge badge-warning" style="margin-left:4px;">حسم سداد</span>'
+              : (isInvPay
+                ? `<span class="badge ${r.is_fully_cash_invoice ? 'badge-success' : 'badge-info'}" style="margin-left:4px;">${r.is_fully_cash_invoice ? 'سداد فوري' : 'دفعة فاتورة'}</span>`
+                : (r.is_fully_cash_invoice ? '<span class="badge badge-gray" style="margin-left:4px;">نقدي</span>' : '')));
 
           let detailHtml = '';
-          if (isDetailed && r.source_type === 'invoice') {
+          if (isDetailed && r.source_type === 'invoice' && !isInvPay) {
             const invKey = getPartyStmtInvoiceKey(r);
             const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
             if (det && det.lines?.length) {
@@ -18566,19 +18711,27 @@
       const drHdr = !friendly ? 'مدين' : (isSupp ? 'دفعنا له' : 'عليه (مبيعات)');
       const crHdr = !friendly ? 'دائن' : (isSupp ? 'له (مشترياتنا)' : 'دفع لنا');
       const fmtDir = (v) => formatPartyDirLabel(v, d.party_type, d.currency);
-      const distinctBrs = [...new Set((d.rows || []).map(r => (r.branch_name || '').trim()).filter(Boolean))];
+      const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
+      const filteredRows = getFilteredPartyStmtRows(d);
+      if (!filteredRows.length) { toast('لا توجد حركات مطابقة للفلتر الحالي للتصدير', 'info'); return; }
+      const distinctBrs = [...new Set(filteredRows.map(r => (r.branch_name || '').trim()).filter(Boolean))];
       const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
       const colSpanAll = showBranchCol ? 8 : 7;
 
-      const pdfRows = getSortedStatementRows(d.rows, 'party');
+      const pdfRows = getSortedStatementRows(filteredRows, 'party');
       const rowsHtml = pdfRows.map((r, i) => {
-        const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
+        const isInvPay = r.is_invoice_payment === true;
+        const isPRet = r.invoice_type
+          ? (r.invoice_type === 'purchase_return')
+          : (isSupp && r.source_type === 'invoice' && !isInvPay && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
+        const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: isPRet } : {};
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
         const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
+        const rowStyle = isInvPay ? ' style="background:#f0fdf4;"' : '';
         let mainTr = `
-        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td class="bold" style="text-align:right;">${escapeHtmlText(descDisp)}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
+        <tr${rowStyle}><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td class="bold" style="text-align:right;">${escapeHtmlText(descDisp)}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
 
-        if (isDetailed && r.source_type === 'invoice') {
+        if (isDetailed && r.source_type === 'invoice' && !isInvPay) {
           const invKey = getPartyStmtInvoiceKey(r);
           const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
           if (det && det.lines?.length) {
@@ -18601,8 +18754,15 @@
         ...(!showBranchCol && distinctBrs.length === 1 ? [{ label: 'الفرع', value: distinctBrs[0] }] : []),
         { label: 'العملة', value: fmtFriendlyCurr(d.currency) },
         { label: 'نوع الكشف', value: isDetailed ? 'تفصيلي (بالمواد)' : 'إجمالي' },
+        { label: 'النطاق', value: scope === 'credit_only' ? 'الآجل والدفعات فقط' : 'الكل (نقدي + آجل)' },
         { label: 'الترتيب', value: getStmtSortLabel('party') }
       ];
+      const pdfPdDr = scope === 'credit_only'
+        ? filteredRows.reduce((s, r) => s + Number(r.debit_native || 0), 0)
+        : Number(d.period_debit_native || 0);
+      const pdfPdCr = scope === 'credit_only'
+        ? filteredRows.reduce((s, r) => s + Number(r.credit_native || 0), 0)
+        : Number(d.period_credit_native || 0);
       const headers = showBranchCol
         ? ['#', 'التاريخ', 'المرجع', 'الفرع', 'البيان', drHdr, crHdr, 'الرصيد']
         : ['#', 'التاريخ', 'المرجع', 'البيان', drHdr, crHdr, 'الرصيد'];
@@ -18613,8 +18773,8 @@
         metaItems,
         summaryBoxes: [
           { label: 'رصيد سابق', value: fmtDir(d.opening_native) },
-          { label: drHdr, value: `${fmt(d.period_debit_native, dec)} ${currUnit}` },
-          { label: crHdr, value: `${fmt(d.period_credit_native, dec)} ${currUnit}` },
+          { label: drHdr, value: `${fmt(pdfPdDr, dec)} ${currUnit}` },
+          { label: crHdr, value: `${fmt(pdfPdCr, dec)} ${currUnit}` },
           { label: 'الرصيد النهائي', value: fmtDir(d.ending_native), accent: true }
         ],
         headers,
@@ -20899,7 +21059,7 @@
       } else if (kind === 'parties') {
         downloadSheet(state.parties.map(p => { const b = state.partyBalances.get(Number(p.id)); return { 'الاسم': p.name, 'النوع': p.party_type, 'التسعير': p.party_type === 'customer' ? (p.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : '-', 'العملة': p.currency, 'الرصيد': b?.balance_native || 0, 'المعادل ($)': b?.balance_usd || 0 }; }), 'الحسابات', 'الزبائن_والموردون');
       } else if (kind === 'party_statement' && cachedPartyStmt) {
-        downloadSheet((cachedPartyStmt.rows || []).map(r => ({ 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'الفرع': r.branch_name, 'البيان': r.description, 'مدين': r.debit_native, 'دائن': r.credit_native, 'الرصيد': r.balance_native })), 'كشف_حساب', `كشف_${cachedPartyStmt.party_name}`);
+        downloadSheet(getFilteredPartyStmtRows(cachedPartyStmt).map(r => ({ 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'الفرع': r.branch_name, 'البيان': r.description, 'مدين': r.debit_native, 'دائن': r.credit_native, 'الرصيد': r.balance_native })), 'كشف_حساب', `كشف_${cachedPartyStmt.party_name}`);
       } else if (kind === 'item_movement' && cachedItemMovement) {
         downloadSheet((cachedItemMovement.rows || []).map(r => ({ 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'المستودع': r.branch_name, 'البيان': r.notes, 'وارد': r.qty_in, 'صادر': r.qty_out, 'الرصيد': r.balance_qty })), 'حركة_مادة', `حركة_${cachedItemMovement.item_name}`);
       } else if (kind === 'trial_balance' && cachedTrialBalance) {

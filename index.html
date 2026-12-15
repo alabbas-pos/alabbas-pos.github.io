@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v54 -->
+<!-- POS SMART HTML Version: v55 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=54" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=54" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=54" />
+  <link rel="manifest" href="manifest.json?v=55" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=55" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=55" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4139,6 +4139,41 @@
       border-color: rgba(251, 191, 36, 0.42);
     }
 
+
+    /* =====================================================================
+       v55: STATEMENT CHRONOLOGICAL SORT TOGGLE BUTTON (NEWEST / OLDEST)
+       ===================================================================== */
+    .stmt-sort-btn {
+      background: #e6f4ef;
+      color: #115e59;
+      border: 1.5px solid #8fd1be;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stmt-sort-btn:hover:not(:disabled) {
+      background: #d3eee5;
+      border-color: var(--primary);
+    }
+    .stmt-sort-btn.is-asc {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    body.dark-mode .stmt-sort-btn {
+      background: rgba(20, 184, 166, 0.16);
+      color: #99f6e4;
+      border-color: rgba(45, 212, 191, 0.42);
+    }
+    body.dark-mode .stmt-sort-btn:hover:not(:disabled) {
+      background: rgba(20, 184, 166, 0.25);
+      border-color: #2dd4bf;
+    }
+    body.dark-mode .stmt-sort-btn.is-asc {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
   </style>
 </head>
 <body>
@@ -4454,7 +4489,7 @@
         <div class="topbar-row1">
           <div class="brand">
             <span class="brand-mini-capsule" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9" y="11" width="22" height="24" rx="4.5" fill="rgba(110,231,183,0.18)" stroke="#ffffff" stroke-width="2.4"/><path d="M14 11V7.5C14 6.12 15.12 5 16.5 5H23.5C24.88 5 26 6.12 26 7.5V11" stroke="#6ee7b7" stroke-width="2.3" stroke-linecap="round"/><rect x="13" y="15" width="14" height="6" rx="1.8" fill="#6ee7b7"/><circle cx="15" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="20" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.4" fill="#ffffff"/><circle cx="15" cy="30" r="1.4" fill="#ffffff"/><circle cx="20" cy="30" r="1.4" fill="#ffffff"/><rect x="23.5" y="28.6" width="3" height="2.8" rx="0.9" fill="#6ee7b7"/></svg></span>
-            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v54</span>
+            <span id="hdr-user">SMART POS</span><span id="hdr-ver-pill" style="font-size:10px;opacity:0.78;font-weight:700;background:rgba(255,255,255,0.16);padding:1px 5px;border-radius:6px;">v55</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge" id="conn-status-badge" title="متصل" aria-label="متصل">
@@ -5802,11 +5837,12 @@
                 </div>
               </div>
 
-              <div class="flex gap-1 flex-wrap mb-2">
+              <div class="flex gap-1 flex-wrap items-center mb-2">
                 <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('today')">اليوم</button>
                 <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('week')">آخر 7 أيام</button>
                 <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('month')">هذا الشهر</button>
                 <button type="button" class="btn-outline btn-sm" onclick="setCashboxStatementRange('all')">الكل</button>
+                <button type="button" id="btn-cb-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('cashbox')" title="تبديل ترتيب العرض على الشاشة (PDF وExcel يبقيان تصاعدياً)">⬇️ الأحدث أولاً</button>
               </div>
 
               <div id="cb-st-summary" class="grid grid-3 mb-2">
@@ -6023,11 +6059,12 @@
               </div>
             </div>
 
-            <div class="flex gap-1 flex-wrap mb-2">
+            <div class="flex gap-1 flex-wrap items-center mb-2">
               <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('today')">اليوم</button>
               <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('week')">آخر 7 أيام</button>
               <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('month')">هذا الشهر</button>
               <button type="button" class="btn-outline btn-sm" onclick="setItemMovementRange('all')">الكل</button>
+              <button type="button" id="btn-im-sort-toggle" class="btn-sm stmt-sort-btn" style="margin-right:auto;" onclick="toggleStmtSortOrder('item')" title="تبديل ترتيب العرض على الشاشة (PDF وExcel يبقيان تصاعدياً)">⬇️ الأحدث أولاً</button>
             </div>
 
             <div id="im-summary" class="grid grid-3 mb-2 hidden" style="gap:8px;">
@@ -7615,8 +7652,9 @@
                 </div>
               </div>
 
-              <div class="mb-2">
-                <input type="text" id="rep-acc-row-search" placeholder="🔍 بحث داخل سطور الكشف..." oninput="renderAccountStatementTable()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              <div class="flex items-center gap-2 flex-wrap mb-2">
+                <input type="text" id="rep-acc-row-search" placeholder="🔍 بحث داخل سطور الكشف..." oninput="renderAccountStatementTable()" style="flex:1;min-width:180px;min-height:38px;padding:6px 10px;font-size:13px;" />
+                <button type="button" id="btn-acc-sort-toggle" class="btn-sm stmt-sort-btn" style="min-height:38px;" onclick="toggleStmtSortOrder('account')" title="تبديل ترتيب العرض على الشاشة (PDF وExcel يبقيان تصاعدياً)">⬇️ الأحدث أولاً</button>
               </div>
 
               <div class="table-wrap">
@@ -7940,10 +7978,11 @@
               <button type="button" class="btn-outline btn-sm" style="flex:1;min-height:38px;" onclick="setPartyStatementRange('all')">الكل</button>
             </div>
           </div>
-          <div class="flex items-center gap-2 mb-2" id="rep-ps-mode-bar">
+          <div class="flex items-center gap-2 flex-wrap mb-2" id="rep-ps-mode-bar">
             <input type="hidden" id="rep-ps-view-mode" value="summary" />
-            <button type="button" id="btn-ps-mode-summary" class="btn-primary btn-sm" style="flex:1;" onclick="setPartyStatementViewMode('summary')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> كشف إجمالي</button>
-            <button type="button" id="btn-ps-mode-detailed" class="btn-outline btn-sm" style="flex:1;" onclick="setPartyStatementViewMode('detailed')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> كشف تفصيلي (بالمواد)</button>
+            <button type="button" id="btn-ps-mode-summary" class="btn-primary btn-sm" style="flex:1;min-width:110px;" onclick="setPartyStatementViewMode('summary')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> كشف إجمالي</button>
+            <button type="button" id="btn-ps-mode-detailed" class="btn-outline btn-sm" style="flex:1;min-width:130px;" onclick="setPartyStatementViewMode('detailed')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> كشف تفصيلي (بالمواد)</button>
+            <button type="button" id="btn-ps-sort-toggle" class="btn-sm stmt-sort-btn" onclick="toggleStmtSortOrder('party')" title="تبديل ترتيب العرض على الشاشة (PDF وExcel يبقيان تصاعدياً)">⬇️ الأحدث أولاً</button>
           </div>
           <div id="rep-party-summary" class="grid grid-3 mb-2 hidden">
             <div class="stat-box">
@@ -8319,10 +8358,10 @@
               <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً، يرجى الانتظار..." />
             </div>
             <div>
-              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v54</strong>)</span></label>
+              <label>أدنى إصدار مسموح للواجهة <span class="text-xs text-muted">(إصدارك الحالي: <strong class="num" id="set-cur-ver-lbl">v55</strong>)</span></label>
               <div class="flex gap-1">
                 <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v54</button>
+                <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v55</button>
               </div>
             </div>
           </div>
@@ -9535,7 +9574,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 54;
+    const APP_VERSION_NUM = 55;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -11736,7 +11775,50 @@
     const cappedTableRegistry = new Map();
 
     // Smart row cap for detailed ledger/audit tables (keeps all rows in memory for exact totals & PDF/Excel)
-    function renderCappedTableRows({ tbodyId, rows, colspan, emptyText, renderRow, expandKey, maxRows = TABLE_RENDER_CAP, showAll = false }) {
+    const stmtSortOrder = { cashbox: 'desc', party: 'desc', item: 'desc', account: 'desc' };
+
+    function getSortedStatementRows(rows, key) {
+      const arr = Array.isArray(rows) ? rows : [];
+      return stmtSortOrder[key] === 'desc' ? [...arr].reverse() : arr;
+    }
+
+    function syncStmtSortButton(key) {
+      const btnMap = {
+        cashbox: 'btn-cb-sort-toggle',
+        party: 'btn-ps-sort-toggle',
+        item: 'btn-im-sort-toggle',
+        account: 'btn-acc-sort-toggle'
+      };
+      const btn = document.getElementById(btnMap[key]);
+      if (!btn) return;
+      const isAsc = stmtSortOrder[key] === 'asc';
+      btn.textContent = isAsc ? '⬆️ الأقدم أولاً' : '⬇️ الأحدث أولاً';
+      btn.classList.toggle('is-asc', isAsc);
+    }
+
+    function toggleStmtSortOrder(key) {
+      if (!Object.prototype.hasOwnProperty.call(stmtSortOrder, key)) return;
+      stmtSortOrder[key] = stmtSortOrder[key] === 'desc' ? 'asc' : 'desc';
+      syncStmtSortButton(key);
+      if (key === 'cashbox') renderCashboxStatementTable();
+      else if (key === 'party') renderPartyStatementTable();
+      else if (key === 'item') renderItemMovementTable();
+      else if (key === 'account') renderAccountStatementTable();
+    }
+
+    function sortInvoicesAscending(rows) {
+      return [...(rows || [])].sort((a, b) => {
+        const da = String(a?.invoice_date || '');
+        const db = String(b?.invoice_date || '');
+        if (da !== db) return da.localeCompare(db);
+        const ca = String(a?.created_at || '');
+        const cb = String(b?.created_at || '');
+        if (ca !== cb) return ca.localeCompare(cb);
+        return Number(a?.id || 0) - Number(b?.id || 0);
+      });
+    }
+
+    function renderCappedTableRows({ tbodyId, rows, colspan, emptyText, renderRow, expandKey, maxRows = TABLE_RENDER_CAP, showAll = false, newestFirst = false }) {
       const tbody = document.getElementById(tbodyId);
       if (!tbody) return;
       const list = Array.isArray(rows) ? rows : [];
@@ -11745,9 +11827,9 @@
         return;
       }
       const isCapped = !showAll && list.length > maxRows;
-      const visible = isCapped ? list.slice(-maxRows) : list;
+      const visible = isCapped ? (newestFirst ? list.slice(0, maxRows) : list.slice(-maxRows)) : list;
       if (expandKey) {
-        cappedTableRegistry.set(expandKey, { tbodyId, rows: list, colspan, emptyText, renderRow, expandKey, maxRows });
+        cappedTableRegistry.set(expandKey, { tbodyId, rows: list, colspan, emptyText, renderRow, expandKey, maxRows, newestFirst });
       }
       let htmlRows = visible.map(renderRow).join('');
       if (isCapped) {
@@ -11758,7 +11840,7 @@
               ${expandKey ? `<button type="button" class="btn-outline btn-sm" style="margin-right:8px;" onclick="expandCappedTable('${expandKey}')">عرض جميع السطور (${fmt(list.length, 0)})</button>` : ''}
             </td>
           </tr>`;
-        htmlRows = noticeRow + htmlRows;
+        htmlRows = newestFirst ? (htmlRows + noticeRow) : (noticeRow + htmlRows);
       }
       tbody.innerHTML = htmlRows;
       const tbl = tbody.closest('table');
@@ -14036,7 +14118,7 @@
         tbody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>`;
       }
 
-      let q = sb.from('invoices').select(INVOICES_LIST_COLS).order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(TABLE_RENDER_CAP);
+      let q = sb.from('invoices').select(INVOICES_LIST_COLS).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(TABLE_RENDER_CAP);
       if (dateFrom) q = q.gte('invoice_date', dateFrom);
       if (dateTo) q = q.lte('invoice_date', dateTo);
       if (brFilter !== 'all') q = q.eq('branch_id', Number(brFilter));
@@ -14158,7 +14240,7 @@
     }
 
     function exportInvoicesHistoryPdf() {
-      const rows = lastFilteredInvoiceHistoryRows || [];
+      const rows = sortInvoicesAscending(lastFilteredInvoiceHistoryRows || []);
       if (!rows.length) { toast('لا توجد فواتير في القائمة الحالية للتصدير', 'info'); return; }
       const dateFrom = document.getElementById('inv-hist-date-from')?.value || '-';
       const dateTo = document.getElementById('inv-hist-date-to')?.value || '-';
@@ -15140,13 +15222,24 @@
       document.getElementById('cb-st-final-lbl').textContent = `الرصيد النهائي (${currLbl})`;
       document.getElementById('cb-st-final').innerHTML = fmtAmtHtml(data.ending, curr, dec);
 
-      const showBrPrefix = !friendly && brVal === 'all';
+      renderCashboxStatementTable();
+    }
+
+    function renderCashboxStatementTable() {
+      const data = cachedCashboxStmt;
+      if (!data) return;
+      syncStmtSortButton('cashbox');
+      const friendly = isNonAdminFriendlyUI();
+      const dec = data.dec ?? (data.currency === 'SYP' ? 0 : 3);
+      const showBrPrefix = !friendly && data.scopeName === 'كافة الصناديق';
+      const displayRows = getSortedStatementRows(data.rows || [], 'cashbox');
       renderCappedTableRows({
         tbodyId: 'vouchers-list-body',
-        rows: data.rows || [],
+        rows: displayRows,
         colspan: 8,
         emptyText: 'لا توجد حركات مسجلة في الفترة المحددة',
         expandKey: 'cashbox_stmt',
+        newestFirst: stmtSortOrder.cashbox === 'desc',
         renderRow: r => {
           const cbHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.amt_in || 0) > 0 && Number(r.amt_out || 0) === 0 } : {};
           const docDisp = formatFriendlyDocNo(r.doc_no || r.journal_doc_no, r.source_type, r.memo, cbHint);
@@ -15779,14 +15872,23 @@
       document.getElementById('im-io').innerHTML = `<span style="color:#15803d;font-weight:800;">وارد: ${fmt(data.total_in, 3)}</span> • <span style="color:#b91c1c;font-weight:800;">صادر: ${fmt(data.total_out, 3)}</span>`;
       document.getElementById('im-final').textContent = `${fmt(data.ending_qty, 3)} ${data.unit_name || ''}`;
 
+      renderItemMovementTable();
+    }
+
+    function renderItemMovementTable() {
+      const data = cachedItemMovement;
+      if (!data) return;
+      syncStmtSortButton('item');
       const friendly = isNonAdminFriendlyUI();
-      const showWhPrefix = whVal === 'all';
+      const showWhPrefix = data.isAllWh === true;
+      const displayRows = getSortedStatementRows(data.rows || [], 'item');
       renderCappedTableRows({
         tbodyId: 'im-table-body',
-        rows: data.rows || [],
+        rows: displayRows,
         colspan: 7,
         emptyText: 'لا توجد حركات لهذه المادة',
         expandKey: 'item_movement',
+        newestFirst: stmtSortOrder.item === 'desc',
         renderRow: r => {
           const imHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.qty_out || 0) > 0 && Number(r.qty_in || 0) === 0 } : {};
           const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
@@ -17404,12 +17506,14 @@
       const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
       document.getElementById('rep-ps-th-br')?.classList.toggle('hidden', !showBranchCol);
 
+      syncStmtSortButton('party');
       renderCappedTableRows({
         tbodyId: 'rep-party-body',
-        rows: data.rows || [],
+        rows: getSortedStatementRows(data.rows || [], 'party'),
         colspan: 7,
         emptyText: 'لا توجد حركات في هذه الفترة',
         expandKey: 'party_stmt',
+        newestFirst: stmtSortOrder.party === 'desc',
         renderRow: r => {
           const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0 } : {};
           const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
@@ -18716,13 +18820,18 @@
 
       const showBranchCol = !d.branchId;
       document.getElementById('rep-acc-th-br')?.classList.toggle('hidden', !showBranchCol);
-      const rows = (d.rows || []).filter(row => !q || (row.doc_no || '').toLowerCase().includes(q) || (row.account_name || '').toLowerCase().includes(q) || (row.memo || '').toLowerCase().includes(q));
+      syncStmtSortButton('account');
+      const rows = getSortedStatementRows(
+        (d.rows || []).filter(row => !q || (row.doc_no || '').toLowerCase().includes(q) || (row.account_name || '').toLowerCase().includes(q) || (row.memo || '').toLowerCase().includes(q)),
+        'account'
+      );
       renderCappedTableRows({
         tbodyId: 'rep-acc-body',
         rows,
         colspan: 9,
         emptyText: 'لا توجد حركات مطابقة',
         expandKey: 'account_stmt',
+        newestFirst: stmtSortOrder.account === 'desc',
         renderRow: row => `
         <tr class="${showBranchCol && row.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, row.branch_name) : ''}">
           <td class="text-xs num">${formatDocDateTime(row.entry_date, row.created_at)}</td>
@@ -19596,8 +19705,8 @@
 
     function exportTableExcel(kind) {
       if (kind === 'invoices') {
-        const src = lastFilteredInvoiceHistoryRows.length ? lastFilteredInvoiceHistoryRows : state.invoices;
-        downloadSheet(src.map(i => ({ 'الرقم': i.doc_no, 'التاريخ': i.invoice_date, 'النوع': i.invoice_type, 'التسعير': i.invoice_type?.startsWith('sale') ? (i.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : '-', 'الفرع': getBranchName(i.branch_id), 'الصافي': i.net_total, 'العملة': i.currency, 'الحالة': i.status })), 'الفواتير', 'سجل_الفواتير');
+        const src = sortInvoicesAscending(lastFilteredInvoiceHistoryRows.length ? lastFilteredInvoiceHistoryRows : state.invoices);
+        downloadSheet(src.map(i => ({ 'الرقم': i.doc_no, 'التاريخ': i.invoice_date, 'الوقت': formatDocDateTime(i.invoice_date, i.created_at, { html: false }), 'النوع': i.invoice_type, 'التسعير': i.invoice_type?.startsWith('sale') ? (i.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : '-', 'الفرع': getBranchName(i.branch_id), 'الصافي': i.net_total, 'العملة': i.currency, 'الحالة': i.status })), 'الفواتير', 'سجل_الفواتير');
       } else if (kind === 'vouchers' && cachedCashboxStmt) {
         downloadSheet((cachedCashboxStmt.rows || []).map(r => ({ 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'الفرع': r.branch_name, 'البيان': r.memo, 'وارد': r.amt_in, 'صادر': r.amt_out, 'الرصيد': r.balance })), 'كشف_الصندوق', 'كشف_الصندوق');
       } else if (kind === 'inventory') {
@@ -21816,6 +21925,7 @@ ${reasons.join(' • ')}
         colspan: 10,
         emptyText: 'لا توجد فواتير بيع محسومة في هذه الفترة ✓',
         expandKey: 'inv_discounts_audit',
+        newestFirst: true,
         renderRow: r => {
           const dec = r.currency === 'SYP' ? 0 : 3;
           const tierBadge = r.price_tier === 'wholesale'
@@ -22302,6 +22412,7 @@ ${reasons.join(' • ')}
         colspan: 10,
         emptyText: 'لا توجد بنود مطابقة للفلتر الحالي ✓',
         expandKey: 'price_audit',
+        newestFirst: true,
         renderRow: r => {
           const dec = r.currency === 'SYP' ? 0 : 3;
           const ld = Number(r.line_diff || 0);

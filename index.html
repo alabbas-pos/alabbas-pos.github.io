@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v88 -->
+<!-- POS SMART HTML Version: v89 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=88" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=88" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=88" />
+  <link rel="manifest" href="manifest.json?v=89" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=89" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=89" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -886,12 +886,12 @@
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 18px; font-weight: 800; color: var(--secondary); margin-top: 2px; }
 
-    /* Toast Notification */
+    /* Toast Notification (Mint-Harmonized Soft Theme — Light & Dark v89) */
     #toast-container {
       position: fixed;
       bottom: 78px;
-      left: 16px;
-      right: 16px;
+      left: 14px;
+      right: 14px;
       max-width: 480px;
       margin: 0 auto;
       z-index: 10200;
@@ -901,18 +901,105 @@
       pointer-events: none;
     }
     .toast {
-      padding: 12px 16px;
-      border-radius: 10px;
-      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1.5px solid #99d1bf;
+      border-right-width: 5px;
+      background: #e6f7f4;
+      color: #134e4a;
       font-weight: 700;
-      font-size: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      font-size: 13.5px;
+      line-height: 1.5;
+      box-shadow: 0 10px 26px rgba(15, 41, 38, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       pointer-events: auto;
+      cursor: pointer;
       animation: slideUp 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .toast.success { background: #15803d; }
-    .toast.error { background: #b91c1c; }
-    .toast.info { background: #0f766e; }
+    .toast.is-hiding {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    .toast-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .toast-ico svg { width: 17px; height: 17px; display: block; }
+    .toast-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+    .toast.success {
+      background: #e9fbf1;
+      border-color: #6ee7b7;
+      border-right-color: #059669;
+      color: #064e3b;
+    }
+    .toast.success .toast-ico { background: rgba(5, 150, 105, 0.15); color: #059669; }
+    .toast.error {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      border-right-color: #dc2626;
+      color: #7f1d1d;
+    }
+    .toast.error .toast-ico { background: rgba(220, 38, 38, 0.13); color: #dc2626; }
+    .toast.warning {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      border-right-color: #d97706;
+      color: #78350f;
+    }
+    .toast.warning .toast-ico { background: rgba(217, 119, 6, 0.15); color: #b45309; }
+    .toast.info {
+      background: #e6f7f4;
+      border-color: #5eead4;
+      border-right-color: #0f766e;
+      color: #134e4a;
+    }
+    .toast.info .toast-ico { background: rgba(15, 118, 110, 0.14); color: #0f766e; }
+
+    body.dark-mode .toast {
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    body.dark-mode .toast.success {
+      background: #0c2b21;
+      border-color: rgba(52, 211, 153, 0.44);
+      border-right-color: #10b981;
+      color: #a7f3d0;
+    }
+    body.dark-mode .toast.success .toast-ico { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+    body.dark-mode .toast.error {
+      background: #2d1216;
+      border-color: rgba(248, 113, 113, 0.45);
+      border-right-color: #ef4444;
+      color: #fecaca;
+    }
+    body.dark-mode .toast.error .toast-ico { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+    body.dark-mode .toast.warning {
+      background: #2b1e0a;
+      border-color: rgba(251, 191, 36, 0.45);
+      border-right-color: #f59e0b;
+      color: #fde68a;
+    }
+    body.dark-mode .toast.warning .toast-ico { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
+    body.dark-mode .toast.info {
+      background: #0d2927;
+      border-color: rgba(45, 212, 191, 0.45);
+      border-right-color: #14b8a6;
+      color: #99f6e4;
+    }
+    body.dark-mode .toast.info .toast-ico { background: rgba(20, 184, 166, 0.22); color: #2dd4bf; }
     @keyframes slideUp { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     #login-screen {
@@ -5765,9 +5852,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v88" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v89" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v88</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v89</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -10212,10 +10299,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v88</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v89</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v88</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v89</button>
                   </div>
                 </div>
               </div>
@@ -11461,7 +11548,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 88;
+    const APP_VERSION_NUM = 89;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -11803,15 +11890,134 @@
       });
     }
 
+    const TOAST_ICONS_SVG = {
+      success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    };
+
+    // v89: Central Arabic Error Humanizer — translates all raw English Supabase/PostgreSQL/Auth/Network errors
+    function translateSystemErrorToArabic(rawInput) {
+      const orig = String(rawInput === null || rawInput === undefined ? '' : (rawInput?.message || rawInput)).trim();
+      if (!orig) return '';
+
+      // Split optional Arabic prefix like "خطأ: ..." or "فشل تسجيل الدخول: ..."
+      const prefMatch = orig.match(/^([\u0600-\u06FF\s\(\)«»\-]{2,45}):\s*(.+)$/s);
+      const arPrefix = prefMatch ? prefMatch[1].trim() : '';
+      const core = prefMatch ? prefMatch[2].trim() : orig;
+      const low = core.toLowerCase();
+
+      const rules = [
+        // 1) Auth / Login / Session
+        [/invalid login credentials|invalid_credentials/, 'اسم المستخدم أو كلمة المرور غير صحيحة'],
+        [/user is banned|banned_until|user_banned/, 'هذا الحساب موقوف حالياً؛ تواصل مع المحاسب الرئيسي'],
+        [/email not confirmed/, 'الحساب غير مفعّل بعد؛ تواصل مع المحاسب الرئيسي'],
+        [/jwt expired|invalid jwt|token is expired|session_not_found|auth session missing|invalid refresh token|refresh token not found|not authenticated/, 'انتهت صلاحية الجلسة — يرجى تحديث الصفحة أو تسجيل الدخول مجدداً'],
+        [/new password should be different|same_password/, 'كلمة المرور الجديدة يجب أن تختلف عن كلمة المرور الحالية'],
+        [/password should be at least|weak_password|password is too short/, 'كلمة المرور يجب أن تكون 6 أحرف على الأقل'],
+        [/too many requests|rate limit|over_request_rate_limit|for security purposes, you can only request this/, 'عدد المحاولات كثير خلال وقت قصير — انتظر بضع ثوانٍ ثم أعد المحاولة'],
+        [/user already registered|already been registered|email_exists/, 'اسم المستخدم أو البريد مسجّل مسبقاً لحساب آخر'],
+
+        // 2) Network / Connectivity / Timeouts / Server 5xx
+        [/failed to fetch|networkerror|network request failed|load failed|err_internet_disconnected|err_name_not_resolved|unable to reach the server/, 'تعذّر الاتصال بالخادم — تحقق من اتصال الإنترنت ثم أعد المحاولة'],
+        [/statement timeout|canceling statement|timed out|timeout|deadline exceeded/, 'استغرق الاتصال وقتاً أطول من المعتاد — أعد المحاولة بعد قليل'],
+        [/aborterror|the operation was aborted|signal is aborted/, 'تم إلغاء الطلب مؤقتاً — أعد المحاولة'],
+        [/bad gateway|service unavailable|gateway timeout|\b502\b|\b503\b|\b504\b/, 'الخادم مشغول مؤقتاً — أعد المحاولة بعد لحظات'],
+        [/deadlock detected|could not serialize access/, 'تزامنت عمليتان في اللحظة نفسها — أعد المحاولة الآن'],
+
+        // 3) Database Unique Constraints (23505)
+        [/items_name_key/, 'اسم المادة مسجّل مسبقاً — افتح «دليل المواد» واضغط «تعديل» عليها'],
+        [/items_sku_key/, 'رمز المادة مسجّل مسبقاً لمادة أخرى'],
+        [/categories_name_key/, 'يوجد صنف مسجّل مسبقاً بهذا الاسم'],
+        [/units_name_key/, 'توجد وحدة قياس مسجّلة مسبقاً بهذا الاسم'],
+        [/uq_parties_type_branch_name|parties_party_type_name_key/, 'هذا الاسم مسجّل مسبقاً في نفس الفرع — ابحث عن البطاقة الموجودة بدلاً من التكرار'],
+        [/accounts_code_key/, 'رمز الحساب مستخدم مسبقاً في شجرة الحسابات'],
+        [/branches_name_key|branches_code_key/, 'اسم الفرع أو رمزه مسجّل مسبقاً'],
+        [/user_profiles_username_key/, 'اسم المستخدم مسجّل مسبقاً لحساب آخر'],
+        [/uq_stock_req_items_req_item/, 'المادة مكررة داخل نفس الطلبية'],
+        [/client_request_id|uq_invoices_client_req|uq_vouchers_client_req|uq_transfers_client_req|uq_mfg_orders_client_req/, 'تم ترحيل هذه العملية مسبقاً (حماية منع التكرار)'],
+        [/duplicate key value|violates unique constraint/, 'هذه البيانات مسجّلة مسبقاً ولا يمكن تكرارها'],
+
+        // 4) Database Foreign Key Constraints (23503)
+        [/violates foreign key constraint|is still referenced/, 'لا يمكن إتمام العملية لارتباط هذا السجل بحركات أو بيانات مسجّلة أخرى'],
+
+        // 5) Database Check & Not-Null Constraints (23514 / 23502)
+        [/chk_branch_stock_qty_nonneg/, 'الكمية المطلوبة تتجاوز الرصيد المتوفر في المستودع'],
+        [/chk_branch_stock_min_qty_nonneg/, 'الحد الأدنى يجب أن يكون صفراً أو أكبر'],
+        [/chk_items_major_unit_factor/, 'معامل التحويل للوحدة الكبرى يجب أن يكون أكبر من الصفر'],
+        [/price_currency_check|currency_check/, 'العملة المختارة غير صالحة (المسموح: ليرة سورية أو دولار فقط)'],
+        [/exchange_rate_check/, 'سعر الصرف يجب أن يكون أكبر من الصفر'],
+        [/qty_check|output_qty_check|requested_qty_check/, 'الكمية يجب أن تكون أكبر من الصفر'],
+        [/amount_check|amount_usd_check|total_amount_usd_check/, 'المبلغ يجب أن يكون أكبر من الصفر'],
+        [/unit_price_check|sale_price|wholesale_price|discount_nonneg|branch_max_disc_pct/, 'القيمة المدخلة للسعر أو الحسم غير صالحة'],
+        [/diff_branches/, 'لا يمكن اختيار نفس الفرع كمُرسل ومُستلم معاً'],
+        [/share_pct_check/, 'نسبة الشريك يجب أن تكون بين 0 و 100%'],
+        [/violates check constraint/, 'القيم المدخلة غير صالحة أو خارج النطاق المسموح'],
+        [/null value in column|violates not-null constraint/, 'يرجى تعبئة جميع الحقول الإلزامية قبل الحفظ'],
+        [/invalid input syntax|numeric field overflow|value too long/, 'صيغة الرقم أو النص المدخل غير صالحة — يرجى مراجعة الحقول'],
+
+        // 6) RLS / Permissions / Schema
+        [/row-level security|permission denied|insufficient privilege/, 'عذراً، لا تملك صلاحية تنفيذ هذه العملية على هذا الحساب'],
+        [/could not find the function|pgrst202|schema cache/, 'يتطلب التطبيق تحديث النسخة أو مزامنة قاعدة البيانات — حدّث الصفحة وأعد المحاولة'],
+        [/unexpected token|json\.parse|syntaxerror/, 'تعذّر قراءة رد الخادم — أعد المحاولة بعد لحظات']
+      ];
+
+      for (const [rx, arText] of rules) {
+        if (rx.test(low)) {
+          // Preserve meaningful context prefixes (e.g. "فشل تسجيل الدخول" or "فشل التصنيع"), drop generic "خطأ"
+          if (arPrefix && !/^خطأ(\s+في\s+\S+)?$/.test(arPrefix) && !arText.includes(arPrefix)) {
+            return `${arPrefix}: ${arText}`;
+          }
+          return arText;
+        }
+      }
+
+      // Catch-all fallback: if the core error contains NO Arabic letters and has a technical English sentence
+      const hasArabicCore = /[\u0600-\u06FF]/.test(core);
+      const hasEnglishSentence = /[A-Za-z]{3,}\s+[A-Za-z]{2,}/.test(core);
+      if (!hasArabicCore && hasEnglishSentence) {
+        try { console.warn('[POS SMART Technical Error]', orig); } catch {}
+        return arPrefix && !/^خطأ$/.test(arPrefix)
+          ? `${arPrefix}: تعذّر إتمام العملية حالياً — تحقق من البيانات والاتصال ثم أعد المحاولة`
+          : 'تعذّر إتمام العملية حالياً — تحقق من البيانات والاتصال ثم أعد المحاولة';
+      }
+
+      return orig;
+    }
+
     function toast(msg, type = 'info') {
       const box = document.getElementById('toast-container');
+      if (!box) return;
+      const safeType = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
+      const finalMsg = safeType === 'error' ? translateSystemErrorToArabic(msg) : String(msg || '');
+      // Keep max 3 active toasts to avoid cluttering small mobile screens
+      while (box.children.length >= 3) {
+        box.firstElementChild?.remove();
+      }
       const el = document.createElement('div');
-      el.className = `toast ${type}`;
-      el.textContent = msg;
+      el.className = `toast ${safeType}`;
+      el.setAttribute('role', safeType === 'error' ? 'alert' : 'status');
+      const icoSpan = document.createElement('span');
+      icoSpan.className = 'toast-ico';
+      icoSpan.innerHTML = TOAST_ICONS_SVG[safeType] || TOAST_ICONS_SVG.info;
+      const txtSpan = document.createElement('span');
+      txtSpan.className = 'toast-text';
+      txtSpan.textContent = finalMsg;
+      el.appendChild(icoSpan);
+      el.appendChild(txtSpan);
+      const dismiss = () => {
+        if (el.dataset.dismissed) return;
+        el.dataset.dismissed = '1';
+        el.classList.add('is-hiding');
+        setTimeout(() => el.remove(), 200);
+      };
+      el.addEventListener('click', dismiss);
       box.appendChild(el);
-      setTimeout(() => el.remove(), 4200);
-      if (type === 'error' && userProfile && userProfile.role !== 'admin') {
-        const s = String(msg || '');
+      const duration = safeType === 'error' ? 5200 : 3900;
+      setTimeout(dismiss, duration);
+      if (safeType === 'error' && userProfile && userProfile.role !== 'admin') {
+        const s = String(finalMsg || '');
         if (s.includes('وضع الصيانة') || s.includes('حسابك موقوف')) {
           setTimeout(() => checkSystemLockStatus(false), 250);
         }
@@ -21879,7 +22085,7 @@
       tbody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>`;
       const { data, error } = await sb.rpc('rpc_list_bad_debt_requests', { p_status: st, p_branch_id: pBr });
       if (error) {
-        tbody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">تعذر التحميل: ${escapeHtmlText(error.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-muted" style="text-align:center;">تعذر التحميل: ${escapeHtmlText(translateSystemErrorToArabic(error.message))}</td></tr>`;
         return;
       }
       cachedBadDebts = data?.rows || [];

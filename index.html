@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v74 -->
+<!-- POS SMART HTML Version: v75 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=74" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=74" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=74" />
+  <link rel="manifest" href="manifest.json?v=75" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=75" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=75" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5558,9 +5558,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v74" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v75" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v74</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v75</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -9776,10 +9776,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v74</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v75</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v74</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v75</button>
                   </div>
                 </div>
               </div>
@@ -11021,7 +11021,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 74;
+    const APP_VERSION_NUM = 75;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -23010,35 +23010,70 @@ ${parts.join(' • ')}
       return { level: 'ok', rank: 1, delta: null, isLoss: false };
     }
 
-    function evaluatePricingMarginStatus(it, retSyp, whSyp, evalRate, overrideTargetRet = undefined, overrideTargetWh = undefined) {
+    function fmtCleanUsdInput(val) {
+      const n = Number(val || 0);
+      if (!Number.isFinite(n) || n <= 0) return '';
+      return String(Number(n.toFixed(4)));
+    }
+
+    function parseDecimalUsdInput(raw) {
+      if (raw === null || raw === undefined) return 0;
+      const norm = String(raw)
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[٫,]/g, '.')
+        .replace(/[^\d.]/g, '');
+      const n = Number(norm);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    function evaluatePricingMarginStatus(it, retSyp, whSyp, evalRate, overrideTargetRet = undefined, overrideTargetWh = undefined, overridePriceCurr = undefined, overrideWhUsd = undefined) {
       const avgCostUsd = Number(it.avg_cost_usd || 0);
       const lastRec = lastPurchaseCostMap.get(Number(it.id));
       const lastPurchUsd = Number(lastRec?.costUsd || 0);
       const refCostUsd = Math.max(avgCostUsd, lastPurchUsd);
       const targetRet = overrideTargetRet !== undefined ? parseNullableMarginVal(overrideTargetRet) : parseNullableMarginVal(it.target_retail_margin_pct);
       const targetWh = overrideTargetWh !== undefined ? parseNullableMarginVal(overrideTargetWh) : parseNullableMarginVal(it.target_wholesale_margin_pct);
+      const priceCurr = overridePriceCurr !== undefined ? (overridePriceCurr === 'SYP' ? 'SYP' : 'USD') : (it.price_currency === 'SYP' ? 'SYP' : 'USD');
+      const whUsdVal = overrideWhUsd !== undefined ? Number(overrideWhUsd || 0) : Number(it.wholesale_price_usd || 0);
 
       if (refCostUsd <= 0) {
         return {
           level: 'none', badgeHtml: `<span class="badge badge-gray">بلا تكلفة مرجعية</span>`,
           marginRetPct: null, marginWhPct: null, targetRet, targetWh,
-          refCostSyp: 0, higherSource: 'none', suggestedRetSyp: 0, suggestedWhSyp: 0, isLoss: false
+          refCostUsd: 0, refCostSyp: 0, higherSource: 'none',
+          suggestedRetSyp: 0, suggestedWhSyp: 0, suggestedWhUsd: 0, isLoss: false
         };
       }
 
       const higherSource = (lastPurchUsd > avgCostUsd * 1.005) ? 'last' : 'avg';
       const refCostSyp = refCostUsd * evalRate;
-      const effWhSyp = whSyp > 0 ? whSyp : retSyp;
-      const marginRetPct = retSyp > 0 ? ((retSyp - refCostSyp) / refCostSyp) * 100 : -100;
-      const marginWhPct = effWhSyp > 0 ? ((effWhSyp - refCostSyp) / refCostSyp) * 100 : -100;
 
-      const cWh = classifySingleMarginTier(marginWhPct, targetWh, true);
+      // المفرق دائماً ثابت بالليرة السورية ← يُقاس ليرة مقابل ليرة
+      const marginRetPct = retSyp > 0 ? ((retSyp - refCostSyp) / refCostSyp) * 100 : -100;
       const cRet = classifySingleMarginTier(marginRetPct, targetRet, false);
+
+      // الجملة: إذا بطاقة $ يُقاس دولار مقابل دولار بلا تشويش تقريب، مع حارس أمان لخسارة التقريب بالليرة
+      const isUsdWh = priceCurr === 'USD' && whUsdVal > 0;
+      let marginWhPct = -100;
+      let cWh;
+      let roundedWhSypForGuard = whSyp > 0 ? whSyp : (isUsdWh ? roundSypByTier(whUsdVal * evalRate, 'wholesale') : retSyp);
+      if (isUsdWh) {
+        marginWhPct = ((whUsdVal - refCostUsd) / refCostUsd) * 100;
+        cWh = classifySingleMarginTier(marginWhPct, targetWh, true);
+        if (roundedWhSypForGuard > 0 && roundedWhSypForGuard < refCostSyp && !cWh.isLoss) {
+          cWh = { level: 'danger', rank: 4, delta: cWh.delta, isLoss: true, isRoundingLoss: true };
+        }
+      } else {
+        const effWhSyp = whSyp > 0 ? whSyp : retSyp;
+        marginWhPct = effWhSyp > 0 ? ((effWhSyp - refCostSyp) / refCostSyp) * 100 : -100;
+        cWh = classifySingleMarginTier(marginWhPct, targetWh, true);
+      }
 
       // اختيار الحالة الأشد حساسية (الأولوية للجملة عند التعادل)
       const pickWh = cWh.rank >= cRet.rank;
       const chosen = pickWh ? cWh : cRet;
-      const tierLabel = pickWh ? 'جملة' : 'مفرق';
+      const tierLabel = pickWh ? (isUsdWh ? 'جملة $' : 'جملة') : 'مفرق';
       const chosenActual = pickWh ? marginWhPct : marginRetPct;
       const chosenTarget = pickWh ? targetWh : targetRet;
       const srcNote = higherSource === 'last' ? ' • آخر شراء' : '';
@@ -23046,9 +23081,13 @@ ${parts.join(' • ')}
 
       let badgeHtml = '';
       if (chosen.level === 'danger') {
-        badgeHtml = chosen.isLoss
-          ? `<span class="badge badge-danger">🔴 خسارة (${tierLabel}: ${fmt(chosenActual, 1)}%${srcNote})</span>`
-          : `<span class="badge badge-danger">🔴 خطر (${tierLabel}: ${fmt(chosenActual, 1)}%${targetNote}${srcNote})</span>`;
+        if (chosen.isRoundingLoss) {
+          badgeHtml = `<span class="badge badge-danger">🔴 خسارة تقريب ل.س (جملة: ${fmt(roundedWhSypForGuard, 0)} &lt; كلفة ${fmt(Math.round(refCostSyp), 0)})</span>`;
+        } else {
+          badgeHtml = chosen.isLoss
+            ? `<span class="badge badge-danger">🔴 خسارة (${tierLabel}: ${fmt(chosenActual, 1)}%${srcNote})</span>`
+            : `<span class="badge badge-danger">🔴 خطر (${tierLabel}: ${fmt(chosenActual, 1)}%${targetNote}${srcNote})</span>`;
+        }
       } else if (chosen.level === 'warn') {
         badgeHtml = `<span class="badge badge-warning">🟠 متوسط (${tierLabel}: ${fmt(chosenActual, 1)}%${targetNote}${srcNote})</span>`;
       } else if (chosen.level === 'high') {
@@ -23059,6 +23098,7 @@ ${parts.join(' • ')}
 
       const suggestedRetSyp = targetRet !== null ? roundSypByTier(refCostSyp * (1 + targetRet / 100), 'retail') : 0;
       const suggestedWhSyp = targetWh !== null ? roundSypByTier(refCostSyp * (1 + targetWh / 100), 'wholesale') : 0;
+      const suggestedWhUsd = targetWh !== null ? Number((refCostUsd * (1 + targetWh / 100)).toFixed(3)) : 0;
 
       return {
         level: chosen.level,
@@ -23068,17 +23108,23 @@ ${parts.join(' • ')}
         marginWhPct,
         targetRet,
         targetWh,
+        refCostUsd,
         refCostSyp,
         higherSource,
         suggestedRetSyp,
-        suggestedWhSyp
+        suggestedWhSyp,
+        suggestedWhUsd
       };
     }
 
     function getPricingEffectiveDraft(it) {
       const id = Number(it.id);
+      const evalRate = getCurrentPricingRate();
       const cur = getItemCurrentSypPair(it);
       const origCurr = it.price_currency === 'SYP' ? 'SYP' : 'USD';
+      const origWhUsd = origCurr === 'USD'
+        ? Number(it.wholesale_price_usd || 0)
+        : (cur.whSyp > 0 ? Number((cur.whSyp / evalRate).toFixed(3)) : 0);
       const origTargetRet = parseNullableMarginVal(it.target_retail_margin_pct);
       const origTargetWh = parseNullableMarginVal(it.target_wholesale_margin_pct);
       const u = pricingUnsavedMap.get(id);
@@ -23086,11 +23132,13 @@ ${parts.join(' • ')}
       return {
         origRetSyp: cur.retSyp,
         origWhSyp: cur.whSyp,
+        origWhUsd,
         origCurr,
         origTargetRet,
         origTargetWh,
         retSyp: cur.retSyp,
         whSyp: cur.whSyp,
+        whUsd: origWhUsd,
         priceCurrency: origCurr,
         targetRet: origTargetRet,
         targetWh: origTargetWh
@@ -23100,8 +23148,10 @@ ${parts.join(' • ')}
     function isPricingDraftModified(entry) {
       if (!entry) return false;
       const retChg = Math.round(entry.retSyp) !== Math.round(entry.origRetSyp);
-      const whChg = Math.round(entry.whSyp) !== Math.round(entry.origWhSyp);
       const currChg = entry.priceCurrency !== entry.origCurr;
+      const whChg = entry.priceCurrency === 'USD'
+        ? Math.abs(Number(entry.whUsd || 0) - Number(entry.origWhUsd || 0)) > 0.00005
+        : Math.round(entry.whSyp) !== Math.round(entry.origWhSyp);
       const tRetChg = entry.targetRet !== entry.origTargetRet;
       const tWhChg = entry.targetWh !== entry.origTargetWh;
       return retChg || whChg || currChg || tRetChg || tWhChg;
@@ -23141,7 +23191,9 @@ ${parts.join(' • ')}
         if (isPricingDraftModified(u)) {
           unsavedCount++;
           const retChg = Math.round(u.retSyp) !== Math.round(u.origRetSyp);
-          const whChg = Math.round(u.whSyp) !== Math.round(u.origWhSyp);
+          const whChg = u.priceCurrency === 'USD'
+            ? (Math.abs(Number(u.whUsd || 0) - Number(u.origWhUsd || 0)) > 0.00005 || Math.round(u.whSyp) !== Math.round(u.origWhSyp))
+            : Math.round(u.whSyp) !== Math.round(u.origWhSyp);
           if (retChg || whChg) branchIds.add(id);
           if (whChg) whIds.add(id);
         }
@@ -23179,7 +23231,7 @@ ${parts.join(' • ')}
         const isMod = pricingUnsavedMap.has(id) || pricingSessionSaved.has(id);
         if (stVal === 'modified') return isMod;
         if (['danger', 'warn', 'ok', 'high'].includes(stVal)) {
-          const m = evaluatePricingMarginStatus(it, eff.retSyp, eff.whSyp, evalRate, eff.targetRet, eff.targetWh);
+          const m = evaluatePricingMarginStatus(it, eff.retSyp, eff.whSyp, evalRate, eff.targetRet, eff.targetWh, eff.priceCurrency, eff.whUsd);
           return m.level === stVal;
         }
         return true;
@@ -23209,7 +23261,7 @@ ${parts.join(' • ')}
         const id = Number(it.id);
         const eff = getPricingEffectiveDraft(it);
         if (pricingUnsavedMap.has(id) || pricingSessionSaved.has(id)) modCnt++;
-        const m = evaluatePricingMarginStatus(it, eff.retSyp, eff.whSyp, evalRate, eff.targetRet, eff.targetWh);
+        const m = evaluatePricingMarginStatus(it, eff.retSyp, eff.whSyp, evalRate, eff.targetRet, eff.targetWh, eff.priceCurrency, eff.whUsd);
         if (m.level === 'danger') dangerCnt++;
         else if (m.level === 'warn') warnCnt++;
         else if (m.level === 'ok') okCnt++;
@@ -23303,6 +23355,30 @@ ${parts.join(' • ')}
       return `<div class="pr-hint-line"><span>معادل:</span><strong class="num">${usdEq}</strong></div>${diffLine}${profitLine}${suggestBtn}`;
     }
 
+    function buildPricingWholesaleUsdHint(newUsd, baseOldUsd, whSypRounded, refCostUsd = 0, suggestOpts = null) {
+      const sypLine = `<div class="pr-hint-line"><span>بالليرة:</span><strong class="num">${fmt(whSypRounded, 0)} ل.س</strong></div>`;
+      let diffLine = '';
+      if (Math.abs(Number(newUsd || 0) - Number(baseOldUsd || 0)) > 0.00005) {
+        const diff = newUsd - baseOldUsd;
+        const pctStr = baseOldUsd > 0 ? ` (${diff > 0 ? '+' : ''}${fmt((diff / baseOldUsd) * 100, 1)}%)` : '';
+        const col = diff > 0 ? '#b45309' : '#15803d';
+        const arrow = diff > 0 ? '⬆️' : '⬇️';
+        diffLine = `<div class="pr-hint-line" style="color:${col};"><span>${arrow} كان <strong class="num">$${fmt(baseOldUsd, 3)}</strong></span><span class="num">${pctStr}</span></div>`;
+      }
+      let profitLine = '';
+      if (refCostUsd > 0 && newUsd > 0) {
+        const profitUsd = newUsd - refCostUsd;
+        const pct = (profitUsd / refCostUsd) * 100;
+        const pCol = profitUsd < 0 ? '#b91c1c' : '#15803d';
+        profitLine = `<div class="pr-hint-line" style="color:${pCol};"><span>ربح: <strong class="num">${profitUsd >= 0 ? '+' : '-'}$${fmt(Math.abs(profitUsd), 3)}</strong></span><span class="num">(${fmt(pct, 1)}%)</span></div>`;
+      }
+      let suggestBtn = '';
+      if (suggestOpts && suggestOpts.suggestedUsd > 0 && Math.abs(suggestOpts.suggestedUsd - Number(newUsd || 0)) >= 0.0005) {
+        suggestBtn = `<button type="button" class="pr-suggest-pill" onclick="snapPricingItemToTarget(${suggestOpts.itemId}, 'wh')" title="اضغط لاعتماد سعر الجملة المقترح بالدولار (3 خانات)">⚡ المقترح: <span class="num">$${fmt(suggestOpts.suggestedUsd, 3)}</span></button>`;
+      }
+      return `${sypLine}${diffLine}${profitLine}${suggestBtn}`;
+    }
+
     function renderPricingReviewList() {
       const box = document.getElementById('pr-list-body');
       if (!box) return;
@@ -23329,8 +23405,9 @@ ${parts.join(' • ')}
         const saved = pricingSessionSaved.get(id);
         const baseOldRet = saved ? saved.oldRetSyp : cur.retSyp;
         const baseOldWh = saved ? saved.oldWhSyp : cur.whSyp;
+        const baseOldWhUsd = (saved && saved.oldWhUsd !== undefined) ? saved.oldWhUsd : eff.origWhUsd;
 
-        const margin = evaluatePricingMarginStatus(it, eff.retSyp, eff.whSyp, evalRate, eff.targetRet, eff.targetWh);
+        const margin = evaluatePricingMarginStatus(it, eff.retSyp, eff.whSyp, evalRate, eff.targetRet, eff.targetWh, eff.priceCurrency, eff.whUsd);
         const avgCostUsd = Number(it.avg_cost_usd || 0);
         const lastRec = lastPurchaseCostMap.get(id);
         const lastPurchUsd = Number(lastRec?.costUsd || 0);
@@ -23389,9 +23466,9 @@ ${parts.join(' • ')}
             </div>
             <div class="pr-inputs-grid">
               <div class="pr-inp-box">
-                <label><span>سعر الجملة (ل.س)</span></label>
-                <input type="text" id="pr-wh-${id}" inputmode="decimal" dir="ltr" value="${eff.whSyp > 0 ? fmt(eff.whSyp, 0) : ''}" placeholder="${eff.retSyp > 0 ? 'نفس المفرق (' + fmt(eff.retSyp, 0) + ')' : '0'}" oninput="onPricingInputEdit(${id}, 'wh', this)" />
-                <div class="pr-inp-hint" id="pr-wh-hint-${id}">${buildPricingFieldHint(eff.whSyp, baseOldWh, evalRate, margin.refCostSyp, { itemId: id, kind: 'wh', suggestedSyp: margin.suggestedWhSyp })}</div>
+                <label><span id="pr-wh-lbl-${id}">${eff.priceCurrency === 'USD' ? 'سعر الجملة ($)' : 'سعر الجملة (ل.س)'}</span></label>
+                <input type="text" id="pr-wh-${id}" inputmode="decimal" dir="ltr" value="${eff.priceCurrency === 'USD' ? fmtCleanUsdInput(eff.whUsd) : (eff.whSyp > 0 ? fmt(eff.whSyp, 0) : '')}" placeholder="${eff.priceCurrency === 'USD' ? '0.000' : (eff.retSyp > 0 ? 'نفس المفرق (' + fmt(eff.retSyp, 0) + ')' : '0')}" oninput="onPricingInputEdit(${id}, 'wh', this)" />
+                <div class="pr-inp-hint" id="pr-wh-hint-${id}">${eff.priceCurrency === 'USD' ? buildPricingWholesaleUsdHint(eff.whUsd, baseOldWhUsd, eff.whSyp, margin.refCostUsd, { itemId: id, suggestedUsd: margin.suggestedWhUsd }) : buildPricingFieldHint(eff.whSyp, baseOldWh, evalRate, margin.refCostSyp, { itemId: id, kind: 'wh', suggestedSyp: margin.suggestedWhSyp })}</div>
               </div>
               <div class="pr-inp-box">
                 <label><span>سعر المفرق (ل.س)</span></label>
@@ -23427,7 +23504,8 @@ ${parts.join(' • ')}
 
       const baseOldRet = saved ? saved.oldRetSyp : cur.retSyp;
       const baseOldWh = saved ? saved.oldWhSyp : cur.whSyp;
-      const margin = evaluatePricingMarginStatus(it, entry.retSyp, entry.whSyp, evalRate, entry.targetRet, entry.targetWh);
+      const baseOldWhUsd = (saved && saved.oldWhUsd !== undefined) ? saved.oldWhUsd : entry.origWhUsd;
+      const margin = evaluatePricingMarginStatus(it, entry.retSyp, entry.whSyp, evalRate, entry.targetRet, entry.targetWh, entry.priceCurrency, entry.whUsd);
 
       const card = document.getElementById(`pr-card-${id}`);
       if (card) {
@@ -23442,6 +23520,8 @@ ${parts.join(' • ')}
         cBtn.className = entry.priceCurrency === 'SYP' ? 'pr-curr-toggle-btn is-syp' : 'pr-curr-toggle-btn';
         cBtn.textContent = entry.priceCurrency === 'SYP' ? '🔒 ل.س ثابت' : '💲 جملة $';
       }
+      const whLblEl = document.getElementById(`pr-wh-lbl-${id}`);
+      if (whLblEl) whLblEl.textContent = entry.priceCurrency === 'USD' ? 'سعر الجملة ($)' : 'سعر الجملة (ل.س)';
       const stEl = document.getElementById(`pr-state-${id}`);
       if (stEl) {
         if (isModifiedNow) {
@@ -23457,7 +23537,11 @@ ${parts.join(' • ')}
       const rhEl = document.getElementById(`pr-ret-hint-${id}`);
       if (rhEl) rhEl.innerHTML = buildPricingFieldHint(entry.retSyp, baseOldRet, evalRate, margin.refCostSyp, { itemId: id, kind: 'ret', suggestedSyp: margin.suggestedRetSyp });
       const whEl = document.getElementById(`pr-wh-hint-${id}`);
-      if (whEl) whEl.innerHTML = buildPricingFieldHint(entry.whSyp, baseOldWh, evalRate, margin.refCostSyp, { itemId: id, kind: 'wh', suggestedSyp: margin.suggestedWhSyp });
+      if (whEl) {
+        whEl.innerHTML = entry.priceCurrency === 'USD'
+          ? buildPricingWholesaleUsdHint(entry.whUsd, baseOldWhUsd, entry.whSyp, margin.refCostUsd, { itemId: id, suggestedUsd: margin.suggestedWhUsd })
+          : buildPricingFieldHint(entry.whSyp, baseOldWh, evalRate, margin.refCostSyp, { itemId: id, kind: 'wh', suggestedSyp: margin.suggestedWhSyp });
+      }
       const snapWrap = document.getElementById(`pr-snap-wrap-${id}`);
       if (snapWrap) {
         const canSnap = margin.refCostSyp > 0 && (entry.targetWh !== null || entry.targetRet !== null);
@@ -23469,14 +23553,23 @@ ${parts.join(' • ')}
     }
 
     function onPricingInputEdit(itemId, kind, inputEl) {
-      formatLiveCommaInput(inputEl);
       const id = Number(itemId);
       const it = state.items.find(x => Number(x.id) === id);
       if (!it) return;
+      const evalRate = getCurrentPricingRate();
       const entry = { ...getPricingEffectiveDraft(it) };
-      const val = Math.max(0, Math.round(parseFormattedNum(inputEl.value)));
-      if (kind === 'ret') entry.retSyp = val;
-      else entry.whSyp = val;
+      if (kind === 'ret') {
+        formatLiveCommaInput(inputEl);
+        entry.retSyp = Math.max(0, Math.round(parseFormattedNum(inputEl.value)));
+      } else if (entry.priceCurrency === 'USD') {
+        const usdVal = parseDecimalUsdInput(inputEl.value);
+        entry.whUsd = Math.max(0, Number(usdVal.toFixed(4)));
+        entry.whSyp = entry.whUsd > 0 ? roundSypByTier(entry.whUsd * evalRate, 'wholesale') : 0;
+      } else {
+        formatLiveCommaInput(inputEl);
+        entry.whSyp = Math.max(0, Math.round(parseFormattedNum(inputEl.value)));
+        entry.whUsd = entry.whSyp > 0 ? Number((entry.whSyp / evalRate).toFixed(3)) : 0;
+      }
       syncSinglePricingCardDOM(id, it, entry);
     }
 
@@ -23495,8 +23588,21 @@ ${parts.join(' • ')}
       const id = Number(itemId);
       const it = state.items.find(x => Number(x.id) === id);
       if (!it) return;
+      const evalRate = getCurrentPricingRate();
       const entry = { ...getPricingEffectiveDraft(it) };
-      entry.priceCurrency = entry.priceCurrency === 'SYP' ? 'USD' : 'SYP';
+      if (entry.priceCurrency === 'SYP') {
+        entry.priceCurrency = 'USD';
+        entry.whUsd = entry.whSyp > 0 ? Number((entry.whSyp / evalRate).toFixed(3)) : Number(it.wholesale_price_usd || 0);
+        entry.whSyp = entry.whUsd > 0 ? roundSypByTier(entry.whUsd * evalRate, 'wholesale') : 0;
+      } else {
+        entry.priceCurrency = 'SYP';
+        entry.whSyp = entry.whUsd > 0 ? roundSypByTier(entry.whUsd * evalRate, 'wholesale') : entry.whSyp;
+      }
+      const whEl = document.getElementById(`pr-wh-${id}`);
+      if (whEl) {
+        whEl.value = entry.priceCurrency === 'USD' ? fmtCleanUsdInput(entry.whUsd) : (entry.whSyp > 0 ? fmt(entry.whSyp, 0) : '');
+        whEl.placeholder = entry.priceCurrency === 'USD' ? '0.000' : (entry.retSyp > 0 ? 'نفس المفرق (' + fmt(entry.retSyp, 0) + ')' : '0');
+      }
       syncSinglePricingCardDOM(id, it, entry);
     }
 
@@ -23506,16 +23612,24 @@ ${parts.join(' • ')}
       if (!it) return;
       const evalRate = getCurrentPricingRate();
       const entry = { ...getPricingEffectiveDraft(it) };
-      const m = evaluatePricingMarginStatus(it, entry.retSyp, entry.whSyp, evalRate, entry.targetRet, entry.targetWh);
+      const m = evaluatePricingMarginStatus(it, entry.retSyp, entry.whSyp, evalRate, entry.targetRet, entry.targetWh, entry.priceCurrency, entry.whUsd);
       if (m.refCostSyp <= 0) {
         toast('لا توجد تكلفة مرجعية لهذه المادة لحساب السعر المستهدف', 'info');
         return;
       }
-      if ((onlyKind === 'both' || onlyKind === 'wh') && m.suggestedWhSyp > 0) entry.whSyp = m.suggestedWhSyp;
+      if (onlyKind === 'both' || onlyKind === 'wh') {
+        if (entry.priceCurrency === 'USD' && m.suggestedWhUsd > 0) {
+          entry.whUsd = m.suggestedWhUsd;
+          entry.whSyp = roundSypByTier(entry.whUsd * evalRate, 'wholesale');
+        } else if (entry.priceCurrency === 'SYP' && m.suggestedWhSyp > 0) {
+          entry.whSyp = m.suggestedWhSyp;
+          entry.whUsd = Number((entry.whSyp / evalRate).toFixed(3));
+        }
+      }
       if ((onlyKind === 'both' || onlyKind === 'ret') && m.suggestedRetSyp > 0) entry.retSyp = m.suggestedRetSyp;
       const whEl = document.getElementById(`pr-wh-${id}`);
       const retEl = document.getElementById(`pr-ret-${id}`);
-      if (whEl) whEl.value = entry.whSyp > 0 ? fmt(entry.whSyp, 0) : '';
+      if (whEl) whEl.value = entry.priceCurrency === 'USD' ? fmtCleanUsdInput(entry.whUsd) : (entry.whSyp > 0 ? fmt(entry.whSyp, 0) : '');
       if (retEl) retEl.value = entry.retSyp > 0 ? fmt(entry.retSyp, 0) : '';
       syncSinglePricingCardDOM(id, it, entry);
     }
@@ -23553,7 +23667,7 @@ ${parts.join(' • ')}
             const { error } = await sb.from('items').update({
               price_currency: 'USD',
               sale_price_usd: cur.retSyp > 0 ? Number((cur.retSyp / evalRate).toFixed(4)) : 0,
-              wholesale_price_usd: cur.whSyp > 0 ? Number((cur.whSyp / evalRate).toFixed(4)) : 0,
+              wholesale_price_usd: cur.whSyp > 0 ? Number((cur.whSyp / evalRate).toFixed(3)) : 0,
               sale_price_syp: cur.retSyp,
               wholesale_price_syp: cur.whSyp
             }).eq('id', Number(it.id));
@@ -23591,7 +23705,7 @@ ${parts.join(' • ')}
         return;
       }
 
-      const lossCnt = targets.filter(({ it, u }) => evaluatePricingMarginStatus(it, u.retSyp, u.whSyp, evalRate, u.targetRet, u.targetWh).isLoss).length;
+      const lossCnt = targets.filter(({ it, u }) => evaluatePricingMarginStatus(it, u.retSyp, u.whSyp, evalRate, u.targetRet, u.targetWh, u.priceCurrency, u.whUsd).isLoss).length;
       const warnLine = lossCnt > 0 ? `
 
 ⚠️ تنبيه: يوجد ${lossCnt} مادة سعرها الجديد أقل من التكلفة الحالية!` : '';
@@ -23613,30 +23727,42 @@ ${parts.join(' • ')}
           const slice = targets.slice(i, i + chunkSize);
           const resList = await Promise.all(slice.map(async ({ it, u }) => {
             const newRetSyp = Math.max(0, Math.round(u.retSyp));
-            const newWhSyp = Math.max(0, Math.round(u.whSyp));
             const pCurr = u.priceCurrency === 'SYP' ? 'SYP' : 'USD';
+            let newWhUsd = 0;
+            let newWhSyp = 0;
+            if (pCurr === 'USD') {
+              // مصدر الحقيقة للجملة هو الدولار حرفياً — لا يُقسّم أبداً من الليرة المقرّبة
+              newWhUsd = Math.max(0, Number(Number(u.whUsd || 0).toFixed(4)));
+              newWhSyp = newWhUsd > 0 ? roundSypByTier(newWhUsd * evalRate, 'wholesale') : 0;
+            } else {
+              newWhSyp = Math.max(0, Math.round(u.whSyp));
+              newWhUsd = newWhSyp > 0 ? Number((newWhSyp / evalRate).toFixed(4)) : 0;
+            }
             const payload = {
               price_currency: pCurr,
               sale_price_syp: newRetSyp,
               wholesale_price_syp: newWhSyp,
               sale_price_usd: newRetSyp > 0 ? Number((newRetSyp / evalRate).toFixed(4)) : 0,
-              wholesale_price_usd: newWhSyp > 0 ? Number((newWhSyp / evalRate).toFixed(4)) : 0,
+              wholesale_price_usd: newWhUsd,
               target_retail_margin_pct: u.targetRet,
               target_wholesale_margin_pct: u.targetWh
             };
             const { error } = await sb.from('items').update(payload).eq('id', Number(it.id));
-            return { error, it, u, newRetSyp, newWhSyp };
+            return { error, it, u, pCurr, newRetSyp, newWhSyp, newWhUsd };
           }));
 
-          resList.forEach(({ error, it, u, newRetSyp, newWhSyp }) => {
+          resList.forEach(({ error, it, u, pCurr, newRetSyp, newWhSyp, newWhUsd }) => {
             if (error) { failed++; return; }
             done++;
             const id = Number(it.id);
             const prevRec = pricingSessionSaved.get(id);
             const oldRetSyp = prevRec ? prevRec.oldRetSyp : Math.round(u.origRetSyp);
             const oldWhSyp = prevRec ? prevRec.oldWhSyp : Math.round(u.origWhSyp);
+            const oldWhUsd = (prevRec && prevRec.oldWhUsd !== undefined) ? prevRec.oldWhUsd : Number(u.origWhUsd || 0);
             const retChanged = newRetSyp !== oldRetSyp;
-            const whChanged = newWhSyp !== oldWhSyp;
+            const whChanged = pCurr === 'USD'
+              ? (Math.abs(newWhUsd - oldWhUsd) > 0.00005 || newWhSyp !== oldWhSyp)
+              : (newWhSyp !== oldWhSyp);
             if (retChanged || whChanged) {
               pricingSessionSaved.set(id, {
                 itemId: id,
@@ -23647,6 +23773,8 @@ ${parts.join(' • ')}
                 newRetSyp,
                 oldWhSyp,
                 newWhSyp,
+                oldWhUsd,
+                newWhUsd,
                 retChanged,
                 whChanged
               });

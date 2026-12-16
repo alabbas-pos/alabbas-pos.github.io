@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v72 -->
+<!-- POS SMART HTML Version: v73 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=72" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=72" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=72" />
+  <link rel="manifest" href="manifest.json?v=73" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=73" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=73" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3528,10 +3528,21 @@
     }
     .pr-card-top {
       display: flex;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .pr-card-head-row {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 7px;
+    }
+    .pr-card-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .pr-card-title-wrap {
@@ -3580,32 +3591,51 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 9px;
+      align-items: start;
+    }
+    .pr-inp-box {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
     .pr-inp-box label {
-      font-size: 11.8px;
-      margin-bottom: 3px;
+      font-size: 12px;
+      line-height: 1.3;
+      margin-bottom: 5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .pr-inp-box input {
-      min-height: 40px;
+      height: 42px;
+      min-height: 42px;
       padding: 6px 10px;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 800;
       background: #ffffff;
+      text-align: center;
     }
     .pr-inp-hint {
-      font-size: 11px;
+      font-size: 11.2px;
       font-weight: 700;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 3px;
+    }
+    .pr-hint-line {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: wrap;
+      line-height: 1.35;
     }
     .pr-action-bar {
       position: sticky;
@@ -3868,49 +3898,57 @@
     }
     .pr-target-mini-row {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 7px;
-      margin-top: 8px;
-      padding-top: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
       border-top: 1px dashed #cde4dc;
     }
     .pr-target-inputs {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      width: 100%;
     }
     .pr-target-chip {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
       font-size: 11.5px;
       font-weight: 700;
       color: var(--muted);
       background: #f0f9f5;
       border: 1px solid #cde4dc;
-      border-radius: 8px;
-      padding: 3px 7px;
+      border-radius: 9px;
+      padding: 4px 8px;
+      min-width: 0;
+    }
+    .pr-target-chip span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .pr-target-chip input {
-      width: 56px;
+      width: 58px;
+      flex-shrink: 0;
       min-height: 28px;
       height: 28px;
       padding: 2px 5px;
       font-size: 12.5px;
       font-weight: 800;
       text-align: center;
-      border-radius: 6px;
+      border-radius: 7px;
       background: #ffffff;
     }
     .pr-snap-btn {
-      min-height: 32px;
-      padding: 4px 10px;
-      font-size: 12px;
+      width: 100%;
+      min-height: 35px;
+      padding: 5px 10px;
+      font-size: 12.2px;
       font-weight: 800;
-      border-radius: 8px;
+      border-radius: 9px;
       background: #e0f2fe;
       border: 1.5px solid #0284c7;
       color: #075985;
@@ -3953,13 +3991,16 @@
     body.dark-mode .pr-snap-btn { background: rgba(14, 165, 233, 0.18); border-color: #38bdf8; color: #bae6fd; }
     body.dark-mode .pr-bulk-bar { background: rgba(14, 165, 233, 0.16); border-color: #38bdf8; color: #bae6fd; }
     .pr-suggest-pill {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
-      min-height: 24px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 11px;
+      width: 100%;
+      min-height: 27px;
+      padding: 2px 8px;
+      margin-top: 2px;
+      border-radius: 8px;
+      font-size: 11.2px;
       font-weight: 800;
       background: #e0f2fe;
       border: 1px solid #0284c7;
@@ -5518,9 +5559,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v72" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v73" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v72</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v73</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -9736,10 +9777,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v72</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v73</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v72</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v73</button>
                   </div>
                 </div>
               </div>
@@ -10981,7 +11022,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 72;
+    const APP_VERSION_NUM = 73;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -22925,13 +22966,13 @@ ${parts.join(' • ')}
           }
         }
         lastPurchaseCostFetchedAt = Date.now();
-        if (!document.getElementById('card-sub-pricing')?.classList.contains('hidden')) {
-          renderPricingReviewList();
-        }
       } catch (e) {
         console.warn('Last purchase cost fetch skipped:', e);
       } finally {
         lastPurchaseCostLoading = false;
+        if (!document.getElementById('card-sub-pricing')?.classList.contains('hidden')) {
+          renderPricingReviewList();
+        }
       }
     }
 
@@ -23241,25 +23282,26 @@ ${parts.join(' • ')}
 
     function buildPricingFieldHint(newVal, baseOldVal, evalRate, refCostSyp = 0, suggestOpts = null) {
       const usdEq = newVal > 0 ? `$${fmt(newVal / evalRate, 3)}` : '$0';
-      let profitPart = '';
+      let diffLine = '';
+      if (Math.round(newVal) !== Math.round(baseOldVal)) {
+        const diff = newVal - baseOldVal;
+        const pctStr = baseOldVal > 0 ? ` (${diff > 0 ? '+' : ''}${fmt((diff / baseOldVal) * 100, 1)}%)` : '';
+        const col = diff > 0 ? '#b45309' : '#15803d';
+        const arrow = diff > 0 ? '⬆️' : '⬇️';
+        diffLine = `<div class="pr-hint-line" style="color:${col};"><span>${arrow} كان <strong class="num">${fmt(baseOldVal, 0)}</strong></span><span class="num">${pctStr}</span></div>`;
+      }
+      let profitLine = '';
       if (refCostSyp > 0 && newVal > 0) {
         const profitSyp = Math.round(newVal - refCostSyp);
         const pct = ((newVal - refCostSyp) / refCostSyp) * 100;
         const pCol = profitSyp < 0 ? '#b91c1c' : '#15803d';
-        profitPart = `<span style="color:${pCol};">ربح: <strong class="num">${profitSyp >= 0 ? '+' : '-'}${fmt(Math.abs(profitSyp), 0)}</strong> (<span class="num">${fmt(pct, 1)}%</span>)</span>`;
+        profitLine = `<div class="pr-hint-line" style="color:${pCol};"><span>ربح: <strong class="num">${profitSyp >= 0 ? '+' : '-'}${fmt(Math.abs(profitSyp), 0)}</strong></span><span class="num">(${fmt(pct, 1)}%)</span></div>`;
       }
-      let suggestPart = '';
+      let suggestBtn = '';
       if (suggestOpts && suggestOpts.suggestedSyp > 0 && Math.abs(Math.round(suggestOpts.suggestedSyp) - Math.round(newVal)) >= 1) {
-        suggestPart = `<button type="button" class="pr-suggest-pill" onclick="snapPricingItemToTarget(${suggestOpts.itemId}, '${suggestOpts.kind}')" title="اضغط لاعتماد السعر المقترح بناءً على النسبة المستهدفة والتقريب">⚡ المقترح: <span class="num">${fmt(suggestOpts.suggestedSyp, 0)}</span></button>`;
+        suggestBtn = `<button type="button" class="pr-suggest-pill" onclick="snapPricingItemToTarget(${suggestOpts.itemId}, '${suggestOpts.kind}')" title="اضغط لاعتماد السعر المقترح بناءً على النسبة المستهدفة والتقريب">⚡ المقترح: <span class="num">${fmt(suggestOpts.suggestedSyp, 0)}</span></button>`;
       }
-      if (Math.round(newVal) === Math.round(baseOldVal)) {
-        return `<span>معادل: <strong class="num">${usdEq}</strong></span>${profitPart}${suggestPart}`;
-      }
-      const diff = newVal - baseOldVal;
-      const pctStr = baseOldVal > 0 ? ` (${diff > 0 ? '+' : ''}${fmt((diff / baseOldVal) * 100, 1)}%)` : '';
-      const col = diff > 0 ? '#b45309' : '#15803d';
-      const arrow = diff > 0 ? '⬆️' : '⬇️';
-      return `<span>معادل: <strong class="num">${usdEq}</strong></span><span style="color:${col};">${arrow} كان <strong class="num">${fmt(baseOldVal, 0)}</strong><span class="num">${pctStr}</span></span>${profitPart}${suggestPart}`;
+      return `<div class="pr-hint-line"><span>معادل:</span><strong class="num">${usdEq}</strong></div>${diffLine}${profitLine}${suggestBtn}`;
     }
 
     function renderPricingReviewList() {
@@ -23309,14 +23351,14 @@ ${parts.join(' • ')}
               : '');
 
         const currBtnCls = eff.priceCurrency === 'SYP' ? 'pr-curr-toggle-btn is-syp' : 'pr-curr-toggle-btn';
-        const currBtnTxt = eff.priceCurrency === 'SYP' ? '🔒 الكل ل.س ثابت' : '💲 جملة $ (متغير)';
+        const currBtnTxt = eff.priceCurrency === 'SYP' ? '🔒 ل.س ثابت' : '💲 جملة $';
 
         const avgCostHtml = avgCostUsd > 0
           ? `<span class="num">$${fmt(avgCostUsd, 3)}</span><span class="text-xs text-muted">(${fmtSypHtml(Math.round(avgCostUsd * evalRate), 0)})</span>`
           : `<span class="text-muted">—</span>`;
         const lastPurchHtml = lastPurchUsd > 0
           ? `<span class="num">$${fmt(lastPurchUsd, 3)}</span><span class="text-xs text-muted">(${fmtSypHtml(Math.round(lastPurchUsd * evalRate), 0)})</span>`
-          : `<span class="text-muted">${lastPurchaseCostLoading ? 'جاري الجلب...' : 'لا توجد فاتورة شراء'}</span>`;
+          : `<span class="text-muted">${lastPurchaseCostLoading ? 'جاري الجلب...' : 'لا توجد فاتورة'}</span>`;
         const lastDateTag = lastRec?.date ? `<span class="num" style="font-size:10.5px;opacity:0.8;">${escapeHtmlText(lastRec.date)}</span>` : '';
 
         const canSnap = margin.refCostSyp > 0 && (eff.targetWh !== null || eff.targetRet !== null);
@@ -23327,11 +23369,13 @@ ${parts.join(' • ')}
         chunks.push(`
           <div class="${cardCls}" id="pr-card-${id}">
             <div class="pr-card-top">
-              <div class="pr-card-name">${escapeHtmlText(it.name)} <span class="text-xs text-muted">(${escapeHtmlText(it._unitName)})</span></div>
-              <div class="pr-card-badges">
-                <button type="button" id="pr-curr-btn-${id}" class="${currBtnCls}" onclick="togglePricingItemCurrency(${id})" title="اضغط للتبديل بين التسعير المتغير مع الدولار والثابت بالليرة">${currBtnTxt}</button>
-                <span id="pr-state-${id}" class="flex items-center gap-1">${stateBadge}</span>
+              <div class="pr-card-head-row">
+                <div class="pr-card-name">${escapeHtmlText(it.name)} <span class="text-xs text-muted">(${escapeHtmlText(it._unitName)})</span></div>
+                <button type="button" id="pr-curr-btn-${id}" class="${currBtnCls}" onclick="togglePricingItemCurrency(${id})" title="اضغط للتبديل بين تسعير الجملة بالدولار والليرة الثابتة">${currBtnTxt}</button>
+              </div>
+              <div class="pr-card-status-row">
                 <span id="pr-margin-${id}">${margin.badgeHtml}</span>
+                <span id="pr-state-${id}" class="flex items-center gap-1">${stateBadge}</span>
               </div>
             </div>
             <div class="pr-cost-grid">
@@ -23346,12 +23390,12 @@ ${parts.join(' • ')}
             </div>
             <div class="pr-inputs-grid">
               <div class="pr-inp-box">
-                <label><span>سعر الجملة (ل.س)</span><span class="text-xs text-muted" id="pr-wh-mode-lbl-${id}">${eff.priceCurrency === 'SYP' ? 'ثابت' : 'يتغير بالصرف'}</span></label>
+                <label><span>سعر الجملة (ل.س)</span></label>
                 <input type="text" id="pr-wh-${id}" inputmode="decimal" dir="ltr" value="${eff.whSyp > 0 ? fmt(eff.whSyp, 0) : ''}" placeholder="${eff.retSyp > 0 ? 'نفس المفرق (' + fmt(eff.retSyp, 0) + ')' : '0'}" oninput="onPricingInputEdit(${id}, 'wh', this)" />
                 <div class="pr-inp-hint" id="pr-wh-hint-${id}">${buildPricingFieldHint(eff.whSyp, baseOldWh, evalRate, margin.refCostSyp, { itemId: id, kind: 'wh', suggestedSyp: margin.suggestedWhSyp })}</div>
               </div>
               <div class="pr-inp-box">
-                <label><span>سعر المفرق (ل.س)</span><span class="text-xs text-muted">🔒 ثابت</span></label>
+                <label><span>سعر المفرق (ل.س)</span></label>
                 <input type="text" id="pr-ret-${id}" inputmode="decimal" dir="ltr" value="${eff.retSyp > 0 ? fmt(eff.retSyp, 0) : ''}" placeholder="0" oninput="onPricingInputEdit(${id}, 'ret', this)" />
                 <div class="pr-inp-hint" id="pr-ret-hint-${id}">${buildPricingFieldHint(eff.retSyp, baseOldRet, evalRate, margin.refCostSyp, { itemId: id, kind: 'ret', suggestedSyp: margin.suggestedRetSyp })}</div>
               </div>
@@ -23397,10 +23441,8 @@ ${parts.join(' • ')}
       const cBtn = document.getElementById(`pr-curr-btn-${id}`);
       if (cBtn) {
         cBtn.className = entry.priceCurrency === 'SYP' ? 'pr-curr-toggle-btn is-syp' : 'pr-curr-toggle-btn';
-        cBtn.textContent = entry.priceCurrency === 'SYP' ? '🔒 الكل ل.س ثابت' : '💲 جملة $ (متغير)';
+        cBtn.textContent = entry.priceCurrency === 'SYP' ? '🔒 ل.س ثابت' : '💲 جملة $';
       }
-      const whModeLbl = document.getElementById(`pr-wh-mode-lbl-${id}`);
-      if (whModeLbl) whModeLbl.textContent = entry.priceCurrency === 'SYP' ? 'ثابت' : 'يتغير بالصرف';
       const stEl = document.getElementById(`pr-state-${id}`);
       if (stEl) {
         if (isModifiedNow) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v80 -->
+<!-- POS SMART HTML Version: v84 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=80" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=80" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=80" />
+  <link rel="manifest" href="manifest.json?v=84" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=84" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=84" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -376,6 +376,16 @@
       width: 18px;
       height: 18px;
       display: block;
+    }
+    @media (max-width: 767px) {
+      .home-grid > .tile-btn.tile-span-full {
+        grid-column: 1 / -1;
+        min-height: clamp(92px, 13.5dvh, 114px);
+      }
+      body.role-purchasing #wh-tile-low-stock {
+        grid-column: 1 / -1;
+        min-height: clamp(92px, 13.5dvh, 114px);
+      }
     }
     .tile-title { font-size: 15px; font-weight: 800; color: var(--secondary); line-height: 1.24; }
     .tile-sub { font-size: 11.2px; color: var(--muted); font-weight: 600; line-height: 1.25; }
@@ -1907,6 +1917,98 @@
       font-weight: 800;
       color: #14532d;
     }
+    .inv-net-val-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: left;
+      gap: 1px;
+    }
+    .usd-syp-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f766e;
+      line-height: 1.3;
+      direction: rtl;
+    }
+    .inv-net-bar .usd-syp-sub {
+      color: #166534;
+    }
+    .inv-settle-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .inv-exact-btn.is-syp {
+      background: #e0f2fe;
+      color: #075985;
+      border-color: #7dd3fc;
+    }
+    .inv-exact-btn.is-syp:hover {
+      background: #bae6fd;
+      border-color: #0284c7;
+    }
+    .stmt-hero-val-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: left;
+      gap: 2px;
+    }
+    .stmt-hero-syp-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #d1fae5;
+      opacity: 0.96;
+      line-height: 1.3;
+    }
+    .vch-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+    .vch-banner-eq {
+      margin-top: 5px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px dashed #7dd3fc;
+      color: #0c4a6e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      font-size: 12.2px;
+      font-weight: 800;
+    }
+    .vch-quick-fill-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .vch-qf-btn {
+      min-height: 30px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #0f766e;
+      color: #ffffff;
+      border: 1px solid #0f766e;
+    }
+    .vch-qf-btn:hover { background: #115e59; }
+    .vch-qf-btn.is-alt {
+      background: #ffffff;
+      color: #115e59;
+      border-color: #99d1bf;
+    }
+    .vch-qf-btn.is-alt:hover { background: #e6f4ef; }
     .inv-fx-cond-box {
       background: #f0fdfa;
       border: 1.5px solid #5eead4;
@@ -3202,6 +3304,13 @@
     body.dark-mode .inv-purch-exp-title { color: #5eead4; }
     body.dark-mode .inv-exact-btn { background: #153531; color: #5eead4; border-color: #2a635c; }
     body.dark-mode .inv-exact-btn:hover { background: #1b4540; border-color: #2dd4bf; }
+    body.dark-mode .inv-exact-btn.is-syp { background: rgba(14, 165, 233, 0.2); color: #bae6fd; border-color: rgba(56, 189, 248, 0.5); }
+    body.dark-mode .inv-exact-btn.is-syp:hover { background: rgba(14, 165, 233, 0.3); border-color: #38bdf8; }
+    body.dark-mode .usd-syp-sub { color: #5eead4; }
+    body.dark-mode .inv-net-bar .usd-syp-sub { color: #a7f3d0; }
+    body.dark-mode .vch-banner-eq { background: rgba(14, 165, 233, 0.14); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    body.dark-mode .vch-qf-btn { background: #0f766e; color: #ffffff; border-color: #2dd4bf; }
+    body.dark-mode .vch-qf-btn.is-alt { background: #132d2a; color: #99f6e4; border-color: #265952; }
     body.dark-mode .inv-disc-toggle { background: #122c29; border-color: #26544f; }
     body.dark-mode .inv-disc-toggle .disc-btn-amt { background: #122f2b; color: #99f6e4; border-left-color: #26544f; }
     body.dark-mode .inv-disc-toggle .disc-btn-amt.active { background: #0f766e; color: #ffffff; }
@@ -5391,6 +5500,7 @@
           <div class="text-xs text-muted" id="trfd-meta" style="margin-top:2px;"></div>
         </div>
         <div class="flex items-center gap-1 flex-wrap">
+          <button type="button" class="btn-secondary btn-sm" onclick="exportActiveTransferPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> PDF / واتساب</button>
           <button type="button" id="trfd-resend-btn" class="btn-warning btn-sm hidden" onclick="resendActiveDetailTransfer()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> تعديل وإعادة إرسال</button>
           <button type="button" class="btn-outline btn-sm" onclick="closeTransferDetailModal()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> إغلاق</button>
         </div>
@@ -5654,9 +5764,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v80" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v84" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v80</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v84</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5718,16 +5828,26 @@
             <div class="tile-sub">قبض • صرف • تحويل • تصريف</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المخزن والتصنيع')">
-            <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-home-branch">0</span>
-            <span class="tile-alert-badge wh-action-badge num hidden" id="badge-req-home-branch" title="بضاعة بالطريق أو طلبيات مواد">0</span>
+          <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المخزن والجرد')">
+            <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-home-branch" title="مواد وصلت للحد الأدنى">0</span>
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
       <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
       <path d="M16 10.8L31.5 19.2" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">المخزن</div>
-            <div class="tile-sub">تصنيع • تحويل مستودع • جرد</div>
+            <div class="tile-title">المخزن والجرد</div>
+            <div class="tile-sub">موجودات • حركة مادة • نواقص • حد أدنى</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openWarehouseOpsHub()">
+            <span class="tile-alert-badge wh-action-badge num hidden" id="badge-req-home-branch" title="بضاعة بالطريق أو طلبيات مواد">0</span>
+            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M10 16H35M29 10L36 16L29 22" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 30H13M19 24L12 30L19 36" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="37" cy="36" r="5" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-dark)" stroke-width="2.2"/>
+    </svg></div>
+            <div class="tile-title">التحويل والتصنيع</div>
+            <div class="tile-sub">تحويل مستودع • طلبيات • تصنيع</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-parties', 'الزبائن')">
@@ -5740,18 +5860,6 @@
     </svg></div>
             <div class="tile-title">الزبائن</div>
             <div class="tile-sub">إضافة زبون • كشف حساب • ديون معدومة</div>
-          </button>
-
-          <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'الكشوفات والتقارير')">
-            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M8 40H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
-      <rect x="11" y="25" width="6.5" height="15" rx="2" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.4"/>
-      <rect x="20.75" y="18" width="6.5" height="22" rx="2" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.4"/>
-      <rect x="30.5" y="12" width="6.5" height="28" rx="2" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.4"/>
-      <path d="M12 19L23 12.5L34 7.5M29 7.5H34V12.5" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">الكشوفات</div>
-            <div class="tile-sub">ملخص اليوم • مبيعات الفرع</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات')">
@@ -6602,7 +6710,10 @@
               <!-- الصف الثاني: شريط صافي الفاتورة المطلوب -->
               <div class="inv-net-bar">
                 <span class="inv-net-bar-lbl">صافي الفاتورة المطلوب</span>
-                <span class="inv-net-bar-val" id="inv-net-total"><span class="num">0</span> ل.س</span>
+                <div class="inv-net-val-col">
+                  <span class="inv-net-bar-val" id="inv-net-total"><span class="num">0</span> ل.س</span>
+                  <span class="usd-syp-sub hidden" id="inv-net-syp-eq"></span>
+                </div>
               </div>
 
               <!-- الصف الثالث: المدفوع بالليرة + المدفوع بالدولار جنباً إلى جنب -->
@@ -6630,13 +6741,19 @@
               <input type="hidden" id="inv-change-syp" value="0" />
               <input type="hidden" id="inv-change-usd" value="0" />
 
-              <!-- الصف الرابع: شريط المتبقي ذمة (آجل) + زر تسديد كامل نقداً -->
+              <!-- الصف الرابع: شريط المتبقي ذمة (آجل) + أزرار التسديد الكامل -->
               <div id="inv-rem-bar" class="inv-settle-bar">
-                <div class="inv-settle-info">
-                  <span>المتبقي ذمة (آجل):</span>
-                  <span class="inv-settle-val" id="inv-credit-rem"><span class="num">0</span> ل.س</span>
+                <div style="display:flex;flex-direction:column;gap:1px;min-width:0;">
+                  <div class="inv-settle-info">
+                    <span>المتبقي ذمة (آجل):</span>
+                    <span class="inv-settle-val" id="inv-credit-rem"><span class="num">0</span> ل.س</span>
+                  </div>
+                  <span class="usd-syp-sub hidden" id="inv-credit-rem-syp"></span>
                 </div>
-                <button type="button" id="btn-inv-exact-cash" class="inv-exact-btn" onclick="fillExactCash()">تسديد كامل نقداً</button>
+                <div class="inv-settle-actions">
+                  <button type="button" id="btn-inv-exact-syp" class="inv-exact-btn is-syp hidden" onclick="fillExactCashInSyp()">💵 بالليرة</button>
+                  <button type="button" id="btn-inv-exact-cash" class="inv-exact-btn" onclick="fillExactCash()">تسديد كامل نقداً</button>
+                </div>
               </div>
 
               <!-- بديل شرطي ذكي عند زيادة المدفوع: يظهر تلقائياً مع تقسيم اختياري (دولار + ليرة) في البيع -->
@@ -6916,8 +7033,11 @@
 
                 <div class="grid grid-3 mb-2" style="gap:10px;">
                   <div id="vch-deal-rate-wrap" class="hidden">
-                    <label>💱 سعر الصرف المتفق عليه <span class="text-xs text-muted">(الرسمي: <span id="vch-sys-rate-hint" class="num">15,000</span>)</span></label>
-                    <input type="number" id="vch-deal-rate" step="any" min="1" dir="ltr" oninput="recalcPartyDualVoucher('rate')" />
+                    <label>💱 سعر الصرف الفعلي <span class="text-xs text-muted">(الرسمي: <span id="vch-sys-rate-hint" class="num">15,000</span>)</span></label>
+                    <div class="flex gap-1">
+                      <input type="number" id="vch-deal-rate" step="any" min="1" dir="ltr" oninput="recalcPartyDualVoucher('rate')" style="flex:1;" />
+                      <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetVchDealRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺</button>
+                    </div>
                   </div>
                   <div id="vch-settled-wrap">
                     <label>✅ صافي النقد المنزّل (<span id="vch-settled-curr-lbl">ل.س</span>) <span id="vch-settled-edit-hint" class="text-xs text-muted hidden">— قابل للتعديل لحذف الفراطة</span></label>
@@ -6968,7 +7088,10 @@
                 <input type="text" id="vch-notes" placeholder="اكتب شرح السند..." />
               </div>
 
-              <button type="button" id="btn-post-vch" class="btn-primary" style="width:100%;" onclick="submitVoucher()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ترحيل السند المالي</button>
+              <div class="inv-footer-actions">
+                <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftVoucherPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
+                <button type="button" id="btn-post-vch" class="btn-primary" style="flex:1;" onclick="submitVoucher()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ترحيل السند المالي</button>
+              </div>
             </div>
           </div>
 
@@ -7003,7 +7126,10 @@
                 <label>ملاحظات التحويل النقدي</label>
                 <input type="text" id="trf-cash-notes" placeholder="مثال: تحويل نقدي أو تسليم عهدة..." />
               </div>
-              <button type="button" id="btn-post-cash-trf" class="btn-primary" style="width:100%;" onclick="submitCashTransfer()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> إرسال التحويل النقدي</button>
+              <div class="inv-footer-actions">
+                <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftCashTransferPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
+                <button type="button" id="btn-post-cash-trf" class="btn-primary" style="flex:1;" onclick="submitCashTransfer()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> إرسال التحويل النقدي</button>
+              </div>
             </div>
 
             <div class="card">
@@ -7145,39 +7271,6 @@
             <div class="tile-sub">مواد وصلت للحد الأدنى أو نفدت</div>
           </button>
 
-          <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-transfer', 'تحويل لمستودع آخر')">
-            <span class="tile-alert-badge stock-trf-badge num hidden" id="badge-stock-trf-tile" title="بضاعة بالطريق أو مرفوضة">0</span>
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M10 17H36M30 11L37 17L30 23" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M38 31H12M18 25L11 31L18 37" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">تحويل لمستودع آخر</div>
-            <div class="tile-sub">إرسال واستلام بضاعة بين الفروع</div>
-          </button>
-
-          <button type="button" id="wh-tile-requests" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-requests', 'طلبيات المواد الداخلية')">
-            <span class="tile-alert-badge stock-req-badge num hidden" id="badge-req-wh-tile" title="طلبيات واردة بانتظار التجهيز">0</span>
-            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="9" y="6" width="26" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
-      <path d="M15 15H29M15 22H26M15 29H22" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="34" cy="34" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
-      <path d="M30.5 34L33 36.5L37.8 31.8" stroke="var(--ico-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">طلبيات المواد</div>
-            <div class="tile-sub">طلب بضاعة وتجهيز طلبيات الفروع</div>
-          </button>
-
-          <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-mfg', 'التصنيع والإنتاج')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M7 40V21L18 27V21L29 27V18L41 12V40H7Z" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="13" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
-      <rect x="22" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
-      <rect x="31" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
-    </svg></div>
-            <div class="tile-title">التصنيع والإنتاج</div>
-            <div class="tile-sub">إنتاج مواد تامة من مواد أولية</div>
-          </button>
-
           <button type="button" class="tile-btn branch-only" onclick="openWarehouseSubPanel('wh-branch-items', 'المواد وتحديد الحد الأدنى')">
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="7" y="9" width="21" height="14" rx="3" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/>
@@ -7197,6 +7290,53 @@
     </svg></div>
             <div class="tile-title">التسويات والافتتاحي</div>
             <div class="tile-sub">تسوية مخزنية وأرصدة افتتاحية</div>
+          </button>
+
+          <button type="button" id="wh-tile-ops-admin" class="tile-btn admin-only tile-span-full" onclick="openWarehouseOpsHub(false)">
+            <span class="tile-alert-badge wh-action-badge num hidden" id="badge-ops-wh-admin" title="بضاعة بالطريق أو طلبيات مواد">0</span>
+            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M10 16H35M29 10L36 16L29 22" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 30H13M19 24L12 30L19 36" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="37" cy="36" r="5" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-dark)" stroke-width="2.2"/>
+    </svg></div>
+            <div class="tile-title">التحويل والتصنيع</div>
+            <div class="tile-sub">تحويل مستودع • طلبيات المواد • التصنيع</div>
+          </button>
+        </div>
+
+        <!-- Step A2: Dedicated Operations Hub (التحويل والتصنيع — 3 بطاقات متوازنة بلا تمرير v83) -->
+        <div id="wh-ops-menu" class="home-grid hidden">
+          <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-transfer', 'تحويل لمستودع آخر')">
+            <span class="tile-alert-badge stock-trf-badge num hidden" id="badge-stock-trf-tile" title="بضاعة بالطريق أو مرفوضة">0</span>
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M10 17H36M30 11L37 17L30 23" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 31H12M18 25L11 31L18 37" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">تحويل لمستودع آخر</div>
+            <div class="tile-sub">أمر تحويل جديد • سجل التحويلات</div>
+          </button>
+
+          <button type="button" id="wh-tile-requests" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-requests', 'طلبيات المواد')">
+            <span class="tile-alert-badge stock-req-badge num hidden" id="badge-req-wh-tile" title="طلبيات واردة بانتظار التجهيز">0</span>
+            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="26" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M15 15H29M15 22H26M15 29H22" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="34" cy="34" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M30.5 34L33 36.5L37.8 31.8" stroke="var(--ico-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">طلبيات المواد</div>
+            <div class="tile-sub">طلبية جديدة • سجل الطلبيات</div>
+          </button>
+
+          <button type="button" id="wh-ops-tile-mfg" class="tile-btn non-purch-tile tile-span-full" onclick="openWarehouseSubPanel('wh-mfg', 'التصنيع والإنتاج')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M7 40V21L18 27V21L29 27V18L41 12V40H7Z" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="13" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
+      <rect x="22" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
+      <rect x="31" y="31" width="5" height="5" rx="1" fill="var(--ico-main)"/>
+    </svg></div>
+            <div class="tile-title">التصنيع والإنتاج</div>
+            <div class="tile-sub">سند تصنيع جديد • سجل التصنيع</div>
           </button>
         </div>
 
@@ -7353,7 +7493,30 @@
 
         <!-- Sub-panel: Manufacturing -->
         <div id="wh-mfg" class="sub-panel hidden">
-          <div class="card">
+          <div id="mfg-sub-menu" class="home-grid">
+            <button type="button" class="tile-btn" onclick="openMfgView('new')">
+              <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M7 40V21L18 27V21L29 27V18L41 12V40H7Z" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
+      <circle cx="36" cy="34" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.5"/>
+      <path d="M36 30.5V37.5M32.5 34H39.5" stroke="var(--ico-accent)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg></div>
+              <div class="tile-title">سند تصنيع جديد</div>
+              <div class="tile-sub">إنتاج مادة من مواد أولية وتجارية</div>
+            </button>
+
+            <button type="button" class="tile-btn" onclick="openMfgView('log')">
+              <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="26" height="34" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M15 15H29M15 22H29M15 29H22" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="33" cy="33" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M33 29.2V33.2L35.8 34.8" stroke="var(--ico-accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+              <div class="tile-title">سجل التصنيع</div>
+              <div class="tile-sub">مراجعة سندات التصنيع والإلغاء</div>
+            </button>
+          </div>
+
+          <div class="card hidden" id="mfg-form-card">
             <div class="card-title"><span>سند تصنيع جديد (إنتاج مادة من مواد أولية وتجارية ونصف مُصنّعة)</span></div>
             <div id="mfg-admin-notice" class="hidden" style="background:var(--warning-bg);color:var(--warning);padding:10px;border-radius:8px;margin-bottom:12px;font-weight:700;">
               تنفيذ سندات التصنيع يتم من حسابات الفروع. يمكنك هنا مراجعة وتدقيق كافة السندات وتصديرها.
@@ -7451,11 +7614,14 @@
                 <input type="text" id="mfg-notes" placeholder="رقم الوجبة أو ملاحظات..." />
               </div>
 
-              <button type="button" id="btn-post-mfg" class="btn-primary" style="width:100%;" onclick="submitManufacturing()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V9l7 4V9l7 4V6l6-2v16H2z"/></svg> ترحيل سند التصنيع</button>
+              <div class="inv-footer-actions">
+                <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftMfgPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
+                <button type="button" id="btn-post-mfg" class="btn-primary" style="flex:1;" onclick="submitManufacturing()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V9l7 4V9l7 4V6l6-2v16H2z"/></svg> ترحيل سند التصنيع</button>
+              </div>
             </div>
           </div>
 
-          <div class="card">
+          <div class="card hidden" id="mfg-log-card">
             <div class="card-title">
               <span>سجل سندات التصنيع</span>
               <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('mfg')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
@@ -7483,7 +7649,32 @@
 
         <!-- Sub-panel: Warehouse Stock Transfer -->
         <div id="wh-transfer" class="sub-panel hidden">
-          <div class="card" id="wh-trf-form-card">
+          <div id="trf-sub-menu" class="home-grid">
+            <button type="button" class="tile-btn" onclick="openTransferView('new')">
+              <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M9 17H35M29 11L36 17L29 23" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 31H24" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="35" cy="33" r="8" fill="var(--card)" stroke="var(--ico-main)" stroke-width="2.5"/>
+      <path d="M35 29.5V36.5M31.5 33H38.5" stroke="var(--ico-main)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg></div>
+              <div class="tile-title">أمر تحويل جديد</div>
+              <div class="tile-sub">إرسال بضاعة لمستودع آخر • PDF</div>
+            </button>
+
+            <button type="button" class="tile-btn" onclick="openTransferView('log')">
+              <span class="tile-alert-badge stock-trf-badge num hidden" id="badge-stock-trf-log-tile" title="بضاعة بالطريق أو مرفوضة">0</span>
+              <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="26" height="34" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M15 15H29M15 22H29M15 29H22" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="33" cy="33" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M33 29.2V33.2L35.8 34.8" stroke="var(--ico-accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+              <div class="tile-title">سجل التحويلات</div>
+              <div class="tile-sub">بالطريق للاستلام • المرسلة والمرفوضة</div>
+            </button>
+          </div>
+
+          <div class="card hidden" id="wh-trf-form-card">
             <div class="card-title">
               <span>تحويل بضاعة إلى مستودع فرع آخر</span>
               <div class="flex items-center gap-2 flex-wrap">
@@ -7553,10 +7744,13 @@
               <label>ملاحظات الإرسالية</label>
               <input type="text" id="trf-stock-notes" placeholder="ملاحظات..." oninput="saveTransferDraft()" />
             </div>
-            <button type="button" id="btn-post-trf" class="btn-primary" style="width:100%;" onclick="submitStockTransfer()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> إرسال البضاعة</button>
+            <div class="inv-footer-actions">
+              <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftStockTransferPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
+              <button type="button" id="btn-post-trf" class="btn-primary" style="flex:1;" onclick="submitStockTransfer()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> إرسال البضاعة</button>
+            </div>
           </div>
 
-          <div class="card">
+          <div class="card hidden" id="wh-trf-log-card">
             <div class="card-title">
               <span>تحويلات البضاعة بالطريق والمستلمة</span>
               <button type="button" id="btn-toggle-hidden-trf" class="btn-outline btn-sm hidden" onclick="toggleShowHiddenRejectedTransfers()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> المرفوضات المخفية (0)</button>
@@ -7834,7 +8028,32 @@
 
         <!-- Sub-panel: Internal Material Requisitions (طلبيات المواد الداخلية — v77) -->
         <div id="wh-requests" class="sub-panel hidden">
-          <div class="card" id="req-form-card">
+          <div id="req-sub-menu" class="home-grid">
+            <button type="button" class="tile-btn" onclick="openStockRequestView('new')">
+              <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="26" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M15 15H29M15 22H26M15 29H22" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="34" cy="34" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M34 30.5V37.5M30.5 34H37.5" stroke="var(--ico-accent)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg></div>
+              <div class="tile-title">طلبية مواد جديدة</div>
+              <div class="tile-sub">طلب بضاعة من مستودع • سحب النواقص</div>
+            </button>
+
+            <button type="button" class="tile-btn" onclick="openStockRequestView('log')">
+              <span class="tile-alert-badge stock-req-badge num hidden" id="badge-req-log-tile" title="طلبيات واردة بانتظار التجهيز">0</span>
+              <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="26" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M15 15H29M15 22H26M15 29H22" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="34" cy="34" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M34 30.2V34.2L36.8 35.8" stroke="var(--ico-accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+              <div class="tile-title">سجل الطلبيات</div>
+              <div class="tile-sub">الواردة للتجهيز • طلباتي الصادرة</div>
+            </button>
+          </div>
+
+          <div class="card hidden" id="req-form-card">
             <div class="card-title">
               <span id="req-form-title">📋 طلبية مواد جديدة من مستودع</span>
               <div class="flex items-center gap-1 flex-wrap">
@@ -7902,10 +8121,13 @@
               <label>ملاحظات الطلبية (اختياري)</label>
               <input type="text" id="req-notes" placeholder="مثال: مستعجل لدوام المساء..." />
             </div>
-            <button type="button" id="btn-save-req" class="btn-primary" style="width:100%;" onclick="submitStockRequest()">📤 إرسال الطلبية للمستودع المستهدف</button>
+            <div class="inv-footer-actions">
+              <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftStockRequestPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
+              <button type="button" id="btn-save-req" class="btn-primary" style="flex:1;" onclick="submitStockRequest()">📤 إرسال الطلبية للمستودع المستهدف</button>
+            </div>
           </div>
 
-          <div class="card">
+          <div class="card hidden" id="req-log-card">
             <div class="card-title">
               <span>📦 متابعة وتجهيز الطلبيات</span>
               <button type="button" class="btn-outline btn-sm" onclick="fetchStockRequests(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
@@ -8336,6 +8558,7 @@
                 <div class="flex gap-1 flex-wrap">
                   <button type="button" class="btn-primary btn-sm" onclick="openAddNewPartyPanel(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة</button>
                   <button type="button" class="btn-outline btn-sm" onclick="fetchPartyBalances()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportPartiesDirectoryPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF</button>
                   <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('parties')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
                 </div>
               </div>
@@ -9363,7 +9586,10 @@
           <div id="rep-party-summary" class="stmt-hero-box hidden">
             <div class="stmt-hero-top" id="rep-ps-final-box">
               <span class="stmt-hero-lbl" id="rep-ps-final-lbl">صافي الرصيد النهائي</span>
-              <span class="stmt-hero-val" id="rep-ps-final">0</span>
+              <div class="stmt-hero-val-col">
+                <span class="stmt-hero-val" id="rep-ps-final">0</span>
+                <span class="stmt-hero-syp-sub hidden" id="rep-ps-final-syp"></span>
+              </div>
             </div>
             <div class="stmt-hero-metrics">
               <div class="stmt-metric-col">
@@ -9985,10 +10211,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v80</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v84</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v80</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v84</button>
                   </div>
                 </div>
               </div>
@@ -11162,9 +11388,8 @@
           <span>الرئيسية</span>
         </button>
 
-        <button type="button" class="bnav-btn" id="bnav-warehouse" onclick="openSection('sec-warehouse', 'المخزن والتصنيع')">
+        <button type="button" class="bnav-btn" id="bnav-warehouse" onclick="openSection('sec-warehouse', 'المخزن والجرد')">
           <span class="bnav-alert-badge low-stock-badge num hidden" id="badge-low-bnav-staff">0</span>
-          <span class="bnav-alert-badge wh-action-badge num hidden" id="badge-req-bnav-staff">0</span>
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
             <path d="M4.5 8L12 12L19.5 8M12 12V20.5"/>
@@ -11235,7 +11460,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 80;
+    const APP_VERSION_NUM = 84;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -12565,8 +12790,10 @@
           document.getElementById('user-settings-hub')?.classList.remove('hidden');
         }
       } else if (secId === 'sec-warehouse') {
-        document.getElementById('wh-menu').classList.remove('hidden');
-        document.getElementById('wh-detail-wrap').classList.add('hidden');
+        whMenuMode = 'inventory';
+        document.getElementById('wh-menu')?.classList.remove('hidden');
+        document.getElementById('wh-ops-menu')?.classList.add('hidden');
+        document.getElementById('wh-detail-wrap')?.classList.add('hidden');
       } else if (secId === 'sec-branches') {
         document.getElementById('branches-hub-menu').classList.remove('hidden');
         document.getElementById('branches-detail-wrap').classList.add('hidden');
@@ -12831,27 +13058,135 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    let whMenuMode = 'inventory'; // 'inventory' | 'ops'
+    let activeTransferView = 'menu'; // 'menu' | 'new' | 'log'
+    let activeStockReqView = 'menu'; // 'menu' | 'new' | 'log'
+    let activeMfgView = 'menu';      // 'menu' | 'new' | 'log'
+
+    function openWarehouseOpsHub(skipPush = false) {
+      const isAdmin = userProfile?.role === 'admin';
+      if (document.getElementById('sec-warehouse')?.classList.contains('hidden')) {
+        openSection('sec-warehouse', isAdmin ? 'المخازن والجرد' : 'التحويل والتصنيع', true);
+      }
+      whMenuMode = 'ops';
+      document.getElementById('wh-menu')?.classList.add('hidden');
+      document.getElementById('wh-detail-wrap')?.classList.add('hidden');
+      document.getElementById('wh-ops-menu')?.classList.remove('hidden');
+      setSubScreenTitle('التحويل والتصنيع');
+      if (!isAdmin && userProfile?.role === 'branch') setActiveBottomNav('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory('wh-ops-menu');
+    }
+
+    function openTransferView(mode = 'menu', skipPush = false) {
+      activeTransferView = mode;
+      document.getElementById('trf-sub-menu')?.classList.toggle('hidden', mode !== 'menu');
+      document.getElementById('wh-trf-form-card')?.classList.toggle('hidden', mode !== 'new');
+      document.getElementById('wh-trf-log-card')?.classList.toggle('hidden', mode !== 'log');
+      if (mode === 'menu') {
+        setSubScreenTitle('تحويل لمستودع آخر');
+      } else if (mode === 'new') {
+        setSubScreenTitle('أمر تحويل بضاعة جديد');
+        filterTrfItems(true);
+      } else {
+        setSubScreenTitle('سجل تحويلات البضاعة');
+        renderTransfersTables();
+        ensureLazyLoaded('transfers');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush && mode !== 'menu') pushNavHistory('wh-transfer-' + mode);
+    }
+
+    function openStockRequestView(mode = 'menu', skipPush = false) {
+      activeStockReqView = mode;
+      document.getElementById('req-sub-menu')?.classList.toggle('hidden', mode !== 'menu');
+      document.getElementById('req-form-card')?.classList.toggle('hidden', mode !== 'new');
+      document.getElementById('req-log-card')?.classList.toggle('hidden', mode !== 'log');
+      if (mode === 'menu') {
+        setSubScreenTitle('طلبيات المواد');
+      } else if (mode === 'new') {
+        setSubScreenTitle('طلبية مواد جديدة');
+        initStockRequestsPanel();
+      } else {
+        setSubScreenTitle('سجل طلبيات المواد');
+        fetchStockRequests(false);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush && mode !== 'menu') pushNavHistory('wh-requests-' + mode);
+    }
+
+    function openMfgView(mode = 'menu', skipPush = false) {
+      activeMfgView = mode;
+      document.getElementById('mfg-sub-menu')?.classList.toggle('hidden', mode !== 'menu');
+      document.getElementById('mfg-form-card')?.classList.toggle('hidden', mode !== 'new');
+      document.getElementById('mfg-log-card')?.classList.toggle('hidden', mode !== 'log');
+      if (mode === 'menu') {
+        setSubScreenTitle('التصنيع والإنتاج');
+      } else if (mode === 'new') {
+        setSubScreenTitle('سند تصنيع جديد');
+      } else {
+        setSubScreenTitle('سجل سندات التصنيع');
+        renderMfgOrdersTable();
+        ensureLazyLoaded('mfg');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush && mode !== 'menu') pushNavHistory('wh-mfg-' + mode);
+    }
+
     function openWarehouseSubPanel(panelId, titleText, skipPush = false) {
-      document.getElementById('wh-menu').classList.add('hidden');
-      document.getElementById('wh-detail-wrap').classList.remove('hidden');
+      const isOpsPanel = ['wh-transfer', 'wh-requests', 'wh-mfg'].includes(panelId);
+      whMenuMode = isOpsPanel ? 'ops' : 'inventory';
+      document.getElementById('wh-menu')?.classList.add('hidden');
+      document.getElementById('wh-ops-menu')?.classList.add('hidden');
+      document.getElementById('wh-detail-wrap')?.classList.remove('hidden');
       setSubScreenTitle(titleText);
       document.querySelectorAll('#sec-warehouse .sub-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(panelId).classList.remove('hidden');
+      document.getElementById(panelId)?.classList.remove('hidden');
       if (panelId === 'wh-inventory') fetchStockReport();
       else if (panelId === 'wh-branch-items') renderBranchMinItemsTable();
       else if (panelId === 'wh-low-stock') fetchLowStockReport();
-      else if (panelId === 'wh-mfg') { renderMfgOrdersTable(); ensureLazyLoaded('mfg'); }
-      else if (panelId === 'wh-transfer') { filterTrfItems(true); renderTransfersTables(); ensureLazyLoaded('transfers'); }
-      else if (panelId === 'wh-requests') { initStockRequestsPanel(); }
+      else if (panelId === 'wh-mfg') {
+        ensureLazyLoaded('mfg');
+        if (userProfile?.role === 'admin') openMfgView('log', true);
+        else openMfgView('menu', true);
+      }
+      else if (panelId === 'wh-transfer') {
+        ensureLazyLoaded('transfers');
+        openTransferView('menu', true);
+      }
+      else if (panelId === 'wh-requests') {
+        initStockRequestsPanel();
+        openStockRequestView('menu', true);
+      }
       else if (panelId === 'wh-adjust') { renderStockAdjustmentsTable(); ensureLazyLoaded('adjustments'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
     }
+
     function backToWarehouseMenu() {
       if (userProfile?.role === 'owner') { renderHomeUI(true); return; }
-      document.getElementById('wh-detail-wrap').classList.add('hidden');
-      document.getElementById('wh-menu').classList.remove('hidden');
-      setSubScreenTitle(currentSectionTitle || 'المخزن والتصنيع');
+      if (!document.getElementById('wh-transfer')?.classList.contains('hidden') && activeTransferView !== 'menu') {
+        openTransferView('menu', true);
+        return;
+      }
+      if (!document.getElementById('wh-requests')?.classList.contains('hidden') && activeStockReqView !== 'menu') {
+        openStockRequestView('menu', true);
+        return;
+      }
+      if (!document.getElementById('wh-mfg')?.classList.contains('hidden') && activeMfgView !== 'menu' && userProfile?.role !== 'admin') {
+        openMfgView('menu', true);
+        return;
+      }
+      document.getElementById('wh-detail-wrap')?.classList.add('hidden');
+      if (whMenuMode === 'ops') {
+        document.getElementById('wh-menu')?.classList.add('hidden');
+        document.getElementById('wh-ops-menu')?.classList.remove('hidden');
+        setSubScreenTitle('التحويل والتصنيع');
+      } else {
+        document.getElementById('wh-ops-menu')?.classList.add('hidden');
+        document.getElementById('wh-menu')?.classList.remove('hidden');
+        setSubScreenTitle(currentSectionTitle || 'المخزن والجرد');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -13166,6 +13501,17 @@
       if (!document.getElementById('sec-warehouse').classList.contains('hidden')) {
         if (!document.getElementById('wh-detail-wrap').classList.contains('hidden')) {
           backToWarehouseMenu(); return;
+        }
+        if (!document.getElementById('wh-ops-menu')?.classList.contains('hidden')) {
+          if (isAdmin) {
+            whMenuMode = 'inventory';
+            document.getElementById('wh-ops-menu').classList.add('hidden');
+            document.getElementById('wh-menu').classList.remove('hidden');
+            setSubScreenTitle(currentSectionTitle || 'المخازن والجرد');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          renderHomeUI(true); return;
         }
         if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
       }
@@ -13531,6 +13877,7 @@
       const isBranch = role === 'branch';
       const isOwner = role === 'owner';
 
+      document.body.classList.toggle('role-purchasing', isPurch);
       document.getElementById('admin-home-grid').classList.toggle('hidden', !isAdmin);
       document.getElementById('branch-home-grid').classList.toggle('hidden', !isBranch);
       document.getElementById('purchasing-home-grid').classList.toggle('hidden', !isPurch);
@@ -15637,6 +15984,9 @@
       const expBadge = document.getElementById('inv-purch-exp-badge');
       const expHint = document.getElementById('inv-exp-summary-hint');
       const exactBtn = document.getElementById('btn-inv-exact-cash');
+      const exactSypBtn = document.getElementById('btn-inv-exact-syp');
+      const netSypEqEl = document.getElementById('inv-net-syp-eq');
+      const remSypEqEl = document.getElementById('inv-credit-rem-syp');
       const rateEl = document.getElementById('inv-paid-usd-rate');
       const rateWrap = document.getElementById('inv-pay-rate-wrap');
       const rateLbl = document.getElementById('inv-pay-rate-lbl');
@@ -15660,7 +16010,14 @@
       if (expSypEl) expSypEl.disabled = isEmpty;
       if (expUsdEl) expUsdEl.disabled = isEmpty;
       if (expAllocEl) expAllocEl.disabled = isEmpty;
-      if (exactBtn) exactBtn.disabled = isEmpty;
+      if (exactBtn) {
+        exactBtn.disabled = isEmpty;
+        exactBtn.textContent = curr === 'USD' ? '💲 بالدولار' : 'تسديد كامل نقداً';
+      }
+      if (exactSypBtn) {
+        exactSypBtn.classList.toggle('hidden', curr !== 'USD');
+        exactSypBtn.disabled = isEmpty;
+      }
 
       invChangeSplitInvalid = false;
 
@@ -15679,6 +16036,8 @@
         document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(0, curr);
         document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(0, curr);
         document.getElementById('inv-credit-rem').innerHTML = fmtAmtHtml(0, curr);
+        if (netSypEqEl) { netSypEqEl.textContent = ''; netSypEqEl.classList.add('hidden'); }
+        if (remSypEqEl) { remSypEqEl.textContent = ''; remSypEqEl.classList.add('hidden'); }
         rateWrap?.classList.add('hidden');
         rateWrap?.classList.remove('warn');
         chgBar?.classList.add('hidden');
@@ -15809,10 +16168,11 @@
         if (chgUsdInp && chgUsdInp.value) chgUsdInp.value = '';
       }
 
-      // إظهار حقل سعر الصرف المعدّل عند الدفع أو الرد بعملة مخالفة لعملة الفاتورة
+      // إظهار حقل سعر الصرف الفعلي تلقائياً في فواتير الدولار، أو عند الدفع/الرد بعملة مخالفة في فواتير الليرة
       const crossCurr = (curr === 'SYP' && (paidUsd > 0 || changeUsd > 0)) || (curr === 'USD' && (paidSyp > 0 || changeSyp > 0));
+      const showRateBox = (curr === 'USD') || crossCurr;
       if (rateWrap) {
-        if (crossCurr) {
+        if (showRateBox) {
           const wasHidden = rateWrap.classList.contains('hidden');
           rateWrap.classList.remove('hidden');
           if ((wasHidden || !rateEl?.value) && rateEl && document.activeElement !== rateEl) {
@@ -15824,18 +16184,17 @@
         }
       }
 
-      const usdRate = crossCurr ? Math.max(1, Number(rateEl?.value || officialRate)) : officialRate;
-      if (crossCurr && rateWrap && rateHint) {
+      const usdRate = showRateBox ? Math.max(1, Number(rateEl?.value || officialRate)) : officialRate;
+      if (showRateBox && rateWrap && rateHint) {
         if (rateLbl) {
           rateLbl.textContent = curr === 'SYP'
             ? '💱 سعر صرف الدولار في هذه الفاتورة (ل.س لكل 1$)'
-            : '💱 سعر صرف الليرة في هذه الفاتورة (ل.س لكل 1$)';
+            : '💱 سعر الصرف الفعلي للفاتورة (ل.س لكل 1$)';
         }
         const devPct = Math.abs(usdRate - officialRate) / officialRate;
         const isHighDev = devPct > 0.05;
         rateWrap.classList.toggle('warn', isHighDev);
         const netUsdMoved = paidUsd - changeUsd;
-        const netSypMoved = paidSyp - changeSyp;
         const eqTxt = curr === 'SYP'
           ? (paidUsd > 0 && changeUsd > 0
               ? `صافي الدولار: $${fmt(netUsdMoved, 3)} = ${fmtSypText(Math.round(netUsdMoved * usdRate), 0)}`
@@ -15843,15 +16202,36 @@
                   ? `معادل $${fmt(paidUsd, 3)} = ${fmtSypText(Math.round(paidUsd * usdRate), 0)}`
                   : `معادل المرجع $${fmt(changeUsd, 3)} = ${fmtSypText(Math.round(changeUsd * usdRate), 0)}`))
           : (paidSyp > 0
-              ? `معادل ${fmtSypText(paidSyp, 0)} = $${fmt(paidSyp / usdRate, 3)}`
-              : `معادل المرجع ${fmtSypText(changeSyp, 0)} = $${fmt(changeSyp / usdRate, 3)}`);
+              ? `المدفوع ${fmtSypText(paidSyp, 0)} = $${fmt(paidSyp / usdRate, 3)} • إجمالي الفاتورة: ${fmtSypText(Math.round(net * usdRate), 0)}`
+              : (changeSyp > 0
+                  ? `المرجع ${fmtSypText(changeSyp, 0)} = $${fmt(changeSyp / usdRate, 3)} • إجمالي الفاتورة: ${fmtSypText(Math.round(net * usdRate), 0)}`
+                  : `ترجمة صافي الفاتورة بالليرة: ${fmtSypText(Math.round(net * usdRate), 0)}`));
         const warnTxt = isHighDev ? ` • ⚠️ يختلف بنسبة ${(devPct * 100).toFixed(1)}% عن الرسمي` : '';
         rateHint.textContent = `${eqTxt} (الرسمي: ${fmtSypText(officialRate, 0)})${warnTxt}`;
+      }
+
+      if (netSypEqEl) {
+        if (curr === 'USD' && net > 0) {
+          netSypEqEl.innerHTML = `≈ ${fmtSypHtml(Math.round(net * usdRate), 0)}`;
+          netSypEqEl.classList.remove('hidden');
+        } else {
+          netSypEqEl.textContent = '';
+          netSypEqEl.classList.add('hidden');
+        }
       }
 
       document.getElementById('inv-change-syp').value = changeSyp;
       document.getElementById('inv-change-usd').value = changeUsd;
       document.getElementById('inv-credit-rem').innerHTML = fmtAmtHtml(remCredit, curr);
+      if (remSypEqEl) {
+        if (curr === 'USD' && remCredit > 0) {
+          remSypEqEl.innerHTML = `≈ ${fmtSypHtml(Math.round(remCredit * usdRate), 0)}`;
+          remSypEqEl.classList.remove('hidden');
+        } else {
+          remSypEqEl.textContent = '';
+          remSypEqEl.classList.add('hidden');
+        }
+      }
 
       const chgLbl = document.getElementById('inv-change-lbl');
       const chgDisp = document.getElementById('inv-change-disp');
@@ -15964,6 +16344,27 @@
         document.getElementById('inv-paid-usd').value = net > 0 ? formatNumForInput(net, 3) : '';
         document.getElementById('inv-paid-syp').value = '';
       }
+      recalcInvoiceTotals();
+      saveInvoiceDraft();
+    }
+
+    function fillExactCashInSyp() {
+      const curr = document.getElementById('inv-currency').value;
+      if (curr !== 'USD') { fillExactCash(); return; }
+      const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
+      const discCalc = getInvoiceDiscountCalc(subtotal, curr);
+      const net = Math.max(0, subtotal - discCalc.amount);
+      if (net <= 0 && !invLines.length) {
+        toast('أضف مادة واحدة على الأقل أولاً', 'info');
+        return;
+      }
+      const officialRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rateEl = document.getElementById('inv-paid-usd-rate');
+      const payRate = Math.max(1, Number(rateEl?.value || officialRate));
+      const sypVal = Math.round(net * payRate);
+      invChangeManualMode = 'auto';
+      document.getElementById('inv-paid-syp').value = sypVal > 0 ? formatNumForInput(sypVal, 0) : '';
+      document.getElementById('inv-paid-usd').value = '';
       recalcInvoiceTotals();
       saveInvoiceDraft();
     }
@@ -16442,6 +16843,7 @@
         ...(!isUsdSaleBlank ? [{ label: 'الفرع / المستودع', value: getBranchName(inv.branch_id) }] : []),
         { label: partyLbl, value: party },
         { label: 'العملة', value: fmtFriendlyCurr(curr) },
+        ...(curr === 'USD' ? [{ label: 'سعر الصرف', value: fmtSypText(payRate, 0) }] : []),
         ...(tierTxt ? [{ label: 'التسعير', value: tierTxt }] : []),
         { label: 'الحالة', value: stTxt }
       ];
@@ -16449,13 +16851,20 @@
       const discountVal = Number(inv.discount_amount || 0);
       const discountPct = Number(inv.discount_pct || 0);
       const discLabel = discountPct > 0 ? `الحسم (${fmt(discountPct, 2)}%)` : 'قيمة الحسم';
+      const netSypEquivPdf = curr === 'USD' ? Math.round(netTotal * payRate) : 0;
+      const remSypEquivPdf = curr === 'USD' ? Math.round(remCredit * payRate) : 0;
       const summaryBoxes = [
         { label: 'المجموع الفرعي', value: fmtValText(inv.subtotal || netTotal, dec), num: curr === 'USD' },
         ...(discountVal > 0 ? [{ label: discLabel, value: fmtValText(discountVal, dec), num: curr === 'USD' }] : []),
         { label: 'صافي الفاتورة', value: fmtValText(netTotal, dec), num: curr === 'USD', accent: true },
+        ...(curr === 'USD' && netSypEquivPdf > 0 ? [{ label: `المعادل بالليرة (بسعر ${fmt(payRate, 0)})`, value: fmtSypText(netSypEquivPdf, 0) }] : []),
         { label: hasChange ? 'المقبوض نقداً' : 'المدفوع نقداً', value: paidSummary },
         ...(hasChange ? [{ label: inv.invoice_type === 'purchase' ? 'باقي مسترد من المورد' : 'الباقي المرجع للزبون', value: changeSummary }] : []),
-        ...(remCredit > 0 ? [{ label: 'المتبقي ذمة (آجل)', value: fmtValText(remCredit, dec), num: curr === 'USD' }] : []),
+        ...(remCredit > 0 ? [{
+          label: 'المتبقي ذمة (آجل)',
+          value: curr === 'USD' ? `${fmtValText(remCredit, dec)} (≈ ${fmtSypText(remSypEquivPdf, 0)})` : fmtValText(remCredit, dec),
+          num: false
+        }] : []),
         ...(expSummary ? [{ label: 'مصاريف شراء (مرسملة للكلفة)', value: expSummary }] : [])
       ];
 
@@ -16920,7 +17329,7 @@
       return null;
     }
 
-    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false }) {
+    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, signatureLabels = null, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false }) {
       const overlay = document.getElementById('pdf-preview-overlay');
       const sheet = document.getElementById('pdf-a4-sheet');
       const barTitle = document.getElementById('pdf-preview-bar-title');
@@ -17019,8 +17428,8 @@
         </table>`}
         ${finalFooterText ? `<div class="footer-note">${escapeHtmlText(finalFooterText)}</div>` : ''}
         ${effShowSignatures ? `<div class="signatures">
-          <div>توقيع أمين المستودع / الفرع<div class="sig-line"></div></div>
-          <div>اعتماد المحاسب الرئيسي<div class="sig-line"></div></div>
+          <div>${escapeHtmlText((Array.isArray(signatureLabels) && signatureLabels[0]) ? signatureLabels[0] : 'توقيع أمين المستودع / الفرع')}<div class="sig-line"></div></div>
+          <div>${escapeHtmlText((Array.isArray(signatureLabels) && signatureLabels[1]) ? signatureLabels[1] : 'اعتماد المحاسب الرئيسي')}<div class="sig-line"></div></div>
         </div>` : ''}
       `;
 
@@ -17166,25 +17575,110 @@
       onVchPartySelect(true);
     }
 
+    function renderVoucherPartyBanner(p) {
+      const banner = document.getElementById('vch-party-curr-banner');
+      if (!banner) return;
+      if (!p) {
+        banner.innerHTML = '';
+        banner.classList.add('hidden');
+        return;
+      }
+      const curr = p.currency || 'SYP';
+      const currAr = curr === 'USD' ? 'دولار ($)' : 'ليرة سورية (ل.س)';
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
+      const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const drVal = Number(document.getElementById('vch-deal-rate')?.value || 0);
+      const effRate = drVal > 0 ? drVal : sysRate;
+      const bi = formatVoucherPartyBalanceInfo(p);
+      const b = state.partyBalances.get(Number(p.id));
+      const balNat = Number(b?.balance_native || 0);
+      const tol = curr === 'SYP' ? 1 : 0.005;
+      const absBal = Math.abs(balNat);
+      const isDueInDir = (vType === 'receipt' && p.party_type === 'customer' && balNat > tol)
+        || (vType === 'payment' && p.party_type === 'supplier' && balNat < -tol);
+
+      let extraHtml = '';
+      if (curr === 'USD' && bi.loaded && absBal >= tol) {
+        const sypEq = Math.round(absBal * effRate);
+        const eqLbl = p.party_type === 'supplier'
+          ? (balNat < 0 ? 'المستحق له اليوم بالليرة' : 'لنا عنده اليوم بالليرة')
+          : (balNat > 0 ? 'المطلوب اليوم بالليرة' : 'له عندنا اليوم بالليرة');
+        const fillBtns = isDueInDir
+          ? `<div class="vch-quick-fill-btns">
+               <button type="button" class="vch-qf-btn" onclick="fillFullVoucherPartyBalance('syp')">💵 تعبئة كامل الرصيد بالليرة</button>
+               <button type="button" class="vch-qf-btn is-alt" onclick="fillFullVoucherPartyBalance('usd')">💲 بالدولار</button>
+             </div>`
+          : '';
+        extraHtml = `<div class="vch-banner-eq">
+          <span>💱 ${eqLbl}: <strong>${fmtSypHtml(sypEq, 0)}</strong> <span style="opacity:0.82;">(بسعر ${fmt(effRate, 0)})</span></span>
+          ${fillBtns}
+        </div>`;
+      } else if (curr === 'SYP' && bi.loaded && isDueInDir) {
+        extraHtml = `<div class="vch-banner-eq">
+          <span>💵 الرصيد المستحق: <strong>${fmtSypHtml(absBal, 0)}</strong></span>
+          <div class="vch-quick-fill-btns">
+            <button type="button" class="vch-qf-btn" onclick="fillFullVoucherPartyBalance('syp')">💵 تعبئة كامل الرصيد</button>
+          </div>
+        </div>`;
+      }
+
+      banner.innerHTML = `
+        <div class="vch-banner-top">
+          <span>💳 <strong>${escapeHtmlText(p.name)}</strong> • العملة: <strong>${currAr}</strong></span>
+          <span>الرصيد: <strong style="color:${bi.color};">${escapeHtmlText(bi.text)}</strong></span>
+        </div>${extraHtml}`;
+      banner.classList.remove('hidden');
+    }
+
+    function resetVchDealRateToOfficial() {
+      const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const dr = document.getElementById('vch-deal-rate');
+      if (dr) dr.value = sysRate;
+      recalcPartyDualVoucher('rate');
+    }
+
+    function fillFullVoucherPartyBalance(payCurr) {
+      const p = getSelectedVchParty();
+      if (!p) { toast('اختر الزبون أو المورد أولاً', 'info'); return; }
+      const b = state.partyBalances.get(Number(p.id));
+      const balNat = Number(b?.balance_native || 0);
+      const absBal = Math.abs(balNat);
+      const partyCurr = p.currency || 'SYP';
+      if (absBal < (partyCurr === 'SYP' ? 1 : 0.005)) {
+        toast('رصيد الحساب خالص بالفعل ✓', 'info');
+        return;
+      }
+      const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const drVal = Number(document.getElementById('vch-deal-rate')?.value || 0);
+      const effRate = drVal > 0 ? drVal : sysRate;
+      const sypEl = document.getElementById('vch-pay-syp');
+      const usdEl = document.getElementById('vch-pay-usd');
+      vchSettledManualMode = false;
+
+      if (partyCurr === 'USD') {
+        if (payCurr === 'syp') {
+          const sypVal = Math.round(absBal * effRate);
+          if (sypEl) sypEl.value = formatNumForInput(sypVal, 0);
+          if (usdEl) usdEl.value = '';
+          recalcPartyDualVoucher('syp');
+        } else {
+          if (usdEl) usdEl.value = formatNumForInput(absBal, 3);
+          if (sypEl) sypEl.value = '';
+          recalcPartyDualVoucher('usd');
+        }
+      } else {
+        if (sypEl) sypEl.value = formatNumForInput(Math.round(absBal), 0);
+        if (usdEl) usdEl.value = '';
+        recalcPartyDualVoucher('syp');
+      }
+    }
+
     function onVchPartySelect(keepAmounts = false) {
       const p = getSelectedVchParty();
       const curr = p?.currency || 'SYP';
       if (p?.currency) document.getElementById('vch-currency').value = curr;
-      const vType = document.getElementById('vch-type')?.value || 'receipt';
       const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
 
-      const banner = document.getElementById('vch-party-curr-banner');
-      if (banner) {
-        const currAr = curr === 'USD' ? 'دولار ($)' : 'ليرة سورية (ل.س)';
-        if (p) {
-          const bi = formatVoucherPartyBalanceInfo(p);
-          banner.innerHTML = `💳 <strong>${escapeHtmlText(p.name)}</strong> • العملة: <strong>${currAr}</strong> • الرصيد: <strong style="color:${bi.color};">${escapeHtmlText(bi.text)}</strong>`;
-          banner.classList.remove('hidden');
-        } else {
-          banner.innerHTML = '';
-          banner.classList.add('hidden');
-        }
-      }
       const settledLbl = document.getElementById('vch-settled-curr-lbl');
       if (settledLbl) settledLbl.textContent = curr === 'USD' ? '$ USD' : 'ل.س SYP';
       const discCurrLbl = document.getElementById('vch-discount-curr-lbl');
@@ -17197,6 +17691,7 @@
         const dr = document.getElementById('vch-deal-rate');
         if (dr) dr.value = sysRate;
       }
+      renderVoucherPartyBanner(p);
       recalcPartyDualVoucher('party');
     }
 
@@ -17248,8 +17743,9 @@
       const paidSyp = parseFormattedNum(sypEl?.value);
       const paidUsd = parseFormattedNum(usdEl?.value);
       const hasCross = (partyCurr === 'SYP' && paidUsd > 0) || (partyCurr === 'USD' && paidSyp > 0);
+      const showDealRate = hasCross || (Boolean(p) && partyCurr === 'USD');
 
-      rateWrap?.classList.toggle('hidden', !hasCross);
+      rateWrap?.classList.toggle('hidden', !showDealRate);
       editHint?.classList.toggle('hidden', !hasCross);
       if (settledEl) {
         settledEl.readOnly = !hasCross;
@@ -17260,7 +17756,7 @@
 
       if (!hasCross) {
         vchSettledManualMode = false;
-        if (rateEl) rateEl.value = sysRate;
+        if (rateEl && (!showDealRate || !Number(rateEl.value))) rateEl.value = sysRate;
         const nativeVal = partyCurr === 'SYP' ? paidSyp : paidUsd;
         if (settledEl) settledEl.value = nativeVal > 0 ? formatNumForInput(nativeVal, partyCurr === 'SYP' ? 0 : 3) : '';
       } else {
@@ -17295,6 +17791,7 @@
         }
       }
 
+      if (source === 'rate' || source === 'settled') renderVoucherPartyBanner(p);
       updatePartyDualPreview(p, partyCurr, vType, paidSyp, paidUsd, hasCross, sysRate);
     }
 
@@ -17745,7 +18242,7 @@
           <td class="num font-bold" style="color:#15803d;">${r.amt_in > 0 ? fmt(r.amt_in, dec) : '—'}</td>
           <td class="num font-bold" style="color:#b91c1c;">${r.amt_out > 0 ? fmt(r.amt_out, dec) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance, dec)}</td>
-          <td>${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : '—'}</td>
+          <td><div class="flex gap-1 flex-wrap">${r.voucher_id ? `<button type="button" class="btn-secondary btn-sm" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">${uiIcon('file')} PDF</button>` : ''}${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : (!r.voucher_id ? '—' : '')}</div></td>
         </tr>`;
         },
         renderCard: r => {
@@ -17781,6 +18278,7 @@
                 <span class="text-xs text-muted">${formatDocDateTime(r.entry_date, r.created_at)}</span>
                 <div class="flex items-center gap-1">
                   <span class="stmt-tx-bal">الرصيد: <span class="num">${fmt(r.balance, dec)}</span> ${cbUnit}</span>
+                  ${r.voucher_id ? `<button type="button" class="btn-secondary btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">📄 PDF</button>` : ''}
                   ${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
                 </div>
               </div>
@@ -18607,6 +19105,7 @@
         mfgInputs = []; document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
         clearSmartPickerSelection('mfgIn'); clearSmartPickerSelection('mfgOut');
         onMfgInSelect(); renderMfgInputs(); await refreshPartialData({ stock: true, mfg: true });
+        openMfgView('log', true);
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
@@ -18799,7 +19298,7 @@
       syncResendTransferBannerUI();
       renderTransferLines();
       saveTransferDraft();
-      document.getElementById('wh-trf-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openTransferView('new', true);
       toast(`تم نسخ ${trfLines.length} مادة من التحويل المرفوض — عدّل الكميات ثم أعد الإرسال`, 'info');
     }
     async function hideRejectedTransfer(transferId) {
@@ -19109,7 +19608,7 @@
         requested_qty: Number(li.requested_qty || 0)
       })).filter(x => x.requested_qty > 0);
       renderStockRequestLines();
-      document.getElementById('req-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openStockRequestView('new', true);
     }
 
     async function submitStockRequest() {
@@ -19152,6 +19651,7 @@
         toast(editId ? `تم حفظ تعديلات الطلبية ${data?.doc_no || ''} ✓` : `تم إرسال الطلبية ${data?.doc_no || ''} بنجاح ✓`, 'success');
         resetStockRequestForm();
         switchStockRequestTab('out');
+        openStockRequestView('log', true);
         await fetchStockRequests(true);
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
@@ -19388,6 +19888,7 @@
                 <div class="flex items-center gap-1 flex-wrap">
                   ${renderStatusBadge(r)}
                   <span class="text-xs text-muted num">${escapeHtmlText(dtStr)}</span>
+                  <button type="button" class="btn-secondary btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="openStockRequestPdfDirect(${r.id})" title="معاينة PDF أو إرسال واتساب">${uiIcon('file')} PDF</button>
                 </div>
               </div>
               ${r.notes ? `<div class="text-xs mb-2" style="color:#115e59;font-weight:700;">📝 ${escapeHtmlText(r.notes)}</div>` : ''}
@@ -19445,6 +19946,7 @@
                 <div class="flex items-center gap-1 flex-wrap">
                   ${renderStatusBadge(r)}
                   <span class="text-xs text-muted num">${escapeHtmlText(dtStr)}</span>
+                  <button type="button" class="btn-secondary btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="openStockRequestPdfDirect(${r.id})" title="معاينة PDF أو إرسال واتساب">${uiIcon('file')} PDF</button>
                 </div>
               </div>
               ${r.notes ? `<div class="text-xs mb-2" style="color:#115e59;font-weight:700;">📝 ${escapeHtmlText(r.notes)}</div>` : ''}
@@ -19499,6 +20001,654 @@
       document.getElementById('trfd-lines-body').innerHTML = activeDetailTrfLines.filter(r => !q || r.name.toLowerCase().includes(q)).map(r => `<tr><td class="num font-bold" style="text-align:center;">${r.seq}</td><td class="font-bold">${escapeHtmlText(r.name)}</td><td class="num font-bold">${fmt(r.qty, 4)}</td></tr>`).join('') || `<tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد بنود</td></tr>`;
     }
     function closeTransferDetailModal() { document.getElementById('trf-detail-modal').classList.add('hidden'); }
+
+    function renderStockTransferPdfDoc(trfObj, lines, opts = {}) {
+      const isDraft = opts.isDraft === true;
+      const docNo = trfObj.doc_no || (isDraft ? 'مسودة إرسالية' : `#${trfObj.id}`);
+      const fromName = getBranchName(trfObj.from_branch_id);
+      const toName = getBranchName(trfObj.to_branch_id);
+      const statusMap = {
+        draft: 'مسودة (قبل الإرسال)',
+        in_transit: 'بالطريق (بانتظار الاستلام)',
+        received: 'مستلَم ومطابَق ✓',
+        rejected: 'مرفوض'
+      };
+      const statusLbl = statusMap[isDraft ? 'draft' : trfObj.status] || (trfObj.status || '—');
+      const sentStr = formatDocDateTime(
+        trfObj.transfer_date || getLocalIsoDate(new Date().toISOString()),
+        trfObj.sent_at || trfObj.created_at,
+        { html: false }
+      );
+      const resStr = trfObj.resolved_at ? formatStmtDateTime(trfObj.resolved_at) : '';
+      const totalQty = (lines || []).reduce((s, r) => s + Number(r.qty || 0), 0);
+
+      const rowsHtml = (lines || []).map((r, idx) => {
+        const it = (state.items || []).find(x => Number(x.id) === Number(r.item_id));
+        const name = r.name || it?.name || getItemName(r.item_id);
+        const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
+        const unitName = it ? (getUnitName(it.unit_id) || '—') : '—';
+        const qty = Number(r.qty || 0);
+        return `
+          <tr>
+            <td class="center num">${idx + 1}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(name)}</td>
+            <td>${escapeHtmlText(catName)}</td>
+            <td>${escapeHtmlText(unitName)}</td>
+            <td class="num bold">${fmt(qty, 4)}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="5" class="center">لا توجد مواد مسجّلة في هذه الإرسالية</td></tr>`;
+
+      const metaItems = [
+        { label: 'رقم الإرسالية', value: docNo },
+        { label: 'التاريخ والوقت', value: sentStr },
+        { label: 'من مستودع', value: fromName },
+        { label: 'إلى مستودع', value: toName },
+        { label: 'الحالة', value: statusLbl },
+        ...(resStr ? [{ label: 'وقت الحسم', value: resStr }] : []),
+        ...(trfObj.notes ? [{ label: 'ملاحظات', value: trfObj.notes }] : []),
+        ...(trfObj.reject_reason ? [{ label: 'سبب الرفض', value: trfObj.reject_reason }] : [])
+      ];
+
+      const summaryBoxes = [
+        { label: 'عدد الأصناف', value: fmt((lines || []).length, 0), num: true },
+        { label: 'إجمالي الكميات', value: fmt(totalQty, 3), num: true, accent: true }
+      ];
+
+      const footerParts = [];
+      if (trfObj.notes) footerParts.push(`ملاحظات الإرسالية: ${trfObj.notes}`);
+      if (trfObj.reject_reason) footerParts.push(`سبب الرفض: ${trfObj.reject_reason}`);
+
+      openStyledPrintPdf({
+        reportTitle: isDraft ? 'مسودة إرسالية تحويل مخزني' : `إرسالية تحويل مخزني — ${docNo}`,
+        branchId: trfObj.from_branch_id ? Number(trfObj.from_branch_id) : null,
+        metaItems,
+        summaryBoxes,
+        headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية'],
+        rowsHtml,
+        footerNote: footerParts.join(' • '),
+        showSignatures: true,
+        signatureLabels: ['توقيع المُرسِل (المستودع المُرسل)', 'توقيع المُستلِم (المستودع المستلم)']
+      });
+    }
+
+    function previewDraftStockTransferPdf() {
+      if (!trfLines.length) {
+        toast('أضف مادة واحدة على الأقل لمعاينة الإرسالية', 'error');
+        return;
+      }
+      const fromBr = Number(document.getElementById('trf-stock-from')?.value || 0);
+      const toBr = Number(document.getElementById('trf-stock-to')?.value || 0);
+      if (!fromBr || !toBr) {
+        toast('اختر المستودع المرسل والمستلم أولاً', 'error');
+        return;
+      }
+      const trfObj = {
+        doc_no: 'مسودة إرسالية',
+        transfer_date: getLocalIsoDate(new Date().toISOString()),
+        from_branch_id: fromBr,
+        to_branch_id: toBr,
+        status: 'draft',
+        notes: (document.getElementById('trf-stock-notes')?.value || '').trim() || ''
+      };
+      const lines = trfLines.map(l => ({
+        item_id: l.item_id,
+        name: l.name,
+        qty: Number(l.qty || 0)
+      }));
+      renderStockTransferPdfDoc(trfObj, lines, { isDraft: true });
+    }
+
+    function openTransferPdfDirect(transferId) {
+      const t = (state.transfers || []).find(x => Number(x.id) === Number(transferId));
+      if (!t || t.transfer_type !== 'stock') {
+        toast('تعذر العثور على بيانات التحويل المخزني', 'error');
+        return;
+      }
+      const lines = (t.transfer_items || []).map(li => ({
+        item_id: li.item_id,
+        name: getItemName(li.item_id),
+        qty: Number(li.qty || 0)
+      }));
+      renderStockTransferPdfDoc(t, lines, { isDraft: false });
+    }
+
+    function exportActiveTransferPdf() {
+      if (!activeDetailTrfId) {
+        toast('لا يوجد تحويل مفتوح للتصدير', 'error');
+        return;
+      }
+      openTransferPdfDirect(activeDetailTrfId);
+    }
+
+    // =========================================================================
+    // COMPLETE OPERATIONAL PDF SUITE (v84):
+    // 1) Individual Voucher Receipt/Payment/FX Slip
+    // 2) Parties Balances Directory
+    // 3) Internal Stock Request
+    // 4) Cash Transfer Receipt
+    // 5) Manufacturing Order
+    // =========================================================================
+    function renderVoucherReceiptPdfDoc(vObj, opts = {}) {
+      const isDraft = opts.isDraft === true;
+      const friendly = isNonAdminFriendlyUI();
+      const vType = String(vObj.voucher_type || '');
+      const docNo = vObj.doc_no || (isDraft ? 'مسودة سند' : `#${vObj.id}`);
+      const sysRate = Math.max(1, Number(vObj.exchange_rate || state.settings?.exchange_rate || 15000));
+      const dealRate = Math.max(1, Number(vObj.deal_rate || sysRate));
+
+      const party = vObj.party_id ? (state.parties || []).find(p => Number(p.id) === Number(vObj.party_id)) : null;
+      const acc = vObj.account_id ? (state.accounts || []).find(a => Number(a.id) === Number(vObj.account_id)) : null;
+
+      const typeMap = {
+        receipt_customer: 'إيصال سند قبض من زبون',
+        payment_supplier: 'سند دفع لمورد',
+        receipt_account: 'سند قبض نقدي',
+        payment_account: 'سند دفع / صرف نقدي',
+        fx_exchange: 'سند تصريف عملة'
+      };
+      const titleBase = typeMap[vType] || 'سند مالي';
+      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : (vObj.status === 'posted' ? 'مرحّل ✓' : (friendly ? 'ملغى' : 'ملغى عكسياً'));
+      const dtStr = formatDocDateTime(vObj.voucher_date || getLocalIsoDate(new Date().toISOString()), vObj.created_at, { html: false });
+
+      const isPartyDual = vType === 'receipt_customer' || vType === 'payment_supplier';
+      const partyCurr = party?.currency || vObj.currency || 'SYP';
+      const isUsdCustBlank = (vType === 'receipt_customer') && (partyCurr === 'USD') && isHideUsdStmtBrandingEnabled();
+
+      const metaItems = [
+        { label: 'رقم السند', value: docNo },
+        { label: 'التاريخ والوقت', value: dtStr },
+        ...(!isUsdCustBlank && vObj.branch_id ? [{ label: 'الصندوق / الفرع', value: getBranchName(vObj.branch_id) }] : []),
+        ...(party ? [{ label: party.party_type === 'supplier' ? 'المورد' : 'الزبون', value: party.name }] : []),
+        ...(acc ? [{ label: 'الحساب', value: acc.name }] : []),
+        { label: 'الحالة', value: statusLbl }
+      ];
+
+      let rowsHtml = '';
+      let summaryBoxes = [];
+      let headers = ['البند / التفصيل', 'المبلغ / القيمة'];
+
+      if (vType === 'fx_exchange') {
+        const fromCurr = vObj.currency || 'USD';
+        const toCurr = vObj.target_currency || (fromCurr === 'USD' ? 'SYP' : 'USD');
+        const fromAmt = Number(vObj.amount || 0);
+        const toAmt = Number(vObj.target_amount || 0);
+        const fromStr = fromCurr === 'SYP' ? fmtSypText(fromAmt, 0) : `$${fmt(fromAmt, 3)}`;
+        const toStr = toCurr === 'SYP' ? fmtSypText(toAmt, 0) : `$${fmt(toAmt, 3)}`;
+        metaItems.push({ label: 'سعر الصرف المنفّذ', value: fmtSypText(dealRate, 2) });
+        rowsHtml = `
+          <tr><td class="bold" style="text-align:right;">المبلغ الصادر (المُسلَّم)</td><td class="bold">${escapeHtmlText(fromStr)}</td></tr>
+          <tr><td class="bold" style="text-align:right;">المبلغ الوارد (المُستلَم)</td><td class="bold">${escapeHtmlText(toStr)}</td></tr>
+          <tr><td class="bold" style="text-align:right;">سعر الصرف المنفّذ</td><td class="num bold">${fmt(dealRate, 2)} ل.س / $</td></tr>
+          ${vObj.notes ? `<tr><td class="bold" style="text-align:right;">البيان / الملاحظات</td><td style="text-align:right;">${escapeHtmlText(vObj.notes)}</td></tr>` : ''}`;
+        summaryBoxes = [
+          { label: 'صادر من الصندوق', value: fromStr },
+          { label: 'وارد إلى الصندوق', value: toStr, accent: true }
+        ];
+      } else if (isPartyDual) {
+        const paidSyp = Number(vObj.paid_syp || 0);
+        const paidUsd = Number(vObj.paid_usd || 0);
+        const discAmt = Number(vObj.discount_amount || 0);
+        const totalSettled = Number(vObj.settled_amount || vObj.amount || 0);
+        const cashSettled = Math.max(0, totalSettled - discAmt);
+        const pDec = partyCurr === 'SYP' ? 0 : 3;
+        const fmtP = (v) => partyCurr === 'SYP' ? fmtSypText(v, 0) : `$${fmt(v, 3)}`;
+        const hasCross = (partyCurr === 'SYP' && paidUsd > 0) || (partyCurr === 'USD' && paidSyp > 0);
+        if (hasCross || partyCurr === 'USD') {
+          metaItems.push({ label: 'سعر الصرف', value: fmtSypText(dealRate, 2) });
+        }
+        const detailRows = [];
+        if (paidSyp > 0) detailRows.push(`<tr><td class="bold" style="text-align:right;">النقد بالليرة السورية (SYP)</td><td class="bold">${escapeHtmlText(fmtSypText(paidSyp, 0))}</td></tr>`);
+        if (paidUsd > 0) detailRows.push(`<tr><td class="bold" style="text-align:right;">النقد بالدولار الأمريكي (USD)</td><td class="num bold">$${fmt(paidUsd, 3)}</td></tr>`);
+        if (hasCross) detailRows.push(`<tr><td class="bold" style="text-align:right;">سعر الصرف المتفق عليه</td><td class="num bold">${fmt(dealRate, 2)} ل.س</td></tr>`);
+        detailRows.push(`<tr><td class="bold" style="text-align:right;">صافي النقد المنزّل في الحساب</td><td class="bold">${escapeHtmlText(fmtP(cashSettled))}</td></tr>`);
+        if (discAmt > 0) detailRows.push(`<tr><td class="bold" style="text-align:right;">حسم عند السداد</td><td class="bold">${escapeHtmlText(fmtP(discAmt))}</td></tr>`);
+        detailRows.push(`<tr><td class="bold" style="text-align:right;">إجمالي التنزيل من الحساب</td><td class="bold">${escapeHtmlText(fmtP(totalSettled))}</td></tr>`);
+        if (vObj.notes) detailRows.push(`<tr><td class="bold" style="text-align:right;">البيان / الملاحظات</td><td style="text-align:right;">${escapeHtmlText(vObj.notes)}</td></tr>`);
+        rowsHtml = detailRows.join('');
+
+        const sypEqTotal = partyCurr === 'USD' ? Math.round(totalSettled * dealRate) : 0;
+        summaryBoxes = [
+          ...(paidSyp > 0 ? [{ label: 'مدفوع بالليرة', value: fmtSypText(paidSyp, 0) }] : []),
+          ...(paidUsd > 0 ? [{ label: 'مدفوع بالدولار', value: `$${fmt(paidUsd, 3)}`, num: true }] : []),
+          ...(discAmt > 0 ? [{ label: 'حسم عند السداد', value: fmtP(discAmt), num: partyCurr === 'USD' }] : []),
+          { label: 'إجمالي المنزّل في الحساب', value: fmtP(totalSettled), num: partyCurr === 'USD', accent: true },
+          ...(partyCurr === 'USD' && sypEqTotal > 0 ? [{ label: `المعادل بالليرة (بسعر ${fmt(dealRate, 0)})`, value: fmtSypText(sypEqTotal, 0) }] : [])
+        ];
+      } else {
+        const curr = vObj.currency || 'SYP';
+        const amt = Number(vObj.amount || 0);
+        const amtStr = curr === 'SYP' ? fmtSypText(amt, 0) : `$${fmt(amt, 3)}`;
+        rowsHtml = `
+          <tr><td class="bold" style="text-align:right;">الجهة / الحساب</td><td class="bold" style="text-align:right;">${escapeHtmlText(acc?.name || party?.name || '—')}</td></tr>
+          <tr><td class="bold" style="text-align:right;">المبلغ</td><td class="bold">${escapeHtmlText(amtStr)}</td></tr>
+          ${vObj.notes ? `<tr><td class="bold" style="text-align:right;">البيان / الملاحظات</td><td style="text-align:right;">${escapeHtmlText(vObj.notes)}</td></tr>` : ''}`;
+        summaryBoxes = [
+          { label: 'العملة', value: fmtFriendlyCurr(curr) },
+          { label: 'صافي مبلغ السند', value: amtStr, num: curr === 'USD', accent: true }
+        ];
+      }
+
+      const sigs = vType === 'receipt_customer'
+        ? ['توقيع المُسلِّم (الزبون)', 'توقيع أمين الصندوق']
+        : (vType === 'payment_supplier'
+          ? ['توقيع المُستلِم (المورد)', 'توقيع أمين الصندوق']
+          : ['توقيع أمين الصندوق', 'توقيع الطرف الآخر / الاعتماد']);
+
+      const footerParts = [];
+      if (vObj.void_reason) footerParts.push(`سبب الإلغاء: ${vObj.void_reason}`);
+
+      openStyledPrintPdf({
+        reportTitle: isDraft ? `مسودة ${titleBase}` : `${titleBase} — ${docNo}`,
+        branchId: (!isUsdCustBlank && vObj.branch_id) ? Number(vObj.branch_id) : null,
+        hideBranding: isUsdCustBlank,
+        showSignatures: !isUsdCustBlank,
+        signatureLabels: sigs,
+        metaItems,
+        summaryBoxes,
+        headers,
+        rowsHtml,
+        footerNote: footerParts.join(' • ')
+      });
+    }
+
+    function previewDraftVoucherPdf() {
+      const vTypeUi = document.getElementById('vch-type')?.value || 'receipt';
+      const mode = document.getElementById('vch-mode')?.value || 'party';
+      const branchId = getActiveBranchId('vch-branch');
+      const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const notes = (document.getElementById('vch-notes')?.value || '').trim();
+
+      if (vTypeUi === 'exchange') {
+        const fromCurr = document.getElementById('vch-currency')?.value || 'USD';
+        const toCurr = fromCurr === 'USD' ? 'SYP' : 'USD';
+        const amt = parseFormattedNum(document.getElementById('vch-amount')?.value);
+        const tAmt = parseFormattedNum(document.getElementById('vch-target-amount')?.value);
+        const rate = Math.max(1, Number(document.getElementById('vch-custom-rate')?.value || sysRate));
+        if (!amt || amt <= 0) { toast('أدخل مبلغ التصريف أولاً للمعاينة', 'error'); return; }
+        renderVoucherReceiptPdfDoc({
+          voucher_type: 'fx_exchange',
+          branch_id: branchId,
+          currency: fromCurr,
+          amount: amt,
+          target_currency: toCurr,
+          target_amount: tAmt || (fromCurr === 'USD' ? Math.round(amt * rate) : Number((amt / rate).toFixed(3))),
+          deal_rate: rate,
+          exchange_rate: sysRate,
+          notes,
+          status: 'draft'
+        }, { isDraft: true });
+        return;
+      }
+
+      if (mode === 'party') {
+        const p = getSelectedVchParty();
+        if (!p) { toast('اختر الزبون أو المورد أولاً للمعاينة', 'error'); return; }
+        const paidSyp = parseFormattedNum(document.getElementById('vch-pay-syp')?.value);
+        const paidUsd = parseFormattedNum(document.getElementById('vch-pay-usd')?.value);
+        const settledCash = parseFormattedNum(document.getElementById('vch-settled-amt')?.value);
+        const discAmt = parseFormattedNum(document.getElementById('vch-discount-amt')?.value);
+        const dealRate = Math.max(1, Number(document.getElementById('vch-deal-rate')?.value || sysRate));
+        if (paidSyp <= 0 && paidUsd <= 0) { toast('أدخل المبلغ بالليرة أو بالدولار أولاً للمعاينة', 'error'); return; }
+        renderVoucherReceiptPdfDoc({
+          voucher_type: vTypeUi === 'receipt' ? 'receipt_customer' : 'payment_supplier',
+          branch_id: branchId,
+          party_id: p.id,
+          currency: p.currency || 'SYP',
+          paid_syp: paidSyp,
+          paid_usd: paidUsd,
+          deal_rate: dealRate,
+          exchange_rate: sysRate,
+          discount_amount: discAmt,
+          settled_amount: Number((settledCash + discAmt).toFixed(p.currency === 'SYP' ? 0 : 4)),
+          amount: Number((settledCash + discAmt).toFixed(p.currency === 'SYP' ? 0 : 4)),
+          notes,
+          status: 'draft'
+        }, { isDraft: true });
+        return;
+      }
+
+      const accId = Number(document.getElementById('vch-account')?.value || 0);
+      const curr = document.getElementById('vch-currency')?.value || 'SYP';
+      const amt = parseFormattedNum(document.getElementById('vch-amount')?.value);
+      if (!accId || !amt || amt <= 0) { toast('اختر الحساب وأدخل المبلغ أولاً للمعاينة', 'error'); return; }
+      renderVoucherReceiptPdfDoc({
+        voucher_type: vTypeUi === 'receipt' ? 'receipt_account' : 'payment_account',
+        branch_id: branchId,
+        account_id: accId,
+        currency: curr,
+        amount: amt,
+        exchange_rate: sysRate,
+        notes,
+        status: 'draft'
+      }, { isDraft: true });
+    }
+
+    async function openVoucherPdfById(voucherId) {
+      if (!voucherId) return;
+      try {
+        const { data, error } = await sb.from('vouchers').select('*').eq('id', Number(voucherId)).maybeSingle();
+        if (error || !data) {
+          toast('تعذر جلب بيانات السند: ' + (error?.message || 'غير موجود'), 'error');
+          return;
+        }
+        renderVoucherReceiptPdfDoc(data, { isDraft: false });
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      }
+    }
+
+    function exportPartiesDirectoryPdf() {
+      const isBranch = userProfile?.role === 'branch';
+      const q = (document.getElementById('parties-table-search')?.value || '').trim();
+      const fType = isBranch ? 'customer' : (document.getElementById('parties-table-filter')?.value || 'all');
+      const filtered = (state.parties || []).filter(p => (fType === 'all' || p.party_type === fType) && partyMatchesSearch(p, q));
+      if (!filtered.length) { toast('لا توجد حسابات مطابقة للتصدير', 'error'); return; }
+
+      const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const friendly = isNonAdminFriendlyUI();
+      let sumSyp = 0;
+      let sumUsd = 0;
+
+      const rowsHtml = filtered.map((p, idx) => {
+        const b = state.partyBalances.get(Number(p.id));
+        const balNat = Number(b?.balance_native || 0);
+        const balUsd = Number(b?.balance_usd || 0);
+        if (p.currency === 'SYP') sumSyp += balNat;
+        else sumUsd += balNat;
+        const dec = p.currency === 'SYP' ? 0 : 3;
+        const dirLbl = !friendly
+          ? (Math.abs(balNat) < 0.01 ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)'))
+          : (Math.abs(balNat) < 0.01 ? 'خالص' : (p.party_type === 'supplier' ? (balNat > 0 ? 'لنا عنده' : 'له علينا') : (balNat > 0 ? 'لنا عليه' : 'له عندنا')));
+        const balStr = `${fmt(Math.abs(balNat), dec)} ${p.currency === 'SYP' ? 'ل.س' : '$'} (${dirLbl})`;
+        const eqStr = p.currency === 'USD'
+          ? (Math.abs(balNat) >= 0.005 ? fmtSypText(Math.round(Math.abs(balNat) * sysRate), 0) : '0 ل.س')
+          : `$${fmt(Math.abs(balUsd), 3)}`;
+        return `
+          <tr>
+            <td class="center num">${idx + 1}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(p.name)}</td>
+            <td class="num">${escapeHtmlText(p.phone || '—')}</td>
+            <td>${p.party_type === 'customer' ? 'زبون' : 'مورد'}</td>
+            <td>${p.currency === 'SYP' ? 'ل.س' : 'دولار'}</td>
+            <td class="bold">${escapeHtmlText(balStr)}</td>
+            <td class="num">${escapeHtmlText(eqStr)}</td>
+          </tr>`;
+      }).join('');
+
+      const scopeTitle = fType === 'customer' ? 'دليل أرصدة الزبائن' : (fType === 'supplier' ? 'دليل أرصدة الموردين' : 'دليل أرصدة الزبائن والموردين');
+      const totalEqUsd = sumUsd + (sumSyp / sysRate);
+      openStyledPrintPdf({
+        reportTitle: scopeTitle,
+        branchId: isBranch ? userProfile.branch_id : null,
+        metaItems: [
+          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
+          { label: 'سعر الصرف', value: fmtSypText(sysRate, 0) },
+          ...(q ? [{ label: 'بحث', value: q }] : [])
+        ],
+        summaryBoxes: [
+          { label: 'عدد الحسابات', value: fmt(filtered.length, 0), num: true },
+          { label: 'صافي حسابات الليرة', value: fmtSypText(sumSyp, 0) },
+          { label: 'صافي حسابات الدولار', value: `$${fmt(sumUsd, 3)}`, num: true },
+          { label: 'الإجمالي المعادل ($)', value: `$${fmt(totalEqUsd, 3)}`, num: true, accent: true }
+        ],
+        headers: ['#', 'الاسم', 'الهاتف', 'النوع', 'العملة', 'الرصيد الفعلي', 'المعادل'],
+        rowsHtml,
+        showSignatures: false
+      });
+    }
+
+    function renderStockRequestPdfDoc(reqObj, lines, opts = {}) {
+      const isDraft = opts.isDraft === true;
+      const docNo = reqObj.doc_no || (isDraft ? 'مسودة طلبية' : `#${reqObj.id}`);
+      const fromName = getBranchName(reqObj.from_branch_id);
+      const toName = getBranchName(reqObj.to_branch_id);
+      const statusMap = {
+        draft: 'مسودة (قبل الإرسال)',
+        pending: 'بانتظار التجهيز ⏳',
+        fulfilled: `نُفّذت ✓${reqObj.transfer_doc_no ? ' (' + reqObj.transfer_doc_no + ')' : ''}`,
+        cancelled: 'ملغاة / مرفوضة'
+      };
+      const statusLbl = statusMap[isDraft ? 'draft' : reqObj.status] || (reqObj.status || '—');
+      const dtStr = formatDocDateTime(reqObj.request_date || getLocalIsoDate(new Date().toISOString()), reqObj.created_at, { html: false });
+      const showFulfilledCol = !isDraft && reqObj.status === 'fulfilled';
+      const totalReqQty = (lines || []).reduce((s, r) => s + Number(r.requested_qty || 0), 0);
+      const totalFulQty = (lines || []).reduce((s, r) => s + Number(r.fulfilled_qty || 0), 0);
+
+      const rowsHtml = (lines || []).map((li, idx) => {
+        const it = (state.items || []).find(x => Number(x.id) === Number(li.item_id));
+        const name = li.name || it?.name || getItemName(li.item_id);
+        const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
+        const unitName = it ? (getUnitName(it.unit_id) || '—') : '—';
+        return `
+          <tr>
+            <td class="center num">${idx + 1}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(name)}</td>
+            <td>${escapeHtmlText(catName)}</td>
+            <td>${escapeHtmlText(unitName)}</td>
+            <td class="num bold">${fmt(Number(li.requested_qty || 0), 4)}</td>
+            ${showFulfilledCol ? `<td class="num bold">${fmt(Number(li.fulfilled_qty || 0), 4)}</td>` : ''}
+          </tr>`;
+      }).join('') || `<tr><td colspan="${showFulfilledCol ? 6 : 5}" class="center">لا توجد مواد في الطلبية</td></tr>`;
+
+      const metaItems = [
+        { label: 'رقم الطلبية', value: docNo },
+        { label: 'التاريخ والوقت', value: dtStr },
+        { label: 'الفرع الطالب', value: fromName },
+        { label: 'المستودع المُجهِّز', value: toName },
+        ...(reqObj.redirected_from_branch_id ? [{ label: 'محوّلة من', value: getBranchName(reqObj.redirected_from_branch_id) }] : []),
+        { label: 'الحالة', value: statusLbl }
+      ];
+      const summaryBoxes = [
+        { label: 'عدد الأصناف', value: fmt((lines || []).length, 0), num: true },
+        { label: 'إجمالي المطلوب', value: fmt(totalReqQty, 3), num: true, accent: !showFulfilledCol },
+        ...(showFulfilledCol ? [{ label: 'إجمالي المُرسَل', value: fmt(totalFulQty, 3), num: true, accent: true }] : [])
+      ];
+      const footerParts = [];
+      if (reqObj.notes) footerParts.push(`ملاحظات: ${reqObj.notes}`);
+      if (reqObj.cancel_reason) footerParts.push(`سبب الإلغاء: ${reqObj.cancel_reason}`);
+
+      openStyledPrintPdf({
+        reportTitle: isDraft ? 'مسودة طلبية مواد داخلية' : `طلبية مواد داخلية — ${docNo}`,
+        branchId: reqObj.from_branch_id ? Number(reqObj.from_branch_id) : null,
+        metaItems,
+        summaryBoxes,
+        headers: showFulfilledCol
+          ? ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية المطلوبة', 'الكمية المُرسَلة']
+          : ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية المطلوبة'],
+        rowsHtml,
+        footerNote: footerParts.join(' • '),
+        showSignatures: true,
+        signatureLabels: ['توقيع الفرع الطالب', 'توقيع المستودع المُجهِّز']
+      });
+    }
+
+    function previewDraftStockRequestPdf() {
+      if (!reqDraftLines.length) { toast('أضف مادة واحدة على الأقل لمعاينة الطلبية', 'error'); return; }
+      const fromBr = userProfile?.role === 'admin'
+        ? Number(document.getElementById('req-from-branch')?.value || 0)
+        : Number(userProfile?.branch_id || 0);
+      const toBr = Number(document.getElementById('req-to-branch')?.value || 0);
+      if (!fromBr || !toBr) { toast('اختر الفرع الطالب والمستودع المستهدف أولاً', 'error'); return; }
+      renderStockRequestPdfDoc({
+        doc_no: 'مسودة طلبية',
+        request_date: getLocalIsoDate(new Date().toISOString()),
+        from_branch_id: fromBr,
+        to_branch_id: toBr,
+        status: 'draft',
+        notes: (document.getElementById('req-notes')?.value || '').trim()
+      }, reqDraftLines, { isDraft: true });
+    }
+
+    function openStockRequestPdfDirect(requestId) {
+      const req = (cachedStockRequests || []).find(r => Number(r.id) === Number(requestId));
+      if (!req) { toast('تعذر العثور على بيانات الطلبية', 'error'); return; }
+      renderStockRequestPdfDoc(req, req.items || [], { isDraft: false });
+    }
+
+    function renderCashTransferPdfDoc(trfObj, opts = {}) {
+      const isDraft = opts.isDraft === true;
+      const docNo = trfObj.doc_no || (isDraft ? 'مسودة تحويل نقدي' : `#${trfObj.id}`);
+      const curr = trfObj.currency || 'SYP';
+      const amt = Number(trfObj.amount || 0);
+      const rate = Math.max(1, Number(trfObj.exchange_rate || state.settings?.exchange_rate || 15000));
+      const amtStr = curr === 'SYP' ? fmtSypText(amt, 0) : `$${fmt(amt, 3)}`;
+      const statusMap = {
+        draft: 'مسودة (قبل الإرسال)',
+        in_transit: 'بالطريق (بانتظار الاستلام)',
+        received: 'مستلَم ✓',
+        rejected: 'مرفوض'
+      };
+      const statusLbl = statusMap[isDraft ? 'draft' : trfObj.status] || (trfObj.status || '—');
+      const sentStr = formatDocDateTime(trfObj.transfer_date || getLocalIsoDate(new Date().toISOString()), trfObj.sent_at || trfObj.created_at, { html: false });
+      const resStr = trfObj.resolved_at ? formatStmtDateTime(trfObj.resolved_at) : '';
+      const eqSyp = curr === 'USD' ? Math.round(amt * rate) : 0;
+
+      const rowsHtml = `
+        <tr><td class="bold" style="text-align:right;">من صندوق / فرع</td><td class="bold">${escapeHtmlText(getBranchName(trfObj.from_branch_id))}</td></tr>
+        <tr><td class="bold" style="text-align:right;">إلى صندوق / فرع</td><td class="bold">${escapeHtmlText(getBranchName(trfObj.to_branch_id))}</td></tr>
+        <tr><td class="bold" style="text-align:right;">المبلغ المحوّل</td><td class="bold">${escapeHtmlText(amtStr)}</td></tr>
+        ${curr === 'USD' ? `<tr><td class="bold" style="text-align:right;">المعادل بالليرة (بسعر ${fmt(rate, 0)})</td><td class="bold">${escapeHtmlText(fmtSypText(eqSyp, 0))}</td></tr>` : ''}
+        ${trfObj.notes ? `<tr><td class="bold" style="text-align:right;">الملاحظات</td><td style="text-align:right;">${escapeHtmlText(trfObj.notes)}</td></tr>` : ''}
+        ${trfObj.reject_reason ? `<tr><td class="bold" style="text-align:right;color:#b91c1c;">سبب الرفض</td><td style="text-align:right;color:#b91c1c;">${escapeHtmlText(trfObj.reject_reason)}</td></tr>` : ''}`;
+
+      openStyledPrintPdf({
+        reportTitle: isDraft ? 'مسودة إيصال تحويل نقدي' : `إيصال تحويل نقدي — ${docNo}`,
+        branchId: trfObj.from_branch_id ? Number(trfObj.from_branch_id) : null,
+        metaItems: [
+          { label: 'رقم التحويل', value: docNo },
+          { label: 'التاريخ والوقت', value: sentStr },
+          { label: 'الحالة', value: statusLbl },
+          ...(resStr ? [{ label: 'وقت الحسم', value: resStr }] : [])
+        ],
+        summaryBoxes: [
+          { label: 'العملة', value: fmtFriendlyCurr(curr) },
+          { label: 'المبلغ المحوّل', value: amtStr, num: curr === 'USD', accent: true },
+          ...(curr === 'USD' && eqSyp > 0 ? [{ label: `المعادل بالليرة (${fmt(rate, 0)})`, value: fmtSypText(eqSyp, 0) }] : [])
+        ],
+        headers: ['البيان', 'القيمة'],
+        rowsHtml,
+        showSignatures: true,
+        signatureLabels: ['توقيع المُسلِّم (الصندوق المُرسل)', 'توقيع المُستلِم (الصندوق المستلم)']
+      });
+    }
+
+    function previewDraftCashTransferPdf() {
+      const fromBr = Number(document.getElementById('trf-cash-from')?.value || 0);
+      const toBr = Number(document.getElementById('trf-cash-to')?.value || 0);
+      const curr = document.getElementById('trf-cash-currency')?.value || 'SYP';
+      const amt = parseFormattedNum(document.getElementById('trf-cash-amount')?.value);
+      if (!fromBr || !toBr || !amt || amt <= 0) {
+        toast('اختر الصندوقين وأدخل المبلغ أولاً للمعاينة', 'error');
+        return;
+      }
+      renderCashTransferPdfDoc({
+        doc_no: 'مسودة تحويل نقدي',
+        transfer_date: getLocalIsoDate(new Date().toISOString()),
+        from_branch_id: fromBr,
+        to_branch_id: toBr,
+        currency: curr,
+        amount: amt,
+        status: 'draft',
+        notes: (document.getElementById('trf-cash-notes')?.value || '').trim()
+      }, { isDraft: true });
+    }
+
+    function openCashTransferPdfDirect(transferId) {
+      const t = (state.transfers || []).find(x => Number(x.id) === Number(transferId));
+      if (!t || t.transfer_type !== 'cash') { toast('تعذر العثور على بيانات التحويل النقدي', 'error'); return; }
+      renderCashTransferPdfDoc(t, { isDraft: false });
+    }
+
+    function renderMfgOrderPdfDoc(ordObj, inputs, opts = {}) {
+      const isDraft = opts.isDraft === true;
+      const isAdmin = userProfile?.role === 'admin';
+      const docNo = ordObj.doc_no || (isDraft ? 'مسودة تصنيع' : `#${ordObj.id}`);
+      const outIt = (state.items || []).find(x => Number(x.id) === Number(ordObj.output_item_id));
+      const outName = outIt?.name || getItemName(ordObj.output_item_id);
+      const outUnit = outIt ? getUnitName(outIt.unit_id) : '';
+      const outQty = Number(ordObj.output_qty || 0);
+      const dtStr = formatDocDateTime(ordObj.doc_date || getLocalIsoDate(new Date().toISOString()), ordObj.created_at, { html: false });
+      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : (ordObj.status === 'posted' ? 'مرحّل ✓' : 'ملغى');
+
+      const rowsHtml = (inputs || []).map((inp, idx) => {
+        const it = (state.items || []).find(x => Number(x.id) === Number(inp.item_id));
+        const name = inp.name || it?.name || getItemName(inp.item_id);
+        const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
+        const unitName = it ? (getUnitName(it.unit_id) || '—') : '—';
+        const q = Number(inp.qty || 0);
+        const uCost = Number(inp.unit_cost_usd ?? it?.avg_cost_usd ?? 0);
+        return `
+          <tr>
+            <td class="center num">${idx + 1}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(name)}</td>
+            <td>${escapeHtmlText(catName)}</td>
+            <td>${escapeHtmlText(unitName)}</td>
+            <td class="num bold">${fmt(q, 4)}</td>
+            ${isAdmin ? `<td class="num">$${fmt(uCost, 4)}</td><td class="num bold">$${fmt(q * uCost, 3)}</td>` : ''}
+          </tr>`;
+      }).join('') || `<tr><td colspan="${isAdmin ? 7 : 5}" class="center">لا توجد مواد مسحوبة</td></tr>`;
+
+      const summaryBoxes = [
+        { label: 'المنتج التام', value: outName },
+        { label: 'الكمية المُنتجة', value: `${fmt(outQty, 3)}${outUnit ? ' ' + outUnit : ''}`, accent: true },
+        { label: 'عدد المواد المسحوبة', value: fmt((inputs || []).length, 0), num: true },
+        ...(isAdmin && Number(ordObj.total_cost_usd || 0) > 0 ? [
+          { label: 'تكلفة الوحدة ($)', value: `$${fmt(ordObj.unit_cost_usd || (ordObj.total_cost_usd / Math.max(0.0001, outQty)), 4)}`, num: true },
+          { label: 'إجمالي التكلفة ($)', value: `$${fmt(ordObj.total_cost_usd, 3)}`, num: true }
+        ] : [])
+      ];
+
+      const footerParts = [];
+      if (ordObj.notes) footerParts.push(`ملاحظات: ${ordObj.notes}`);
+      if (ordObj.void_reason) footerParts.push(`سبب الإلغاء: ${ordObj.void_reason}`);
+
+      openStyledPrintPdf({
+        reportTitle: isDraft ? 'مسودة سند تصنيع وإنتاج' : `سند تصنيع وإنتاج — ${docNo}`,
+        branchId: ordObj.branch_id ? Number(ordObj.branch_id) : null,
+        metaItems: [
+          { label: 'رقم السند', value: docNo },
+          { label: 'التاريخ والوقت', value: dtStr },
+          ...(ordObj.branch_id ? [{ label: 'الفرع / المستودع', value: getBranchName(ordObj.branch_id) }] : []),
+          { label: 'الحالة', value: statusLbl }
+        ],
+        summaryBoxes,
+        headers: isAdmin
+          ? ['#', 'المادة المسحوبة', 'الصنف', 'الوحدة', 'الكمية المسحوبة', 'التكلفة ($)', 'الإجمالي ($)']
+          : ['#', 'المادة المسحوبة', 'الصنف', 'الوحدة', 'الكمية المسحوبة'],
+        rowsHtml,
+        footerNote: footerParts.join(' • '),
+        showSignatures: true,
+        signatureLabels: ['توقيع مسؤول التصنيع / الفرع', 'اعتماد الإدارة']
+      });
+    }
+
+    function previewDraftMfgPdf() {
+      const outId = Number(document.getElementById('mfg-output-item')?.value || 0);
+      const outQty = Number(document.getElementById('mfg-output-qty')?.value || 0);
+      if (!outId || outQty <= 0 || !mfgInputs.length) {
+        toast('اختر المنتج التام والكمية وأضف المواد المسحوبة أولاً للمعاينة', 'error');
+        return;
+      }
+      const totCost = mfgInputs.reduce((s, l) => s + (Number(l.qty || 0) * Number(l.cost_usd || 0)), 0);
+      renderMfgOrderPdfDoc({
+        doc_no: 'مسودة تصنيع',
+        doc_date: document.getElementById('mfg-date')?.value || getLocalIsoDate(new Date().toISOString()),
+        branch_id: userProfile?.branch_id || null,
+        output_item_id: outId,
+        output_qty: outQty,
+        total_cost_usd: totCost,
+        unit_cost_usd: totCost / outQty,
+        notes: (document.getElementById('mfg-notes')?.value || '').trim(),
+        status: 'draft'
+      }, mfgInputs.map(l => ({ item_id: l.item_id, name: l.name, qty: l.qty, unit_cost_usd: l.cost_usd })), { isDraft: true });
+    }
+
+    function openMfgOrderPdfDirect(orderId) {
+      const ord = (state.mfgOrders || []).find(x => Number(x.id) === Number(orderId));
+      if (!ord) { toast('تعذر العثور على بيانات سند التصنيع', 'error'); return; }
+      renderMfgOrderPdfDoc(ord, ord.manufacturing_inputs || [], { isDraft: false });
+    }
+
     async function submitStockTransfer() {
       if (submitLocks.stockTrf) return;
       const fromBr = Number(document.getElementById('trf-stock-from').value);
@@ -19530,6 +20680,7 @@
         toast(isNonAdminFriendlyUI() ? 'تم إرسال البضاعة بنجاح (بانتظار استلام الفرع)' : 'تم إرسال البضاعة (حساب 11500 بضاعة بالطريق)', 'success');
         trfLines = []; document.getElementById('trf-stock-notes').value = ''; localStorage.removeItem(getTrfDraftKey());
         renderTransferLines(); await refreshPartialData({ stock: true, transfers: true });
+        openTransferView('log', true);
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
@@ -19771,8 +20922,8 @@
     async function quickToggleUserActive(userId, newActive, displayName) {
       const actionTxt = newActive ? 'تفعيل' : 'إيقاف';
       const msg = newActive
-        ? `هل تريد إعادة تفعيل حساب «${displayName}» والسماح له بالعمل والترحيل؟`
-        : `هل تريد إيقاف حساب «${displayName}» مؤقتاً؟ سيُمنع فوراً من الدخول أو ترحيل أي عمليات حتى لو كان التطبيق مفتوحاً لديه.`;
+        ? `هل تريد إعادة تفعيل حساب «${displayName}» وإظهار فرعه/صندوقه مجدداً في القوائم؟`
+        : `هل تريد إيقاف حساب «${displayName}»؟ سيُمنع فوراً من الدخول ويختفي فرعه/صندوقه من كافة القوائم (مع التحقق أولاً من عدم وجود تحويلات أو طلبيات معلّقة).`;
       if (!(await uiConfirm(msg, `${actionTxt} حساب مستخدم`, actionTxt))) return;
       const { error } = await sb.rpc('rpc_admin_set_user_active', {
         p_user_id: userId, p_is_active: newActive
@@ -20445,12 +21596,16 @@
       const isBranch = userProfile?.role === 'branch';
       const q = (document.getElementById('parties-table-search')?.value || '').trim();
       const fType = isBranch ? 'customer' : (document.getElementById('parties-table-filter')?.value || 'all');
+      const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
       const filtered = state.parties.filter(p => (fType === 'all' || p.party_type === fType) && partyMatchesSearch(p, q));
       document.getElementById('parties-list-body').innerHTML = filtered.map(p => {
         const b = state.partyBalances.get(Number(p.id));
         const balNat = Number(b?.balance_native || 0);
         const balUsd = Number(b?.balance_usd || 0);
         const dec = p.currency === 'SYP' ? 0 : 3;
+        const usdSypEqLine = (p.currency === 'USD' && Math.abs(balNat) >= 0.005)
+          ? `<div class="text-xs text-muted" style="direction:rtl;font-weight:700;">≈ ${fmtSypHtml(Math.round(Math.abs(balNat) * sysRate), 0)}</div>`
+          : '';
         const dirLbl = !isNonAdminFriendlyUI()
           ? (Math.abs(balNat) < 0.01 ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)'))
           : (Math.abs(balNat) < 0.01 ? 'خالص' : (p.party_type === 'supplier' ? (balNat > 0 ? 'لنا عنده' : 'له علينا') : (balNat > 0 ? 'لنا عليه' : 'له عندنا')));
@@ -20466,7 +21621,7 @@
             <td><div class="td-stack"><div class="font-bold td-stack-inline">${escapeHtmlText(p.name)} ${tierBadge} ${scopeBadge}</div>${phoneHtml}</div></td>
             <td>${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
             <td>${p.currency}</td>
-            <td class="num font-bold"><div class="td-stack-inline"><span>${fmt(Math.abs(balNat), dec)} ${p.currency}</span><span class="text-xs text-muted" style="direction:rtl;">(${dirLbl})</span></div></td>
+            <td class="num font-bold"><div class="td-stack"><div class="td-stack-inline"><span>${fmt(Math.abs(balNat), dec)} ${p.currency}</span><span class="text-xs text-muted" style="direction:rtl;">(${dirLbl})</span></div>${usdSypEqLine}</div></td>
             <td class="num">$${fmt(Math.abs(balUsd), 3)}</td>
             <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openPartyStatementDirect(${p.id})">${uiIcon('book')} كشف</button>${(p.party_type === 'customer' && balNat > (p.currency === 'SYP' ? 1 : 0.01) && (isAdmin || isBranch)) ? `<button type="button" class="btn-outline btn-sm" style="border-color:#fca5a5;color:#b91c1c;" onclick="openBadDebtDirect(${p.id})">${uiIcon('alert')} إعدام</button>` : ''}</div></td>
             <td class="admin-only"><button type="button" class="btn-outline btn-sm" onclick="editParty(${p.id})">${uiIcon('edit')} تعديل</button></td>
@@ -21227,6 +22382,18 @@
       document.getElementById('rep-ps-opening').textContent = fmtDir(data.opening_native);
       document.getElementById('rep-ps-final-lbl').textContent = `صافي الرصيد النهائي (${fmtFriendlyCurr(data.currency)})`;
       document.getElementById('rep-ps-final').textContent = fmtDir(data.ending_native);
+      const psFinalSypEl = document.getElementById('rep-ps-final-syp');
+      if (psFinalSypEl) {
+        const psRate = Math.max(1, Number(data.exchange_rate || state.settings?.exchange_rate || 15000));
+        const absEnd = Math.abs(Number(data.ending_native || 0));
+        if (data.currency === 'USD' && absEnd >= 0.005) {
+          psFinalSypEl.textContent = `المعادل اليوم بالليرة: ${fmtSypText(Math.round(absEnd * psRate), 0)} (بسعر ${fmt(psRate, 0)})`;
+          psFinalSypEl.classList.remove('hidden');
+        } else {
+          psFinalSypEl.textContent = '';
+          psFinalSypEl.classList.add('hidden');
+        }
+      }
 
       if ((document.getElementById('rep-ps-view-mode')?.value || 'summary') === 'detailed') {
         await loadPartyStatementInvoiceDetails(partyId, data.rows || []);
@@ -21293,10 +22460,14 @@
         return mainTr;
       }).join('');
 
+      const psPdfRate = Math.max(1, Number(d.exchange_rate || state.settings?.exchange_rate || 15000));
+      const absPdfEnding = Math.abs(Number(d.ending_native || 0));
+      const showPsSypEq = d.currency === 'USD' && absPdfEnding >= 0.005;
       const metaItems = [
         { label: 'الاسم', value: d.party_name },
         ...(!isUsdCustBlank && !showBranchCol && distinctBrs.length === 1 ? [{ label: 'الفرع', value: distinctBrs[0] }] : []),
         { label: 'العملة', value: fmtFriendlyCurr(d.currency) },
+        ...(d.currency === 'USD' ? [{ label: 'سعر الصرف', value: fmtSypText(psPdfRate, 0) }] : []),
         { label: 'نوع الكشف', value: isDetailed ? 'تفصيلي (بالمواد)' : 'إجمالي' }
       ];
       const pdfPdDr = scope === 'credit_only'
@@ -21319,7 +22490,8 @@
           { label: 'رصيد سابق', value: fmtDir(d.opening_native) },
           { label: drHdr, value: `${fmt(pdfPdDr, dec)} ${currUnit}` },
           { label: crHdr, value: `${fmt(pdfPdCr, dec)} ${currUnit}` },
-          { label: 'الرصيد النهائي', value: fmtDir(d.ending_native), accent: true }
+          { label: 'الرصيد النهائي', value: fmtDir(d.ending_native), accent: true },
+          ...(showPsSypEq ? [{ label: `المعادل اليوم بالليرة (بسعر ${fmt(psPdfRate, 0)})`, value: fmtSypText(Math.round(absPdfEnding * psPdfRate), 0) }] : [])
         ],
         headers,
         rowsHtml,
@@ -25012,7 +26184,7 @@ ${reasons.join(' • ')}
       const isAdmin = userProfile.role === 'admin';
       tbody.innerHTML = (state.mfgOrders || []).map(o => {
         const canVoid = o.status === 'posted' && (isAdmin || o.branch_id === userProfile.branch_id);
-        return `<tr class="${isAdmin ? 'tr-br-accent ' + getBranchColorClass(o.branch_id) : ''}"><td class="${isAdmin ? 'num font-bold' : 'font-bold text-xs'}">${escapeHtmlText(formatFriendlyDocNo(o.doc_no, 'manufacturing', ''))}</td><td class="text-xs num">${formatDocDateTime(o.doc_date, o.created_at)}</td><td class="${isAdmin ? '' : 'hidden'}">${renderBranchBadge(o.branch_id)}</td><td class="font-bold">${escapeHtmlText(getItemName(o.output_item_id))}</td><td class="num">${fmt(o.output_qty, 3)}</td><td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(o.unit_cost_usd, 4)}</td><td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(o.total_cost_usd, 4)}</td><td>${o.status === 'posted' ? '<span class="badge badge-success">مرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td><td>${canVoid ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(o.doc_no)}" onclick="voidManufacturingOrder(${o.id}, this.dataset.doc)">${isAdmin ? 'إلغاء عكسي' : 'إلغاء'}</button>` : '—'}</td></tr>`;
+        return `<tr class="${isAdmin ? 'tr-br-accent ' + getBranchColorClass(o.branch_id) : ''}"><td class="${isAdmin ? 'num font-bold' : 'font-bold text-xs'}">${escapeHtmlText(formatFriendlyDocNo(o.doc_no, 'manufacturing', ''))}</td><td class="text-xs num">${formatDocDateTime(o.doc_date, o.created_at)}</td><td class="${isAdmin ? '' : 'hidden'}">${renderBranchBadge(o.branch_id)}</td><td class="font-bold">${escapeHtmlText(getItemName(o.output_item_id))}</td><td class="num">${fmt(o.output_qty, 3)}</td><td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(o.unit_cost_usd, 4)}</td><td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(o.total_cost_usd, 4)}</td><td>${o.status === 'posted' ? '<span class="badge badge-success">مرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-secondary btn-sm" onclick="openMfgOrderPdfDirect(${o.id})" title="سند التصنيع PDF / واتساب">${uiIcon('file')} PDF</button>${canVoid ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(o.doc_no)}" onclick="voidManufacturingOrder(${o.id}, this.dataset.doc)">${isAdmin ? 'إلغاء عكسي' : 'إلغاء'}</button>` : ''}</div></td></tr>`;
       }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد سندات تصنيع</td></tr>`;
     }
 
@@ -25054,8 +26226,12 @@ ${reasons.join(' • ')}
         }
 
         const trfTimeHtml = `<div class="text-xs text-muted num" style="font-weight:600;margin-top:2px;">${formatDocDateTime(t.transfer_date, t.sent_at || t.created_at)}</div>`;
-        if (isCash) return `<tr class="tr-br-accent ${getBranchColorClass(t.from_branch_id)}"><td><div class="num font-bold">${escapeHtmlText(t.doc_no)}</div>${trfTimeHtml}</td><td>${renderBranchBadge(t.from_branch_id)}</td><td>${renderBranchBadge(t.to_branch_id)}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td>${actions}</td></tr>`;
-        return `<tr class="tr-br-accent ${getBranchColorClass(t.from_branch_id)}" style="cursor:pointer;${isHiddenRow ? 'opacity:0.62;' : ''}" onclick="openTransferDetailModal(${t.id})"><td><div class="num font-bold">${escapeHtmlText(t.doc_no)}</div>${trfTimeHtml}</td><td>${renderBranchBadge(t.from_branch_id)}</td><td>${renderBranchBadge(t.to_branch_id)}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">${uiIcon('eye')} عرض</button></td><td>${actions}</td></tr>`;
+        if (isCash) {
+          const cashPdfBtn = `<button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation();openCashTransferPdfDirect(${t.id})" title="إيصال التحويل PDF / واتساب">${uiIcon('file')} PDF</button>`;
+          const cashActHtml = actions === '—' ? cashPdfBtn : `<div class="flex gap-1 flex-wrap">${cashPdfBtn}${actions}</div>`;
+          return `<tr class="tr-br-accent ${getBranchColorClass(t.from_branch_id)}"><td><div class="num font-bold">${escapeHtmlText(t.doc_no)}</div>${trfTimeHtml}</td><td>${renderBranchBadge(t.from_branch_id)}</td><td>${renderBranchBadge(t.to_branch_id)}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td>${cashActHtml}</td></tr>`;
+        }
+        return `<tr class="tr-br-accent ${getBranchColorClass(t.from_branch_id)}" style="cursor:pointer;${isHiddenRow ? 'opacity:0.62;' : ''}" onclick="openTransferDetailModal(${t.id})"><td><div class="num font-bold">${escapeHtmlText(t.doc_no)}</div>${trfTimeHtml}</td><td>${renderBranchBadge(t.from_branch_id)}</td><td>${renderBranchBadge(t.to_branch_id)}</td><td class="font-bold">${detail}</td><td>${stBadge}</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openTransferDetailModal(${t.id})">${uiIcon('eye')} عرض</button><button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation();openTransferPdfDirect(${t.id})" title="معاينة PDF أو إرسال عبر واتساب">${uiIcon('file')} PDF</button></div></td><td>${actions}</td></tr>`;
       }).join('') || `<tr><td colspan="${isCash ? 6 : 7}" class="text-muted" style="text-align:center;">لا توجد تحويلات</td></tr>`;
 
       const myBr = Number(userProfile?.branch_id || 0);
@@ -25101,7 +26277,7 @@ ${reasons.join(' • ')}
         const syp = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0;
         const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
         const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
-        const isAct = prof ? (prof.is_active !== false) : true;
+        const isAct = (b.is_active !== false) && (prof ? (prof.is_active !== false) : true);
         const pwdPendingBadge = prof?.must_change_password === true ? ' <span class="badge badge-warning">⏳ رمز مؤقت</span>' : '';
         const userBadge = prof
           ? `<div class="td-stack-inline"><span class="num text-xs" style="font-weight:700;">${escapeHtmlText(prof.username)}</span>${isAct ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}${pwdPendingBadge}</div>`

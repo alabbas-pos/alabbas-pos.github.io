@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v76 -->
+<!-- POS SMART HTML Version: v77 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=76" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=76" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=76" />
+  <link rel="manifest" href="manifest.json?v=77" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=77" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=77" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1089,6 +1089,63 @@
       box-shadow: 0 2px 8px rgba(185, 28, 28, 0.42);
       z-index: 2;
       pointer-events: none;
+    }
+    .tile-alert-badge.stock-req-badge {
+      left: auto;
+      right: 7px;
+      background: #0284c7;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.42);
+    }
+    .bnav-alert-badge.stock-req-badge {
+      left: auto;
+      right: 6px;
+      background: #0284c7;
+    }
+    .req-card {
+      background: #ffffff;
+      border: 1.5px solid #c5e3d9;
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 41, 38, 0.05);
+    }
+    .req-card.is-pending {
+      border-color: #0284c7;
+      background: #f4faff;
+    }
+    .req-card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #cde4dc;
+    }
+    .req-line-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: #f0f9f5;
+      border: 1px solid #d5ebe4;
+      margin-bottom: 6px;
+    }
+    body.dark-mode .req-card {
+      background: #112826;
+      border-color: #1f4540;
+    }
+    body.dark-mode .req-card.is-pending {
+      background: rgba(14, 165, 233, 0.12);
+      border-color: #38bdf8;
+    }
+    body.dark-mode .req-line-row {
+      background: #0c1f1d;
+      border-color: #1e423e;
     }
     .bnav-alert-badge {
       position: absolute;
@@ -5353,6 +5410,27 @@
     </div>
   </div>
 
+  <!-- Redirect Stock Request Modal (Main Warehouse -> Another Branch) -->
+  <div id="req-redirect-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeRedirectStockRequestModal()">
+    <div class="custom-modal-card" style="max-width:440px;">
+      <div class="custom-modal-title" id="req-redir-title">↪️ توجيه طلبية المواد إلى مستودع آخر</div>
+      <div class="text-xs text-muted mb-2" id="req-redir-sub"></div>
+      <input type="hidden" id="req-redir-id" value="" />
+      <div class="mb-2">
+        <label>المستودع البديل المُجهِّز للبضاعة</label>
+        <select id="req-redir-target"></select>
+      </div>
+      <div class="mb-2">
+        <label>ملاحظة التوجيه (اختياري)</label>
+        <input type="text" id="req-redir-note" placeholder="مثال: البضاعة متوفرة في فرع ..." />
+      </div>
+      <div class="custom-modal-actions">
+        <button type="button" class="btn-outline btn-sm" onclick="closeRedirectStockRequestModal()">إلغاء</button>
+        <button type="button" id="btn-confirm-req-redir" class="btn-primary btn-sm" onclick="submitRedirectStockRequest()">↪️ تأكيد التوجيه</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Account Permissions Quick Editor Modal (Admin Only) -->
   <div id="acc-perm-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAccountPermModal()">
     <div class="custom-modal-card" style="max-width:440px;">
@@ -5558,9 +5636,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v76" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v77" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v76</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v77</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5623,6 +5701,7 @@
 
           <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المخزن والتصنيع')">
             <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-home-branch">0</span>
+            <span class="tile-alert-badge stock-req-badge num hidden" id="badge-req-home-branch" title="طلبيات مواد واردة بانتظار التجهيز">0</span>
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
       <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
@@ -5897,6 +5976,7 @@
 
           <button type="button" class="tile-btn" onclick="openSection('sec-warehouse', 'المخازن والجرد')">
             <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-hub-admin">0</span>
+            <span class="tile-alert-badge stock-req-badge num hidden" id="badge-req-hub-admin" title="طلبيات مواد واردة بانتظار التجهيز">0</span>
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
       <path d="M8.5 15L24 23.5L39.5 15M24 23.5V41.5" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
@@ -7051,6 +7131,18 @@
             <div class="tile-sub">إرسال واستلام بضاعة بين الفروع</div>
           </button>
 
+          <button type="button" id="wh-tile-requests" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-requests', 'طلبيات المواد الداخلية')">
+            <span class="tile-alert-badge stock-req-badge num hidden" id="badge-req-wh-tile" title="طلبيات واردة بانتظار التجهيز">0</span>
+            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="26" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M15 15H29M15 22H26M15 29H22" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="34" cy="34" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <path d="M30.5 34L33 36.5L37.8 31.8" stroke="var(--ico-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">طلبيات المواد</div>
+            <div class="tile-sub">طلب بضاعة وتجهيز طلبيات الفروع</div>
+          </button>
+
           <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-mfg', 'التصنيع والإنتاج')">
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M7 40V21L18 27V21L29 27V18L41 12V40H7Z" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="3" stroke-linejoin="round"/>
@@ -7098,7 +7190,7 @@
               </div>
             </div>
             <div class="grid grid-3 mb-2">
-              <div class="admin-or-purch">
+              <div class="stock-monitor-only">
                 <label>المستودع</label>
                 <select id="inv-report-warehouse" onchange="renderItemsTable()">
                   <option value="all">الكل</option>
@@ -7167,7 +7259,7 @@
                 </div>
 
             <div class="stmt-controls-wrap">
-              <div class="admin-or-purch">
+              <div class="stock-monitor-only">
                 <label>المستودع / الفرع</label>
                 <select id="im-warehouse" onchange="syncSmartItemPicker('im', true);fetchItemMovement();" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
               </div>
@@ -7648,13 +7740,13 @@
             </div>
 
             <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
-              <div class="admin-or-purch">
+              <div class="stock-monitor-only">
                 <label>المستودع / الفرع</label>
                 <select id="low-stock-warehouse" onchange="fetchLowStockReport()" style="min-height:38px;padding:6px 10px;font-size:13px;">
                   <option value="all">كافة الفروع (إجمالي الشركة)</option>
                 </select>
               </div>
-              <div class="admin-or-purch">
+              <div class="stock-monitor-only">
                 <label>نوع الإجراء</label>
                 <select id="low-stock-action" onchange="renderLowStockTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
                   <option value="all">الكل (شراء + تحويل داخلي)</option>
@@ -7688,7 +7780,7 @@
                 <div class="stat-label" id="low-kpi-warn-lbl" style="color:#92400e;">🟠 طلب شراء (تحت الحد)</div>
                 <div class="stat-val num" id="low-kpi-warn" style="font-size:16px;color:#92400e;">0</div>
               </div>
-              <div class="stat-box admin-or-purch" id="low-kpi-transfer-box" style="padding:8px 10px;background:#e0f2fe;border-color:#0284c7;">
+              <div class="stat-box stock-monitor-only" id="low-kpi-transfer-box" style="padding:8px 10px;background:#e0f2fe;border-color:#0284c7;">
                 <div class="stat-label" style="color:#0369a1;">🔵 تحويل داخلي</div>
                 <div class="stat-val num" id="low-kpi-transfer" style="font-size:16px;color:#0369a1;">0</div>
               </div>
@@ -7704,7 +7796,7 @@
                     <th id="low-th-qty">الرصيد الحالي</th>
                     <th id="low-th-min">الحد الأدنى</th>
                     <th id="low-th-shortage">النقص المطلوب</th>
-                    <th id="low-th-other" class="admin-or-purch">متوفر بباقي المستودعات</th>
+                    <th id="low-th-other" class="stock-monitor-only">متوفر بباقي المستودعات</th>
                     <th>الحالة / الإجراء</th>
                   </tr>
                 </thead>
@@ -7713,6 +7805,93 @@
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Internal Material Requisitions (طلبيات المواد الداخلية — v77) -->
+        <div id="wh-requests" class="sub-panel hidden">
+          <div class="card" id="req-form-card">
+            <div class="card-title">
+              <span id="req-form-title">📋 طلبية مواد جديدة من مستودع</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" class="btn-secondary btn-sm" onclick="fillStockRequestFromBranchShortages()" title="سحب جميع المواد التي وصلت للحد الأدنى في فرعك تلقائياً">⚡ سحب نواقص فرعي</button>
+                <button type="button" id="btn-cancel-req-edit" class="btn-outline btn-sm hidden" onclick="resetStockRequestForm()">إلغاء التعديل</button>
+              </div>
+            </div>
+            <input type="hidden" id="req-edit-id" value="" />
+            <div class="grid grid-2 mb-2">
+              <div class="admin-only">
+                <label>الفرع الطالب</label>
+                <select id="req-from-branch" onchange="syncSmartItemPicker('req', true)"></select>
+              </div>
+              <div>
+                <label>المستودع المستهدف (المُجهِّز)</label>
+                <select id="req-to-branch"></select>
+              </div>
+            </div>
+
+            <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1.5px dashed #99d1bf;margin-bottom:12px;">
+              <input type="hidden" id="req-item-select" value="" />
+              <div id="sp-req-root" class="mb-2">
+                <label>اختر المادة المطلوبة</label>
+                <button type="button" id="sp-req-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('req')">
+                  <span class="item-pick-trigger-left"><span>🔍 اختر مادة لإضافتها للطلبية...</span></span>
+                  <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+                </button>
+                <div id="sp-req-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('req')">
+                  <div class="inv-selected-chip-main">
+                    <div class="inv-selected-chip-name" id="sp-req-chip-name">—</div>
+                    <div class="inv-selected-chip-meta" id="sp-req-chip-meta">—</div>
+                  </div>
+                  <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('req')">تغيير</button>
+                </div>
+              </div>
+              <div class="grid grid-2 items-center">
+                <div>
+                  <label>الكمية المطلوبة</label>
+                  <input type="number" id="req-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." onkeydown="if(event.key==='Enter'){event.preventDefault();addStockRequestLine();}" style="background:#ffffff;" />
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addStockRequestLine()">+ إضافة للطلبية</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap mb-2 inv-desktop-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:46px;text-align:center;">#</th>
+                    <th>المادة</th>
+                    <th style="width:140px;">الكمية المطلوبة</th>
+                    <th style="width:68px;text-align:center;">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="req-lines-body">
+                  <tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="req-lines-mobile-body" class="inv-mobile-list mb-2"></div>
+
+            <div class="mb-2">
+              <label>ملاحظات الطلبية (اختياري)</label>
+              <input type="text" id="req-notes" placeholder="مثال: مستعجل لدوام المساء..." />
+            </div>
+            <button type="button" id="btn-save-req" class="btn-primary" style="width:100%;" onclick="submitStockRequest()">📤 إرسال الطلبية للمستودع المستهدف</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>📦 متابعة وتجهيز الطلبيات</span>
+              <button type="button" class="btn-outline btn-sm" onclick="fetchStockRequests(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
+            </div>
+            <div class="stmt-seg-bar seg-2 mb-2">
+              <button type="button" id="btn-req-tab-in" class="stmt-seg-btn is-active" onclick="switchStockRequestTab('in')">📥 الواردة للتجهيز (<span id="req-in-pending-cnt">0</span>)</button>
+              <button type="button" id="btn-req-tab-out" class="stmt-seg-btn" onclick="switchStockRequestTab('out')">📤 طلباتي الصادرة (<span id="req-out-pending-cnt">0</span>)</button>
+            </div>
+            <div id="req-tab-in-wrap"></div>
+            <div id="req-tab-out-wrap" class="hidden"></div>
           </div>
         </div>
         </div>
@@ -7790,6 +7969,12 @@
                   <option value="false">⛔ موقوف</option>
                 </select>
               </div>
+            </div>
+            <div id="edit-branch-monitor-zone" class="mb-2" style="background:#e0f2fe;border:1.5px solid #7dd3fc;border-radius:10px;padding:9px 12px;">
+              <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;color:#0c4a6e;">
+                <input type="checkbox" id="edit-branch-can-view-all-stock" style="width:18px;height:18px;min-height:auto;" />
+                <span>👁️ مستودع رئيسي (مراقبة مخزون ونواقص كافة الفروع)</span>
+              </label>
             </div>
             <div id="edit-branch-reset-zone" class="pass-reset-zone">
               <span class="text-xs font-bold" style="color:#92400e;">🔑 كلمة المرور (برمز مؤقت)</span>
@@ -9776,10 +9961,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v76</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v77</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v76</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v77</button>
                   </div>
                 </div>
               </div>
@@ -10841,6 +11026,7 @@
       <div id="bnav-admin-inner" class="bottom-nav-inner hidden">
         <button type="button" class="bnav-btn" id="bnav-adm-warehouses" onclick="openSection('sec-warehouses-hub', 'المستودعات')">
           <span class="bnav-alert-badge low-stock-badge num hidden" id="badge-low-bnav-admin">0</span>
+          <span class="bnav-alert-badge stock-req-badge num hidden" id="badge-req-bnav-admin">0</span>
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
             <path d="M4.5 8L12 12L19.5 8M12 12V20.5"/>
@@ -10951,6 +11137,7 @@
 
         <button type="button" class="bnav-btn" id="bnav-warehouse" onclick="openSection('sec-warehouse', 'المخزن والتصنيع')">
           <span class="bnav-alert-badge low-stock-badge num hidden" id="badge-low-bnav-staff">0</span>
+          <span class="bnav-alert-badge stock-req-badge num hidden" id="badge-req-bnav-staff">0</span>
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
             <path d="M4.5 8L12 12L19.5 8M12 12V20.5"/>
@@ -11021,7 +11208,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 76;
+    const APP_VERSION_NUM = 77;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -12628,6 +12815,7 @@
       else if (panelId === 'wh-low-stock') fetchLowStockReport();
       else if (panelId === 'wh-mfg') { renderMfgOrdersTable(); ensureLazyLoaded('mfg'); }
       else if (panelId === 'wh-transfer') { filterTrfItems(true); renderTransfersTables(); ensureLazyLoaded('transfers'); }
+      else if (panelId === 'wh-requests') { initStockRequestsPanel(); }
       else if (panelId === 'wh-adjust') { renderStockAdjustmentsTable(); ensureLazyLoaded('adjustments'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
@@ -12887,6 +13075,11 @@
       const trfModal = document.getElementById('trf-detail-modal');
       if (trfModal && !trfModal.classList.contains('hidden')) {
         closeTransferDetailModal();
+        return;
+      }
+      const reqRedirModal = document.getElementById('req-redirect-modal');
+      if (reqRedirModal && !reqRedirModal.classList.contains('hidden')) {
+        closeRedirectStockRequestModal();
         return;
       }
       const accPermModal = document.getElementById('acc-perm-modal');
@@ -13318,6 +13511,7 @@
 
       document.querySelectorAll('.admin-only').forEach(el => { if (!el.classList.contains('sec-panel')) el.classList.toggle('hidden', !isAdmin); });
       document.querySelectorAll('.admin-or-purch').forEach(el => el.classList.toggle('hidden', !(isAdmin || isPurch)));
+      document.querySelectorAll('.stock-monitor-only').forEach(el => el.classList.toggle('hidden', !canViewAllStock()));
       document.querySelectorAll('.branch-only').forEach(el => el.classList.toggle('hidden', !isBranch));
       document.querySelectorAll('.sale-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
       document.querySelectorAll('.purchase-tile').forEach(el => el.classList.toggle('hidden', isBranch || isOwner));
@@ -13671,6 +13865,9 @@
             state.profiles.forEach(p => { if (pwdMap.has(p.id)) p.must_change_password = pwdMap.get(p.id); });
           }
           bootPendingBadDebts = Number(bootData.pending_bad_debts || 0);
+          if (typeof updateStockRequestAlertBadges === 'function') {
+            updateStockRequestAlertBadges(Number(bootData.pending_stock_requests || 0));
+          }
           applyLoadedPriceListSnapshots(plSnapRes);
           if (!document.getElementById('wh-mfg')?.classList.contains('hidden')) await ensureLazyLoaded('mfg', true);
           if (!document.getElementById('cb-transfers')?.classList.contains('hidden') || !document.getElementById('wh-transfer')?.classList.contains('hidden')) await ensureLazyLoaded('transfers', true);
@@ -13819,10 +14016,20 @@
       if (rec) return Number(rec.min_qty || 0);
       return Number(state.branchStock.find(s => Number(s.branch_id) === Number(branchId) && Number(s.item_id) === Number(itemId))?.min_qty || 0);
     }
+    function canViewAllStock() {
+      if (!userProfile) return false;
+      if (['admin', 'purchasing', 'owner'].includes(userProfile.role)) return true;
+      if (userProfile.role === 'branch') {
+        const myBr = (state.branches || []).find(b => Number(b.id) === Number(userProfile.branch_id));
+        return myBr?.can_view_all_stock === true;
+      }
+      return false;
+    }
+
     function computeLowStockRowsFromState(filterBranchId = null) {
       const role = userProfile?.role;
       if (role === 'owner' && getOwnerPermissions().low_stock === false) return [];
-      const canSeeAll = role === 'admin' || role === 'purchasing' || role === 'owner';
+      const canSeeAll = canViewAllStock();
       const effBr = canSeeAll ? filterBranchId : userProfile?.branch_id;
       const activeItemsMap = new Map(state.items.filter(i => i.is_active).map(i => [Number(i.id), i]));
       const activeWhMap = new Map(state.branches.filter(b => b.is_active && b.is_warehouse).map(b => [Number(b.id), b]));
@@ -14019,9 +14226,20 @@
       setFilter('cb-st-branch', 'كافة الصناديق', brOpts);
       setFilter('rep-branch-filter', 'كافة الفروع (تقرير إجمالي)', brOpts);
       setFilter('inv-hist-branch', 'كافة الفروع', whOpts);
-      setFilter('inv-report-warehouse', 'كافة المستودعات', whOpts);
-      setFilter('im-warehouse', 'كافة المستودعات', whOpts);
-      setFilter('low-stock-warehouse', 'كافة الفروع (إجمالي الشركة)', whNoHqOpts);
+      const stockMonWhOpts = canViewAllStock() ? whOpts : '';
+      const stockMonLowOpts = canViewAllStock() ? whNoHqOpts : '';
+      setFilter('inv-report-warehouse', 'كافة المستودعات', stockMonWhOpts);
+      setFilter('im-warehouse', 'كافة المستودعات', stockMonWhOpts);
+      setFilter('low-stock-warehouse', 'كافة الفروع (إجمالي الشركة)', stockMonLowOpts);
+      setMandatory('req-from-branch', '-- اختر الفرع الطالب --', whNoHqOpts);
+      const reqToList = isAdmin ? warehousesNoHq : warehousesNoHq.filter(b => Number(b.id) !== Number(userProfile?.branch_id));
+      const reqToOpts = reqToList.map(b => `<option value="${b.id}">${b.can_view_all_stock ? '🏭 ' : ''}${escapeHtmlText(b.name)}${b.can_view_all_stock ? ' (المستودع الرئيسي)' : ''}</option>`).join('');
+      setMandatory('req-to-branch', '-- اختر المستودع المستهدف --', reqToOpts);
+      const reqToEl = document.getElementById('req-to-branch');
+      if (reqToEl && !reqToEl.value) {
+        const mainWh = reqToList.find(b => b.can_view_all_stock === true);
+        if (mainWh) reqToEl.value = String(mainWh.id);
+      }
       const ownBrOpts = activeBrNoHq.map(b => `<option value="${b.id}">${b.branch_type === 'purchasing' ? '🛒 ' : ''}${escapeHtmlText(b.name)}</option>`).join('');
       setFilter('own-exec-branch', 'كافة الفروع (إجمالي الشركة)', ownBrOpts);
       setMandatory('bd-branch-select', '-- اختر الفرع --', whNoHqOpts);
@@ -14370,6 +14588,7 @@
     const SMART_PICKER_STATE = {
       inv:    { catId: 'all', open: false, filtered: [] },
       trf:    { catId: 'all', open: false, filtered: [] },
+      req:    { catId: 'all', open: false, filtered: [] },
       adj:    { catId: 'all', open: false, filtered: [] },
       mfgIn:  { catId: 'all', open: false, filtered: [] },
       mfgOut: { catId: 'all', open: false, filtered: [] },
@@ -14569,8 +14788,36 @@
           onSelect: () => { if (typeof onMfgOutputChange === 'function') onMfgOutputChange(); }
         };
       }
+      if (key === 'req') {
+        const fromBrId = userProfile?.role === 'admin'
+          ? (Number(document.getElementById('req-from-branch')?.value || 0) || null)
+          : (userProfile?.branch_id || null);
+        return {
+          title: 'اختيار مادة للطلبية',
+          hiddenId: 'req-item-select',
+          triggerId: 'sp-req-trigger',
+          chipId: 'sp-req-chip',
+          chipNameId: 'sp-req-chip-name',
+          chipMetaId: 'sp-req-chip-meta',
+          focusAfterId: 'req-item-qty',
+          getItems: () => (state.items || []).filter(i => i.is_active),
+          getRightHtml: (item) => {
+            if (!fromBrId) return '';
+            const qty = getStockQty(fromBrId, item.id);
+            const u = getUnitName(item.unit_id);
+            const uSuf = u ? ` ${escapeHtmlText(u)}` : '';
+            return `<span class="inv-pick-stock ${qty > 0 ? 'st-ok' : 'st-out'}">بفرعي: <span class="num">${fmt(qty, 3)}</span>${uSuf}</span>`;
+          },
+          getChipMeta: (item) => {
+            const parts = [getCategoryNameById(item.category_id), getUnitName(item.unit_id) ? `الوحدة: ${getUnitName(item.unit_id)}` : ''].filter(Boolean);
+            if (fromBrId) parts.push(`الرصيد الحالي بالفرع: ${fmt(getStockQty(fromBrId, item.id), 3)}`);
+            return parts.join(' • ');
+          },
+          onSelect: null
+        };
+      }
       // key === 'im' (Item Movement Card)
-      const whVal = (userProfile?.role === 'admin' || userProfile?.role === 'purchasing')
+      const whVal = canViewAllStock()
         ? (document.getElementById('im-warehouse')?.value || 'all')
         : String(userProfile?.branch_id || '');
       const getImStock = (itemId) => {
@@ -17588,8 +17835,9 @@
       const tbody = document.getElementById('items-list-body');
       if (!tbody) return;
       const canManage = userProfile.role === 'admin' || userProfile.role === 'purchasing';
+      const canSeeAllWh = canViewAllStock();
       const dateVal = document.getElementById('inv-report-date')?.value || getLocalIsoDate(new Date().toISOString());
-      const whVal = canManage ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile.branch_id);
+      const whVal = canSeeAllWh ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile.branch_id);
       const catVal = document.getElementById('inv-report-category')?.value || 'all';
       const q = (document.getElementById('items-table-search')?.value || '').trim().toLowerCase();
 
@@ -17646,7 +17894,7 @@
         return `<tr><td class="center num">${i + 1}</td><td class="bold">${escapeHtmlText(r.name)}</td><td>${escapeHtmlText(r.category_name)}</td><td>${escapeHtmlText(r.unit_name)}</td><td class="num bold">${fmt(pRet.syp, 0)}</td><td class="num bold">${fmt(pWh.syp, 0)}</td><td class="num bold">${fmt(r.qty, 3)}</td></tr>`;
       }).join('');
       const totVal = cachedStockAsOf?.total_value_usd;
-      const stockWhVal = canManage ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile.branch_id);
+      const stockWhVal = canViewAllStock() ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile.branch_id);
       openStyledPrintPdf({
         reportTitle: `تقرير جرد المخزون التاريخي حتى ${dateVal}`,
         branchId: stockWhVal === 'all' ? null : Number(stockWhVal),
@@ -17761,7 +18009,7 @@
     async function fetchLowStockReport() {
       const tbody = document.getElementById('low-stock-list-body');
       if (!tbody) return;
-      const canFilterAll = userProfile?.role === 'admin' || userProfile?.role === 'purchasing' || userProfile?.role === 'owner';
+      const canFilterAll = canViewAllStock();
       const whVal = canFilterAll ? (document.getElementById('low-stock-warehouse')?.value || 'all') : String(userProfile?.branch_id || '');
       const pBranchId = (canFilterAll && whVal === 'all') ? null : Number(whVal);
 
@@ -17918,14 +18166,16 @@
     function renderLowStockTable() {
       const tbody = document.getElementById('low-stock-list-body');
       if (!tbody) return;
-      const canFilterAll = userProfile?.role === 'admin' || userProfile?.role === 'purchasing' || userProfile?.role === 'owner';
+      const canFilterAll = canViewAllStock();
       const isOwner = userProfile?.role === 'owner';
       const whVal = canFilterAll ? (document.getElementById('low-stock-warehouse')?.value || 'all') : String(userProfile?.branch_id || '');
       const isCompanyMode = canFilterAll && (cachedLowStockReport?.mode === 'company' || whVal === 'all');
 
       document.querySelectorAll('#wh-low-stock .admin-or-purch').forEach(el => {
-        if (el.tagName === 'BUTTON') el.classList.toggle('hidden', userProfile?.role !== 'admin' && userProfile?.role !== 'purchasing');
-        else el.classList.toggle('hidden', !canFilterAll);
+        el.classList.toggle('hidden', userProfile?.role !== 'admin' && userProfile?.role !== 'purchasing');
+      });
+      document.querySelectorAll('#wh-low-stock .stock-monitor-only').forEach(el => {
+        el.classList.toggle('hidden', !canFilterAll);
       });
 
       const thQty = document.getElementById('low-th-qty');
@@ -18007,14 +18257,14 @@
           </tr>`;
       }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة حالياً ✓</td></tr>`;
 
-      document.querySelectorAll('#low-stock-list-body .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canFilterAll));
+      document.querySelectorAll('#low-stock-list-body .stock-monitor-only').forEach(el => el.classList.toggle('hidden', !canFilterAll));
       const tbl = document.getElementById('low-stock-table');
       if (tbl) applyMobileTableLabels(tbl);
     }
 
     function exportLowStockPdf() {
       if (!lastFilteredLowStockRows.length) { toast('لا توجد مواد منخفضة للتصدير', 'info'); return; }
-      const canFilterAll = userProfile?.role === 'admin' || userProfile?.role === 'purchasing' || userProfile?.role === 'owner';
+      const canFilterAll = canViewAllStock();
       const whVal = canFilterAll ? (document.getElementById('low-stock-warehouse')?.value || 'all') : String(userProfile?.branch_id || '');
       const isCompanyMode = canFilterAll && (cachedLowStockReport?.mode === 'company' || whVal === 'all');
       const scopeName = isCompanyMode ? 'كافة الفروع (إجمالي الشركة)' : getBranchName(Number(whVal));
@@ -18112,7 +18362,7 @@
         return;
       }
 
-      const whVal = (userProfile.role === 'admin' || userProfile.role === 'purchasing') ? (document.getElementById('im-warehouse')?.value || 'all') : String(userProfile.branch_id);
+      const whVal = canViewAllStock() ? (document.getElementById('im-warehouse')?.value || 'all') : String(userProfile.branch_id);
       const dateFrom = document.getElementById('im-date-from')?.value || null;
       const dateTo = document.getElementById('im-date-to')?.value || null;
 
@@ -18543,6 +18793,528 @@
       if (tid) loadRejectedTransferForEdit(tid);
     }
 
+    // =========================================================================
+    // INTERNAL MATERIAL REQUISITIONS ENGINE (طلبيات المواد الداخلية — v77)
+    // =========================================================================
+    let cachedStockRequests = [];
+    let reqDraftLines = [];
+    let activeStockRequestTab = 'in';
+    let pendingStockReqSubmitId = null;
+    let stockReqSubmitLock = false;
+
+    function updateStockRequestAlertBadges(count = 0) {
+      const n = Number(count || 0);
+      const txt = n > 99 ? '99+' : String(n);
+      document.querySelectorAll('.stock-req-badge').forEach(el => {
+        el.textContent = txt;
+        el.classList.toggle('hidden', n <= 0);
+      });
+    }
+
+    function getDefaultMainWarehouseId(excludeBranchId = null) {
+      const warehouses = (state.branches || []).filter(b => b.is_active && b.is_warehouse && b.branch_type === 'branch' && Number(b.id) !== Number(excludeBranchId));
+      const mainWh = warehouses.find(b => b.can_view_all_stock === true);
+      if (mainWh) return Number(mainWh.id);
+      return warehouses.length ? Number(warehouses[0].id) : null;
+    }
+
+    function initStockRequestsPanel() {
+      const fromEl = document.getElementById('req-from-branch');
+      if (fromEl && userProfile?.role === 'admin' && !fromEl.value) {
+        const firstBr = (state.branches || []).find(b => b.is_active && b.branch_type === 'branch');
+        if (firstBr) fromEl.value = String(firstBr.id);
+      }
+      const myBr = userProfile?.role === 'admin' ? Number(fromEl?.value || 0) : Number(userProfile?.branch_id || 0);
+      const toEl = document.getElementById('req-to-branch');
+      if (toEl && !toEl.value) {
+        const defTarget = getDefaultMainWarehouseId(myBr);
+        if (defTarget) toEl.value = String(defTarget);
+      }
+      syncSmartItemPicker('req', true);
+      renderStockRequestLines();
+      fetchStockRequests(false);
+    }
+
+    function switchStockRequestTab(tab) {
+      activeStockRequestTab = tab === 'out' ? 'out' : 'in';
+      document.getElementById('btn-req-tab-in')?.classList.toggle('is-active', activeStockRequestTab === 'in');
+      document.getElementById('btn-req-tab-out')?.classList.toggle('is-active', activeStockRequestTab === 'out');
+      document.getElementById('req-tab-in-wrap')?.classList.toggle('hidden', activeStockRequestTab !== 'in');
+      document.getElementById('req-tab-out-wrap')?.classList.toggle('hidden', activeStockRequestTab !== 'out');
+    }
+
+    function addStockRequestLine() {
+      const itemId = Number(document.getElementById('req-item-select')?.value || 0);
+      const qty = Number(document.getElementById('req-item-qty')?.value || 0);
+      const item = (state.items || []).find(i => Number(i.id) === itemId);
+      if (!item || qty <= 0) {
+        toast('اختر مادة ثم أدخل كمية مطلوبة أكبر من صفر', 'error');
+        return;
+      }
+      const ex = reqDraftLines.find(x => Number(x.item_id) === itemId);
+      if (ex) ex.requested_qty = Number((ex.requested_qty + qty).toFixed(4));
+      else reqDraftLines.push({ item_id: itemId, name: item.name, requested_qty: Number(qty.toFixed(4)) });
+      document.getElementById('req-item-qty').value = '';
+      clearSmartPickerSelection('req');
+      renderStockRequestLines();
+    }
+
+    function updateStockRequestDraftQty(idx, rawVal) {
+      const val = Number(rawVal);
+      if (!reqDraftLines[idx]) return;
+      if (!Number.isFinite(val) || val <= 0) {
+        toast('الكمية المطلوبة يجب أن تكون أكبر من صفر', 'error');
+        renderStockRequestLines();
+        return;
+      }
+      reqDraftLines[idx].requested_qty = Number(val.toFixed(4));
+      renderStockRequestLines();
+    }
+
+    function removeStockRequestDraftLine(idx) {
+      reqDraftLines.splice(idx, 1);
+      renderStockRequestLines();
+    }
+
+    function renderStockRequestLines() {
+      const tbody = document.getElementById('req-lines-body');
+      const mobileBox = document.getElementById('req-lines-mobile-body');
+      if (!tbody || !mobileBox) return;
+      if (!reqDraftLines.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>`;
+        mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة للطلبية بعد</div>`;
+        return;
+      }
+      tbody.innerHTML = reqDraftLines.map((l, i) => `
+        <tr>
+          <td class="num font-bold" style="text-align:center;">${i + 1}</td>
+          <td class="font-bold">${escapeHtmlText(l.name)}</td>
+          <td><input type="number" step="any" min="0.0001" dir="ltr" value="${l.requested_qty}" onchange="updateStockRequestDraftQty(${i}, this.value)" style="min-height:34px;padding:4px 8px;font-size:13.5px;font-weight:700;max-width:120px;background:#ffffff;" /></td>
+          <td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeStockRequestDraftLine(${i})">حذف</button></td>
+        </tr>`).join('');
+      mobileBox.innerHTML = reqDraftLines.map((l, i) => `
+        <div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;">
+          <div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;">
+            <div style="flex:1;min-width:130px;"><span class="badge badge-info num">${i + 1}</span> <strong>${escapeHtmlText(l.name)}</strong></div>
+            <div class="flex items-center gap-1">
+              <input type="number" step="any" min="0.0001" dir="ltr" value="${l.requested_qty}" onchange="updateStockRequestDraftQty(${i}, this.value)" style="width:88px;min-height:34px;padding:4px 8px;font-size:13.5px;font-weight:700;background:#ffffff;" />
+              <button type="button" class="btn-danger btn-sm" style="min-height:34px;padding:4px 10px;" onclick="removeStockRequestDraftLine(${i})">حذف</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function fillStockRequestFromBranchShortages() {
+      const fromBrId = userProfile?.role === 'admin'
+        ? Number(document.getElementById('req-from-branch')?.value || 0)
+        : Number(userProfile?.branch_id || 0);
+      if (!fromBrId) {
+        toast('اختر الفرع الطالب أولاً', 'error');
+        return;
+      }
+      const activeItemsMap = new Map((state.items || []).filter(i => i.is_active).map(i => [Number(i.id), i]));
+      let addedCount = 0;
+      for (const bs of (state.branchStock || [])) {
+        if (Number(bs.branch_id) !== fromBrId) continue;
+        const minQ = Number(bs.min_qty || 0);
+        const curQ = Number(bs.qty || 0);
+        if (minQ <= 0 || curQ > minQ) continue;
+        const it = activeItemsMap.get(Number(bs.item_id));
+        if (!it) continue;
+        const rawShort = Math.max(0, minQ - curQ);
+        const reqQ = it.allow_decimals ? Number(rawShort.toFixed(3)) : Math.max(1, Math.ceil(rawShort));
+        if (reqQ <= 0) continue;
+        const ex = reqDraftLines.find(x => Number(x.item_id) === Number(it.id));
+        if (ex) {
+          if (reqQ > ex.requested_qty) ex.requested_qty = reqQ;
+        } else {
+          reqDraftLines.push({ item_id: Number(it.id), name: it.name, requested_qty: reqQ });
+        }
+        addedCount++;
+      }
+      if (!addedCount) {
+        toast('لا توجد مواد وصلت للحد الأدنى في هذا الفرع حالياً ✓', 'info');
+        return;
+      }
+      renderStockRequestLines();
+      toast(`تم سحب ${addedCount} مادة من نواقص الفرع تلقائياً ✓`, 'success');
+    }
+
+    function resetStockRequestForm() {
+      document.getElementById('req-edit-id').value = '';
+      document.getElementById('req-form-title').textContent = '📋 طلبية مواد جديدة من مستودع';
+      document.getElementById('btn-cancel-req-edit')?.classList.add('hidden');
+      const saveBtn = document.getElementById('btn-save-req');
+      if (saveBtn) saveBtn.textContent = '📤 إرسال الطلبية للمستودع المستهدف';
+      document.getElementById('req-notes').value = '';
+      document.getElementById('req-item-qty').value = '';
+      clearSmartPickerSelection('req');
+      reqDraftLines = [];
+      pendingStockReqSubmitId = null;
+      renderStockRequestLines();
+    }
+
+    function editPendingStockRequest(requestId) {
+      const req = cachedStockRequests.find(r => Number(r.id) === Number(requestId));
+      if (!req || req.status !== 'pending') return;
+      document.getElementById('req-edit-id').value = String(req.id);
+      document.getElementById('req-form-title').textContent = `✏️ تعديل الطلبية ${req.doc_no || '#' + req.id}`;
+      document.getElementById('btn-cancel-req-edit')?.classList.remove('hidden');
+      const saveBtn = document.getElementById('btn-save-req');
+      if (saveBtn) saveBtn.textContent = '💾 حفظ تعديلات الطلبية';
+      const fromEl = document.getElementById('req-from-branch');
+      if (fromEl && userProfile?.role === 'admin') fromEl.value = String(req.from_branch_id);
+      const toEl = document.getElementById('req-to-branch');
+      if (toEl) toEl.value = String(req.to_branch_id);
+      document.getElementById('req-notes').value = req.notes || '';
+      reqDraftLines = (req.items || []).map(li => ({
+        item_id: Number(li.item_id),
+        name: getItemName(li.item_id),
+        requested_qty: Number(li.requested_qty || 0)
+      })).filter(x => x.requested_qty > 0);
+      renderStockRequestLines();
+      document.getElementById('req-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function submitStockRequest() {
+      if (stockReqSubmitLock) return;
+      const editIdRaw = document.getElementById('req-edit-id')?.value || '';
+      const editId = editIdRaw ? Number(editIdRaw) : null;
+      const fromBr = userProfile?.role === 'admin'
+        ? Number(document.getElementById('req-from-branch')?.value || 0)
+        : Number(userProfile?.branch_id || 0);
+      const toBr = Number(document.getElementById('req-to-branch')?.value || 0);
+      if (!fromBr || !toBr) {
+        toast('يرجى تحديد الفرع الطالب والمستودع المستهدف', 'error');
+        return;
+      }
+      if (fromBr === toBr) {
+        toast('لا يمكن طلب بضاعة من نفس الفرع', 'error');
+        return;
+      }
+      if (!reqDraftLines.length) {
+        toast('أضف مادة واحدة على الأقل إلى الطلبية', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-save-req');
+      if (!editId && !pendingStockReqSubmitId) pendingStockReqSubmitId = genClientReqId();
+      stockReqSubmitLock = true;
+      if (btn) btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('rpc_save_stock_request', {
+          p_request_id: editId,
+          p_from_branch_id: fromBr,
+          p_to_branch_id: toBr,
+          p_notes: document.getElementById('req-notes')?.value?.trim() || null,
+          p_items: reqDraftLines.map(l => ({ item_id: l.item_id, requested_qty: l.requested_qty })),
+          p_client_request_id: editId ? null : pendingStockReqSubmitId
+        });
+        if (error) {
+          toast('خطأ: ' + error.message, 'error');
+          return;
+        }
+        toast(editId ? `تم حفظ تعديلات الطلبية ${data?.doc_no || ''} ✓` : `تم إرسال الطلبية ${data?.doc_no || ''} بنجاح ✓`, 'success');
+        resetStockRequestForm();
+        switchStockRequestTab('out');
+        await fetchStockRequests(true);
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        stockReqSubmitLock = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function fetchStockRequests(showToast = false) {
+      if (!sb || !userProfile || !['admin', 'branch'].includes(userProfile.role)) return;
+      const inWrap = document.getElementById('req-tab-in-wrap');
+      if (inWrap && !cachedStockRequests.length) {
+        inWrap.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:16px;">جاري تحميل الطلبيات...</div>`;
+      }
+      const { data, error } = await sb.rpc('rpc_list_stock_requests', { p_limit: 50 });
+      if (error) {
+        if (showToast) toast('خطأ في جلب الطلبيات: ' + error.message, 'error');
+        return;
+      }
+      cachedStockRequests = Array.isArray(data) ? data : [];
+      const myBr = Number(userProfile?.branch_id || 0);
+      const isAdmin = userProfile?.role === 'admin';
+      const inPending = cachedStockRequests.filter(r => r.status === 'pending' && (isAdmin || Number(r.to_branch_id) === myBr)).length;
+      updateStockRequestAlertBadges(inPending);
+      renderStockRequestsLists();
+      if (showToast) toast('تم تحديث طلبيات المواد ✓', 'success');
+    }
+
+    function setReqFulfillRowQty(reqId, itemId, qtyVal) {
+      const inp = document.getElementById(`req-ful-qty-${reqId}-${itemId}`);
+      if (!inp) return;
+      const clean = Math.max(0, Number(Number(qtyVal || 0).toFixed(4)));
+      inp.value = String(clean);
+    }
+
+    async function fulfillStockRequest(requestId) {
+      const req = cachedStockRequests.find(r => Number(r.id) === Number(requestId));
+      if (!req || req.status !== 'pending') return;
+      const itemsPayload = [];
+      let totalSend = 0;
+      for (const li of (req.items || [])) {
+        const inp = document.getElementById(`req-ful-qty-${req.id}-${li.item_id}`);
+        const q = Math.max(0, Number(inp ? inp.value : li.requested_qty));
+        itemsPayload.push({ item_id: Number(li.item_id), fulfilled_qty: Number(q.toFixed(4)) });
+        totalSend += q;
+      }
+      if (totalSend <= 0) {
+        toast('أدخل كمية أكبر من صفر لمادة واحدة على الأقل قبل الإرسال', 'error');
+        return;
+      }
+      const ok = await uiConfirm(
+        `سيتم اعتماد الكميات المدخلة للطلبية (${req.doc_no || '#' + req.id}) وإرسالها فوراً كبضاعة بالطريق إلى «${getBranchName(req.from_branch_id)}».`,
+        'تأكيد تجهيز وإرسال الطلبية',
+        '🚚 اعتماد وإرسال الآن'
+      );
+      if (!ok) return;
+
+      const btn = document.getElementById(`btn-fulfill-req-${req.id}`);
+      if (btn) btn.disabled = true;
+      try {
+        const extraNote = document.getElementById(`req-ful-note-${req.id}`)?.value?.trim() || null;
+        const { data, error } = await sb.rpc('rpc_fulfill_stock_request', {
+          p_request_id: Number(req.id),
+          p_items: itemsPayload,
+          p_notes: extraNote,
+          p_client_request_id: genClientReqId()
+        });
+        if (error) {
+          toast('خطأ: ' + error.message, 'error');
+          return;
+        }
+        toast(`تم تجهيز الطلبية وإصدار أمر التحويل (${data?.transfer_doc_no || ''}) كبضاعة بالطريق ✓`, 'success');
+        await refreshPartialData({ stock: true, transfers: true });
+        await fetchStockRequests(false);
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function cancelStockRequest(requestId) {
+      const req = cachedStockRequests.find(r => Number(r.id) === Number(requestId));
+      if (!req || req.status !== 'pending') return;
+      const reason = await uiPrompt(`هل تريد إلغاء الطلبية (${req.doc_no || '#' + req.id})؟ يمكنك كتابة السبب (اختياري):`, 'إلغاء طلبية مواد', 'إلغاء الطلبية', 'سبب الإلغاء (اختياري)...');
+      if (reason === null) return;
+      const { error } = await sb.rpc('rpc_cancel_stock_request', {
+        p_request_id: Number(req.id),
+        p_reason: reason.trim() || null
+      });
+      if (error) {
+        toast('خطأ: ' + error.message, 'error');
+        return;
+      }
+      toast(`تم إلغاء الطلبية ${req.doc_no || ''} ✓`, 'info');
+      await fetchStockRequests(false);
+    }
+
+    function openRedirectStockRequestModal(requestId) {
+      const req = cachedStockRequests.find(r => Number(r.id) === Number(requestId));
+      if (!req || req.status !== 'pending') return;
+      document.getElementById('req-redir-id').value = String(req.id);
+      document.getElementById('req-redir-sub').textContent = `الطلبية ${req.doc_no || '#' + req.id} • واردة من: ${getBranchName(req.from_branch_id)}`;
+      document.getElementById('req-redir-note').value = '';
+      const sel = document.getElementById('req-redir-target');
+      const candidates = (state.branches || []).filter(b =>
+        b.is_active && b.is_warehouse && b.branch_type === 'branch' &&
+        Number(b.id) !== Number(req.from_branch_id) &&
+        Number(b.id) !== Number(req.to_branch_id)
+      );
+      sel.innerHTML = `<option value="">-- اختر المستودع البديل --</option>` +
+        candidates.map(b => `<option value="${b.id}">${escapeHtmlText(b.name)}</option>`).join('');
+      document.getElementById('req-redirect-modal')?.classList.remove('hidden');
+    }
+
+    function closeRedirectStockRequestModal() {
+      document.getElementById('req-redirect-modal')?.classList.add('hidden');
+    }
+
+    async function submitRedirectStockRequest() {
+      const reqId = Number(document.getElementById('req-redir-id')?.value || 0);
+      const newToId = Number(document.getElementById('req-redir-target')?.value || 0);
+      if (!reqId || !newToId) {
+        toast('اختر المستودع البديل أولاً', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-confirm-req-redir');
+      if (btn) btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('rpc_redirect_stock_request', {
+          p_request_id: reqId,
+          p_new_to_branch_id: newToId,
+          p_note: document.getElementById('req-redir-note')?.value?.trim() || null
+        });
+        if (error) {
+          toast('خطأ: ' + error.message, 'error');
+          return;
+        }
+        closeRedirectStockRequestModal();
+        toast(`تم توجيه الطلبية إلى «${data?.to_branch_name || getBranchName(newToId)}» بنجاح ✓`, 'success');
+        await fetchStockRequests(false);
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function renderStockRequestsLists() {
+      const inWrap = document.getElementById('req-tab-in-wrap');
+      const outWrap = document.getElementById('req-tab-out-wrap');
+      if (!inWrap || !outWrap) return;
+      const myBr = Number(userProfile?.branch_id || 0);
+      const isAdmin = userProfile?.role === 'admin';
+
+      const incoming = cachedStockRequests.filter(r => isAdmin || Number(r.to_branch_id) === myBr);
+      const outgoing = cachedStockRequests.filter(r => isAdmin || Number(r.from_branch_id) === myBr);
+
+      const inPendingCnt = incoming.filter(r => r.status === 'pending').length;
+      const outPendingCnt = outgoing.filter(r => r.status === 'pending').length;
+      const inCntEl = document.getElementById('req-in-pending-cnt');
+      const outCntEl = document.getElementById('req-out-pending-cnt');
+      if (inCntEl) inCntEl.textContent = fmt(inPendingCnt, 0);
+      if (outCntEl) outCntEl.textContent = fmt(outPendingCnt, 0);
+
+      const renderStatusBadge = (r) => {
+        if (r.status === 'pending') return '<span class="badge badge-info">⏳ بانتظار التجهيز</span>';
+        if (r.status === 'fulfilled') return `<span class="badge badge-success">✅ نُفّذت${r.transfer_doc_no ? ' • ' + escapeHtmlText(r.transfer_doc_no) : ''}</span>`;
+        return '<span class="badge badge-danger">❌ ملغاة</span>';
+      };
+
+      if (!incoming.length) {
+        inWrap.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد طلبيات واردة حالياً ✓</div>`;
+      } else {
+        inWrap.innerHTML = incoming.map(r => {
+          const isPend = r.status === 'pending';
+          const dtStr = formatDocDateTime(r.request_date, r.created_at, { html: false });
+          const redirTag = r.redirected_from_branch_id
+            ? `<span class="badge badge-warning">↪️ محوّلة من ${escapeHtmlText(getBranchName(r.redirected_from_branch_id))}</span>`
+            : '';
+          const linesHtml = (r.items || []).map(li => {
+            const it = (state.items || []).find(x => Number(x.id) === Number(li.item_id));
+            const uName = it ? getUnitName(it.unit_id) : '';
+            const myAvail = getStockQty(Number(r.to_branch_id), Number(li.item_id));
+            const reqQ = Number(li.requested_qty || 0);
+            const fulQ = Number(li.fulfilled_qty || 0);
+            if (isPend) {
+              const suggestAvail = Math.min(reqQ, Math.max(0, myAvail));
+              return `
+                <div class="req-line-row">
+                  <div style="flex:1;min-width:150px;">
+                    <div class="font-bold">${escapeHtmlText(getItemName(li.item_id))} <span class="text-xs text-muted">${uName ? '(' + escapeHtmlText(uName) + ')' : ''}</span></div>
+                    <div class="text-xs text-muted">المطلوب: <strong class="num">${fmt(reqQ, 3)}</strong> • المتوفر عندي: <strong class="num" style="color:${myAvail >= reqQ ? '#15803d' : '#b45309'};">${fmt(myAvail, 3)}</strong></div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" class="btn-outline btn-sm" style="min-height:34px;padding:3px 8px;font-size:11.5px;" onclick="setReqFulfillRowQty(${r.id}, ${li.item_id}, ${suggestAvail})" title="ضبط على المتوفر لدي">متاح</button>
+                    <input type="number" id="req-ful-qty-${r.id}-${li.item_id}" step="any" min="0" dir="ltr" value="${suggestAvail}" style="width:86px;min-height:36px;height:36px;padding:4px 7px;font-size:13.5px;font-weight:800;text-align:center;background:#ffffff;" />
+                  </div>
+                </div>`;
+            }
+            const diffBadge = r.status === 'fulfilled' && Math.abs(fulQ - reqQ) > 0.0001
+              ? (fulQ === 0
+                  ? '<span class="badge badge-danger">لم يُرسل (0)</span>'
+                  : `<span class="badge badge-warning">أُرسل ${fmt(fulQ, 3)} من ${fmt(reqQ, 3)}</span>`)
+              : (r.status === 'fulfilled' ? `<span class="badge badge-success">أُرسل كامل (${fmt(fulQ, 3)})</span>` : '');
+            return `
+              <div class="req-line-row">
+                <div class="font-bold">${escapeHtmlText(getItemName(li.item_id))}</div>
+                <div class="text-xs">مطلوب: <strong class="num">${fmt(reqQ, 3)}</strong> ${diffBadge}</div>
+              </div>`;
+          }).join('');
+
+          const actionsHtml = isPend ? `
+            <div class="mt-2">
+              <input type="text" id="req-ful-note-${r.id}" placeholder="ملاحظة على الإرسالية (اختياري)..." style="min-height:36px;padding:5px 10px;font-size:12.5px;margin-bottom:8px;background:#ffffff;" />
+              <div class="flex gap-1 flex-wrap">
+                <button type="button" id="btn-fulfill-req-${r.id}" class="btn-primary btn-sm" style="flex:1;min-width:170px;" onclick="fulfillStockRequest(${r.id})">🚚 اعتماد وإرسال كبضاعة بالطريق</button>
+                <button type="button" class="btn-outline btn-sm" onclick="openRedirectStockRequestModal(${r.id})">↪️ توجيه لفرع آخر</button>
+                <button type="button" class="btn-danger btn-sm" onclick="cancelStockRequest(${r.id})">❌ رفض</button>
+              </div>
+            </div>` : '';
+
+          return `
+            <div class="req-card ${isPend ? 'is-pending' : ''}">
+              <div class="req-card-hdr">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="badge badge-gray num">${escapeHtmlText(r.doc_no || '#' + r.id)}</span>
+                  <span>من: ${renderBranchBadge(r.from_branch_id)}</span>
+                  ${isAdmin ? `<span>← إلى: ${renderBranchBadge(r.to_branch_id)}</span>` : ''}
+                  ${redirTag}
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  ${renderStatusBadge(r)}
+                  <span class="text-xs text-muted num">${escapeHtmlText(dtStr)}</span>
+                </div>
+              </div>
+              ${r.notes ? `<div class="text-xs mb-2" style="color:#115e59;font-weight:700;">📝 ${escapeHtmlText(r.notes)}</div>` : ''}
+              ${r.cancel_reason ? `<div class="text-xs mb-2" style="color:#b91c1c;font-weight:700;">❌ سبب الإلغاء: ${escapeHtmlText(r.cancel_reason)}</div>` : ''}
+              ${linesHtml}
+              ${actionsHtml}
+            </div>`;
+        }).join('');
+      }
+
+      if (!outgoing.length) {
+        outWrap.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:18px;">لم ترسل أي طلبيات مواد بعد</div>`;
+      } else {
+        outWrap.innerHTML = outgoing.map(r => {
+          const isPend = r.status === 'pending';
+          const dtStr = formatDocDateTime(r.request_date, r.created_at, { html: false });
+          const redirTag = r.redirected_from_branch_id
+            ? `<span class="badge badge-warning">↪️ أُعيد توجيهها من ${escapeHtmlText(getBranchName(r.redirected_from_branch_id))}</span>`
+            : '';
+          const linesHtml = (r.items || []).map(li => {
+            const reqQ = Number(li.requested_qty || 0);
+            const fulQ = Number(li.fulfilled_qty || 0);
+            const diffBadge = r.status === 'fulfilled'
+              ? (Math.abs(fulQ - reqQ) > 0.0001
+                  ? (fulQ === 0
+                      ? '<span class="badge badge-danger">غير متوفر (0)</span>'
+                      : `<span class="badge badge-warning">أُرسل ${fmt(fulQ, 3)} / نقص ${fmt(Math.max(0, reqQ - fulQ), 3)}</span>`)
+                  : `<span class="badge badge-success">أُرسل ${fmt(fulQ, 3)} ✓</span>`)
+              : '';
+            return `
+              <div class="req-line-row">
+                <div class="font-bold">${escapeHtmlText(getItemName(li.item_id))}</div>
+                <div class="text-xs">مطلوب: <strong class="num">${fmt(reqQ, 3)}</strong> ${diffBadge}</div>
+              </div>`;
+          }).join('');
+
+          const outActions = isPend ? `
+            <div class="flex gap-1 flex-wrap mt-2">
+              <button type="button" class="btn-outline btn-sm" onclick="editPendingStockRequest(${r.id})">✏️ تعديل الطلبية</button>
+              <button type="button" class="btn-danger btn-sm" onclick="cancelStockRequest(${r.id})">❌ إلغاء الطلبية</button>
+            </div>` : '';
+
+          return `
+            <div class="req-card ${isPend ? 'is-pending' : ''}">
+              <div class="req-card-hdr">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="badge badge-gray num">${escapeHtmlText(r.doc_no || '#' + r.id)}</span>
+                  <span>إلى: ${renderBranchBadge(r.to_branch_id)}</span>
+                  ${redirTag}
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  ${renderStatusBadge(r)}
+                  <span class="text-xs text-muted num">${escapeHtmlText(dtStr)}</span>
+                </div>
+              </div>
+              ${r.notes ? `<div class="text-xs mb-2" style="color:#115e59;font-weight:700;">📝 ${escapeHtmlText(r.notes)}</div>` : ''}
+              ${r.cancel_reason ? `<div class="text-xs mb-2" style="color:#b91c1c;font-weight:700;">❌ سبب الإلغاء: ${escapeHtmlText(r.cancel_reason)}</div>` : ''}
+              ${linesHtml}
+              ${outActions}
+            </div>`;
+        }).join('');
+      }
+    }
+
     let activeDetailTrfLines = [];
     function openTransferDetailModal(transferId) {
       const t = state.transfers.find(x => x.id === transferId); if (!t) return;
@@ -18804,6 +19576,10 @@
         actEl.value = prof && prof.is_active === false ? 'false' : 'true';
         actEl.disabled = !prof;
       }
+      const monZone = document.getElementById('edit-branch-monitor-zone');
+      const monCb = document.getElementById('edit-branch-can-view-all-stock');
+      if (monZone) monZone.classList.toggle('hidden', b.branch_type !== 'branch');
+      if (monCb) monCb.checked = b.can_view_all_stock === true;
       document.getElementById('edit-branch-card').classList.remove('hidden');
       document.getElementById('edit-branch-card').scrollIntoView({ behavior: 'smooth' });
     }
@@ -18827,6 +19603,14 @@
         if (curBranch && String(curBranch.phone || '').trim() !== newPhone) {
           const { error: phErr } = await sb.rpc('rpc_admin_set_branch_phone', { p_branch_id: branchId, p_phone: newPhone });
           if (phErr) { toast('تم حفظ البيانات لكن تعذر حفظ رقم الهاتف: ' + phErr.message, 'error'); await refreshAllData(); return; }
+        }
+        const monCb = document.getElementById('edit-branch-can-view-all-stock');
+        const newCanViewAll = monCb ? (monCb.checked === true) : false;
+        if (curBranch && curBranch.branch_type === 'branch' && (curBranch.can_view_all_stock === true) !== newCanViewAll) {
+          const { error: monErr } = await sb.rpc('rpc_admin_set_branch_stock_monitor', {
+            p_branch_id: branchId, p_can_view_all_stock: newCanViewAll
+          });
+          if (monErr) { toast('تم حفظ البيانات لكن تعذر تحديث صلاحية المستودع الرئيسي: ' + monErr.message, 'error'); await refreshAllData(); return; }
         }
         if (prof && (prof.is_active !== false) !== newActive) {
           const { error: actErr } = await sb.rpc('rpc_admin_set_user_active', {
@@ -24163,7 +24947,8 @@ ${reasons.join(' • ')}
           ? `<button type="button" class="${isAct ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(b.name)}" onclick="quickToggleUserActive('${prof.id}', ${!isAct}, this.dataset.label)">${isAct ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button>`
           : '';
         const phoneSub = (b.phone || '').trim() ? `<div class="td-phone-line">📞 ${escapeHtmlText(b.phone)}</div>` : '';
-        const brCellHtml = `<div class="td-stack"><div class="td-stack-inline">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? '<span class="badge badge-info">مركزي</span>' : ''}</div>${phoneSub}</div>`;
+        const mainWhBadge = (b.branch_type === 'branch' && b.can_view_all_stock === true) ? '<span class="badge badge-info">👁️ مستودع رئيسي</span>' : '';
+        const brCellHtml = `<div class="td-stack"><div class="td-stack-inline">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? '<span class="badge badge-info">مركزي</span>' : ''}${mainWhBadge}</div>${phoneSub}</div>`;
         return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${brCellHtml}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${resetPassBtn}${toggleBtn}</div></td></tr>`;
       };
       const hqBr = state.branches.find(b => b.branch_type === 'hq');
@@ -26512,6 +27297,9 @@ ${reasons.join(' • ')}
           }
           if (userProfile.role === 'admin' || userProfile.role === 'branch') {
             updateBadDebtAlertBadges(Number(hb.pending_bad_debts || 0));
+            if (typeof updateStockRequestAlertBadges === 'function') {
+              updateStockRequestAlertBadges(Number(hb.pending_stock_requests || 0));
+            }
           }
           if (typeof hb.allow_branch_price_edit === 'boolean') {
             state.settings.allow_branch_price_edit = hb.allow_branch_price_edit === true;

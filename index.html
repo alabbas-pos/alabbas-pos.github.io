@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v86 -->
+<!-- POS SMART HTML Version: v87 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=86" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=86" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=86" />
+  <link rel="manifest" href="manifest.json?v=87" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=87" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=87" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5764,9 +5764,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v86" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v87" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v86</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v87</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -8539,8 +8539,8 @@
               </div>
               <div id="party-branch-row" class="grid grid-2 mb-2">
                 <div id="party-branch-wrap">
-                  <label>الفرع (اتركه فارغاً ليكون مشتركاً لكل الفروع)</label>
-                  <select id="party-branch"></select>
+                  <label>الفرع التابع له الزبون (إلزامي)</label>
+                  <select id="party-branch" onchange="schedulePartyDuplicateCheck()"></select>
                 </div>
               </div>
               <div id="party-dup-warning" class="hidden mb-2" style="border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;"></div>
@@ -10211,10 +10211,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v86</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v87</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v86</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v87</button>
                   </div>
                 </div>
               </div>
@@ -11460,7 +11460,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 86;
+    const APP_VERSION_NUM = 87;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -13918,7 +13918,7 @@
         document.getElementById('parties-tile-add-title').textContent = 'إضافة زبون جديد';
         document.getElementById('parties-tile-add-sub').textContent = 'فتح بطاقة زبون • العملة • مفرق / جملة';
         document.getElementById('parties-tile-list-title').textContent = 'دليل الزبائن';
-        document.getElementById('parties-tile-list-sub').textContent = 'زبائن الفرع والمشتركين • الأرصدة الفعلية';
+        document.getElementById('parties-tile-list-sub').textContent = 'زبائن الفرع • الأرصدة الفعلية';
         document.getElementById('parties-tile-stmt-title').textContent = 'كشف حساب زبائن';
         document.getElementById('parties-tile-stmt-sub').textContent = 'كشف حساب تفصيلي للزبون والرصيد المتبقي';
         document.getElementById('party-form-title').textContent = '➕ إضافة زبون جديد للفرع';
@@ -13929,7 +13929,7 @@
         document.getElementById('party-type-wrap').classList.add('hidden');
         document.getElementById('party-branch-row').classList.add('hidden');
         const ptEl = document.getElementById('party-type'); if (ptEl) { ptEl.value = 'customer'; ptEl.disabled = true; onPartyTypeChange(); }
-        document.getElementById('parties-list-heading').textContent = 'دليل زبائن الفرع والزبائن المشتركين';
+        document.getElementById('parties-list-heading').textContent = 'دليل زبائن الفرع (بالأرصدة الفعلية)';
         document.getElementById('parties-table-search').placeholder = '🔍 ابحث عن زبون بالاسم أو رقم الهاتف...';
         const pfEl = document.getElementById('parties-table-filter'); if (pfEl) { pfEl.value = 'customer'; pfEl.classList.add('hidden'); }
         document.getElementById('party-stmt-card-title').textContent = '👤 كشف حساب زبون';
@@ -14632,7 +14632,11 @@
       setFilter('own-aud-branch', 'كافة الفروع', whNoHqOpts);
 
       const partyBr = document.getElementById('party-branch');
-      if (partyBr) partyBr.innerHTML = `<option value="">مشترك لكل الفروع</option>` + whNoHqOpts;
+      if (partyBr) {
+        const prevPBr = partyBr.value;
+        partyBr.innerHTML = `<option value="">-- اختر الفرع التابع له الزبون --</option>` + whNoHqOpts;
+        if (prevPBr && [...partyBr.options].some(o => o.value === prevPBr)) partyBr.value = prevPBr;
+      }
 
       const invHistType = document.getElementById('inv-hist-type');
       if (invHistType) {
@@ -14686,7 +14690,10 @@
 
       // Opening balance selectors
       const opnParty = document.getElementById('opn-party');
-      if (opnParty) opnParty.innerHTML = state.parties.map(p => `<option value="${p.id}">${escapeHtmlText(p.name)} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
+      if (opnParty) opnParty.innerHTML = state.parties.map(p => {
+        const brTag = (p.party_type === 'customer' && p.branch_id) ? ` — ${getBranchName(p.branch_id)}` : '';
+        return `<option value="${p.id}">${escapeHtmlText(p.name)}${escapeHtmlText(brTag)} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`;
+      }).join('');
       const opnAcc = document.getElementById('opn-account');
       if (opnAcc) {
         const eligible = state.accounts.filter(a => !a.is_group && a.is_active && [1, 2, 3].includes(Number(a.group_no)) && !['cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit', 'ar_control', 'ap_control', 'interbranch', 'capital'].includes(a.account_role));
@@ -14895,8 +14902,9 @@
       sel.innerHTML = `<option value="">-- نقدي مباشر --</option>` +
         valid.map(p => {
           const tierTag = p.party_type === 'customer' && p.price_tier === 'wholesale' ? ' [جملة]' : '';
+          const brTag = (userProfile?.role === 'admin' && p.party_type === 'customer' && p.branch_id) ? ` (${getBranchName(p.branch_id)})` : '';
           const bi = formatVoucherPartyBalanceInfo(p);
-          return `<option value="${p.id}">${escapeHtmlText(p.name)}${tierTag} • ${escapeHtmlText(bi.text)}</option>`;
+          return `<option value="${p.id}">${escapeHtmlText(p.name)}${escapeHtmlText(brTag)}${tierTag} • ${escapeHtmlText(bi.text)}</option>`;
         }).join('');
       if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
     }
@@ -17567,8 +17575,9 @@
       const prevVal = sel.value;
       sel.innerHTML = list.length
         ? list.map(p => {
+            const brTag = (userProfile?.role === 'admin' && p.party_type === 'customer' && p.branch_id) ? ` (${getBranchName(p.branch_id)})` : '';
             const bi = formatVoucherPartyBalanceInfo(p);
-            return `<option value="${p.id}">${escapeHtmlText(p.name)} • ${escapeHtmlText(bi.text)}</option>`;
+            return `<option value="${p.id}">${escapeHtmlText(p.name)}${escapeHtmlText(brTag)} • ${escapeHtmlText(bi.text)}</option>`;
           }).join('')
         : `<option value="">لا توجد حسابات مطابقة</option>`;
       if (prevVal && list.some(p => String(p.id) === String(prevVal))) sel.value = prevVal;
@@ -21380,17 +21389,23 @@
         hidePartyDupWarning();
         return null;
       }
+      const targetBranchId = pt === 'customer'
+        ? (userProfile.role === 'branch'
+          ? (userProfile.branch_id || null)
+          : (document.getElementById('party-branch')?.value ? Number(document.getElementById('party-branch').value) : null))
+        : null;
       const { data, error } = await sb.rpc('rpc_check_similar_party', {
         p_name: name || null,
         p_phone: phone || null,
         p_party_type: pt,
-        p_exclude_id: editId ? Number(editId) : null
+        p_exclude_id: editId ? Number(editId) : null,
+        p_branch_id: targetBranchId
       });
       if (error || !data) return null;
 
       const matches = data.matches || [];
-      const hasHardBlock = Boolean(data.exact_phone_match || data.exact_name_match || data.phone_conflict_other_branch);
-      if (!matches.length && !data.phone_conflict_other_branch) {
+      const hasHardBlock = Boolean(data.exact_phone_match || data.exact_name_match);
+      if (!matches.length) {
         hidePartyDupWarning();
         return data;
       }
@@ -21403,9 +21418,6 @@
         ? '<strong>⛔ تنبيه تكرار — لا يمكن الحفظ:</strong>'
         : '<strong>⚠️ توجد أسماء مشابهة مسجّلة مسبقاً (تحقّق قبل الإضافة):</strong>';
 
-      if (data.phone_conflict_other_branch) {
-        htmlMsg += `<div class="mt-1">• رقم الهاتف هذا مسجّل مسبقاً لزبون في فرع آخر؛ اطلب من المحاسب الرئيسي تحويل بطاقته إلى <strong>«مشترك لكل الفروع»</strong>.</div>`;
-      }
       if (matches.length) {
         htmlMsg += matches.map(m => {
           const reasonBadge = m.match_reason === 'exact_phone'
@@ -21413,9 +21425,9 @@
             : (m.match_reason === 'exact_name'
               ? '<span class="badge badge-danger">اسم مطابق تماماً</span>'
               : `<span class="badge badge-warning">تشابه ${m.similarity}%</span>`);
-          const scopeBadge = m.is_shared ? '<span class="badge badge-info">مشترك</span>' : '';
+          const brBadge = (userProfile.role === 'admin' && m.branch_id) ? `<span class="badge badge-gray">${escapeHtmlText(getBranchName(m.branch_id))}</span>` : '';
           const phoneTxt = m.phone ? ` — <span class="num">${escapeHtmlText(m.phone)}</span>` : '';
-          return `<div class="mt-1">• <strong>${escapeHtmlText(m.name)}</strong>${phoneTxt} ${reasonBadge} ${scopeBadge}</div>`;
+          return `<div class="mt-1">• <strong>${escapeHtmlText(m.name)}</strong>${phoneTxt} ${reasonBadge} ${brBadge}</div>`;
         }).join('');
       }
       box.innerHTML = htmlMsg;
@@ -21440,6 +21452,8 @@
       if (curr) curr.disabled = false;
       const tierWrap = document.getElementById('party-price-tier-wrap');
       if (tierWrap) tierWrap.classList.toggle('hidden', pt !== 'customer');
+      const brRow = document.getElementById('party-branch-row');
+      if (brRow) brRow.classList.toggle('hidden', isBranch || isPurch || pt !== 'customer');
       if (pt === 'customer') {
         const curTier = document.getElementById('party-price-tier')?.value || 'retail';
         setPartyPriceTier(curTier);
@@ -21499,6 +21513,14 @@
       const phone = document.getElementById('party-phone').value.trim();
 
       if (!name) { toast('أدخل الاسم أولاً', 'error'); return; }
+      const selectedBranchId = pt === 'customer'
+        ? (isBranch ? userProfile.branch_id : (document.getElementById('party-branch')?.value ? Number(document.getElementById('party-branch').value) : null))
+        : null;
+      if (pt === 'customer' && !selectedBranchId) {
+        toast('يرجى اختيار الفرع التابع له الزبون أولاً', 'error');
+        document.getElementById('party-branch')?.focus();
+        return;
+      }
       if (isBranch && normalizePhoneText(phone).length < 7) {
         toast('يرجى إدخال رقم هاتف صحيح للزبون (7 أرقام على الأقل) لمنع التكرار', 'error');
         document.getElementById('party-phone').focus();
@@ -21510,10 +21532,6 @@
       try {
         const dup = await runPartyDuplicateCheck();
         if (dup) {
-          if (dup.phone_conflict_other_branch) {
-            toast('رقم الهاتف مسجّل مسبقاً في فرع آخر؛ اطلب من المحاسب الرئيسي تحويله إلى «مشترك»', 'error');
-            return;
-          }
           if (dup.exact_phone_match) {
             toast('رقم الهاتف مسجّل مسبقاً! يرجى استخدام البطاقة الموجودة بدلاً من التكرار', 'error');
             return;
@@ -21540,7 +21558,7 @@
           phone,
           currency: (document.getElementById('party-currency')?.value === 'USD') ? 'USD' : 'SYP',
           price_tier: pt === 'customer' ? (document.getElementById('party-price-tier')?.value === 'wholesale' ? 'wholesale' : 'retail') : 'retail',
-          branch_id: isBranch ? userProfile.branch_id : (document.getElementById('party-branch').value ? Number(document.getElementById('party-branch').value) : null)
+          branch_id: selectedBranchId
         };
         const { error } = editId
           ? await sb.from('parties').update(payload).eq('id', Number(editId))
@@ -21619,8 +21637,8 @@
         const dirLbl = !isNonAdminFriendlyUI()
           ? (Math.abs(balNat) < 0.01 ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)'))
           : (Math.abs(balNat) < 0.01 ? 'خالص' : (p.party_type === 'supplier' ? (balNat > 0 ? 'لنا عنده' : 'له علينا') : (balNat > 0 ? 'لنا عليه' : 'له عندنا')));
-        const scopeBadge = p.party_type === 'customer'
-          ? (p.branch_id ? (isAdmin ? `<span class="badge badge-gray">${escapeHtmlText(getBranchName(p.branch_id))}</span>` : '') : '<span class="badge badge-info">مشترك</span>')
+        const scopeBadge = (p.party_type === 'customer' && isAdmin && p.branch_id)
+          ? `<span class="badge badge-gray">${escapeHtmlText(getBranchName(p.branch_id))}</span>`
           : '';
         const tierBadge = p.party_type === 'customer'
           ? (p.price_tier === 'wholesale' ? '<span class="badge badge-warning">📦 جملة</span>' : '<span class="badge badge-gray">🛒 مفرق</span>')
@@ -21943,9 +21961,10 @@
       const list = state.parties.filter(p => partyMatchesSearch(p, q));
       sel.innerHTML = (q ? '' : `<option value="">-- اختر حساباً --</option>`) +
         list.map(p => {
-          const typeTag = showTypeTag ? ` (${p.party_type === 'customer' ? 'زبون' : 'مورد'})` : '';
+          const brTag = (showTypeTag && p.party_type === 'customer' && p.branch_id) ? ` — ${getBranchName(p.branch_id)}` : '';
+          const typeTag = showTypeTag ? ` (${p.party_type === 'customer' ? 'زبون' : 'مورد'}${brTag})` : '';
           const bi = formatVoucherPartyBalanceInfo(p);
-          return `<option value="${p.id}">${escapeHtmlText(p.name)}${typeTag} • ${escapeHtmlText(bi.text)}</option>`;
+          return `<option value="${p.id}">${escapeHtmlText(p.name)}${escapeHtmlText(typeTag)} • ${escapeHtmlText(bi.text)}</option>`;
         }).join('');
       if (prev && list.some(p => String(p.id) === String(prev))) sel.value = prev;
       else if (q && list.length) sel.value = String(list[0].id);

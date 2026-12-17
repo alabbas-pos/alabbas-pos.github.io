@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v91 -->
+<!-- POS SMART HTML Version: v92 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=91" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=91" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=91" />
+  <link rel="manifest" href="manifest.json?v=92" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=92" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=92" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5472,6 +5472,118 @@
 </head>
 <body>
 
+  <!-- v92: Silent Pure-ES5 Runtime Error Detector (Hidden unless an uncaught error occurs) -->
+  <script>
+    (function () {
+      var errCount = 0;
+      var lastReport = '';
+
+      function isIgnoredNoise(text) {
+        var s = String(text || '');
+        if (!s) return true;
+        if (s.indexOf('ResizeObserver loop') !== -1) return true;
+        return false;
+      }
+
+      function copyTextEs5(txt) {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(txt);
+            return;
+          }
+        } catch (e) {}
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e2) {}
+      }
+
+      function showErrBar(msg, line, col, kind) {
+        try {
+          if (isIgnoredNoise(msg)) return;
+          errCount += 1;
+          var loc = line ? (' | السطر ' + line + (col ? (':' + col) : '')) : '';
+          var prefix = kind ? ('[' + kind + '] ') : '';
+          lastReport = 'POS SMART v92 ' + prefix + String(msg || 'خطأ غير معروف') + loc;
+
+          var bar = document.getElementById('pos-es5-err-bar');
+          if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'pos-es5-err-bar';
+            bar.setAttribute('dir', 'rtl');
+            bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#991b1b;color:#ffffff;padding:10px 12px;font-family:Cairo,system-ui,sans-serif;font-size:13px;line-height:1.5;box-shadow:0 4px 18px rgba(0,0,0,0.38);border-bottom:2px solid #fca5a5;';
+
+            var row = document.createElement('div');
+            row.style.cssText = 'max-width:960px;margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+
+            var textBox = document.createElement('div');
+            textBox.id = 'pos-es5-err-text';
+            textBox.style.cssText = 'flex:1;min-width:200px;word-break:break-word;font-weight:700;';
+
+            var actions = document.createElement('div');
+            actions.style.cssText = 'display:flex;gap:6px;flex-shrink:0;';
+
+            var copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.textContent = '📋 نسخ';
+            copyBtn.style.cssText = 'background:#ffffff;color:#7f1d1d;border:none;border-radius:8px;padding:5px 10px;min-height:32px;font-size:12px;font-weight:800;cursor:pointer;';
+            copyBtn.onclick = function () {
+              copyTextEs5(lastReport);
+              copyBtn.textContent = '✓ تم النسخ';
+              setTimeout(function () { copyBtn.textContent = '📋 نسخ'; }, 1600);
+            };
+
+            var closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.textContent = '✕ إغلاق';
+            closeBtn.style.cssText = 'background:rgba(255,255,255,0.2);color:#ffffff;border:1px solid rgba(255,255,255,0.45);border-radius:8px;padding:5px 10px;min-height:32px;font-size:12px;font-weight:800;cursor:pointer;';
+            closeBtn.onclick = function () { bar.style.display = 'none'; };
+
+            actions.appendChild(copyBtn);
+            actions.appendChild(closeBtn);
+            row.appendChild(textBox);
+            row.appendChild(actions);
+            bar.appendChild(row);
+            if (document.body) {
+              document.body.insertBefore(bar, document.body.firstChild);
+            }
+          }
+          var txtEl = document.getElementById('pos-es5-err-text');
+          if (txtEl) {
+            var countTag = errCount > 1 ? (' (' + errCount + ')') : '';
+            txtEl.textContent = '⚠️ خطأ تقني' + countTag + ': ' + String(msg || 'خطأ غير معروف') + loc;
+          }
+          bar.style.display = 'block';
+        } catch (innerErr) {}
+      }
+
+      window.onerror = function (message, source, lineno, colno, error) {
+        var detail = (error && error.message) ? error.message : message;
+        showErrBar(detail, lineno, colno, 'JS');
+        return false;
+      };
+
+      if (window.addEventListener) {
+        window.addEventListener('unhandledrejection', function (ev) {
+          var reason = ev ? ev.reason : '';
+          var detail = '';
+          if (reason && typeof reason === 'object') {
+            detail = reason.message || reason.error_description || String(reason);
+          } else {
+            detail = String(reason || 'Unhandled Promise Rejection');
+          }
+          showErrBar(detail, 0, 0, 'Promise');
+        });
+      }
+    })();
+  </script>
+
   <script>
     (function () {
       try {
@@ -5883,9 +5995,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v91" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v92" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v91</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v92</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -10330,10 +10442,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v91</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v92</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v91</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v92</button>
                   </div>
                 </div>
               </div>
@@ -11575,7 +11687,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 91;
+    const APP_VERSION_NUM = 92;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -11761,6 +11873,22 @@
     let adjLines = [];
 
     // Cached server report responses
+    // Shared cross-module state (hoisted to Core Module 1 — v92)
+    const lastPurchaseCostMap = new Map();   // itemId -> { costUsd, date }
+    let lastPurchaseCostFetchedAt = 0;
+    let pricingInvoiceFilterIds = null;      // Set<number> | null
+    let pricingInvoiceFilterLabel = '';
+    const DEFAULT_OWNER_PERMS = {
+      exec_summary: true,
+      show_profit: true,
+      show_purchases: true,
+      wholesale_list: true,
+      branch_prices: true,
+      price_audit: true,
+      liquidity: true,
+      low_stock: true
+    };
+
     let cachedDashboardSummary = null;
     let cachedTrialBalance = null;
     let cachedIncomeStmt = null;
@@ -23552,6 +23680,10 @@ ${parts.join(' • ')}
       }
     }
 
+  </script>
+
+  <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
+  <script>
     // =========================================================================
     // 5. ERP ACCOUNTING REPORTS (TRIAL BALANCE, INCOME STMT, BALANCE SHEET, GL)
     // =========================================================================
@@ -25218,6 +25350,10 @@ ${parts.join(' • ')}
       toast('تم تصدير النسخة الاحتياطية الشاملة بنجاح!', 'success');
     }
 
+  </script>
+
+  <!-- MODULE 3: Catalog Render, Pricing Workbench, Owner Suite & Silent Sync (Isolated) -->
+  <script>
     // =========================================================================
     // 7. RENDER TABLES & MOBILE TABLE OBSERVER
     // =========================================================================
@@ -25301,11 +25437,7 @@ ${parts.join(' • ')}
     // =========================================================================
     const pricingUnsavedMap = new Map();     // itemId -> { origRetSyp, origWhSyp, retSyp, whSyp }
     const pricingSessionSaved = new Map();   // itemId -> { itemId, name, catName, unitName, oldRetSyp, newRetSyp, oldWhSyp, newWhSyp, retChanged, whChanged }
-    const lastPurchaseCostMap = new Map();   // itemId -> { costUsd, date }
-    let lastPurchaseCostFetchedAt = 0;
     let lastPurchaseCostLoading = false;
-    let pricingInvoiceFilterIds = null;      // Set<number> | null (when reviewing items of a specific purchase invoice — v45)
-    let pricingInvoiceFilterLabel = '';
 
     function getCurrentPricingRate() {
       return Math.max(1, Number(state.settings?.exchange_rate || 15000));
@@ -26861,16 +26993,6 @@ ${reasons.join(' • ')}
     // =========================================================================
     // OWNER ROLE: PERMISSIONS, MANAGEMENT, EXECUTIVE REPORTS & PRICE LISTS
     // =========================================================================
-    const DEFAULT_OWNER_PERMS = {
-      exec_summary: true,
-      show_profit: true,
-      show_purchases: true,
-      wholesale_list: true,
-      branch_prices: true,
-      price_audit: true,
-      liquidity: true,
-      low_stock: true
-    };
 
     function getOwnerPermissions() {
       const raw = state.settings?.owner_permissions;
@@ -29048,15 +29170,19 @@ ${reasons.join(' • ')}
       });
     }
 
+  </script>
+
+  <!-- MODULE 4: Guarded AutoBoot (Safe typeof Checks — v92) -->
+  <script>
     window.addEventListener('DOMContentLoaded', async () => {
       try {
-        initMobileTableObserver();
-        initSilentBackgroundSync();
-        onPartyTypeChange();
-        if (initSupabaseClient()) {
+        if (typeof initMobileTableObserver === 'function') initMobileTableObserver();
+        if (typeof initSilentBackgroundSync === 'function') initSilentBackgroundSync();
+        if (typeof onPartyTypeChange === 'function') onPartyTypeChange();
+        if (typeof initSupabaseClient === 'function' && initSupabaseClient()) {
           const { data } = await sb.auth.getSession();
-          if (data?.session?.user) {
-            if (navigator.onLine) {
+          if (data?.session?.user && typeof bootApp === 'function') {
+            if (navigator.onLine && typeof ensureFreshSession === 'function') {
               const fresh = await ensureFreshSession(false);
               if (fresh?.ok && fresh.session?.user) {
                 await bootApp(fresh.session.user);

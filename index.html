@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v90 -->
+<!-- POS SMART HTML Version: v91 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=90" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=90" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=90" />
+  <link rel="manifest" href="manifest.json?v=91" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=91" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=91" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1949,22 +1949,6 @@
       border-color: #d97706;
       box-shadow: 0 2px 8px rgba(217, 119, 6, 0.22);
     }
-    .inv-notebook-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      padding: 8px 11px;
-      margin-bottom: 9px;
-      border-radius: 10px;
-      background: #fffbeb;
-      border: 1.5px dashed #d97706;
-      color: #92400e;
-      font-size: 12.2px;
-      font-weight: 700;
-      line-height: 1.45;
-    }
     body.dark-mode .inv-notebook-btn {
       background: #132d2a;
       color: #99f6e4;
@@ -1976,11 +1960,6 @@
       color: #fde68a;
       border-color: #fbbf24;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-    }
-    body.dark-mode .inv-notebook-banner {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(251, 191, 36, 0.5);
-      color: #fde68a;
     }
 
     /* Card 3: Financial Footer & Settlement (Soft Emerald-Mint Financial Zone — Compact 2-Col Mobile Layout) */
@@ -5715,7 +5694,6 @@
           <input type="checkbox" id="accp-purch" style="width:18px;height:18px;min-height:auto;" />
           <span>🛒 يظهر لقسم المشتريات في السندات</span>
         </label>
-        <div id="accp-purch-note" class="text-xs text-muted hidden">ملاحظة: قسم المشتريات يستخدم حسابات المصاريف (المجموعة 5) فقط في سندات الصرف.</div>
       </div>
       <div class="custom-modal-actions">
         <button type="button" class="btn-outline btn-sm" onclick="closeAccountPermModal()">إلغاء</button>
@@ -5886,7 +5864,7 @@
 
         <div class="flex items-center gap-2 mb-2" style="margin-top:6px;">
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;cursor:pointer;" />
-          <label for="remember-creds" style="margin:0;cursor:pointer;font-weight:600;font-size:13px;">حفظ اسم المستخدم على هذا الجهاز (تبقى الجلسة محفوظة تلقائياً)</label>
+          <label for="remember-creds" style="margin:0;cursor:pointer;font-weight:600;font-size:13px;">حفظ اسم المستخدم على هذا الجهاز</label>
         </div>
 
         <button type="submit" id="login-btn" class="btn-primary" style="width:100%;margin-top:8px;">تسجيل الدخول</button>
@@ -5905,9 +5883,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v90" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v91" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v90</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v91</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6347,17 +6325,17 @@
               <input type="hidden" id="item-sale-price" value="" />
               <div class="grid grid-2 mb-2">
                 <div id="item-wholesale-usd-wrap">
-                  <label>سعر الجملة ($ USD — يتغير بالصرف) <span class="text-xs text-muted">(اختياري)</span></label>
+                  <label>سعر الجملة ($ USD)</label>
                   <input type="number" id="item-wholesale-price" step="any" min="0" dir="ltr" placeholder="0" oninput="onItemCardPriceInput('wh_usd')" />
                   <div id="item-wh-usd-syp-hint" class="text-xs text-muted mt-1"></div>
                 </div>
                 <div id="item-wholesale-syp-wrap" class="hidden">
-                  <label>سعر الجملة (ل.س ثابت) <span class="text-xs text-muted">(اختياري)</span></label>
+                  <label>سعر الجملة (ل.س)</label>
                   <input type="number" id="item-wholesale-price-syp" step="any" min="0" dir="ltr" placeholder="اتركه 0 لاعتماد المفرق" oninput="onItemCardPriceInput('wh_syp')" />
                   <div id="item-wh-syp-usd-hint" class="text-xs text-muted mt-1"></div>
                 </div>
                 <div id="item-price-syp-wrap">
-                  <label>سعر المفرق (ل.س ثابت — لا يتغير بالصرف)</label>
+                  <label>سعر المفرق (ل.س)</label>
                   <input type="number" id="item-sale-price-syp" step="any" min="0" dir="ltr" placeholder="0" oninput="onItemCardPriceInput('ret_syp')" />
                   <div id="item-sale-syp-usd-hint" class="text-xs text-muted mt-1"></div>
                 </div>
@@ -6384,7 +6362,7 @@
                   <label>🔢 معامل التحويل (كم وحدة صغرى فيها)</label>
                   <input type="number" id="item-major-factor" step="any" min="0.0001" dir="ltr" placeholder="مثال: 1000 للطن أو 5 للعلبة" oninput="updateItemCardUsdHints()" />
                 </div>
-                <div id="item-major-unit-hint" class="text-xs text-muted" style="grid-column:1 / -1;">تُستخدم فقط لإصدار «كشف الوحدات الكبرى ($)» ولا تؤثر على المخزون أو الفواتير.</div>
+                <div id="item-major-unit-hint" class="text-xs text-muted hidden" style="grid-column:1 / -1;"></div>
               </div>
               <div class="grid grid-2 mb-2">
                 <div>
@@ -6567,7 +6545,7 @@
               <!-- Bulk Conversion Banner: Link SYP items back to USD ($ dynamic with rounding) -->
               <div id="pr-bulk-usd-banner" class="pr-bulk-bar hidden">
                 <div style="flex:1;min-width:210px;line-height:1.55;">
-                  <strong>💲 ربط الجملة بالدولار:</strong> يوجد <strong class="num" id="pr-syp-fixed-count">0</strong> مادة جملتها «ليرة ثابتة». اربط جملتها بالدولار لتتحدث وتُقرّب تلقائياً مع الصرف بينما يبقى <strong>سعر المفرق ثابتاً بالليرة</strong> تحت مراقبة الطبقات الأربع.
+                  <strong>💲 ربط الجملة بالدولار:</strong> <strong class="num" id="pr-syp-fixed-count">0</strong> مادة بالليرة الثابتة
                 </div>
                 <button type="button" id="btn-pr-link-all-usd" class="btn-primary btn-sm" onclick="convertAllSypItemsToUsd()">💲 ربط جملة الكل بالدولار</button>
               </div>
@@ -6756,7 +6734,7 @@
                   <span>المواد والبنود</span>
                 </div>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" id="btn-inv-notebook-mode" class="inv-notebook-btn" onclick="toggleInvNotebookMode()" title="إبقاء البنود مفرّقة بنفس تسلسل الدفتر للتدقيق ثم دمج المتشابهات تلقائياً عند الترحيل">📓 وضع الدفتر (عدم الدمج)</button>
+                  <button type="button" id="btn-inv-notebook-mode" class="inv-notebook-btn" onclick="toggleInvNotebookMode()">📓 وضع الدفتر</button>
                   <span class="badge badge-info num" id="inv-body-count-badge">0 مواد</span>
                 </div>
               </div>
@@ -6788,8 +6766,8 @@
                   </div>
                 </div>
                 <div>
-                  <label>الإجمالي (<span class="inv-curr-lbl">SYP</span>) <span class="text-xs text-muted">(يحسب الثالث تلقائياً)</span></label>
-                  <input type="text" id="inv-item-line-total" inputmode="decimal" dir="ltr" placeholder="أدخل المبلغ لحساب الكمية أو اتركه يُحسب تلقائياً..." oninput="onInvLineTotalInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="background:#ffffff;" />
+                  <label>الإجمالي (<span class="inv-curr-lbl">SYP</span>)</label>
+                  <input type="text" id="inv-item-line-total" inputmode="decimal" dir="ltr" placeholder="0" oninput="onInvLineTotalInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="background:#ffffff;" />
                 </div>
                 <div class="text-xs text-muted mt-1" id="inv-item-type-hint"></div>
                 <div class="inv-add-btn-row">
@@ -6801,9 +6779,6 @@
               <div class="inv-lines-divider">
                 <span>📋 البنود المضافة في الفاتورة</span>
                 <span class="text-xs text-muted" id="inv-lines-sub-hint">أضف المواد من الأعلى</span>
-              </div>
-              <div id="inv-notebook-banner" class="inv-notebook-banner hidden">
-                <span id="inv-notebook-banner-txt">📓 وضع الدفتر مفعّل: السطور تبقى مفرّقة بنفس تسلسل الدفتر للتدقيق، وتُدمج المتشابهات بنفس السعر تلقائياً لحظة الترحيل.</span>
               </div>
 
               <div class="table-wrap inv-desktop-table">
@@ -6961,9 +6936,7 @@
                       <option value="qty">حسب الكمية (يناسب الأكياس والأوزان المتماثلة)</option>
                     </select>
                   </div>
-                  <div id="inv-exp-summary-hint" class="text-xs font-bold" style="color:#115e59;line-height:1.5;">
-                    تُصرف مباشرةً من صندوق المشتريات وتُضاف إلى كلفة المواد بالمخزون دون التأثير على رصيد المورد.
-                  </div>
+                  <div id="inv-exp-summary-hint" class="text-xs font-bold hidden" style="color:#115e59;line-height:1.5;"></div>
                 </div>
               </div>
 
@@ -7187,7 +7160,7 @@
                     </div>
                   </div>
                   <div id="vch-settled-wrap">
-                    <label>✅ صافي النقد المنزّل (<span id="vch-settled-curr-lbl">ل.س</span>) <span id="vch-settled-edit-hint" class="text-xs text-muted hidden">— قابل للتعديل لحذف الفراطة</span></label>
+                    <label>✅ صافي النقد المنزّل (<span id="vch-settled-curr-lbl">ل.س</span>) <span id="vch-settled-edit-hint" class="hidden"></span></label>
                     <input type="text" id="vch-settled-amt" inputmode="decimal" dir="ltr" placeholder="0" readonly oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('settled')" />
                   </div>
                   <div id="vch-discount-wrap">
@@ -8020,7 +7993,6 @@
           <div class="card">
             <div class="card-title">
               <span>📋 سجل التسويات المخزنية والأرصدة الافتتاحية</span>
-              <span class="text-xs text-muted">الإلغاء بالقيد العكسي واستعادة المتوسط المرجّح</span>
             </div>
             <div class="table-wrap">
               <table>
@@ -10358,10 +10330,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v90</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v91</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v90</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v91</button>
                   </div>
                 </div>
               </div>
@@ -10433,9 +10405,6 @@
               <div class="mb-2">
                 <label>الاسم الظاهر في الأعلى (للعرض فقط على هذا الجهاز)</label>
                 <input type="text" id="usr-display-name-input" maxlength="36" placeholder="اتركه فارغاً لإظهار الاسم الرسمي..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveCustomDisplayName();}" />
-                <div class="text-xs text-muted mt-1" style="line-height:1.55;">
-                  ℹ️ يُستخدم هذا الاسم للعرض في الشريط العلوي فقط ولا علاقة له بالاسم الرسمي للفرع أو الحساب في التحويلات والفواتير والتقارير.
-                </div>
               </div>
               <div class="flex gap-2 flex-wrap">
                 <button type="button" class="btn-primary" style="flex:1;" onclick="saveCustomDisplayName()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ الاسم الظاهر</button>
@@ -10834,8 +10803,7 @@
               </div>
             </div>
 
-            <div class="pl-snap-bar" style="background:#f0f9ff;border-color:#7dd3fc;">
-              <span class="text-xs font-bold" style="color:#075985;">ℹ️ أي تعديل يدوي على الأسعار هنا لإصلاح الفواصل والفروقات مخصص <strong>للعرض وتصدير PDF فقط</strong> ولا يؤثر على البطاقات أو الفواتير أو المخزون.</span>
+            <div class="flex items-center justify-end mb-2">
               <span class="badge badge-info num" id="own-mu-count-badge">0 مادة</span>
             </div>
 
@@ -11607,7 +11575,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 90;
+    const APP_VERSION_NUM = 91;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -15096,24 +15064,7 @@
       const partyId = Number(document.getElementById('inv-party')?.value || 0);
       const p = partyId ? state.parties.find(x => Number(x.id) === partyId) : null;
 
-      if (type.startsWith('sale') && tier === 'wholesale' && !p) {
-        box.style.background = '#fffbeb';
-        box.style.border = '1.5px solid #f59e0b';
-        box.style.color = '#92400e';
-        box.innerHTML = '💡 <strong>تنبيه فواتير الجملة:</strong> لتوثيق هذه الفاتورة (نقداً أو آجلاً) داخل كشف حساب زبون الجملة، اختر اسمه من خانة «الزبون» أعلاه.';
-        box.classList.remove('hidden');
-        return;
-      }
-
-      if (p && ((type.startsWith('sale') && p.price_tier === 'wholesale') || (type.startsWith('purchase') && p.party_type === 'supplier'))) {
-        const kindTxt = p.party_type === 'supplier' ? 'المورد' : 'زبون الجملة';
-        box.style.background = '#ecfdf5';
-        box.style.border = '1px solid #86efac';
-        box.style.color = '#14532d';
-        box.innerHTML = `✅ ستُوثّق هذه الفاتورة بالكامل (نقداً أو دفعة جزئية أو آجلاً) داخل كشف حساب ${kindTxt} <strong>${escapeHtmlText(p.name)}</strong> (${p.currency}).`;
-        box.classList.remove('hidden');
-        return;
-      }
+      // أُزيلت العبارات التوضيحية الزائدة لإبقاء شاشة الفاتورة نظيفة
 
       box.classList.add('hidden');
       box.innerHTML = '';
@@ -16050,22 +16001,9 @@
 
     function syncInvNotebookModeUI() {
       const btn = document.getElementById('btn-inv-notebook-mode');
-      const banner = document.getElementById('inv-notebook-banner');
-      const bannerTxt = document.getElementById('inv-notebook-banner-txt');
       if (btn) {
         btn.classList.toggle('is-active', Boolean(invNotebookMode));
-        btn.textContent = invNotebookMode ? '📓 وضع الدفتر: مفعّل ✓' : '📓 وضع الدفتر (عدم الدمج)';
-      }
-      if (banner) {
-        banner.classList.toggle('hidden', !invNotebookMode);
-        if (invNotebookMode && bannerTxt) {
-          const curr = document.getElementById('inv-currency')?.value || 'SYP';
-          const mergedCnt = mergeInvoiceLinesForPost(invLines, curr).length;
-          const dupNote = (invLines.length > mergedCnt && mergedCnt > 0)
-            ? ` — الآن: ${invLines.length} سطر ← ستُدمج تلقائياً إلى ${mergedCnt} بند عند الترحيل`
-            : '';
-          bannerTxt.textContent = `📓 وضع الدفتر مفعّل: السطور تبقى مفرّقة بنفس تسلسل الدفتر للتدقيق، وتُدمج المتشابهات بنفس السعر تلقائياً لحظة الترحيل${dupNote}.`;
-        }
+        btn.textContent = invNotebookMode ? '📓 وضع الدفتر ✓' : '📓 وضع الدفتر';
       }
     }
 
@@ -16073,11 +16011,7 @@
       invNotebookMode = !invNotebookMode;
       syncInvNotebookModeUI();
       saveInvoiceDraft();
-      if (invNotebookMode) {
-        toast('📓 تم تفعيل وضع الدفتر — تبقى البنود مفرّقة للتدقيق وتُدمج المتشابهات تلقائياً عند الترحيل', 'info');
-      } else {
-        toast('تم إيقاف وضع الدفتر — ستُدمج البنود المتشابهة بنفس السعر عند الإضافة', 'info');
-      }
+      toast(invNotebookMode ? '📓 تم تفعيل وضع الدفتر' : 'تم إيقاف وضع الدفتر', 'info');
     }
 
     function mergeInvoiceLinesForPost(lines, curr = 'SYP') {
@@ -16638,9 +16572,11 @@
           const netUsdApprox = curr === 'USD' ? net : (net / officialRate);
           const totalCapUsd = netUsdApprox + expTotalUsd;
           const allocTxt = (expAllocEl?.value === 'qty') ? 'حسب الكمية' : 'حسب القيمة';
-          expHint.textContent = `إجمالي مصاريف الشراء المرسملة: $${fmt(expTotalUsd, 3)} (${allocTxt}) — تُصرف من صندوق المشتريات ولا تؤثر على رصيد المورد • إجمالي كلفة المخزون: $${fmt(totalCapUsd, 3)}`;
+          expHint.textContent = `المصاريف المرسملة: $${fmt(expTotalUsd, 3)} (${allocTxt}) • كلفة المخزون: $${fmt(totalCapUsd, 3)}`;
+          expHint.classList.remove('hidden');
         } else {
-          expHint.textContent = 'تُصرف مباشرةً من صندوق المشتريات وتُضاف إلى كلفة المواد بالمخزون دون التأثير على رصيد المورد.';
+          expHint.textContent = '';
+          expHint.classList.add('hidden');
         }
       }
 
@@ -19085,11 +19021,7 @@
       if (thShort) thShort.textContent = isCompanyMode ? 'النقص / المطلوب' : 'نقص الفرع';
       if (thOther) thOther.textContent = isCompanyMode ? 'توزيع الفروع (النقص والفائض المتاح)' : 'متوفر بباقي المستودعات';
       if (warnLbl) warnLbl.textContent = canFilterAll ? '🟠 طلب شراء (تحت الحد)' : '🟠 تحت الحد الأدنى';
-      if (hintEl && canFilterAll) {
-        hintEl.innerHTML = isCompanyMode
-          ? '💡 <strong>وضع إجمالي الشركة:</strong> يجمع رصيد المادة من كافة المستودعات مقابل مجموع الحدود الدنيا، ويُظهر لكل فرع مقدار <strong>النقص</strong> أو <strong>الفائض الصافي المتاح للتحويل</strong>.'
-          : '💡 <strong>وضع الفرع المحدد:</strong> يعرض نواقص هذا الفرع مع <strong>الفائض الصافي المتاح بباقي المستودعات</strong> لتكملتها بتحويل داخلي قبل الشراء.';
-      }
+      if (hintEl) { hintEl.innerHTML = ''; hintEl.classList.add('hidden'); }
 
       const catVal = document.getElementById('low-stock-category')?.value || 'all';
       const actionVal = canFilterAll ? (document.getElementById('low-stock-action')?.value || 'all') : 'all';
@@ -21352,9 +21284,11 @@
             ? (uWh > 0 ? uWh : (sRet > 0 ? sRet / rate : 0))
             : ((sWh > 0 ? sWh : sRet) / rate);
           const majUsd = whUsdEff > 0 ? whUsdEff * muFac : 0;
-          muHint.innerHTML = `✅ معاينة: كل <strong>1 ${escapeHtmlText(muName)}</strong> = <strong class="num">${fmt(muFac, 4)}</strong> ${escapeHtmlText(smName)}${majUsd > 0 ? ` ← سعر الجملة التقديري: <strong class="num" style="color:var(--primary-dark);">$${fmt(majUsd, 2)}</strong>` : ''}`;
+          muHint.innerHTML = `1 ${escapeHtmlText(muName)} = <strong class="num">${fmt(muFac, 4)}</strong> ${escapeHtmlText(smName)}${majUsd > 0 ? ` ← <strong class="num" style="color:var(--primary-dark);">$${fmt(majUsd, 2)}</strong>` : ''}`;
+          muHint.classList.remove('hidden');
         } else {
-          muHint.textContent = 'تُستخدم فقط لإصدار «كشف الوحدات الكبرى ($)» ولا تؤثر على المخزون أو الفواتير.';
+          muHint.textContent = '';
+          muHint.classList.add('hidden');
         }
       }
     }

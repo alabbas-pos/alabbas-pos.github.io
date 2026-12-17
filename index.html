@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v92 -->
+<!-- POS SMART HTML Version: v93 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=92" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=92" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=92" />
+  <link rel="manifest" href="manifest.json?v=93" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=93" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=93" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5510,7 +5510,7 @@
           errCount += 1;
           var loc = line ? (' | السطر ' + line + (col ? (':' + col) : '')) : '';
           var prefix = kind ? ('[' + kind + '] ') : '';
-          lastReport = 'POS SMART v92 ' + prefix + String(msg || 'خطأ غير معروف') + loc;
+          lastReport = 'POS SMART v93 ' + prefix + String(msg || 'خطأ غير معروف') + loc;
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -5995,9 +5995,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v92" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v93" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v92</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v93</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -10442,10 +10442,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v92</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v93</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v92</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v93</button>
                   </div>
                 </div>
               </div>
@@ -11687,7 +11687,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 92;
+    const APP_VERSION_NUM = 93;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -16837,13 +16837,18 @@
           return_reason: document.getElementById('inv-return-reason')?.value?.trim() || '',
           notes: document.getElementById('inv-notes')?.value?.trim() || ''
         };
-        activeDetailLines = invLines.map((l, idx) => ({
-          seq: idx + 1,
-          name: l.name,
-          qty: l.qty,
-          unit_price: l.unit_price,
-          line_total: getInvLineAmount(l)
-        }));
+        activeDetailLines = invLines.map((l, idx) => {
+          const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
+          return {
+            seq: idx + 1,
+            item_id: l.item_id,
+            name: l.name,
+            unit: itObj ? (getUnitName(itObj.unit_id) || '—') : '—',
+            qty: l.qty,
+            unit_price: l.unit_price,
+            line_total: getInvLineAmount(l)
+          };
+        });
         exportActiveInvoicePdf();
       } finally {
         activeDetailInvoice = prevInv;
@@ -17085,10 +17090,18 @@
         toast('خطأ في تحميل بنود الفاتورة: ' + error.message, 'error');
         return;
       }
-      activeDetailLines = (data || []).map((li, i) => ({
-        seq: i + 1, name: getItemName(li.item_id), qty: Number(li.qty || 0),
-        unit_price: Number(li.unit_price || 0), line_total: Number(li.line_total || 0)
-      }));
+      activeDetailLines = (data || []).map((li, i) => {
+        const itObj = (state.items || []).find(x => Number(x.id) === Number(li.item_id));
+        return {
+          seq: i + 1,
+          item_id: li.item_id,
+          name: getItemName(li.item_id),
+          unit: itObj ? (getUnitName(itObj.unit_id) || '—') : '—',
+          qty: Number(li.qty || 0),
+          unit_price: Number(li.unit_price || 0),
+          line_total: Number(li.line_total || 0)
+        };
+      });
       exportActiveInvoicePdf({ loading: false, skipPush: true });
     }
     function filterInvoiceDetailLines() {
@@ -17209,19 +17222,25 @@
       const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
       const partyLbl = inv.invoice_type?.startsWith('sale') ? 'الزبون' : 'المورد';
       const tierTxt = inv.invoice_type?.startsWith('sale') ? (inv.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : null;
-      const stTxt = inv.status === 'posted' ? 'مرحّلة' : (friendly ? 'ملغاة' : 'ملغاة عكسياً');
+      const isDraftInv = inv.status === 'draft' || Number(inv.id || 0) === 0;
+      const showStatusMeta = isDraftInv || inv.status !== 'posted';
+      const stTxt = isDraftInv ? 'مسودة (قبل الترحيل)' : (friendly ? 'ملغاة' : 'ملغاة عكسياً');
       const docDisp = formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '', { invoiceType: inv.invoice_type });
 
       const rowsHtml = isLoading
-        ? `<tr><td colspan="5" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">جاري تحميل بنود الفاتورة...</td></tr>`
-        : ((activeDetailLines || []).map(r => `
+        ? `<tr><td colspan="6" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">جاري تحميل بنود الفاتورة...</td></tr>`
+        : ((activeDetailLines || []).map(r => {
+            const uTxt = r.unit || ((r.item_id ? getUnitName((state.items || []).find(x => Number(x.id) === Number(r.item_id))?.unit_id) : '') || '—');
+            return `
         <tr>
           <td class="center num">${r.seq}</td>
           <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
+          <td>${escapeHtmlText(uTxt)}</td>
           <td class="num">${fmt(r.qty, 4)}</td>
           <td>${fmtValHtml(r.unit_price, priceDec)}</td>
           <td class="bold">${fmtValHtml(r.line_total, dec)}</td>
-        </tr>`).join('') || `<tr><td colspan="5" class="center">لا توجد بنود</td></tr>`);
+        </tr>`;
+          }).join('') || `<tr><td colspan="6" class="center">لا توجد بنود</td></tr>`);
 
       const rawPaidSyp = Number(inv.paid_syp || 0);
       const rawPaidUsd = Number(inv.paid_usd || 0);
@@ -17267,7 +17286,7 @@
         { label: 'العملة', value: fmtFriendlyCurr(curr) },
         ...(curr === 'USD' ? [{ label: 'سعر الصرف', value: fmtSypText(payRate, 0) }] : []),
         ...(tierTxt ? [{ label: 'التسعير', value: tierTxt }] : []),
-        { label: 'الحالة', value: stTxt }
+        ...(showStatusMeta ? [{ label: 'الحالة', value: stTxt }] : [])
       ];
 
       const discountVal = Number(inv.discount_amount || 0);
@@ -17311,11 +17330,12 @@
         showSignatures: !isUsdSaleBlank,
         metaItems,
         summaryBoxes,
-        headers: ['#', 'المادة', 'الكمية', `سعر الوحدة (${currUnit})`, `الإجمالي (${currUnit})`],
+        headers: ['#', 'المادة', 'الوحدة', 'الكمية', `سعر الوحدة (${currUnit})`, `الإجمالي (${currUnit})`],
         rowsHtml,
         footerNote: isUsdSaleBlank ? '' : (footerNotes || ('فاتورة صادرة عن ' + getCompanyName())),
         showInvoiceReverse: canReverse,
-        skipPush: opts.skipPush === true
+        skipPush: opts.skipPush === true,
+        skipWarmCapture: isLoading
       });
     }
 
@@ -17381,13 +17401,17 @@
     function isHideUsdStmtBrandingEnabled() {
       return state.settings?.owner_permissions?.hide_usd_stmt_branding !== false;
     }
-    let activePdfShareCache = { pdfFile: null, imgFile: null };
+    let activePdfShareCache = { pdfFile: null, imgFile: null, warmImgPromise: null, token: 0 };
+    let activePdfShareToken = 0;
+    let pdfWarmTimer = null;
     let pdfShareBusy = false;
     let html2canvasLoadPromise = null;
     let jspdfLoadPromise = null;
 
     function resetPdfShareState() {
-      activePdfShareCache = { pdfFile: null, imgFile: null };
+      activePdfShareToken += 1;
+      if (pdfWarmTimer) { clearTimeout(pdfWarmTimer); pdfWarmTimer = null; }
+      activePdfShareCache = { pdfFile: null, imgFile: null, warmImgPromise: null, token: activePdfShareToken };
       const pdfLbl = document.getElementById('pdf-wa-pdf-lbl');
       const imgLbl = document.getElementById('pdf-wa-img-lbl');
       if (pdfLbl) pdfLbl.textContent = 'واتساب PDF';
@@ -17486,30 +17510,34 @@
     async function captureActivePdfCanvas(mode = 'pdf') {
       const sheet = document.getElementById('pdf-a4-sheet');
       if (!sheet) throw new Error('ورقة التقرير غير متوفرة');
-      if (document.fonts && document.fonts.ready) {
-        await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1400))]);
+      if (document.fonts && document.fonts.status !== 'loaded' && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]);
       }
 
-      const sheetRect = sheet.getBoundingClientRect();
       const cssW = Math.max(760, sheet.offsetWidth || 760);
       const cssH = Math.max(200, sheet.scrollHeight || sheet.offsetHeight || 1000);
-      const liveScale = (sheet.offsetWidth > 0 && sheetRect.width > 0) ? (sheetRect.width / sheet.offsetWidth) : 1;
 
       const blocks = [];
-      sheet.querySelectorAll('tr, .sum-box, .signatures, .footer-note, .meta-bar, .pdf-header').forEach(el => {
-        const r = el.getBoundingClientRect();
-        if (!r || r.height <= 0) return;
-        const top = (r.top - sheetRect.top) / liveScale;
-        const bottom = (r.bottom - sheetRect.top) / liveScale;
-        if (bottom > top && top >= 0 && bottom <= cssH + 4) {
-          blocks.push({ top, bottom, height: bottom - top });
-        }
-      });
+      if (mode === 'pdf') {
+        const sheetRect = sheet.getBoundingClientRect();
+        const liveScale = (sheet.offsetWidth > 0 && sheetRect.width > 0) ? (sheetRect.width / sheet.offsetWidth) : 1;
+        sheet.querySelectorAll('tr, .sum-box, .signatures, .footer-note, .meta-bar, .pdf-header').forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (!r || r.height <= 0) return;
+          const top = (r.top - sheetRect.top) / liveScale;
+          const bottom = (r.bottom - sheetRect.top) / liveScale;
+          if (bottom > top && top >= 0 && bottom <= cssH + 4) {
+            blocks.push({ top, bottom, height: bottom - top });
+          }
+        });
+      }
 
-      const maxCanvasH = mode === 'image' ? 9500 : 12000;
-      const targetScale = cssH > 3500
-        ? Math.max(1.15, Math.min(2, Math.floor((maxCanvasH / cssH) * 100) / 100))
-        : 2;
+      const isImg = mode === 'image';
+      const baseScale = isImg ? 1.65 : 2;
+      const maxCanvasH = isImg ? 8000 : 12000;
+      const targetScale = cssH > 3200
+        ? Math.max(1.15, Math.min(baseScale, Math.floor((maxCanvasH / cssH) * 100) / 100))
+        : baseScale;
 
       const canvas = await window.html2canvas(sheet, {
         scale: targetScale,
@@ -17522,6 +17550,11 @@
         windowWidth: 920,
         scrollX: 0,
         scrollY: 0,
+        ignoreElements: (el) => {
+          if (!el || el.nodeType !== 1) return false;
+          if (el.id === 'pdf-preview-bar') return true;
+          return el.parentElement === document.body && el.id !== 'pdf-preview-overlay';
+        },
         onclone: (clonedDoc) => {
           clonedDoc.body.classList.remove('dark-mode');
           const cSheet = clonedDoc.getElementById('pdf-a4-sheet');
@@ -17547,6 +17580,48 @@
         }
       });
       return { canvas, cssW, cssH, blocks };
+    }
+
+    async function buildWhatsAppImageFile(tokenGuard = null) {
+      const captured = await captureActivePdfCanvas('image');
+      if (tokenGuard !== null && tokenGuard !== activePdfShareToken) return null;
+      const blob = await new Promise((resolve) => captured.canvas.toBlob(resolve, 'image/jpeg', 0.90));
+      if (!blob) throw new Error('تعذّر إنشاء الصورة');
+      if (tokenGuard !== null && tokenGuard !== activePdfShareToken) return null;
+      return {
+        file: new File([blob], buildPdfShareFilename('jpg'), { type: 'image/jpeg' }),
+        cssH: captured.cssH
+      };
+    }
+
+    function scheduleWarmPdfImageCapture() {
+      if (pdfWarmTimer) { clearTimeout(pdfWarmTimer); pdfWarmTimer = null; }
+      const myToken = activePdfShareToken;
+      pdfWarmTimer = setTimeout(async () => {
+        pdfWarmTimer = null;
+        if (myToken !== activePdfShareToken || pdfShareBusy || activePdfShareCache.imgFile || activePdfShareCache.warmImgPromise) return;
+        const overlay = document.getElementById('pdf-preview-overlay');
+        const sheet = document.getElementById('pdf-a4-sheet');
+        if (!overlay || overlay.classList.contains('hidden') || !sheet) return;
+        const cssH = sheet.scrollHeight || sheet.offsetHeight || 0;
+        if (cssH <= 0 || cssH > 3600) return;
+        const okCanvas = await ensureHtml2CanvasLoaded();
+        if (!okCanvas || myToken !== activePdfShareToken || pdfShareBusy || activePdfShareCache.imgFile) return;
+        const warmP = buildWhatsAppImageFile(myToken)
+          .then((res) => {
+            if (res && myToken === activePdfShareToken) {
+              activePdfShareCache.imgFile = res.file;
+            }
+            return res;
+          })
+          .catch(() => null)
+          .finally(() => {
+            if (activePdfShareCache.warmImgPromise === warmP) {
+              activePdfShareCache.warmImgPromise = null;
+            }
+          });
+        activePdfShareCache.warmImgPromise = warmP;
+      }, 220);
     }
 
     function buildMultiPagePdfBlob({ canvas, cssW, cssH, blocks }) {
@@ -17664,28 +17739,26 @@
           return;
         }
 
-        const captured = await captureActivePdfCanvas(mode);
-        let blob = null;
-        let fileName = '';
-        let mime = '';
-
+        let file = null;
         if (isPdf) {
-          blob = buildMultiPagePdfBlob(captured);
-          fileName = buildPdfShareFilename('pdf');
-          mime = 'application/pdf';
+          const captured = await captureActivePdfCanvas('pdf');
+          const blob = buildMultiPagePdfBlob(captured);
+          file = new File([blob], buildPdfShareFilename('pdf'), { type: 'application/pdf' });
+          activePdfShareCache.pdfFile = file;
         } else {
-          if (captured.cssH > 3200) {
-            toast('ملاحظة: التقرير طويل — يفضّل استخدام «واتساب PDF» لوضوح أفضل', 'info');
+          let imgRes = null;
+          if (activePdfShareCache.warmImgPromise) {
+            imgRes = await activePdfShareCache.warmImgPromise;
           }
-          blob = await new Promise((resolve) => captured.canvas.toBlob(resolve, 'image/png'));
-          if (!blob) throw new Error('تعذّر إنشاء الصورة');
-          fileName = buildPdfShareFilename('png');
-          mime = 'image/png';
+          if (!imgRes || !imgRes.file) {
+            imgRes = await buildWhatsAppImageFile(null);
+          }
+          if (imgRes.cssH > 3200) {
+            toast('التقرير طويل — يفضّل «واتساب PDF» لوضوح أفضل', 'info');
+          }
+          file = imgRes.file;
+          activePdfShareCache.imgFile = file;
         }
-
-        const file = new File([blob], fileName, { type: mime });
-        if (isPdf) activePdfShareCache.pdfFile = file;
-        else activePdfShareCache.imgFile = file;
 
         const outcome = await dispatchOrDownloadShareFile(file, mode);
         if (outcome !== 'retry_tap' && lbl) lbl.textContent = origLbl;
@@ -17751,7 +17824,7 @@
       return null;
     }
 
-    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, signatureLabels = null, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false }) {
+    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', showSignatures = true, signatureLabels = null, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false, skipWarmCapture = false }) {
       const overlay = document.getElementById('pdf-preview-overlay');
       const sheet = document.getElementById('pdf-a4-sheet');
       const barTitle = document.getElementById('pdf-preview-bar-title');
@@ -17866,7 +17939,8 @@
 
       activePdfShareMeta = { reportTitle: reportTitle || 'تقرير', printDate, branchName: hideBranding ? '' : (pdfBranch?.name || ''), hideBranding: Boolean(hideBranding) };
       resetPdfShareState();
-      setTimeout(preloadPdfShareLibs, 350);
+      preloadPdfShareLibs();
+      if (!skipWarmCapture) scheduleWarmPdfImageCapture();
 
       pdfPreviewOrigTitle = document.title || 'POS SMART';
       document.title = hideBranding ? (reportTitle || 'كشف حساب') : `${getCompanyName()} - ${reportTitle}`;
@@ -20576,7 +20650,8 @@
         fx_exchange: 'سند تصريف عملة'
       };
       const titleBase = typeMap[vType] || 'سند مالي';
-      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : (vObj.status === 'posted' ? 'مرحّل ✓' : (friendly ? 'ملغى' : 'ملغى عكسياً'));
+      const showVchStatus = isDraft || vObj.status !== 'posted';
+      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : (friendly ? 'ملغى' : 'ملغى عكسياً');
       const dtStr = formatDocDateTime(vObj.voucher_date || getLocalIsoDate(new Date().toISOString()), vObj.created_at, { html: false });
 
       const isPartyDual = vType === 'receipt_customer' || vType === 'payment_supplier';
@@ -20589,7 +20664,7 @@
         ...(!isUsdCustBlank && vObj.branch_id ? [{ label: 'الصندوق / الفرع', value: getBranchName(vObj.branch_id) }] : []),
         ...(party ? [{ label: party.party_type === 'supplier' ? 'المورد' : 'الزبون', value: party.name }] : []),
         ...(acc ? [{ label: 'الحساب', value: acc.name }] : []),
-        { label: 'الحالة', value: statusLbl }
+        ...(showVchStatus ? [{ label: 'الحالة', value: statusLbl }] : [])
       ];
 
       let rowsHtml = '';
@@ -20997,7 +21072,8 @@
       const outUnit = outIt ? getUnitName(outIt.unit_id) : '';
       const outQty = Number(ordObj.output_qty || 0);
       const dtStr = formatDocDateTime(ordObj.doc_date || getLocalIsoDate(new Date().toISOString()), ordObj.created_at, { html: false });
-      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : (ordObj.status === 'posted' ? 'مرحّل ✓' : 'ملغى');
+      const showMfgStatus = isDraft || ordObj.status !== 'posted';
+      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : 'ملغى';
 
       const rowsHtml = (inputs || []).map((inp, idx) => {
         const it = (state.items || []).find(x => Number(x.id) === Number(inp.item_id));
@@ -21038,7 +21114,7 @@
           { label: 'رقم السند', value: docNo },
           { label: 'التاريخ والوقت', value: dtStr },
           ...(ordObj.branch_id ? [{ label: 'الفرع / المستودع', value: getBranchName(ordObj.branch_id) }] : []),
-          { label: 'الحالة', value: statusLbl }
+          ...(showMfgStatus ? [{ label: 'الحالة', value: statusLbl }] : [])
         ],
         summaryBoxes,
         headers: isAdmin
@@ -26833,7 +26909,8 @@ ${reasons.join(' • ')}
       };
       const adjTypeLbl = adjObj.adj_type === 'in' ? 'إدخال / زيادة مخزنية (+)' : 'إخراج / عجز مخزني (-)';
       const impactLbl = impactLabels[adjObj.impact_target] || (adjObj.impact_target || '—');
-      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : (adjObj.status === 'posted' ? 'مرحّلة' : 'ملغاة عكسياً');
+      const showAdjStatus = isDraft || adjObj.status !== 'posted';
+      const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : 'ملغاة عكسياً';
       const branchName = getBranchName(adjObj.branch_id);
       const docNo = adjObj.doc_no || (isDraft ? 'مسودة' : `#${adjObj.id}`);
 
@@ -26870,7 +26947,7 @@ ${reasons.join(' • ')}
         { label: 'المستودع', value: branchName },
         { label: 'نوع الحركة', value: adjTypeLbl },
         { label: 'الحساب المقابل', value: impactLbl },
-        { label: 'الحالة', value: statusLbl }
+        ...(showAdjStatus ? [{ label: 'الحالة', value: statusLbl }] : [])
       ];
 
       const summaryBoxes = [
@@ -26895,7 +26972,8 @@ ${reasons.join(' • ')}
         rowsHtml,
         footerNote: footerParts.join(' • '),
         showSignatures: true,
-        skipPush: opts.skipPush === true
+        skipPush: opts.skipPush === true,
+        skipWarmCapture: isLoading
       });
     }
 
@@ -29178,6 +29256,7 @@ ${reasons.join(' • ')}
       try {
         if (typeof initMobileTableObserver === 'function') initMobileTableObserver();
         if (typeof initSilentBackgroundSync === 'function') initSilentBackgroundSync();
+        setTimeout(() => { if (typeof preloadPdfShareLibs === 'function') preloadPdfShareLibs(); }, 4500);
         if (typeof onPartyTypeChange === 'function') onPartyTypeChange();
         if (typeof initSupabaseClient === 'function' && initSupabaseClient()) {
           const { data } = await sb.auth.getSession();

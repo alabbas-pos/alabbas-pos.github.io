@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v102 -->
+<!-- POS SMART HTML Version: v103 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=102" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=102" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=102" />
+  <link rel="manifest" href="manifest.json?v=103" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=103" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=103" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,6 +75,27 @@
     .text-muted { color: var(--muted); }
     .font-bold { font-weight: 700; }
     .num { font-variant-numeric: tabular-nums; direction: ltr; display: inline-block; }
+    .curr-u {
+      font-size: 0.7em;
+      font-weight: 600;
+      opacity: 0.78;
+      white-space: nowrap;
+      margin-inline-start: 2px;
+      letter-spacing: 0;
+    }
+    .curr-u-usd {
+      font-size: 0.76em;
+      font-weight: 700;
+      opacity: 0.82;
+      margin-inline-end: 1px;
+    }
+    .amt-nowrap {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      gap: 2px;
+      max-width: 100%;
+    }
 
     /* Buttons & Inputs */
     button, .btn {
@@ -223,18 +244,38 @@
     /* Cash & Rate Header Strip */
     .hdr-stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1.05fr) minmax(0, 0.72fr);
+      gap: 6px;
     }
     .hdr-stat-card {
       background: rgba(255,255,255,0.14);
       border: 1px solid rgba(255,255,255,0.18);
       border-radius: 9px;
-      padding: 5px 8px;
+      padding: 5px 7px;
       backdrop-filter: blur(4px);
+      min-width: 0;
+      overflow: hidden;
     }
-    .hdr-stat-lbl { font-size: 10.5px; opacity: 0.92; font-weight: 600; line-height: 1.25; }
-    .hdr-stat-val { font-size: 13.5px; font-weight: 800; margin-top: 1px; line-height: 1.25; }
+    .hdr-stat-lbl {
+      font-size: 10.2px;
+      opacity: 0.92;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-stat-val {
+      font-size: clamp(11.4px, 3.2vw, 13.5px);
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-stat-val .curr-u { font-size: 0.68em; opacity: 0.84; }
+    .hdr-stat-val .curr-u-usd { font-size: 0.76em; opacity: 0.86; }
 
     /* Home Grid Dashboard (Balanced Zero-Scroll Icon Tiles for Standalone PWA) */
     .home-grid {
@@ -621,22 +662,28 @@
     .liq-cust .liq-curr-lbl { color: #075985; }
     .liq-supp .liq-curr-lbl { color: #92400e; }
     .liq-curr-val {
-      font-size: 15.5px;
+      font-size: clamp(12.2px, 3.45vw, 15.5px);
       font-weight: 800;
       color: var(--text);
       line-height: 1.3;
       display: flex;
       align-items: baseline;
-      gap: 4px;
-      flex-wrap: wrap;
+      gap: 3px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .liq-cash .liq-curr-val { color: #052e16; }
     .liq-cust .liq-curr-val { color: #0c4a6e; }
     .liq-supp .liq-curr-val { color: #78350f; }
     .liq-unit {
-      font-size: 11.5px;
-      font-weight: 700;
-      opacity: 0.85;
+      font-size: 0.68em;
+      font-weight: 600;
+      opacity: 0.78;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .liq-eq-foot {
       display: flex;
@@ -652,8 +699,9 @@
     .liq-cust .liq-eq-foot { border-top-color: rgba(3, 105, 161, 0.28); color: #0c4a6e; }
     .liq-supp .liq-eq-foot { border-top-color: rgba(180, 83, 9, 0.28); color: #78350f; }
     .liq-eq-val {
-      font-size: 14.5px;
+      font-size: clamp(12.6px, 3.4vw, 14.5px);
       font-weight: 800;
+      white-space: nowrap;
     }
 
     /* Additional Tone-on-Tone Themes for Owner Financial Cockpit */
@@ -882,9 +930,9 @@
     }
 
     /* Summary Box */
-    .stat-box { background: #eaf5f1; border: 1px solid #c5e3d9; border-radius: 10px; padding: 12px; }
+    .stat-box { background: #eaf5f1; border: 1px solid #c5e3d9; border-radius: 10px; padding: 12px; min-width: 0; }
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 18px; font-weight: 800; color: var(--secondary); margin-top: 2px; }
+    .stat-val { font-size: clamp(14px, 3.9vw, 18px); font-weight: 800; color: var(--secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Toast Notification (Mint-Harmonized Soft Theme — Light & Dark v89) */
     #toast-container {
@@ -1386,9 +1434,10 @@
       direction: ltr;
     }
     .fin-kpi-val {
-      font-size: 17px;
+      font-size: clamp(14px, 3.8vw, 17px);
       font-weight: 800;
       color: var(--secondary);
+      white-space: nowrap;
     }
     .fin-stmt-list {
       border: 1.5px solid #b7dcd0;
@@ -4573,9 +4622,10 @@
       opacity: 0.92;
     }
     .stmt-hero-val {
-      font-size: 17.5px;
+      font-size: clamp(14.5px, 4vw, 17.5px);
       font-weight: 800;
       letter-spacing: 0.2px;
+      white-space: nowrap;
     }
     .stmt-hero-metrics {
       display: grid;
@@ -4604,11 +4654,14 @@
       max-width: 100%;
     }
     .stmt-metric-val {
-      font-size: 13px;
+      font-size: clamp(11.2px, 3vw, 13px);
       font-weight: 800;
       color: var(--secondary);
       line-height: 1.3;
-      word-break: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
     .stmt-metric-val.is-debit { color: #b91c1c; }
     .stmt-metric-val.is-credit { color: #15803d; }
@@ -5597,7 +5650,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v102 ' + errList.join(' || ');
+          lastReport = 'POS SMART v103 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -6124,9 +6177,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v102" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v103" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v102</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v103</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6137,11 +6190,11 @@
         <div class="hdr-stats" id="hdr-stats-strip">
           <div class="hdr-stat-card" id="hdr-card-syp">
             <div class="hdr-stat-lbl">💵 صندوق الليرة</div>
-            <div class="hdr-stat-val" id="hdr-cash-syp"><span class="num">0</span> ل.س</div>
+            <div class="hdr-stat-val" id="hdr-cash-syp"><span class="amt-nowrap"><span class="num">0</span><span class="curr-u">ل.س</span></span></div>
           </div>
           <div class="hdr-stat-card" id="hdr-card-usd">
             <div class="hdr-stat-lbl">💲 صندوق الدولار</div>
-            <div class="hdr-stat-val num" id="hdr-cash-usd">$0.000</div>
+            <div class="hdr-stat-val" id="hdr-cash-usd"><span class="amt-nowrap num"><span class="curr-u-usd">$</span>0.000</span></div>
           </div>
           <div class="hdr-stat-card" id="hdr-card-rate" onclick="openRateFromHeader()">
             <div class="hdr-stat-lbl">💱 سعر الصرف</div>
@@ -10581,10 +10634,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v102</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v103</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v102</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v103</button>
                   </div>
                 </div>
               </div>
@@ -11826,7 +11879,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 102;
+    const APP_VERSION_NUM = 103;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -12076,13 +12129,17 @@
     };
     const fmtSypHtml = (val, dec = 0) => {
       const n = Number(val || 0);
-      return `<span class="num">${n < 0 ? '-' : ''}${fmt(Math.abs(n), dec)}</span> ل.س`;
+      return `<span class="amt-nowrap"><span class="num">${n < 0 ? '-' : ''}${fmt(Math.abs(n), dec)}</span><span class="curr-u">ل.س</span></span>`;
+    };
+    const fmtUsdHtml = (val, dec = 3) => {
+      const n = Number(val || 0);
+      return `<span class="amt-nowrap num">${n < 0 ? '-' : ''}<span class="curr-u-usd">$</span>${fmt(Math.abs(n), dec)}</span>`;
     };
     const fmtAmtHtml = (val, curr = 'SYP', dec = null) => {
       const n = Number(val || 0);
       const d = dec !== null ? dec : (curr === 'SYP' ? 0 : 3);
-      if (curr === 'SYP') return `<span class="num">${n < 0 ? '-' : ''}${fmt(Math.abs(n), d)}</span> ل.س`;
-      return `<span class="num">${n < 0 ? '-' : ''}$${fmt(Math.abs(n), d)}</span>`;
+      if (curr === 'SYP') return fmtSypHtml(n, d);
+      return fmtUsdHtml(n, d);
     };
     const fmtMoney = (usdVal, curr = 'USD', rate = null) => {
       const r = Math.max(1, Number(rate || state.settings?.exchange_rate || 15000));
@@ -14600,7 +14657,7 @@
         const sumSyp = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0);
         const sumUsd = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
         document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(sumSyp, 0);
-        document.getElementById('hdr-cash-usd').textContent = `$${fmt(sumUsd, 3)}`;
+        document.getElementById('hdr-cash-usd').innerHTML = fmtUsdHtml(sumUsd, 3);
       }
       document.getElementById('hdr-rate').textContent = `${fmt(state.settings.exchange_rate, 0)}`;
     }
@@ -15027,7 +15084,7 @@
       const sumSyp = cbs.filter(c => c.currency === 'SYP').reduce((a, b) => a + Number(b.balance || 0), 0);
       const sumUsd = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
       document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(sumSyp, 0);
-      document.getElementById('hdr-cash-usd').textContent = `$${fmt(sumUsd, 3)}`;
+      document.getElementById('hdr-cash-usd').innerHTML = fmtUsdHtml(sumUsd, 3);
       document.getElementById('hdr-rate').textContent = `${fmt(state.settings.exchange_rate, 0)}`;
 
       const fmtBranchOpt = (b) => b.branch_type === 'hq' ? `🏛️ ${b.name} (الخزينة المركزية)` : b.name;
@@ -27567,7 +27624,7 @@ ${reasons.join(' • ')}
         cachedOwnerLiquidity = data;
         const cb = getFilteredOwnerCashboxes(data);
         document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(cb.totalSyp, 0);
-        document.getElementById('hdr-cash-usd').textContent = `$${fmt(cb.totalUsd, 3)}`;
+        document.getElementById('hdr-cash-usd').innerHTML = fmtUsdHtml(cb.totalUsd, 3);
       }
     }
 
@@ -27765,7 +27822,7 @@ ${reasons.join(' • ')}
       // Sync Owner top header strip when viewing full company & liquidity is allowed
       if (userProfile?.role === 'owner' && !isBranchScope && d.show_liquidity !== false) {
         document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(d.cash_syp, 0);
-        document.getElementById('hdr-cash-usd').textContent = `$${fmt(d.cash_usd, 3)}`;
+        document.getElementById('hdr-cash-usd').innerHTML = fmtUsdHtml(d.cash_usd, 3);
       }
 
       // Section 1 Divider Subtitle
@@ -27774,7 +27831,7 @@ ${reasons.join(' • ')}
       // Card 1: Basic Capital (Always Company Total)
       const capUsd = Number(d.basic_capital_usd || 0);
       const capSyp = Number(d.basic_capital_syp || roundSyp(capUsd * rate));
-      document.getElementById('ck-cap-usd').textContent = `${capUsd < 0 ? '-' : ''}$${fmt(Math.abs(capUsd), 3)}`;
+      document.getElementById('ck-cap-usd').innerHTML = fmtUsdHtml(capUsd, 3);
       document.getElementById('ck-cap-syp').textContent = `${capSyp < 0 ? '-' : ''}${fmt(Math.abs(capSyp), 0)}`;
       document.getElementById('ck-cap-rate').innerHTML = `صرف: ${fmtSypHtml(rate, 0)}`;
 
@@ -27786,25 +27843,25 @@ ${reasons.join(' • ')}
       if (showLiq) {
         document.getElementById('ck-cb-cnt').textContent = fmt(d.cashboxes_count || 0, 0);
         document.getElementById('ck-cash-syp').textContent = fmt(d.cash_syp || 0, 0);
-        document.getElementById('ck-cash-usd').textContent = `$${fmt(d.cash_usd || 0, 3)}`;
-        document.getElementById('ck-cash-eq').textContent = `$${fmt(d.cash_usd_equiv || 0, 3)}`;
+        document.getElementById('ck-cash-usd').innerHTML = fmtUsdHtml(d.cash_usd || 0, 3);
+        document.getElementById('ck-cash-eq').innerHTML = fmtUsdHtml(d.cash_usd_equiv || 0, 3);
 
         document.getElementById('ck-cust-cnt').textContent = fmt(d.customers_count || 0, 0);
         document.getElementById('ck-cust-syp').textContent = fmt(d.customers_syp || 0, 0);
-        document.getElementById('ck-cust-usd').textContent = `$${fmt(d.customers_usd || 0, 3)}`;
-        document.getElementById('ck-cust-eq').textContent = `$${fmt(d.customers_usd_equiv || 0, 3)}`;
+        document.getElementById('ck-cust-usd').innerHTML = fmtUsdHtml(d.customers_usd || 0, 3);
+        document.getElementById('ck-cust-eq').innerHTML = fmtUsdHtml(d.customers_usd_equiv || 0, 3);
 
         document.getElementById('ck-supp-cnt').textContent = fmt(d.suppliers_count || 0, 0);
         document.getElementById('ck-supp-syp').textContent = fmt(d.suppliers_syp || 0, 0);
-        document.getElementById('ck-supp-usd').textContent = `$${fmt(d.suppliers_usd || 0, 3)}`;
-        document.getElementById('ck-supp-eq').textContent = `$${fmt(d.suppliers_usd_equiv || 0, 3)}`;
+        document.getElementById('ck-supp-usd').innerHTML = fmtUsdHtml(d.suppliers_usd || 0, 3);
+        document.getElementById('ck-supp-eq').innerHTML = fmtUsdHtml(d.suppliers_usd_equiv || 0, 3);
       }
 
       // Card 5: Inventory Value at Cost
       const invUsd = Number(d.inventory_usd || 0);
       const invSyp = Number(d.inventory_syp || roundSyp(invUsd * rate));
       document.getElementById('ck-inv-cnt').textContent = fmt(d.inventory_items_count || 0, 0);
-      document.getElementById('ck-inv-usd').textContent = `$${fmt(invUsd, 3)}`;
+      document.getElementById('ck-inv-usd').innerHTML = fmtUsdHtml(invUsd, 3);
       document.getElementById('ck-inv-syp').textContent = fmt(invSyp, 0);
       document.getElementById('ck-inv-scope').textContent = isBranchScope ? scopeShort : 'كافة المستودعات';
 
@@ -27825,8 +27882,8 @@ ${reasons.join(' • ')}
       // Card 6: Net Sales
       document.getElementById('ck-sales-cnt').textContent = fmt(d.sale_count || 0, 0);
       document.getElementById('ck-sales-syp').textContent = fmt(d.net_sales_syp || 0, 0);
-      document.getElementById('ck-sales-usd').textContent = `$${fmt(d.net_sales_usd || 0, 3)}`;
-      document.getElementById('ck-sales-eq').textContent = `$${fmt(d.net_sales_all_usd || 0, 3)}`;
+      document.getElementById('ck-sales-usd').innerHTML = fmtUsdHtml(d.net_sales_usd || 0, 3);
+      document.getElementById('ck-sales-eq').innerHTML = fmtUsdHtml(d.net_sales_all_usd || 0, 3);
 
       // Card 7: Net Purchases
       const showPurch = d.show_purchases !== false && d.net_purch_all_usd !== null;
@@ -27834,8 +27891,8 @@ ${reasons.join(' • ')}
       if (showPurch) {
         document.getElementById('ck-purch-pill').textContent = isBranchScope ? scopeShort : 'إجمالي الشركة';
         document.getElementById('ck-purch-syp').textContent = fmt(d.net_purch_syp || 0, 0);
-        document.getElementById('ck-purch-usd').textContent = `$${fmt(d.net_purch_usd || 0, 3)}`;
-        document.getElementById('ck-purch-eq').textContent = `$${fmt(d.net_purch_all_usd || 0, 3)}`;
+        document.getElementById('ck-purch-usd').innerHTML = fmtUsdHtml(d.net_purch_usd || 0, 3);
+        document.getElementById('ck-purch-eq').innerHTML = fmtUsdHtml(d.net_purch_all_usd || 0, 3);
       }
 
       // Card 8: Net Profit / Loss (Dynamic green vs rose styling)
@@ -27853,10 +27910,10 @@ ${reasons.join(' • ')}
         document.getElementById('ck-prof-margin-pill').textContent = d.net_margin_pct !== null && d.net_margin_pct !== undefined
           ? `هامش صافي: ${fmt(d.net_margin_pct, 1)}%`
           : '—';
-        document.getElementById('ck-prof-usd').textContent = `${np < 0 ? '-' : ''}$${fmt(Math.abs(np), 3)}`;
+        document.getElementById('ck-prof-usd').innerHTML = fmtUsdHtml(np, 3);
         document.getElementById('ck-prof-syp').textContent = `${npSyp < 0 ? '-' : ''}${fmt(Math.abs(npSyp), 0)}`;
         const gmTxt = d.gross_margin_pct !== null && d.gross_margin_pct !== undefined ? ` (${fmt(d.gross_margin_pct, 1)}%)` : '';
-        document.getElementById('ck-gprof-sub').textContent = `${gp < 0 ? '-' : ''}$${fmt(Math.abs(gp), 3)}${gmTxt}`;
+        document.getElementById('ck-gprof-sub').innerHTML = `${fmtUsdHtml(gp, 3)}${gmTxt ? `<span class="curr-u">${escapeHtmlText(gmTxt)}</span>` : ''}`;
       }
     }
 
@@ -29497,7 +29554,7 @@ ${reasons.join(' • ')}
       // Update Owner top header strip in sync with non-HQ cashboxes
       if (userProfile?.role === 'owner') {
         document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(cb.totalSyp, 0);
-        document.getElementById('hdr-cash-usd').textContent = `$${fmt(cb.totalUsd, 3)}`;
+        document.getElementById('hdr-cash-usd').innerHTML = fmtUsdHtml(cb.totalUsd, 3);
       }
 
       const totLbl = document.getElementById('own-dist-cb-tot-lbl');

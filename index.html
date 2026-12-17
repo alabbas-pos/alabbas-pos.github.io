@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v101 -->
+<!-- POS SMART HTML Version: v102 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=101" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=101" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=101" />
+  <link rel="manifest" href="manifest.json?v=102" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=102" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=102" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4128,13 +4128,41 @@
       background: #f0fdf4;
     }
     .pr-undo-btn {
-      min-height: 28px;
-      padding: 2px 8px;
-      font-size: 11.5px;
+      min-height: 26px;
+      padding: 1px 8px;
+      font-size: 11px;
+      font-weight: 800;
       border-radius: 7px;
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #fcd34d;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .pr-undo-btn.is-muted {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+    .pr-undo-btn.is-muted:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+    .pr-restored-banner {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #92400e;
     }
     body.dark-mode .pr-legacy-banner {
       background: rgba(245, 158, 11, 0.14);
@@ -4163,6 +4191,21 @@
       background: rgba(245, 158, 11, 0.18);
       color: #fde68a;
       border-color: rgba(251, 191, 36, 0.42);
+    }
+    body.dark-mode .pr-undo-btn.is-muted {
+      background: #183633;
+      color: #9bc0b9;
+      border-color: #295651;
+    }
+    body.dark-mode .pr-undo-btn.is-muted:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+    body.dark-mode .pr-restored-banner {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: #fbbf24;
+      color: #fde68a;
     }
 
     /* v66: 4-Tier Margin Health Pills, High-Tier Card & Inline Controls */
@@ -5554,7 +5597,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v101 ' + errList.join(' || ');
+          lastReport = 'POS SMART v102 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -6081,9 +6124,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v101" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v102" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v101</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v102</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6734,6 +6777,15 @@
                 </div>
               </div>
 
+              <!-- Old Restored Session Notice (>48h TTL Guard — v102) -->
+              <div id="pr-restored-banner" class="pr-restored-banner hidden">
+                <span id="pr-restored-banner-txt">💾 تم استعادة مسودة تسعير قديمة</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 9px;font-size:11.5px;" onclick="dismissPricingRestoredBanner()">متابعة العمل</button>
+                  <button type="button" class="btn-danger btn-sm" style="min-height:30px;padding:2px 9px;font-size:11.5px;" onclick="resetPricingSession()">🗑️ تصفير المسودة</button>
+                </div>
+              </div>
+
               <!-- Post-Purchase Invoice Filter Bar -->
               <div id="pr-inv-filter-bar" class="pr-inv-filter-bar hidden">
                 <span id="pr-inv-filter-txt">🔎 عرض مواد فاتورة الشراء فقط</span>
@@ -6796,7 +6848,8 @@
 
               <!-- Sticky Bottom Action Bar -->
               <div class="pr-action-bar">
-                <button type="button" id="btn-pr-save" class="btn-primary" style="flex:1;min-width:190px;" onclick="savePricingSessionEdits()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ التعديلات (0)</button>
+                <button type="button" id="btn-pr-save" class="btn-primary" style="flex:1;min-width:170px;" onclick="savePricingSessionEdits()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ التعديلات (0)</button>
+                <button type="button" id="btn-pr-discard-all" class="btn-outline btn-sm hidden" style="min-height:44px;border-color:#f59e0b;color:#b45309;" onclick="discardAllUnsavedPricingEdits()" title="إلغاء جميع التعديلات غير المحفوظة وإعادة البطاقات لأسعارها الأصلية">↺ تراجع عن الكل</button>
                 <button type="button" id="btn-pr-pdf-branch" class="btn-secondary btn-sm hidden" style="min-height:44px;" onclick="exportPricingSessionPdf('branch')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF الفروع (0)</button>
                 <button type="button" id="btn-pr-pdf-wh" class="btn-outline btn-sm hidden" style="min-height:44px;border-color:#0f766e;color:var(--primary-dark);" onclick="exportPricingSessionPdf('wholesale')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF الجملة (0)</button>
               </div>
@@ -10528,10 +10581,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v101</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v102</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v101</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v102</button>
                   </div>
                 </div>
               </div>
@@ -11773,7 +11826,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 101;
+    const APP_VERSION_NUM = 102;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -25720,9 +25773,122 @@ ${parts.join(' • ')}
     // =========================================================================
     // MANUAL SYP PRICING WORKBENCH — INDEPENDENT SESSION + DUAL COST (v43)
     // =========================================================================
-    const pricingUnsavedMap = new Map();     // itemId -> { origRetSyp, origWhSyp, retSyp, whSyp }
+    const pricingUnsavedMap = new Map();     // itemId -> { origRetSyp, origWhSyp, retSyp, whSyp, ... }
     const pricingSessionSaved = new Map();   // itemId -> { itemId, name, catName, unitName, oldRetSyp, newRetSyp, oldWhSyp, newWhSyp, retChanged, whChanged }
     let lastPurchaseCostLoading = false;
+    let pricingSessionHydratedUid = null;
+    const PRICING_SESSION_TTL_MS = 48 * 60 * 60 * 1000;
+
+    function getPricingSessionStorageKey() {
+      const uid = userProfile?.id || currentUser?.id || '';
+      return uid ? `pos_smart_pricing_session_v1:${uid}` : '';
+    }
+
+    function persistPricingSessionToStorage() {
+      const key = getPricingSessionStorageKey();
+      if (!key) return;
+      try {
+        if (pricingUnsavedMap.size === 0 && pricingSessionSaved.size === 0) {
+          localStorage.removeItem(key);
+          return;
+        }
+        const payload = {
+          v: 1,
+          updatedAt: Date.now(),
+          savedRate: getCurrentPricingRate(),
+          unsaved: Array.from(pricingUnsavedMap.entries()),
+          saved: Array.from(pricingSessionSaved.entries())
+        };
+        localStorage.setItem(key, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function markStalePricingDrafts(savedRate = null) {
+      const liveRate = getCurrentPricingRate();
+      const rateShifted = savedRate && Math.abs(liveRate - Number(savedRate)) / Math.max(1, Number(savedRate)) > 0.005;
+      const sellableMap = new Map(getSellableItemsForPricing().map(it => [Number(it.id), it]));
+      let pruned = false;
+      for (const [id, u] of Array.from(pricingUnsavedMap.entries())) {
+        const it = sellableMap.get(Number(id));
+        if (!it) {
+          pricingUnsavedMap.delete(id);
+          pruned = true;
+          continue;
+        }
+        const cur = getItemCurrentSypPair(it);
+        const liveCurr = it.price_currency === 'SYP' ? 'SYP' : 'USD';
+        const liveWhUsd = liveCurr === 'USD'
+          ? Number(it.wholesale_price_usd || 0)
+          : (cur.whSyp > 0 ? Number((cur.whSyp / liveRate).toFixed(3)) : 0);
+        const origChanged = (
+          Math.round(cur.retSyp) !== Math.round(u.origRetSyp) ||
+          liveCurr !== u.origCurr ||
+          (liveCurr === 'USD'
+            ? Math.abs(liveWhUsd - Number(u.origWhUsd || 0)) > 0.0005
+            : Math.round(cur.whSyp) !== Math.round(u.origWhSyp))
+        );
+        u._stale = Boolean(rateShifted || origChanged);
+      }
+      for (const [id] of Array.from(pricingSessionSaved.entries())) {
+        if (!sellableMap.has(Number(id))) {
+          pricingSessionSaved.delete(id);
+          pruned = true;
+        }
+      }
+      if (pruned) persistPricingSessionToStorage();
+    }
+
+    function restorePricingSessionFromStorage() {
+      const uid = userProfile?.id || currentUser?.id || '';
+      if (!uid || pricingSessionHydratedUid === uid) return;
+      pricingSessionHydratedUid = uid;
+      const key = getPricingSessionStorageKey();
+      if (!key) return;
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        pricingUnsavedMap.clear();
+        pricingSessionSaved.clear();
+        if (Array.isArray(parsed.unsaved)) {
+          parsed.unsaved.forEach(([k, v]) => {
+            const id = Number(k);
+            if (Number.isFinite(id) && v && typeof v === 'object') pricingUnsavedMap.set(id, v);
+          });
+        }
+        if (Array.isArray(parsed.saved)) {
+          parsed.saved.forEach(([k, v]) => {
+            const id = Number(k);
+            if (Number.isFinite(id) && v && typeof v === 'object') pricingSessionSaved.set(id, v);
+          });
+        }
+        markStalePricingDrafts(parsed.savedRate || null);
+        const uCnt = pricingUnsavedMap.size;
+        const sCnt = pricingSessionSaved.size;
+        if (uCnt === 0 && sCnt === 0) {
+          localStorage.removeItem(key);
+          return;
+        }
+        const ageMs = parsed.updatedAt ? (Date.now() - Number(parsed.updatedAt)) : 0;
+        const banner = document.getElementById('pr-restored-banner');
+        const bannerTxt = document.getElementById('pr-restored-banner-txt');
+        if (ageMs > PRICING_SESSION_TTL_MS && banner && bannerTxt) {
+          const hrs = Math.round(ageMs / 3600000);
+          bannerTxt.textContent = `⏰ تم استعادة جلسة تسعير منذ ${fmt(hrs, 0)} ساعة (${fmt(uCnt, 0)} غير محفوظة • ${fmt(sCnt, 0)} جاهزة للـ PDF) — راجع الأسعار قبل الحفظ أو صفّر الجلسة.`;
+          banner.classList.remove('hidden');
+        } else {
+          const parts = [];
+          if (uCnt > 0) parts.push(`${fmt(uCnt, 0)} غير محفوظة`);
+          if (sCnt > 0) parts.push(`${fmt(sCnt, 0)} جاهزة للـ PDF`);
+          toast(`💾 تم استعادة جلسة التسعير السابقة (${parts.join(' • ')})`, 'info');
+        }
+      } catch (e) {}
+    }
+
+    function dismissPricingRestoredBanner() {
+      document.getElementById('pr-restored-banner')?.classList.add('hidden');
+    }
 
     function getCurrentPricingRate() {
       return Math.max(1, Number(state.settings?.exchange_rate || 15000));
@@ -26023,6 +26189,7 @@ ${parts.join(' • ')}
     }
 
     function openPricingReviewWorkbench() {
+      restorePricingSessionFromStorage();
       renderPricingReviewList();
       fetchLastPurchaseCosts(false);
     }
@@ -26030,8 +26197,9 @@ ${parts.join(' • ')}
     async function refreshPricingWorkbenchData() {
       await refreshPartialData({ items: true, settings: true });
       await fetchLastPurchaseCosts(true);
+      markStalePricingDrafts();
       renderPricingReviewList();
-      toast('تم تحديث الأسعار والمتوسط المرجّح وآخر سعر شراء ✓', 'success');
+      toast('تم تحديث الأسعار والمتوسط المرجّح وآخر سعر شراء ✓ (تعديلاتك محفوظة)', 'success');
     }
 
     function getSessionPricingCounts() {
@@ -26169,6 +26337,7 @@ ${parts.join(' • ')}
       }
 
       const saveBtn = document.getElementById('btn-pr-save');
+      const discAllBtn = document.getElementById('btn-pr-discard-all');
       const brBtn = document.getElementById('btn-pr-pdf-branch');
       const whBtn = document.getElementById('btn-pr-pdf-wh');
       if (saveBtn) {
@@ -26176,6 +26345,9 @@ ${parts.join(' • ')}
         saveBtn.innerHTML = counts.unsavedCount > 0
           ? `${uiIcon('save')} حفظ التعديلات (${fmt(counts.unsavedCount, 0)})`
           : `${uiIcon('check')} لا توجد تعديلات غير محفوظة`;
+      }
+      if (discAllBtn) {
+        discAllBtn.classList.toggle('hidden', counts.unsavedCount === 0);
       }
       if (brBtn) {
         brBtn.classList.toggle('hidden', counts.savedBranchCount === 0);
@@ -26276,10 +26448,13 @@ ${parts.join(' • ')}
           margin.level === 'danger' ? 'is-loss' : (margin.level === 'warn' ? 'is-thin' : (margin.level === 'high' ? 'is-high' : ''))
         ].filter(Boolean).join(' ');
 
+        const staleTag = (isUnsaved && eff._stale)
+          ? `<span class="badge badge-danger" title="تغيّر السعر الأصلي أو سعر الصرف منذ حفظ المسودة — راجع قبل الحفظ">⚠️ راجع الأصل</span>`
+          : '';
         const stateBadge = isUnsaved
-          ? `<span class="badge badge-warning">✏️ معدّل (بانتظار الحفظ)</span><button type="button" class="pr-undo-btn" onclick="undoSinglePricingEdit(${id})">↺ تراجع</button>`
+          ? `<span class="badge badge-warning">✏️ معدّل</span>${staleTag}<button type="button" class="pr-undo-btn" onclick="undoSinglePricingEdit(${id})">↺ تراجع</button>`
           : (saved
-              ? `<span class="badge badge-success">✅ حُفظ بالجلسة</span>`
+              ? `<span class="badge badge-success">✅ بالجلسة</span><button type="button" class="pr-undo-btn is-muted" onclick="removeItemFromPricingSessionPdf(${id})" title="إزالة هذه المادة من قائمة PDF الجلسة فقط دون تغيير سعرها المحفوظ">✕ من النشرة</button>`
               : '');
 
         const currBtnCls = eff.priceCurrency === 'SYP' ? 'pr-curr-toggle-btn is-syp' : 'pr-curr-toggle-btn';
@@ -26358,8 +26533,13 @@ ${parts.join(' • ')}
       const cur = getItemCurrentSypPair(it);
       const saved = pricingSessionSaved.get(id);
       const isModifiedNow = isPricingDraftModified(entry);
-      if (isModifiedNow) pricingUnsavedMap.set(id, entry);
-      else pricingUnsavedMap.delete(id);
+      if (isModifiedNow) {
+        entry._stale = false;
+        pricingUnsavedMap.set(id, entry);
+      } else {
+        pricingUnsavedMap.delete(id);
+      }
+      persistPricingSessionToStorage();
 
       const baseOldRet = saved ? saved.oldRetSyp : cur.retSyp;
       const baseOldWh = saved ? saved.oldWhSyp : cur.whSyp;
@@ -26384,9 +26564,9 @@ ${parts.join(' • ')}
       const stEl = document.getElementById(`pr-state-${id}`);
       if (stEl) {
         if (isModifiedNow) {
-          stEl.innerHTML = `<span class="badge badge-warning">✏️ معدّل (بانتظار الحفظ)</span><button type="button" class="pr-undo-btn" onclick="undoSinglePricingEdit(${id})">↺ تراجع</button>`;
+          stEl.innerHTML = `<span class="badge badge-warning">✏️ معدّل</span><button type="button" class="pr-undo-btn" onclick="undoSinglePricingEdit(${id})">↺ تراجع</button>`;
         } else if (saved) {
-          stEl.innerHTML = `<span class="badge badge-success">✅ حُفظ بالجلسة</span>`;
+          stEl.innerHTML = `<span class="badge badge-success">✅ بالجلسة</span><button type="button" class="pr-undo-btn is-muted" onclick="removeItemFromPricingSessionPdf(${id})" title="إزالة هذه المادة من قائمة PDF الجلسة فقط دون تغيير سعرها المحفوظ">✕ من النشرة</button>`;
         } else {
           stEl.innerHTML = '';
         }
@@ -26495,7 +26675,42 @@ ${parts.join(' • ')}
 
     function undoSinglePricingEdit(itemId) {
       pricingUnsavedMap.delete(Number(itemId));
+      persistPricingSessionToStorage();
       renderPricingReviewList();
+      toast('تم التراجع عن تعديل المادة وإعادتها لسعرها الأصلي', 'info');
+    }
+
+    async function discardAllUnsavedPricingEdits() {
+      const counts = getSessionPricingCounts();
+      if (counts.unsavedCount === 0) return;
+      const ok = await uiConfirm(
+        `سيتم إلغاء جميع التعديلات غير المحفوظة (${fmt(counts.unsavedCount, 0)} مادة) وإعادتها لأسعارها الحالية في النظام (المواد المحفوظة مسبقاً بالجلسة لن تتأثر).`,
+        'تراجع عن كافة التعديلات غير المحفوظة',
+        '↺ تراجع عن الكل'
+      );
+      if (!ok) return;
+      pricingUnsavedMap.clear();
+      persistPricingSessionToStorage();
+      if (document.getElementById('pr-status-filter')?.value === 'modified' && pricingSessionSaved.size === 0) {
+        setPricingTierFilter('all');
+      } else {
+        renderPricingReviewList();
+      }
+      toast('تم إلغاء جميع التعديلات غير المحفوظة ✓', 'info');
+    }
+
+    function removeItemFromPricingSessionPdf(itemId) {
+      const id = Number(itemId);
+      const rec = pricingSessionSaved.get(id);
+      if (!rec) return;
+      pricingSessionSaved.delete(id);
+      persistPricingSessionToStorage();
+      if (document.getElementById('pr-status-filter')?.value === 'modified' && pricingSessionSaved.size === 0 && pricingUnsavedMap.size === 0) {
+        setPricingTierFilter('all');
+      } else {
+        renderPricingReviewList();
+      }
+      toast(`تمت إزالة «${rec.name}» من قائمة PDF الجلسة فقط (سعرها المحفوظ بالنظام لم يتغير)`, 'info');
     }
 
     async function convertAllSypItemsToUsd() {
@@ -26642,6 +26857,8 @@ ${parts.join(' • ')}
           });
           if (btn) btn.textContent = `جاري الحفظ (${done + failed}/${targets.length})...`;
         }
+        persistPricingSessionToStorage();
+        dismissPricingRestoredBanner();
         await refreshPartialData({ items: true });
         if (failed > 0) toast(`تم حفظ ${done} مادة وفشل ${failed} مادة — تحقق من الاتصال`, 'error');
         else toast(`تم حفظ ${done} مادة ✓ يمكنك الآن تصدير PDF تعديلات الفروع أو الجملة`, 'success');
@@ -26665,6 +26882,8 @@ ${parts.join(' • ')}
       if (!ok) return;
       pricingUnsavedMap.clear();
       pricingSessionSaved.clear();
+      persistPricingSessionToStorage();
+      dismissPricingRestoredBanner();
       if (document.getElementById('pr-status-filter')?.value === 'modified') {
         setPricingTierFilter('all');
       } else {

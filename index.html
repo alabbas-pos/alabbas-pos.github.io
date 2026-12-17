@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v89 -->
+<!-- POS SMART HTML Version: v90 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=89" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=89" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=89" />
+  <link rel="manifest" href="manifest.json?v=90" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=90" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=90" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1928,6 +1928,59 @@
       color: var(--primary-dark);
       margin-bottom: 8px;
       padding: 4px 2px;
+    }
+    /* v90: Notebook Entry Mode (No Auto-Merge while Drafting, Auto-Merge on Post) */
+    .inv-notebook-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #f0f9f5;
+      color: #115e59;
+      border: 1.5px solid #99d1bf;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .inv-notebook-btn:hover { background: #e0f3ec; border-color: #0f766e; }
+    .inv-notebook-btn.is-active {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #d97706;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.22);
+    }
+    .inv-notebook-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 8px 11px;
+      margin-bottom: 9px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1.5px dashed #d97706;
+      color: #92400e;
+      font-size: 12.2px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    body.dark-mode .inv-notebook-btn {
+      background: #132d2a;
+      color: #99f6e4;
+      border-color: #265952;
+    }
+    body.dark-mode .inv-notebook-btn:hover { background: #183a36; border-color: #2dd4bf; }
+    body.dark-mode .inv-notebook-btn.is-active {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-color: #fbbf24;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    body.dark-mode .inv-notebook-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
     }
 
     /* Card 3: Financial Footer & Settlement (Soft Emerald-Mint Financial Zone — Compact 2-Col Mobile Layout) */
@@ -5852,9 +5905,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v89" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v90" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v89</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v90</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6702,7 +6755,10 @@
                   <span class="inv-step-num">2</span>
                   <span>المواد والبنود</span>
                 </div>
-                <span class="badge badge-info num" id="inv-body-count-badge">0 مواد</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" id="btn-inv-notebook-mode" class="inv-notebook-btn" onclick="toggleInvNotebookMode()" title="إبقاء البنود مفرّقة بنفس تسلسل الدفتر للتدقيق ثم دمج المتشابهات تلقائياً عند الترحيل">📓 وضع الدفتر (عدم الدمج)</button>
+                  <span class="badge badge-info num" id="inv-body-count-badge">0 مواد</span>
+                </div>
               </div>
 
               <!-- Add Item Bar (القالب الثالث الهجين: شرائح الأصناف + البحث الذكي الفوري + تصفح سريع) -->
@@ -6745,6 +6801,9 @@
               <div class="inv-lines-divider">
                 <span>📋 البنود المضافة في الفاتورة</span>
                 <span class="text-xs text-muted" id="inv-lines-sub-hint">أضف المواد من الأعلى</span>
+              </div>
+              <div id="inv-notebook-banner" class="inv-notebook-banner hidden">
+                <span id="inv-notebook-banner-txt">📓 وضع الدفتر مفعّل: السطور تبقى مفرّقة بنفس تسلسل الدفتر للتدقيق، وتُدمج المتشابهات بنفس السعر تلقائياً لحظة الترحيل.</span>
               </div>
 
               <div class="table-wrap inv-desktop-table">
@@ -10299,10 +10358,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v89</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v90</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v89</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v90</button>
                   </div>
                 </div>
               </div>
@@ -11548,7 +11607,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 89;
+    const APP_VERSION_NUM = 90;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -11728,6 +11787,7 @@
     let invLines = [];
     let invEditLineIdx = null;
     let invLineInputMode = 'qty';
+    let invNotebookMode = false;
     let mfgInputs = [];
     let trfLines = [];
     let adjLines = [];
@@ -12716,14 +12776,17 @@
         expAlloc: document.getElementById('inv-exp-alloc')?.value || 'value',
         returnReason: document.getElementById('inv-return-reason')?.value || '',
         notes: document.getElementById('inv-notes')?.value || '',
+        notebookMode: Boolean(invNotebookMode),
         lines: invLines.map(x => ({ ...x }))
       };
     }
     function resetInvoiceFormToDefaults(typeKey = currentInvTypeKey) {
       invEditLineIdx = null;
       invLineInputMode = 'qty';
+      invNotebookMode = false;
       invChangeManualMode = 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
+      if (typeof syncInvNotebookModeUI === 'function') syncInvNotebookModeUI();
       pendingInvReqId = null;
       invLines = [];
       clearInvoiceDraft(typeKey);
@@ -12775,8 +12838,10 @@
       const activeTier = typeKey.startsWith('sale') ? (d.priceTier === 'wholesale' ? 'wholesale' : 'retail') : 'retail';
       const activeCurr = d.currency || 'SYP';
       invEditLineIdx = null;
+      invNotebookMode = Boolean(d.notebookMode);
       invChangeManualMode = (typeKey === 'sale' && ['usd', 'syp'].includes(d.changeMode)) ? d.changeMode : 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
+      if (typeof syncInvNotebookModeUI === 'function') syncInvNotebookModeUI();
       invLines = hasLines ? d.lines.map(x => ({ ...x })) : [];
       document.getElementById('inv-currency').value = activeCurr;
       setInvoicePriceTier(activeTier, { silent: true, skipReprice: true, skipSave: true });
@@ -12810,7 +12875,7 @@
       localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
     }
     function clearInvoiceDraft(typeKey = currentInvTypeKey) {
-      invDraftsByType[typeKey] = { currency: 'SYP', priceTier: 'retail', partyId: '', discount: '', paidSyp: '', paidUsd: '', returnReason: '', notes: '', lines: [] };
+      invDraftsByType[typeKey] = { currency: 'SYP', priceTier: 'retail', partyId: '', discount: '', paidSyp: '', paidUsd: '', returnReason: '', notes: '', notebookMode: false, lines: [] };
       localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
     }
     function restoreInvoiceDraft() {
@@ -15983,6 +16048,75 @@
       renderInvoiceLines();
     }
 
+    function syncInvNotebookModeUI() {
+      const btn = document.getElementById('btn-inv-notebook-mode');
+      const banner = document.getElementById('inv-notebook-banner');
+      const bannerTxt = document.getElementById('inv-notebook-banner-txt');
+      if (btn) {
+        btn.classList.toggle('is-active', Boolean(invNotebookMode));
+        btn.textContent = invNotebookMode ? '📓 وضع الدفتر: مفعّل ✓' : '📓 وضع الدفتر (عدم الدمج)';
+      }
+      if (banner) {
+        banner.classList.toggle('hidden', !invNotebookMode);
+        if (invNotebookMode && bannerTxt) {
+          const curr = document.getElementById('inv-currency')?.value || 'SYP';
+          const mergedCnt = mergeInvoiceLinesForPost(invLines, curr).length;
+          const dupNote = (invLines.length > mergedCnt && mergedCnt > 0)
+            ? ` — الآن: ${invLines.length} سطر ← ستُدمج تلقائياً إلى ${mergedCnt} بند عند الترحيل`
+            : '';
+          bannerTxt.textContent = `📓 وضع الدفتر مفعّل: السطور تبقى مفرّقة بنفس تسلسل الدفتر للتدقيق، وتُدمج المتشابهات بنفس السعر تلقائياً لحظة الترحيل${dupNote}.`;
+        }
+      }
+    }
+
+    function toggleInvNotebookMode() {
+      invNotebookMode = !invNotebookMode;
+      syncInvNotebookModeUI();
+      saveInvoiceDraft();
+      if (invNotebookMode) {
+        toast('📓 تم تفعيل وضع الدفتر — تبقى البنود مفرّقة للتدقيق وتُدمج المتشابهات تلقائياً عند الترحيل', 'info');
+      } else {
+        toast('تم إيقاف وضع الدفتر — ستُدمج البنود المتشابهة بنفس السعر عند الإضافة', 'info');
+      }
+    }
+
+    function mergeInvoiceLinesForPost(lines, curr = 'SYP') {
+      const merged = [];
+      const byKey = new Map();
+      for (const raw of (lines || [])) {
+        const itemId = Number(raw.item_id);
+        const unitPrice = Number(raw.unit_price || 0);
+        const qty = Number(raw.qty || 0);
+        if (!itemId || qty <= 0) continue;
+        const key = `${itemId}::${unitPrice}`;
+        const existing = byKey.get(key);
+        if (!existing) {
+          const clone = { item_id: itemId, name: raw.name, qty, unit_price: unitPrice };
+          if (raw.fixed_line_total !== undefined && raw.fixed_line_total !== null && Number(raw.fixed_line_total) > 0) {
+            clone.fixed_line_total = Number(raw.fixed_line_total);
+          }
+          byKey.set(key, clone);
+          merged.push(clone);
+        } else {
+          const hasFixed = (raw.fixed_line_total !== undefined && raw.fixed_line_total !== null)
+            || (existing.fixed_line_total !== undefined && existing.fixed_line_total !== null);
+          if (hasFixed && unitPrice > 0) {
+            const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(raw);
+            const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
+            existing.qty = Number((mergedTotal / unitPrice).toFixed(4));
+            if (Math.abs((existing.qty * unitPrice) - mergedTotal) > 0.00005) {
+              existing.fixed_line_total = mergedTotal;
+            } else {
+              delete existing.fixed_line_total;
+            }
+          } else {
+            existing.qty = Number((existing.qty + qty).toFixed(4));
+          }
+        }
+      }
+      return merged;
+    }
+
     function addInvoiceLine() {
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const itemId = Number(document.getElementById('inv-item-select').value);
@@ -16020,6 +16154,8 @@
         invEditLineIdx = null;
         syncInvEditButtonUI();
         toast('تم تعديل السطر بنجاح', 'success');
+      } else if (invNotebookMode) {
+        invLines.push(newRow);
       } else {
         const existing = invLines.find(l => l.item_id === itemId && l.unit_price === unitPrice);
         if (existing) {
@@ -16113,6 +16249,7 @@
         }).join('');
       }
       if (document.getElementById('inv-type')?.value) filterInvItems(true, true);
+      if (typeof syncInvNotebookModeUI === 'function') syncInvNotebookModeUI();
       recalcInvoiceTotals();
     }
 
@@ -16684,6 +16821,11 @@
       const expUsd = invType === 'purchase' ? Math.max(0, parseFormattedNum(document.getElementById('inv-exp-usd')?.value || '')) : 0;
       const expAlloc = invType === 'purchase' ? (document.getElementById('inv-exp-alloc')?.value || 'value') : 'value';
 
+      // v90: دمج البنود المتشابهة (نفس المادة ونفس السعر) تلقائياً لحظة الترحيل لإبقاء المخزون وكشف المادة نظيفين
+      const linesToPost = mergeInvoiceLinesForPost(invLines, curr);
+      const mergedFromCount = invLines.length;
+      const mergedToCount = linesToPost.length;
+
       if (!pendingInvReqId) pendingInvReqId = genClientReqId();
       const payload = {
         p_branch_id: branchId,
@@ -16697,7 +16839,7 @@
         p_change_syp: Number(document.getElementById('inv-change-syp').value || 0),
         p_return_reason: returnReason,
         p_notes: document.getElementById('inv-notes').value.trim() || null,
-        p_items: invLines.map(l => (l.fixed_line_total !== undefined && l.fixed_line_total !== null && Number(l.fixed_line_total) > 0 ? { item_id: l.item_id, qty: l.qty, unit_price: l.unit_price, line_total: Number(l.fixed_line_total) } : { item_id: l.item_id, qty: l.qty, unit_price: l.unit_price })),
+        p_items: linesToPost.map(l => (l.fixed_line_total !== undefined && l.fixed_line_total !== null && Number(l.fixed_line_total) > 0 ? { item_id: l.item_id, qty: l.qty, unit_price: l.unit_price, line_total: Number(l.fixed_line_total) } : { item_id: l.item_id, qty: l.qty, unit_price: l.unit_price })),
         p_invoice_date: getLocalIsoDate(new Date().toISOString()),
         p_cash_branch_id: (userProfile.role === 'admin' && cashBrVal) ? Number(cashBrVal) : null,
         p_price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail',
@@ -16711,7 +16853,7 @@
 
       // Snapshot purchase invoice lines & previous costs before clearing draft (for smart post-purchase pricing check — v45)
       const isPurchasePost = invType === 'purchase' && (userProfile.role === 'admin' || userProfile.role === 'purchasing');
-      const postedPurchLines = isPurchasePost ? invLines.map(l => ({ item_id: Number(l.item_id), qty: Number(l.qty || 0), unit_price: Number(l.unit_price || 0) })) : [];
+      const postedPurchLines = isPurchasePost ? linesToPost.map(l => ({ item_id: Number(l.item_id), qty: Number(l.qty || 0), unit_price: Number(l.unit_price || 0) })) : [];
       const prevAvgByItem = new Map();
       if (isPurchasePost) {
         postedPurchLines.forEach(l => {
@@ -16735,7 +16877,8 @@
         if (error) { toast('خطأ في الترحيل: ' + error.message, 'error'); return; }
         pendingInvReqId = null;
         const postedDocNo = data?.doc_no || '';
-        toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(postedDocNo, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${postedDocNo} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
+        const mergeNote = (mergedFromCount > mergedToCount) ? ` (دُمج ${mergedFromCount} سطر إلى ${mergedToCount} بند)` : '';
+        toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(postedDocNo, 'invoice', '', { invoiceType: invType })}) بنجاح!${mergeNote}` : `تم ترحيل الفاتورة ${postedDocNo} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!${mergeNote}`, 'success');
         resetInvoiceFormToDefaults(invType);
         await refreshPartialData({ cash: true, stock: true, items: isPurchasePost });
         if (payload.p_party_id) ensurePartyBalancesFresh(true);

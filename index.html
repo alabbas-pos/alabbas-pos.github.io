@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v95 -->
+<!-- POS SMART HTML Version: v97 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="POS SMART" />
   <meta name="application-name" content="POS SMART" />
-  <link rel="manifest" href="manifest.json?v=95" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=95" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=95" />
+  <link rel="manifest" href="manifest.json?v=97" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=97" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=97" />
   <title>SMART POS ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5515,7 +5515,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v95 ' + errList.join(' || ');
+          lastReport = 'POS SMART v97 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -6042,9 +6042,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v95" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v97" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v95</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v97</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -7013,7 +7013,7 @@
               <div id="inv-pay-rate-wrap" class="inv-fx-cond-box hidden">
                 <label id="inv-pay-rate-lbl">💱 سعر صرف الدولار المدفوع (ل.س لكل 1$)</label>
                 <div class="flex gap-1">
-                  <input type="number" id="inv-paid-usd-rate" min="1" step="any" dir="ltr" oninput="recalcInvoiceTotals()" style="flex:1;background:#ffffff;" />
+                  <input type="number" id="inv-paid-usd-rate" min="1" step="any" dir="ltr" oninput="recalcInvoiceTotals('rate');saveInvoiceDraft();" style="flex:1;background:#ffffff;" />
                   <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetInvPaidRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
                 </div>
                 <div id="inv-pay-rate-hint" class="inv-fx-cond-hint"></div>
@@ -7354,7 +7354,7 @@
                   <input type="number" id="vch-custom-rate" step="any" min="1" oninput="recalcVoucherFx('rate')" />
                 </div>
                 <div id="vch-fx-target-wrap" class="hidden">
-                  <label>المبلغ المقابل (<span id="vch-target-curr-lbl">USD</span>)</label>
+                  <label>المبلغ الداخل (<span id="vch-target-curr-lbl">USD</span>)</label>
                   <input type="text" id="vch-target-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('target')" />
                 </div>
               </div>
@@ -10489,10 +10489,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v95</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v97</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v95</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v97</button>
                   </div>
                 </div>
               </div>
@@ -11734,7 +11734,7 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 95;
+    const APP_VERSION_NUM = 97;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -12591,15 +12591,23 @@
       return `<span class="dt-inline"><span class="dt-date">${escapeHtmlText(dStr)}</span><span class="dt-sub" title="وقت التسجيل بتوقيت سوريا (${p.date} ${p.time})">(${p.shortDate} ${p.time})</span></span>`;
     }
 
+    function normalizeAsciiDigits(val) {
+      return String(val ?? '')
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/٫/g, '.')
+        .replace(/٬/g, '');
+    }
+
     function parseFormattedNum(val) {
       if (val === null || val === undefined) return 0;
-      const num = Number(String(val).replace(/,/g, '').trim());
+      const num = Number(normalizeAsciiDigits(val).replace(/,/g, '').trim());
       return Number.isFinite(num) ? num : 0;
     }
 
     function formatLiveCommaInput(el) {
       if (!el) return;
-      const raw = String(el.value || '').replace(/[^\d.]/g, '');
+      const raw = normalizeAsciiDigits(el.value).replace(/[^\d.]/g, '');
       if (!raw) { el.value = ''; return; }
       const parts = raw.split('.');
       const intPart = parts[0].replace(/^0+(?=\d)/, '');
@@ -12882,6 +12890,7 @@
         discount: document.getElementById('inv-discount')?.value || '',
         paidSyp: document.getElementById('inv-paid-syp')?.value || '',
         paidUsd: document.getElementById('inv-paid-usd')?.value || '',
+        paidUsdRate: document.getElementById('inv-paid-usd-rate')?.value || '',
         changeMode: invChangeManualMode || 'auto',
         changeSypInput: document.getElementById('inv-change-syp-input')?.value || '',
         changeUsdInput: document.getElementById('inv-change-usd-input')?.value || '',
@@ -12907,6 +12916,8 @@
       ['inv-party-search', 'inv-item-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-change-syp-input', 'inv-change-usd-input', 'inv-exp-syp', 'inv-exp-usd', 'inv-return-reason', 'inv-notes'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
+      const payRateResetEl = document.getElementById('inv-paid-usd-rate');
+      if (payRateResetEl) payRateResetEl.value = state.settings?.exchange_rate || 15000;
       const chgEl = document.getElementById('inv-change-syp');
       if (chgEl) chgEl.value = 0;
       const chgUsdEl = document.getElementById('inv-change-usd');
@@ -12968,6 +12979,8 @@
       document.getElementById('inv-discount').value = d.discount || '';
       document.getElementById('inv-paid-syp').value = d.paidSyp || '';
       document.getElementById('inv-paid-usd').value = d.paidUsd || '';
+      const payRateElDraft = document.getElementById('inv-paid-usd-rate');
+      if (payRateElDraft) payRateElDraft.value = (Number(d.paidUsdRate || 0) > 0) ? d.paidUsdRate : (state.settings?.exchange_rate || 15000);
       const chgSypInp = document.getElementById('inv-change-syp-input');
       const chgUsdInp = document.getElementById('inv-change-usd-input');
       if (chgSypInp) chgSypInp.value = d.changeSypInput || '';
@@ -16063,13 +16076,10 @@
       const price = parseFormattedNum(priceEl.value);
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
-      if (invLineInputMode === 'total' && lineTotal > 0 && price > 0) {
-        document.getElementById('inv-item-qty').value = Number((lineTotal / price).toFixed(4));
-      } else if (qty > 0 && price > 0) {
-        document.getElementById('inv-item-line-total').value = formatNumForInput(qty * price, curr === 'SYP' ? 0 : 3);
-      } else if (lineTotal > 0 && price > 0) {
-        invLineInputMode = 'total';
-        document.getElementById('inv-item-qty').value = Number((lineTotal / price).toFixed(4));
+      if (invLineInputMode === 'total') {
+        document.getElementById('inv-item-qty').value = (lineTotal > 0 && price > 0) ? Number((lineTotal / price).toFixed(4)) : '';
+      } else {
+        document.getElementById('inv-item-line-total').value = (qty > 0 && price > 0) ? formatNumForInput(qty * price, curr === 'SYP' ? 0 : 3) : '';
       }
     }
     function onInvLineTotalInput() {
@@ -16520,10 +16530,9 @@
       const paidUsd = parseFormattedNum(paidUsdEl.value);
       const officialRate = Math.max(1, Number(state.settings.exchange_rate || 15000));
 
-      // تحديد سعر الصرف المؤقت لحساب الفائض (مع مراعاة وجود ردّ بعملة مخالفة أيضاً)
-      const prelimRate = (rateWrap && !rateWrap.classList.contains('hidden') && Number(rateEl?.value || 0) > 0)
-        ? Math.max(1, Number(rateEl.value))
-        : officialRate;
+      // تحديد سعر الصرف المؤقت لحساب الفائض مع الحفاظ على السعر المخصّص طوال الجلسة
+      const rawRateVal = Number(rateEl?.value || 0);
+      const prelimRate = rawRateVal > 0 ? Math.max(1, rawRateVal) : officialRate;
 
       const tol = curr === 'SYP' ? 1 : 0.005;
       const totPaidEq = curr === 'SYP'
@@ -16593,11 +16602,13 @@
         changeSyp = Math.round(overpayAmt);
         changeUsd = 0;
       } else {
-        invChangeManualMode = 'auto';
         changeSyp = 0;
         changeUsd = 0;
-        if (chgSypInp && chgSypInp.value) chgSypInp.value = '';
-        if (chgUsdInp && chgUsdInp.value) chgUsdInp.value = '';
+        if (source !== 'rate') {
+          invChangeManualMode = 'auto';
+          if (chgSypInp && chgSypInp.value) chgSypInp.value = '';
+          if (chgUsdInp && chgUsdInp.value) chgUsdInp.value = '';
+        }
       }
 
       // إظهار حقل سعر الصرف الفعلي تلقائياً في فواتير الدولار، أو عند الدفع/الرد بعملة مخالفة في فواتير الليرة
@@ -16605,9 +16616,8 @@
       const showRateBox = (curr === 'USD') || crossCurr;
       if (rateWrap) {
         if (showRateBox) {
-          const wasHidden = rateWrap.classList.contains('hidden');
           rateWrap.classList.remove('hidden');
-          if ((wasHidden || !rateEl?.value) && rateEl && document.activeElement !== rateEl) {
+          if (!Number(rateEl?.value || 0) && rateEl && document.activeElement !== rateEl) {
             rateEl.value = officialRate;
           }
         } else {
@@ -18033,6 +18043,7 @@
         document.getElementById('vch-fx-rate-wrap').classList.remove('hidden');
         document.getElementById('vch-fx-target-wrap').classList.remove('hidden');
         document.getElementById('vch-fx-hint-box')?.classList.add('hidden');
+        vchFxAnchor = 'amount';
         document.getElementById('vch-custom-rate').value = state.settings.exchange_rate || 15000;
         onVoucherCurrChange();
       } else {
@@ -18271,26 +18282,15 @@
 
       if (!hasCross) {
         vchSettledManualMode = false;
-        if (rateEl && (!showDealRate || !Number(rateEl.value))) rateEl.value = sysRate;
+        if (rateEl && !Number(rateEl.value)) rateEl.value = sysRate;
         const nativeVal = partyCurr === 'SYP' ? paidSyp : paidUsd;
         if (settledEl) settledEl.value = nativeVal > 0 ? formatNumForInput(nativeVal, partyCurr === 'SYP' ? 0 : 3) : '';
       } else {
         if (source === 'discount') {
           // Keep existing cash settled amount & deal rate untouched when typing discount
         } else if (source === 'settled') {
+          // Manual settled override: derive effective rate in preview & submit without corrupting rateEl while typing
           vchSettledManualMode = true;
-          const settledVal = parseFormattedNum(settledEl?.value);
-          if (partyCurr === 'SYP') {
-            if (settledVal > paidSyp && paidUsd > 0) {
-              const effRate = (settledVal - paidSyp) / paidUsd;
-              if (effRate > 0 && Number.isFinite(effRate) && rateEl) rateEl.value = Number(effRate.toFixed(2));
-            }
-          } else {
-            if (settledVal > paidUsd && paidSyp > 0) {
-              const effRate = paidSyp / (settledVal - paidUsd);
-              if (effRate > 0 && Number.isFinite(effRate) && rateEl) rateEl.value = Number(effRate.toFixed(2));
-            }
-          }
         } else {
           vchSettledManualMode = false;
           const rawRate = Number(rateEl?.value || 0);
@@ -18306,7 +18306,7 @@
         }
       }
 
-      if (source === 'rate' || source === 'settled') renderVoucherPartyBanner(p);
+      if (source === 'rate') renderVoucherPartyBanner(p);
       updatePartyDualPreview(p, partyCurr, vType, paidSyp, paidUsd, hasCross, sysRate);
     }
 
@@ -18409,10 +18409,11 @@
       }
     }
 
+    let vchFxAnchor = 'amount';
     function onVoucherCurrChange() {
       const curr = document.getElementById('vch-currency').value;
       document.getElementById('vch-target-curr-lbl').textContent = curr === 'SYP' ? 'USD' : 'SYP';
-      recalcVoucherFx('amount');
+      recalcVoucherFx(vchFxAnchor || 'amount');
     }
     function updateVoucherFxDiffPreview() {
       const el = document.getElementById('vch-fx-diff-line');
@@ -18456,32 +18457,32 @@
       const rate = rawRate > 0 ? rawRate : fallbackRate;
 
       if (source === 'amount') {
+        vchFxAnchor = 'amount';
         if (amt > 0) {
           const targetVal = curr === 'SYP' ? Number((amt / rate).toFixed(3)) : Math.round(amt * rate);
           targetEl.value = formatNumForInput(targetVal, curr === 'SYP' ? 3 : 0);
         } else {
           targetEl.value = '';
         }
+      } else if (source === 'target') {
+        vchFxAnchor = 'target';
+        if (targetAmt > 0) {
+          const outVal = curr === 'SYP' ? Math.round(targetAmt * rate) : Number((targetAmt / rate).toFixed(3));
+          amtEl.value = formatNumForInput(outVal, curr === 'SYP' ? 0 : 3);
+        } else {
+          amtEl.value = '';
+        }
       } else if (source === 'rate') {
         if (rawRate <= 0) { updateVoucherFxDiffPreview(); return; }
-        if (amt > 0) {
+        if (vchFxAnchor === 'target' && targetAmt > 0) {
+          const outVal = curr === 'SYP' ? Math.round(targetAmt * rawRate) : Number((targetAmt / rawRate).toFixed(3));
+          amtEl.value = formatNumForInput(outVal, curr === 'SYP' ? 0 : 3);
+        } else if (amt > 0) {
           const targetVal = curr === 'SYP' ? Number((amt / rawRate).toFixed(3)) : Math.round(amt * rawRate);
           targetEl.value = formatNumForInput(targetVal, curr === 'SYP' ? 3 : 0);
         } else if (targetAmt > 0) {
           const outVal = curr === 'SYP' ? Math.round(targetAmt * rawRate) : Number((targetAmt / rawRate).toFixed(3));
           amtEl.value = formatNumForInput(outVal, curr === 'SYP' ? 0 : 3);
-        }
-      } else if (source === 'target') {
-        if (targetAmt > 0) {
-          if (amt > 0) {
-            const effRate = curr === 'SYP' ? (amt / targetAmt) : (targetAmt / amt);
-            if (effRate > 0 && Number.isFinite(effRate)) {
-              rateEl.value = Number(effRate.toFixed(2));
-            }
-          } else if (rate > 0) {
-            const outVal = curr === 'SYP' ? Math.round(targetAmt * rate) : Number((targetAmt / rate).toFixed(3));
-            amtEl.value = formatNumForInput(outVal, curr === 'SYP' ? 0 : 3);
-          }
         }
       }
       updateVoucherFxDiffPreview();
@@ -18644,6 +18645,7 @@
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
         pendingVchReqId = null;
         toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`, 'success');
+        vchFxAnchor = 'amount';
         document.getElementById('vch-amount').value = '';
         document.getElementById('vch-target-amount').value = '';
         document.getElementById('vch-notes').value = '';
@@ -20817,7 +20819,15 @@
         const paidUsd = parseFormattedNum(document.getElementById('vch-pay-usd')?.value);
         const settledCash = parseFormattedNum(document.getElementById('vch-settled-amt')?.value);
         const discAmt = parseFormattedNum(document.getElementById('vch-discount-amt')?.value);
-        const dealRate = Math.max(1, Number(document.getElementById('vch-deal-rate')?.value || sysRate));
+        const pCurrDraft = p.currency || 'SYP';
+        const hasCrossDraft = (pCurrDraft === 'SYP' && paidUsd > 0) || (pCurrDraft === 'USD' && paidSyp > 0);
+        let dealRate = Math.max(1, Number(document.getElementById('vch-deal-rate')?.value || sysRate));
+        if (hasCrossDraft && vchSettledManualMode) {
+          const impRate = pCurrDraft === 'SYP'
+            ? (settledCash > paidSyp && paidUsd > 0 ? (settledCash - paidSyp) / paidUsd : 0)
+            : (settledCash > paidUsd && paidSyp > 0 ? paidSyp / (settledCash - paidUsd) : 0);
+          if (impRate > 0 && Number.isFinite(impRate)) dealRate = Number(impRate.toFixed(2));
+        }
         if (paidSyp <= 0 && paidUsd <= 0) { toast('أدخل المبلغ بالليرة أو بالدولار أولاً للمعاينة', 'error'); return; }
         renderVoucherReceiptPdfDoc({
           voucher_type: vTypeUi === 'receipt' ? 'receipt_customer' : 'payment_supplier',

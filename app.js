@@ -5,7 +5,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 107;
-    const APP_VERSION_LABEL = 'v107';
+    const APP_VERSION_LABEL = 'v107.2';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -908,7 +908,7 @@
     function extractRealDocCode(docNo, memo) {
       const d = String(docNo || '').trim();
       const m = String(memo || '').trim();
-      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|PT|RP|PR|RC|PY|VCH|TRF|MFG|ADJ|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
+      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|PT|RP|PR|RC|PY|VCH|TRF|MFG|CADJ|ADJ|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
       if (d && !/^JE-\d+$/i.test(d)) {
         const md = d.match(codeRe);
         if (md) return { prefix: md[1].toUpperCase(), num: md[2], raw: d };
@@ -955,6 +955,7 @@
       if (p === 'PY') return `دفع ${tag}`;
       if (p === 'TRF') return `تحويل ${tag}`;
       if (p === 'MFG') return `تصنيع ${tag}`;
+      if (p === 'CADJ') return `تسوية صندوق ${tag}`;
       if (p === 'ADJ') return `تسوية ${tag}`;
       if (p === 'OPN') return `افتتاحي ${tag}`;
       if (p === 'REV') return `إلغاء ${tag}`;
@@ -1070,6 +1071,7 @@
           transfer_receive: '<span class="badge badge-success">تحويل وارد</span>',
           transfer_reject: '<span class="badge badge-warning">تحويل مرفوض</span>',
           opening: '<span class="badge badge-warning">افتتاحي</span>',
+          adjusting_entry: '<span class="badge badge-warning">تسوية صندوق</span>',
           partner_tx: '<span class="badge badge-warning">حركة شريك</span>',
           reversal: '<span class="badge badge-gray">قيد عكسي</span>'
         };
@@ -1094,6 +1096,7 @@
       if (st === 'transfer_reject') return '<span class="badge badge-warning">تحويل مرفوض</span>';
       if (st === 'opening') return '<span class="badge badge-warning">رصيد بداية</span>';
       if (st === 'reversal') return '<span class="badge badge-gray">إلغاء حركة</span>';
+      if (st === 'adjusting_entry') return '<span class="badge badge-warning">تسوية جرد</span>';
       if (st === 'partner_tx') return '<span class="badge badge-warning">حركة شريك</span>';
       return st;
     }
@@ -2013,7 +2016,9 @@
       document.querySelectorAll('#rep-panel-adjusting .adj-sub-tab').forEach(t => t.classList.add('hidden'));
       btn.classList.add('active');
       document.getElementById(tabId)?.classList.remove('hidden');
-      if (tabId === 'adj-tab-fx-reval') {
+      if (tabId === 'adj-tab-cashbox') {
+        if (typeof initCashboxAdjustmentTab === 'function') initCashboxAdjustmentTab();
+      } else if (tabId === 'adj-tab-fx-reval') {
         const rEl = document.getElementById('fxr-rate');
         if (rEl) rEl.value = state.settings.exchange_rate || 15000;
         previewFxRevaluation();
@@ -2647,7 +2652,7 @@
       navGuardNeedsReprime = true;
       const todayIso = getLocalIsoDate(new Date().toISOString());
       const monthStartIso = todayIso.slice(0, 8) + '01';
-      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
+      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
         const el = document.getElementById(id); if (el && !el.value) el.value = todayIso;
       });
       ['rep-ps-date-from', 'im-date-from'].forEach(id => {
@@ -3312,6 +3317,7 @@
       setMandatory('adj-branch', '-- اختر المستودع / الفرع (إلزامي) --', whOpts);
       setMandatory('trf-stock-to', '-- اختر المستودع المستلم (إلزامي) --', trfStockToOpts);
       setMandatory('adj-ent-branch', '-- اختر الفرع (إلزامي) --', brOpts);
+      setMandatory('cbadj-branch', '-- اختر الصندوق / الفرع (إلزامي) --', brOpts);
       setMandatory('opn-branch', '-- اختر الفرع (إلزامي) --', brOpts);
       setMandatory('prt-tx-branch', '-- اختر الصندوق (الإدارة أو فرع) --', brOpts);
 

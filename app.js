@@ -5,7 +5,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 106;
-    const APP_VERSION_LABEL = 'v106.1';
+    const APP_VERSION_LABEL = 'v106.2';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -5472,35 +5472,34 @@
         }
 
         if (remCredit > 0 && isUnpaid) {
-          const dlgTitle = isReturn
-            ? `📋 تأكيد قيد المرتجع في حساب ${partyLabel}`
-            : `📋 تأكيد إضافة المبلغ على حساب ${partyLabel}`;
+          const dlgTitle = isReturn ? 'تأكيد قيد المرتجع' : 'تأكيد الترحيل على الحساب';
           const dlgMsg = isReturn
-            ? `لم يتم إدخال أي مبلغ نقدي.\n• النوع: ${typeLabel}\n• ${partyLabel}: ${partyName}\n• المبلغ المُقيّد في الحساب: ${fmtInvVal(net, curr)}\n\nهل تريد بالتأكيد ترحيل المرتجع وقيد كامل المبلغ في حساب ${partyLabel}؟`
-            : `لم يتم إدخال أي مبلغ مدفوع نقداً.\n• النوع: ${typeLabel}\n• ${partyLabel}: ${partyName}\n• المبلغ الذي سيُضاف على الحساب (ذمة): ${fmtInvVal(net, curr)}\n\nهل تريد بالتأكيد إضافة كامل المبلغ على حساب ${partyLabel}؟`;
+            ? `هل أنت متأكد من قيد المبلغ (${fmtInvVal(net, curr)}) في حساب ${partyLabel} «${partyName}»؟`
+            : `هل أنت متأكد من إضافة المبلغ (${fmtInvVal(net, curr)}) على حساب ${partyLabel} «${partyName}»؟`;
           const ok = await openAppDialog({
             title: dlgTitle,
             message: dlgMsg,
-            okText: isReturn ? 'نعم، قيد في الحساب' : 'نعم، أضف على الحساب',
+            okText: 'نعم، تأكيد',
             okClass: 'btn-primary'
           });
           if (!ok) return;
         } else if (remCredit > 0) {
-          const dlgMsg = `المبلغ المدفوع أقل من صافي الفاتورة:\n• النوع: ${typeLabel}\n• ${partyLabel}: ${partyName}\n• صافي الفاتورة: ${fmtInvVal(net, curr)}\n• المدفوع نقداً: ${paidSummary}\n• المتبقي على حساب ${partyLabel}: ${fmtInvVal(remCredit, curr)}\n\nهل تريد بالتأكيد ترحيل الفاتورة وإضافة المتبقي على حساب ${partyLabel}؟`;
+          const dlgMsg = `هل أنت متأكد من إضافة المبلغ المتبقي (${fmtInvVal(remCredit, curr)}) على حساب ${partyLabel} «${partyName}»؟`;
           const ok = await openAppDialog({
-            title: '⚠️ تأكيد تسديد جزئي وإضافة المتبقي على الحساب',
+            title: 'تأكيد إضافة المتبقي',
             message: dlgMsg,
-            okText: 'نعم، رحّل وقيد المتبقي',
+            okText: 'نعم، تأكيد',
             okClass: 'btn-primary'
           });
           if (!ok) return;
         } else if (isSaleChange || isPurchUsdChange) {
-          const chgTitle = isPurchUsdChange ? 'باقي ليرة مسترد من المورد' : 'الباقي (الفراطة) المرجع للزبون';
-          const dlgMsg = `• النوع: ${typeLabel}\n• صافي الفاتورة: ${fmtInvVal(net, curr)}\n• المقبوض/المدفوع: ${paidSummary}\n• ${chgTitle}: ${changeSummary}\n\nهل تؤكد الترحيل وتسوية الباقي المذكور؟`;
+          const dlgMsg = isPurchUsdChange
+            ? `هل أنت متأكد من الترحيل واسترداد الباقي (${changeSummary}) من المورد؟`
+            : `هل أنت متأكد من الترحيل وإرجاع الباقي (${changeSummary}) للزبون؟`;
           const ok = await openAppDialog({
-            title: '💵 تأكيد الباقي المرجع قبل الترحيل',
+            title: 'تأكيد الباقي المرجع',
             message: dlgMsg,
-            okText: 'نعم، تأكيد وترحيل',
+            okText: 'نعم، تأكيد',
             okClass: 'btn-primary'
           });
           if (!ok) return;
@@ -5733,7 +5732,12 @@
           unit: isPiece ? 'قطعة' : (itObj ? (getUnitName(itObj.unit_id) || '—') : '—'),
           qty: isPiece ? Number(li.sale_qty || 0) : Number(li.qty || 0),
           unit_price: isPiece ? Number(li.sale_unit_price || 0) : Number(li.unit_price || 0),
-          line_total: Number(li.line_total || 0)
+          line_total: Number(li.line_total || 0),
+          raw_qty: Number(li.qty || 0),
+          raw_unit_price: Number(li.unit_price || 0),
+          sale_unit: isPiece ? 'piece' : 'base',
+          sale_qty: isPiece ? Number(li.sale_qty || 0) : Number(li.qty || 0),
+          sale_unit_price: isPiece ? Number(li.sale_unit_price || 0) : Number(li.unit_price || 0)
         };
       });
       exportActiveInvoicePdf({ loading: false, skipPush: true });
@@ -5769,8 +5773,117 @@
       return false;
     }
 
+    async function loadReversedInvoiceToDraft(inv, rawItems) {
+      if (!inv || !INV_TYPES.includes(inv.invoice_type)) return false;
+      const invType = inv.invoice_type;
+      const curr = inv.currency || 'SYP';
+      const existingLines = invDraftsByType[invType]?.lines || [];
+      if (existingLines.length > 0) {
+        const typeNamesAr = { sale: 'فاتورة البيع', sale_return: 'مرتجع البيع', purchase: 'فاتورة الشراء', purchase_return: 'مرتجع الشراء' };
+        const okReplace = await openAppDialog({
+          title: 'مسودة موجودة حالياً',
+          message: `توجد مسودة محفوظة لـ ${typeNamesAr[invType] || 'الفاتورة'} فيها (${existingLines.length}) مواد. هل تريد استبدالها ببيانات الفاتورة الملغاة للتعديل؟`,
+          okText: 'نعم، استبدل وافتح للتعديل',
+          okClass: 'btn-primary'
+        });
+        if (!okReplace) return false;
+      }
+
+      const restoredLines = (rawItems || []).map(li => {
+        const itemId = Number(li.item_id);
+        const name = li.name || getItemName(itemId);
+        const isPiece = li.sale_unit === 'piece' && Number(li.sale_qty || 0) > 0;
+        const baseQty = Number(li.raw_qty ?? li.qty ?? 0);
+        const basePrice = Number(li.raw_unit_price ?? li.unit_price ?? 0);
+        const lineTotal = Number(li.line_total || 0);
+        if (isPiece) {
+          const saleQty = Math.round(Number(li.sale_qty || 0));
+          const salePrice = Number(li.sale_unit_price ?? li.unit_price ?? 0);
+          return {
+            item_id: itemId,
+            name,
+            qty: baseQty,
+            unit_price: basePrice,
+            fixed_line_total: lineTotal > 0 ? lineTotal : (curr === 'SYP' ? Math.round(saleQty * salePrice) : Number((saleQty * salePrice).toFixed(4))),
+            sale_unit: 'piece',
+            sale_qty: saleQty,
+            sale_unit_price: salePrice
+          };
+        }
+        const row = {
+          item_id: itemId,
+          name,
+          qty: baseQty,
+          unit_price: basePrice,
+          sale_unit: 'base',
+          sale_qty: baseQty,
+          sale_unit_price: basePrice
+        };
+        if (lineTotal > 0 && Math.abs((baseQty * basePrice) - lineTotal) > 0.0005) {
+          row.fixed_line_total = lineTotal;
+        }
+        return row;
+      }).filter(r => r.item_id > 0 && r.qty > 0);
+
+      if (!restoredLines.length) return false;
+
+      const isPurchAny = invType === 'purchase' || invType === 'purchase_return';
+      const hasPctDisc = isPurchAny && Number(inv.discount_pct || 0) > 0;
+      const discVal = hasPctDisc
+        ? String(Number(inv.discount_pct))
+        : (Number(inv.discount_amount || 0) > 0 ? formatNumForInput(Number(inv.discount_amount), curr === 'SYP' ? 0 : 3) : '');
+
+      const chgSypNum = Number(inv.change_syp || 0);
+      const chgUsdNum = Number(inv.change_usd || 0);
+      const hasSplitChg = invType === 'sale' && chgSypNum > 0 && chgUsdNum > 0;
+
+      invDraftsByType[invType] = {
+        currency: curr,
+        priceTier: invType.startsWith('sale') ? (inv.price_tier === 'wholesale' ? 'wholesale' : 'retail') : 'retail',
+        partyId: inv.party_id ? String(inv.party_id) : '',
+        discountMode: hasPctDisc ? 'percent' : 'amount',
+        discount: discVal,
+        paidSyp: Number(inv.paid_syp || 0) > 0 ? formatNumForInput(Number(inv.paid_syp), 0) : '',
+        paidUsd: Number(inv.paid_usd || 0) > 0 ? formatNumForInput(Number(inv.paid_usd), 3) : '',
+        paidUsdRate: Number(inv.paid_usd_rate || 0) > 0 ? String(Number(inv.paid_usd_rate)) : String(state.settings?.exchange_rate || 15000),
+        changeMode: hasSplitChg ? 'usd' : 'auto',
+        changeSypInput: hasSplitChg ? formatNumForInput(chgSypNum, 0) : '',
+        changeUsdInput: hasSplitChg ? formatNumForInput(chgUsdNum, 3) : '',
+        expSyp: invType === 'purchase' && Number(inv.purchase_expense_syp || 0) > 0 ? formatNumForInput(Number(inv.purchase_expense_syp), 0) : '',
+        expUsd: invType === 'purchase' && Number(inv.purchase_expense_usd || 0) > 0 ? formatNumForInput(Number(inv.purchase_expense_usd), 3) : '',
+        expAlloc: inv.expense_alloc_method === 'qty' ? 'qty' : 'value',
+        returnReason: inv.return_reason || '',
+        notes: inv.notes || '',
+        notebookMode: false,
+        lines: restoredLines
+      };
+      localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
+      pendingInvReqId = null;
+
+      if (document.getElementById('sec-invoices')?.classList.contains('hidden')) {
+        const secTitle = userProfile?.role === 'purchasing' ? 'فواتير الشراء والمرتجع' : 'الفواتير ونقطة البيع';
+        openSection('sec-invoices', secTitle, true);
+      }
+
+      const brEl = document.getElementById('inv-branch');
+      if (brEl && inv.branch_id && [...brEl.options].some(o => o.value === String(inv.branch_id))) {
+        brEl.value = String(inv.branch_id);
+      }
+      const cashBrEl = document.getElementById('inv-cash-branch');
+      if (cashBrEl && userProfile?.role === 'admin') {
+        const cbVal = inv.cash_branch_id ? String(inv.cash_branch_id) : '';
+        if (!cbVal || [...cashBrEl.options].some(o => o.value === cbVal)) {
+          cashBrEl.value = cbVal;
+        }
+      }
+
+      currentInvTypeKey = invType;
+      openInvoiceTypeForm(invType);
+      return true;
+    }
+
     async function reverseActiveInvoice() {
-      const inv = activeDetailInvoice;
+      const inv = activeDetailInvoice ? { ...activeDetailInvoice } : null;
       if (!inv) return;
       if (!canReverseInvoice(inv)) {
         toast('يُسمح بإلغاء فواتير اليوم التابعة لك فقط — للفواتير الأقدم راجع المحاسب الرئيسي', 'error');
@@ -5782,7 +5895,7 @@
         : (inv.doc_no || `#${inv.id}`);
       const promptMsg = isAdmin
         ? `إلغاء عكسي للفاتورة ${inv.doc_no} (سيُعكس القيد والمخزون ويُضبط المتوسط المرجّح):`
-        : `هل تريد إلغاء فاتورة اليوم (${docDisp})؟ سيُعاد المخزون والصندوق كما كانا. اكتب سبب الإلغاء (إلزامي):`;
+        : `هل تريد إلغاء فاتورة اليوم (${docDisp}) وإرجاعها كمسودة للتعديل؟ اكتب سبب الإلغاء:`;
       const promptTitle = isAdmin ? 'إلغاء فاتورة بالقيد العكسي' : 'إلغاء فاتورة اليوم';
 
       const res = await uiPromptReversal(promptMsg, promptTitle, isAdmin ? (inv.invoice_date || '') : '');
@@ -5792,17 +5905,63 @@
         toast('يرجى كتابة سبب إلغاء الفاتورة (إلزامي)', 'error');
         return;
       }
+
+      let linesForDraft = Array.isArray(activeDetailLines) && activeDetailLines.length > 0
+        ? activeDetailLines.map(x => ({ ...x }))
+        : [];
+      if (!linesForDraft.length) {
+        const { data: liData } = await sb.from('invoice_items').select(INVOICE_ITEMS_SAFE_COLS).eq('invoice_id', inv.id).order('id');
+        linesForDraft = (liData || []).map(li => {
+          const isPiece = li.sale_unit === 'piece' && Number(li.sale_qty || 0) > 0;
+          return {
+            item_id: li.item_id,
+            name: getItemName(li.item_id),
+            raw_qty: Number(li.qty || 0),
+            raw_unit_price: Number(li.unit_price || 0),
+            line_total: Number(li.line_total || 0),
+            sale_unit: isPiece ? 'piece' : 'base',
+            sale_qty: isPiece ? Number(li.sale_qty || 0) : Number(li.qty || 0),
+            sale_unit_price: isPiece ? Number(li.sale_unit_price || 0) : Number(li.unit_price || 0)
+          };
+        });
+      }
+
       const { error } = await sb.rpc('rpc_reverse_invoice', {
         p_invoice_id: inv.id,
         p_reason: reason,
         p_reversal_date: isAdmin ? (typeof res === 'string' ? null : (res.date || null)) : null
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast(isAdmin ? 'تم إلغاء الفاتورة بالقيد العكسي بنجاح!' : 'تم إلغاء فاتورة اليوم وإعادة المخزون والصندوق بنجاح!', 'success');
+
       closePdfPreview();
       closeInvoiceDetailModal();
       await refreshPartialData({ cash: true, stock: true });
-      fetchInvoicesHistory();
+      if (inv.party_id) ensurePartyBalancesFresh(true);
+
+      let openedDraft = false;
+      if (linesForDraft.length > 0) {
+        if (!isAdmin) {
+          openedDraft = await loadReversedInvoiceToDraft(inv, linesForDraft);
+        } else {
+          fetchInvoicesHistory(true);
+          const wantDraft = await openAppDialog({
+            title: 'فتح الفاتورة كمسودة',
+            message: `تم إلغاء الفاتورة ${inv.doc_no} بنجاح. هل تريد فتحها كمسودة للتعديل وإعادة الترحيل؟`,
+            okText: 'نعم، افتح كمسودة',
+            okClass: 'btn-primary'
+          });
+          if (wantDraft) {
+            openedDraft = await loadReversedInvoiceToDraft(inv, linesForDraft);
+          }
+        }
+      }
+
+      if (openedDraft) {
+        toast('تم إلغاء الفاتورة وإرجاعها كمسودة جاهزة للتعديل!', 'success');
+      } else {
+        toast(isAdmin ? 'تم إلغاء الفاتورة بالقيد العكسي بنجاح!' : 'تم إلغاء فاتورة اليوم وإعادة المخزون والصندوق بنجاح!', 'success');
+        if (!isAdmin) fetchInvoicesHistory(true);
+      }
     }
 
     function exportInvoicesHistoryPdf() {

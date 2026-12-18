@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v105 -->
+<!-- POS SMART HTML Version: v106.1 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -19,6 +19,145 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="styles.css?v=106" />
+  <style id="v106-native-styles">
+    .v106-box {
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    body.dark-mode .v106-box {
+      background: rgba(15, 118, 110, 0.14);
+      border-color: rgba(45, 212, 191, 0.35);
+    }
+    .v106-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f766e;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    body.dark-mode .v106-box-title { color: #5eead4; }
+    .v106-br-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .v106-br-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0 !important;
+    }
+    body.dark-mode .v106-br-item {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    .v106-br-item input[type="checkbox"] {
+      width: 16px !important;
+      height: 16px !important;
+      min-height: auto !important;
+      accent-color: #0f766e;
+      flex-shrink: 0;
+    }
+    .v106-curr-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-right: 4px;
+      border: 1px solid transparent;
+      vertical-align: middle;
+    }
+    .v106-curr-usd {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .v106-curr-syp {
+      background: #e0f2fe;
+      color: #075985;
+      border-color: #7dd3fc;
+    }
+    body.dark-mode .v106-curr-usd {
+      background: rgba(22, 163, 74, 0.22);
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+    body.dark-mode .v106-curr-syp {
+      background: rgba(14, 165, 233, 0.22);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .v106-fx-summary {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid #cce7df;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    body.dark-mode .v106-fx-summary {
+      background: #0b1620;
+      border-color: #244643;
+    }
+    .v106-fx-warn {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .v106-fx-warn.danger {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .v106-fx-warn.warn {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    body.dark-mode .v106-fx-warn.danger {
+      background: rgba(185, 28, 28, 0.22);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+    body.dark-mode .v106-fx-warn.warn {
+      background: rgba(217, 119, 6, 0.22);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .v106-mini-link {
+      background: transparent !important;
+      border: none !important;
+      color: #0284c7 !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      padding: 0 4px !important;
+      min-height: auto !important;
+      height: auto !important;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
 
@@ -65,7 +204,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v105 ' + errList.join(' || ');
+          lastReport = 'POS SMART v106.1 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -404,6 +543,14 @@
           <span>🛒 يظهر لقسم المشتريات في السندات</span>
         </label>
       </div>
+      <div id="v106-accp-branches-wrap" class="v106-box" style="margin-top:10px;">
+        <div class="v106-box-title" style="margin-bottom:4px;">
+          <span>🏢 تخصيص الظهور لفروع محددة</span>
+          <button type="button" class="v106-mini-link" onclick="clearAccountBranchCheckboxes('v106-edit-br-chk')">الكل (بدون حصر)</button>
+        </div>
+        <div class="text-xs text-muted">إذا تركتها كلها فارغة يظهر لكل الفروع المفعّلة أعلاه، وإذا حددت فروعاً معيّنة يُحصر الظهور بها فقط.</div>
+        <div id="v106-accp-branches-grid" class="v106-br-grid"></div>
+      </div>
       <div class="custom-modal-actions">
         <button type="button" class="btn-outline btn-sm" onclick="closeAccountPermModal()">إلغاء</button>
         <button type="button" id="btn-save-accp" class="btn-primary btn-sm" onclick="submitAccountPermUpdate()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ الصلاحية</button>
@@ -592,9 +739,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v105" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v106.1" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v105</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v106.1</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1609,7 +1756,6 @@
                 </div>
                 <div class="inv-settle-actions">
                   <button type="button" id="btn-inv-exact-syp" class="inv-exact-btn is-syp hidden" onclick="fillExactCashInSyp()">💵 بالليرة</button>
-                  <button type="button" id="btn-inv-exact-cash" class="inv-exact-btn" onclick="fillExactCash()">تسديد كامل نقداً</button>
                 </div>
               </div>
 
@@ -1851,7 +1997,7 @@
               <div class="grid grid-3 mb-2">
                 <div class="admin-only">
                   <label>الفرع</label>
-                  <select id="vch-branch"></select>
+                  <select id="vch-branch" onchange="if(document.getElementById('vch-mode')?.value==='account') filterVchAccounts();"></select>
                 </div>
                 <div id="vch-mode-wrap">
                   <label>جهة السند</label>
@@ -1867,7 +2013,8 @@
                 </div>
                 <div id="vch-account-wrap" class="hidden">
                   <label>الحساب</label>
-                  <select id="vch-account"></select>
+                  <select id="vch-account" onchange="onVchAccountChange()"></select>
+                  <div id="v106-acc-curr-hint" class="text-xs text-muted hidden" style="margin-top:5px;"></div>
                 </div>
               </div>
 
@@ -1923,7 +2070,7 @@
                 </div>
                 <div>
                   <label id="vch-amt-label">المبلغ</label>
-                  <input type="text" id="vch-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('amount')" />
+                  <input type="text" id="vch-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('amount');syncVoucherAccFxUI({source:'amount'})" />
                 </div>
                 <div id="vch-fx-rate-wrap" class="hidden">
                   <label>سعر الصرف المنفّذ</label>
@@ -1933,6 +2080,24 @@
                   <label>المبلغ الداخل (<span id="vch-target-curr-lbl">USD</span>)</label>
                   <input type="text" id="vch-target-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('target')" />
                 </div>
+              </div>
+              <div id="v106-acc-fx-box" class="v106-box hidden">
+                <div class="v106-box-title">
+                  <span id="v106-acc-fx-heading">💱 تسوية بعملة مختلفة عن عملة الحساب</span>
+                  <span id="v106-acc-fx-sys-badge" class="text-xs text-muted"></span>
+                </div>
+                <div class="grid grid-2" style="gap:10px;">
+                  <div>
+                    <label style="font-size:12.5px;">سعر الصرف المنفّذ (ل.س / $)</label>
+                    <input type="number" id="v106-acc-fx-rate" step="any" min="1" dir="ltr" placeholder="السعر الرسمي" oninput="onVchAccFxRateInput()" />
+                  </div>
+                  <div>
+                    <label style="font-size:12.5px;"><span id="v106-acc-fx-target-lbl">المبلغ المنزّل على الحساب</span></label>
+                    <input type="text" id="v106-acc-fx-target" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onVchAccFxTargetInput()" />
+                  </div>
+                </div>
+                <div id="v106-acc-fx-summary" class="v106-fx-summary hidden"></div>
+                <div id="v106-acc-fx-warn" class="v106-fx-warn hidden"></div>
               </div>
               <div id="vch-fx-hint-box" class="hidden mb-2" style="background:#eaf5f1;border:1px solid #c5e3d9;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#115e59;line-height:1.55;">
                 <div id="vch-fx-diff-line" class="font-bold"></div>
@@ -3744,6 +3909,31 @@
                   <input type="checkbox" id="acc-allow-purch" style="width:18px;height:18px;min-height:auto;" />
                   <span>يظهر لقسم المشتريات في السندات</span>
                 </label>
+              </div>
+              <div id="v106-acc-extra-wrap" class="v106-box">
+                <div class="grid grid-2 mb-2" style="gap:10px;">
+                  <div>
+                    <label style="font-size:12.5px;">عملة الحساب (للسلف والحسابات المحددة)</label>
+                    <select id="acc-currency">
+                      <option value="">متعدد العملات (افتراضي)</option>
+                      <option value="SYP">ليرة سورية فقط (SYP)</option>
+                      <option value="USD">دولار أمريكي فقط (USD)</option>
+                    </select>
+                  </div>
+                  <div class="flex items-end">
+                    <div id="v106-acc-curr-note" class="text-xs text-muted" style="padding-bottom:6px;">
+                      عند تحديد عملة للحساب (مثل السلف)، يمكن تسديده بعملة أخرى مع احتساب فرق الصرف تلقائياً.
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="v106-box-title" style="margin-bottom:4px;">
+                    <span>🏢 تخصيص الظهور لفروع محددة (اختياري)</span>
+                    <button type="button" class="v106-mini-link" onclick="clearAccountBranchCheckboxes('v106-add-br-chk')">إلغاء التخصيص (كل الفروع)</button>
+                  </div>
+                  <div class="text-xs text-muted">اترك جميع الفروع غير محددة ليظهر الحساب لجميع الفروع المسموح لها.</div>
+                  <div id="v106-acc-branches-grid" class="v106-br-grid"></div>
+                </div>
               </div>
               <button type="button" class="btn-primary" style="width:100%;" onclick="saveAccount()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة الحساب إلى الشجرة</button>
             </div>
@@ -6303,8 +6493,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=106"></script>
-  <script src="v106-patch.js?v=106"></script>
+  <script src="app.js?v=106.1"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
   <script>
@@ -6323,45 +6512,103 @@
       return { dateFrom, dateTo, branchId, periodLabel, scopeLabel };
     }
 
-    // Chart of Accounts
-    function onAccountParentChange() {
-      const sel = document.getElementById('acc-parent');
-      const grp = Number(sel?.options[sel.selectedIndex]?.getAttribute('data-group') || 0);
-      document.getElementById('acc-perms-wrap')?.classList.toggle('hidden', ![4, 5].includes(grp));
+    // Chart of Accounts (v106.1 Native: Currency + Branch Permissions + Group 2 Advances)
+    const ACC_PERM_BLOCKED_ROLES = new Set([
+      'cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit',
+      'ar_control', 'ap_control', 'interbranch', 'sales', 'sales_return',
+      'sales_discount', 'cogs', 'income_summary', 'accum_depr', 'retained_earnings',
+      'stock_gain', 'stock_loss', 'fx_gain', 'fx_loss', 'depreciation_expense'
+    ]);
+
+    function renderAccountBranchCheckboxes(containerId, inputClass, selectedIds) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const branches = (state.branches || []).filter(b => b.is_active !== false);
+      const selSet = new Set((selectedIds || []).map(Number));
+      if (!branches.length) {
+        el.innerHTML = `<div class="text-xs text-muted">لا توجد فروع محمّلة بعد</div>`;
+        return;
+      }
+      el.innerHTML = branches.map(b => `
+        <label class="v106-br-item">
+          <input type="checkbox" class="${inputClass}" value="${b.id}" ${selSet.has(Number(b.id)) ? 'checked' : ''} />
+          <span>${escapeHtmlText(b.name)}</span>
+        </label>
+      `).join('');
     }
+
+    function getCheckedAccountBranchIds(inputClass) {
+      return Array.from(document.querySelectorAll(`.${inputClass}:checked`))
+        .map(el => Number(el.value))
+        .filter(n => Number.isFinite(n) && n > 0);
+    }
+
+    function clearAccountBranchCheckboxes(inputClass) {
+      document.querySelectorAll(`.${inputClass}`).forEach(chk => { chk.checked = false; });
+    }
+
+    function onAccountParentChange() {
+      document.getElementById('acc-perms-wrap')?.classList.remove('hidden');
+      document.getElementById('v106-acc-extra-wrap')?.classList.remove('hidden');
+      const grid = document.getElementById('v106-acc-branches-grid');
+      if (grid && !grid.querySelector('.v106-add-br-chk')) {
+        renderAccountBranchCheckboxes('v106-acc-branches-grid', 'v106-add-br-chk', []);
+      }
+    }
+
     async function saveAccount() {
-      const parentId = Number(document.getElementById('acc-parent').value);
-      const code = document.getElementById('acc-code').value.trim();
-      const name = document.getElementById('acc-name').value.trim();
+      const parentId = Number(document.getElementById('acc-parent')?.value || 0);
+      const code = (document.getElementById('acc-code')?.value || '').trim();
+      const name = (document.getElementById('acc-name')?.value || '').trim();
       if (!parentId || !code || !name) { toast('أكمل الحساب الأب والرمز والاسم', 'error'); return; }
+      const allowBr = Boolean(document.getElementById('acc-allow-branch')?.checked);
+      const allowPurch = Boolean(document.getElementById('acc-allow-purch')?.checked);
+      const currVal = (document.getElementById('acc-currency')?.value || '').trim() || null;
+      const brIds = getCheckedAccountBranchIds('v106-add-br-chk');
+
       const { error } = await sb.rpc('rpc_create_account', {
-        p_parent_id: parentId, p_code: code, p_name: name,
-        p_allow_branch_user: document.getElementById('acc-allow-branch').checked,
-        p_allow_purchasing_user: document.getElementById('acc-allow-purch').checked
+        p_parent_id: parentId,
+        p_code: code,
+        p_name: name,
+        p_allow_branch_user: allowBr,
+        p_allow_purchasing_user: allowPurch,
+        p_allowed_branch_ids: brIds.length ? brIds : null,
+        p_currency: currVal
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تمت إضافة الحساب في الشجرة بنجاح!', 'success');
-      document.getElementById('acc-code').value = ''; document.getElementById('acc-name').value = '';
+      const codeEl = document.getElementById('acc-code');
+      const nameEl = document.getElementById('acc-name');
+      const currEl = document.getElementById('acc-currency');
+      if (codeEl) codeEl.value = '';
+      if (nameEl) nameEl.value = '';
+      if (currEl) currEl.value = '';
+      clearAccountBranchCheckboxes('v106-add-br-chk');
       await refreshAllData();
       renderAccountsTreeTable();
+      filterVchAccounts();
     }
-    const ACC_PERM_BLOCKED_ROLES = new Set(['cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit', 'ar_control', 'ap_control', 'interbranch', 'sales', 'sales_return', 'sales_discount', 'cogs', 'income_summary', 'accum_depr', 'retained_earnings']);
 
     function canEditAccountPerm(a) {
-      return Boolean(a && !a.is_group && [4, 5].includes(Number(a.group_no)) && !ACC_PERM_BLOCKED_ROLES.has(a.account_role));
+      return Boolean(a && !a.is_group && !ACC_PERM_BLOCKED_ROLES.has(a.account_role));
     }
 
-    function openAccountPermModal(accountId) {
+    async function openAccountPermModal(accountId) {
+      if (typeof ensureAccountsMetaFields === 'function') await ensureAccountsMetaFields();
       const a = state.accounts.find(x => Number(x.id) === Number(accountId));
       if (!canEditAccountPerm(a)) return;
       document.getElementById('accp-id').value = String(a.id);
       document.getElementById('accp-title').textContent = `⚙️ صلاحيات الحساب [${a.code}]`;
-      document.getElementById('accp-sub').textContent = a.name;
+      const currTag = a.currency ? ` (${a.currency === 'USD' ? '$' : 'ل.س'})` : '';
+      document.getElementById('accp-sub').textContent = `${a.name}${currTag}`;
       document.getElementById('accp-branch').checked = Boolean(a.allow_branch_user);
-      const isExp = Number(a.group_no) === 5;
-      document.getElementById('accp-purch').checked = isExp ? Boolean(a.allow_purchasing_user) : false;
-      document.getElementById('accp-purch-wrap')?.classList.toggle('hidden', !isExp);
-      document.getElementById('accp-purch-note')?.classList.toggle('hidden', isExp);
+      document.getElementById('accp-purch').checked = Boolean(a.allow_purchasing_user);
+      document.getElementById('accp-purch-wrap')?.classList.remove('hidden');
+      renderAccountBranchCheckboxes(
+        'v106-accp-branches-grid',
+        'v106-edit-br-chk',
+        Array.isArray(a.allowed_branch_ids) ? a.allowed_branch_ids : []
+      );
       document.getElementById('acc-perm-modal')?.classList.remove('hidden');
       pushNavHistory('modal-accp');
     }
@@ -6375,19 +6622,23 @@
       const a = state.accounts.find(x => Number(x.id) === accId);
       if (!canEditAccountPerm(a)) return;
       const allowBr = Boolean(document.getElementById('accp-branch')?.checked);
-      const allowPurch = Number(a.group_no) === 5 ? Boolean(document.getElementById('accp-purch')?.checked) : false;
+      const allowPurch = Boolean(document.getElementById('accp-purch')?.checked);
+      const brIds = getCheckedAccountBranchIds('v106-edit-br-chk');
       const btn = document.getElementById('btn-save-accp');
       if (btn) btn.disabled = true;
       try {
         const { error } = await sb.rpc('rpc_update_account_permissions', {
           p_account_id: accId,
           p_allow_branch_user: allowBr,
-          p_allow_purchasing_user: allowPurch
+          p_allow_purchasing_user: allowPurch,
+          p_allowed_branch_ids: brIds.length ? brIds : null
         });
         if (error) { toast('خطأ في حفظ الصلاحية: ' + error.message, 'error'); return; }
+        a.allow_branch_user = allowBr;
+        a.allow_purchasing_user = allowPurch;
+        a.allowed_branch_ids = brIds.length ? brIds : null;
         closeAccountPermModal();
         toast(`تم تحديث صلاحية الحساب «${a.name}» بنجاح`, 'success');
-        await refreshPartialData({ accounts: true });
         filterVchAccounts();
         renderAccountsTreeTable();
       } finally {
@@ -6395,23 +6646,48 @@
       }
     }
 
+    function formatAccountPermLabel(a) {
+      if (a.is_group) return '—';
+      let base;
+      if (a.allow_branch_user && a.allow_purchasing_user) base = 'الجميع';
+      else if (a.allow_branch_user) base = 'إدارة + فروع';
+      else if (a.allow_purchasing_user) base = 'إدارة + مشتريات';
+      else base = 'المحاسب فقط';
+
+      if (Array.isArray(a.allowed_branch_ids) && a.allowed_branch_ids.length > 0 && (a.allow_branch_user || a.allow_purchasing_user)) {
+        const names = a.allowed_branch_ids.map(id => getBranchName(id)).join('، ');
+        return `${base}<div class="text-xs text-muted" style="margin-top:2px;">🏢 ${escapeHtmlText(names)}</div>`;
+      }
+      return base;
+    }
+
     function renderAccountsTreeTable() {
+      const grid = document.getElementById('v106-acc-branches-grid');
+      if (grid && !grid.querySelector('.v106-add-br-chk')) {
+        renderAccountBranchCheckboxes('v106-acc-branches-grid', 'v106-add-br-chk', []);
+      }
       const tbody = document.getElementById('accounts-list-body'); if (!tbody) return;
+      if (state.accounts.length > 0 && !('allowed_branch_ids' in state.accounts[0]) && typeof ensureAccountsMetaFields === 'function') {
+        ensureAccountsMetaFields().then(() => { if (tbody.isConnected) renderAccountsTreeTable(); });
+      }
       const q = (document.getElementById('accounts-search')?.value || '').trim().toLowerCase();
       const grpNames = { 1: '1 - الأصول', 2: '2 - الالتزامات', 3: '3 - حقوق الملكية', 4: '4 - الإيرادات', 5: '5 - التكاليف والمصاريف' };
-      const list = state.accounts.filter(a => !q || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+      const list = state.accounts.filter(a => !q || String(a.code || '').toLowerCase().includes(q) || String(a.name || '').toLowerCase().includes(q));
       tbody.innerHTML = list.map(a => {
-        const perm = a.is_group ? '—' : (a.allow_branch_user && a.allow_purchasing_user ? 'الجميع' : (a.allow_branch_user ? 'إدارة + فروع' : (a.allow_purchasing_user ? 'إدارة + مشتريات' : 'المحاسب فقط')));
+        const permHtml = formatAccountPermLabel(a);
+        const currBadge = a.currency
+          ? `<span class="v106-curr-pill ${a.currency === 'USD' ? 'v106-curr-usd' : 'v106-curr-syp'}">${a.currency === 'USD' ? '$' : 'ل.س'}</span>`
+          : '';
         const permBtn = canEditAccountPerm(a)
           ? `<button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openAccountPermModal(${a.id})" title="تعديل صلاحية الظهور للفروع والمشتريات">${uiIcon('sliders')} صلاحية</button>`
           : '';
         return `
           <tr style="cursor:pointer;${a.is_group ? 'background:#e6f4ef;font-weight:800;' : ''}" onclick="openAccountStatementPanel(${a.id})">
-            <td class="num font-bold">${a.code}</td>
-            <td style="${a.is_group ? 'font-weight:800;color:var(--primary-dark);' : 'padding-right:22px;'}">${a.is_group ? '📂 ' : '↳ '}${escapeHtmlText(a.name)}</td>
+            <td class="num font-bold">${escapeHtmlText(a.code)}</td>
+            <td style="${a.is_group ? 'font-weight:800;color:var(--primary-dark);' : 'padding-right:22px;'}">${a.is_group ? '📂 ' : '↳ '}${escapeHtmlText(a.name)}${currBadge}</td>
             <td class="text-xs">${grpNames[a.group_no] || a.group_no}</td>
             <td>${a.is_group ? '<span class="badge badge-info">رئيسي</span>' : '<span class="badge badge-gray">فرعي</span>'}</td>
-            <td class="text-xs">${perm}</td>
+            <td class="text-xs">${permHtml}</td>
             <td><div class="flex items-center gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openAccountStatementPanel(${a.id})">${uiIcon('book')} كشف</button>${permBtn}</div></td>
           </tr>`;
       }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حسابات</td></tr>`;

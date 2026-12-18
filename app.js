@@ -5,6 +5,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 106;
+    const APP_VERSION_LABEL = 'v106.1';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -509,7 +510,7 @@
       const badge = document.getElementById('conn-status-badge');
       if (!dot) return;
       dot.className = isOnline ? 'dot-online' : 'dot-offline';
-      const lbl = isOnline ? `متصل — v${APP_VERSION_NUM}` : `غير متصل — v${APP_VERSION_NUM}`;
+      const lbl = isOnline ? `متصل — ${APP_VERSION_LABEL}` : `غير متصل — ${APP_VERSION_LABEL}`;
       if (badge) {
         badge.title = lbl;
         badge.setAttribute('aria-label', lbl);
@@ -1507,13 +1508,18 @@
       const modeEl = document.getElementById('vch-mode');
       if (modeEl && vType !== 'exchange') {
         if (userProfile?.role === 'branch' && vType === 'payment') modeEl.value = 'account';
+        else if (userProfile?.role === 'purchasing' && vType === 'receipt') modeEl.value = 'account';
         else modeEl.value = 'party';
       }
       resetPartyDualVoucherFields();
-      ['vch-amount', 'vch-target-amount', 'vch-notes'].forEach(id => {
+      ['vch-amount', 'vch-target-amount', 'vch-notes', 'v106-acc-fx-target'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
+      vchAccFxAnchor = 'rate';
+      const accRateInp = document.getElementById('v106-acc-fx-rate');
+      if (accRateInp) accRateInp.value = String(Math.max(1, Number(state.settings?.exchange_rate || 15000)));
       onVoucherTypeChange();
+      syncVoucherAccFxUI({ source: 'open' });
       openCashboxSubPanel('cb-vouchers', titleText);
       if (vType !== 'exchange') ensurePartyBalancesFresh(false);
     }
@@ -2859,6 +2865,43 @@
       }
     }
 
+    let accountsMetaHydrating = false;
+    async function ensureAccountsMetaFields() {
+      if (!sb || !Array.isArray(state.accounts) || state.accounts.length === 0) return;
+      const sample = state.accounts[0];
+      if (('allowed_branch_ids' in sample) && ('currency' in sample)) return;
+      if (accountsMetaHydrating) return;
+      accountsMetaHydrating = true;
+      try {
+        const { data, error } = await sb.from('accounts').select('id, currency, allowed_branch_ids');
+        if (!error && Array.isArray(data)) {
+          const byId = new Map(data.map(r => [Number(r.id), r]));
+          state.accounts.forEach(a => {
+            const meta = byId.get(Number(a.id));
+            if (meta) {
+              a.currency = meta.currency || null;
+              a.allowed_branch_ids = Array.isArray(meta.allowed_branch_ids) ? meta.allowed_branch_ids : null;
+            } else {
+              if (!('currency' in a)) a.currency = null;
+              if (!('allowed_branch_ids' in a)) a.allowed_branch_ids = null;
+            }
+          });
+        }
+      } catch (_) {
+      } finally {
+        accountsMetaHydrating = false;
+      }
+    }
+
+    function isBranchAllowedForAccount(acc, branchId) {
+      if (!acc) return false;
+      const ids = acc.allowed_branch_ids;
+      if (!Array.isArray(ids) || ids.length === 0) return true;
+      const bid = Number(branchId || 0);
+      if (!bid) return false;
+      return ids.map(Number).includes(bid);
+    }
+
     let lastDataSyncAt = 0;
     let silentSyncInProgress = false;
 
@@ -2961,6 +3004,7 @@
           applyLoadedPriceListSnapshots(resPlSnap);
         }
 
+        await ensureAccountsMetaFields();
         rebuildStateMaps();
         invalidateScreenCaches('all');
         lastDataSyncAt = Date.now();
@@ -3349,6 +3393,9 @@
         const validParents = state.accounts.filter(a => a.is_group && ['12000', '11600', '21000', '21200', '30000', '42000', '52000'].includes(a.code));
         accParentEl.innerHTML = validParents.map(a => `<option value="${a.id}" data-group="${a.group_no}">[${escapeHtmlText(a.code)}] ${escapeHtmlText(a.name)}</option>`).join('');
         onAccountParentChange();
+      }
+      if (typeof renderAccountBranchCheckboxes === 'function' && typeof getCheckedAccountBranchIds === 'function') {
+        renderAccountBranchCheckboxes('v106-acc-branches-grid', 'v106-add-br-chk', getCheckedAccountBranchIds('v106-add-br-chk'));
       }
 
       filterVchAccounts();
@@ -4889,7 +4936,6 @@
       const expAllocEl = document.getElementById('inv-exp-alloc');
       const expBadge = document.getElementById('inv-purch-exp-badge');
       const expHint = document.getElementById('inv-exp-summary-hint');
-      const exactBtn = document.getElementById('btn-inv-exact-cash');
       const exactSypBtn = document.getElementById('btn-inv-exact-syp');
       const netSypEqEl = document.getElementById('inv-net-syp-eq');
       const remSypEqEl = document.getElementById('inv-credit-rem-syp');
@@ -4916,10 +4962,6 @@
       if (expSypEl) expSypEl.disabled = isEmpty;
       if (expUsdEl) expUsdEl.disabled = isEmpty;
       if (expAllocEl) expAllocEl.disabled = isEmpty;
-      if (exactBtn) {
-        exactBtn.disabled = isEmpty;
-        exactBtn.textContent = curr === 'USD' ? '💲 بالدولار' : 'تسديد كامل نقداً';
-      }
       if (exactSypBtn) {
         exactSypBtn.classList.toggle('hidden', curr !== 'USD');
         exactSypBtn.disabled = isEmpty;
@@ -5377,6 +5419,94 @@
       if (invType.endsWith('return') && !returnReason) { toast('يرجى كتابة سبب المرتجع', 'error'); return; }
       const branchId = getActiveBranchId('inv-branch');
       if (!branchId) { toast('يرجى اختيار الفرع / المستودع أولاً', 'error'); return; }
+      // v106.1 Smart Payment Guard (Confirmation only upon clicking Submit — no permanent note box)
+      {
+        const isSaleSide = invType.startsWith('sale');
+        const isReturn = invType.endsWith('return');
+        const partySel = document.getElementById('inv-party');
+        const partyIdVal = (partySel?.value || '').trim();
+        const hasParty = Boolean(partyIdVal);
+        const partyLabel = isSaleSide ? 'الزبون' : 'المورد';
+        const partyName = hasParty ? getPartyName(Number(partyIdVal)) : '';
+        const typeLabelsAr = { sale: 'فاتورة بيع', sale_return: 'مرتجع بيع', purchase: 'فاتورة شراء', purchase_return: 'مرتجع شراء' };
+        const typeLabel = typeLabelsAr[invType] || 'فاتورة';
+        const fmtInvVal = (v, c) => c === 'SYP' ? fmtSypText(v, 0) : `$${fmt(v, 3)}`;
+
+        const net = Math.max(0, subtotal - discAmt);
+        const paidSypVal = Math.max(0, parseFormattedNum(document.getElementById('inv-paid-syp')?.value));
+        const paidUsdVal = Math.max(0, parseFormattedNum(document.getElementById('inv-paid-usd')?.value));
+        const chgSypVal = Math.max(0, Number(document.getElementById('inv-change-syp')?.value || 0));
+        const chgUsdVal = Math.max(0, Number(document.getElementById('inv-change-usd')?.value || 0));
+        const officialRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+        const rawPayRate = Number(document.getElementById('inv-paid-usd-rate')?.value || 0);
+        const effRate = rawPayRate > 0 ? Math.max(1, rawPayRate) : officialRate;
+
+        const tol = curr === 'SYP' ? 1 : 0.005;
+        const totPaidEq = curr === 'SYP'
+          ? (paidSypVal + (paidUsdVal * effRate))
+          : (paidUsdVal + (paidSypVal / effRate));
+        let remCredit = Math.max(0, net - totPaidEq);
+        if (remCredit < tol) remCredit = 0;
+
+        const overpayAmt = Math.max(0, totPaidEq - net);
+        const hasOverpay = overpayAmt > tol;
+        const isSaleChange = hasOverpay && invType === 'sale';
+        const isPurchUsdChange = hasOverpay && invType === 'purchase' && curr === 'SYP' && paidUsdVal > 0 && paidSypVal === 0;
+        const isUnpaid = paidSypVal <= 0 && paidUsdVal <= 0;
+
+        const paidParts = [];
+        if (paidSypVal > 0) paidParts.push(fmtInvVal(paidSypVal, 'SYP'));
+        if (paidUsdVal > 0) paidParts.push(fmtInvVal(paidUsdVal, 'USD'));
+        const paidSummary = paidParts.length ? paidParts.join(' + ') : '0';
+
+        const chgParts = [];
+        if (chgUsdVal > 0) chgParts.push(fmtInvVal(chgUsdVal, 'USD'));
+        if (chgSypVal > 0) chgParts.push(fmtInvVal(chgSypVal, 'SYP'));
+        const changeSummary = chgParts.length ? chgParts.join(' + ') : fmtInvVal(overpayAmt, curr);
+
+        if (remCredit > 0 && !hasParty) {
+          toast(`لا يمكن ترحيل فاتورة «نقدي مباشر» مع وجود متبقي (${fmtInvVal(remCredit, curr)}) — أدخل كامل المبلغ المدفوع أو اختر ${partyLabel} أولاً`, 'error');
+          const targetInp = document.getElementById(curr === 'USD' ? 'inv-paid-usd' : 'inv-paid-syp');
+          if (targetInp && !targetInp.disabled) { try { targetInp.focus(); } catch (_) {} }
+          return;
+        }
+
+        if (remCredit > 0 && isUnpaid) {
+          const dlgTitle = isReturn
+            ? `📋 تأكيد قيد المرتجع في حساب ${partyLabel}`
+            : `📋 تأكيد إضافة المبلغ على حساب ${partyLabel}`;
+          const dlgMsg = isReturn
+            ? `لم يتم إدخال أي مبلغ نقدي.\n• النوع: ${typeLabel}\n• ${partyLabel}: ${partyName}\n• المبلغ المُقيّد في الحساب: ${fmtInvVal(net, curr)}\n\nهل تريد بالتأكيد ترحيل المرتجع وقيد كامل المبلغ في حساب ${partyLabel}؟`
+            : `لم يتم إدخال أي مبلغ مدفوع نقداً.\n• النوع: ${typeLabel}\n• ${partyLabel}: ${partyName}\n• المبلغ الذي سيُضاف على الحساب (ذمة): ${fmtInvVal(net, curr)}\n\nهل تريد بالتأكيد إضافة كامل المبلغ على حساب ${partyLabel}؟`;
+          const ok = await openAppDialog({
+            title: dlgTitle,
+            message: dlgMsg,
+            okText: isReturn ? 'نعم، قيد في الحساب' : 'نعم، أضف على الحساب',
+            okClass: 'btn-primary'
+          });
+          if (!ok) return;
+        } else if (remCredit > 0) {
+          const dlgMsg = `المبلغ المدفوع أقل من صافي الفاتورة:\n• النوع: ${typeLabel}\n• ${partyLabel}: ${partyName}\n• صافي الفاتورة: ${fmtInvVal(net, curr)}\n• المدفوع نقداً: ${paidSummary}\n• المتبقي على حساب ${partyLabel}: ${fmtInvVal(remCredit, curr)}\n\nهل تريد بالتأكيد ترحيل الفاتورة وإضافة المتبقي على حساب ${partyLabel}؟`;
+          const ok = await openAppDialog({
+            title: '⚠️ تأكيد تسديد جزئي وإضافة المتبقي على الحساب',
+            message: dlgMsg,
+            okText: 'نعم، رحّل وقيد المتبقي',
+            okClass: 'btn-primary'
+          });
+          if (!ok) return;
+        } else if (isSaleChange || isPurchUsdChange) {
+          const chgTitle = isPurchUsdChange ? 'باقي ليرة مسترد من المورد' : 'الباقي (الفراطة) المرجع للزبون';
+          const dlgMsg = `• النوع: ${typeLabel}\n• صافي الفاتورة: ${fmtInvVal(net, curr)}\n• المقبوض/المدفوع: ${paidSummary}\n• ${chgTitle}: ${changeSummary}\n\nهل تؤكد الترحيل وتسوية الباقي المذكور؟`;
+          const ok = await openAppDialog({
+            title: '💵 تأكيد الباقي المرجع قبل الترحيل',
+            message: dlgMsg,
+            okText: 'نعم، تأكيد وترحيل',
+            okClass: 'btn-primary'
+          });
+          if (!ok) return;
+        }
+      }
+
       const cashBrVal = document.getElementById('inv-cash-branch')?.value || '';
       const expSyp = invType === 'purchase' ? Math.max(0, parseFormattedNum(document.getElementById('inv-exp-syp')?.value || '')) : 0;
       const expUsd = invType === 'purchase' ? Math.max(0, parseFormattedNum(document.getElementById('inv-exp-usd')?.value || '')) : 0;
@@ -5624,17 +5754,51 @@
         </tr>`).join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد بنود</td></tr>`;
     }
     function closeInvoiceDetailModal() { document.getElementById('inv-detail-modal').classList.add('hidden'); activeDetailInvoice = null; }
+    function canReverseInvoice(inv) {
+      if (!inv || !inv.id || inv.status !== 'posted' || !userProfile || !userProfile.role) return false;
+      if (userProfile.role === 'admin') return true;
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (String(inv.invoice_date || '') !== today) return false;
+      if (userProfile.role === 'branch') {
+        return (inv.invoice_type === 'sale' || inv.invoice_type === 'sale_return')
+          && Number(inv.branch_id) === Number(userProfile.branch_id);
+      }
+      if (userProfile.role === 'purchasing') {
+        return (inv.invoice_type === 'purchase' || inv.invoice_type === 'purchase_return');
+      }
+      return false;
+    }
+
     async function reverseActiveInvoice() {
-      if (!activeDetailInvoice) return;
-      const res = await uiPromptReversal(`إلغاء عكسي للفاتورة ${activeDetailInvoice.doc_no} (سيُعكس القيد والمخزون ويُضبط المتوسط المرجّح):`, 'إلغاء فاتورة بالقيد العكسي', activeDetailInvoice.invoice_date || '');
+      const inv = activeDetailInvoice;
+      if (!inv) return;
+      if (!canReverseInvoice(inv)) {
+        toast('يُسمح بإلغاء فواتير اليوم التابعة لك فقط — للفواتير الأقدم راجع المحاسب الرئيسي', 'error');
+        return;
+      }
+      const isAdmin = userProfile?.role === 'admin';
+      const docDisp = !isAdmin
+        ? formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '', { invoiceType: inv.invoice_type })
+        : (inv.doc_no || `#${inv.id}`);
+      const promptMsg = isAdmin
+        ? `إلغاء عكسي للفاتورة ${inv.doc_no} (سيُعكس القيد والمخزون ويُضبط المتوسط المرجّح):`
+        : `هل تريد إلغاء فاتورة اليوم (${docDisp})؟ سيُعاد المخزون والصندوق كما كانا. اكتب سبب الإلغاء (إلزامي):`;
+      const promptTitle = isAdmin ? 'إلغاء فاتورة بالقيد العكسي' : 'إلغاء فاتورة اليوم';
+
+      const res = await uiPromptReversal(promptMsg, promptTitle, isAdmin ? (inv.invoice_date || '') : '');
       if (!res) return;
+      const reason = (typeof res === 'string' ? res : res.reason || '').trim();
+      if (!isAdmin && !reason) {
+        toast('يرجى كتابة سبب إلغاء الفاتورة (إلزامي)', 'error');
+        return;
+      }
       const { error } = await sb.rpc('rpc_reverse_invoice', {
-        p_invoice_id: activeDetailInvoice.id,
-        p_reason: typeof res === 'string' ? res : res.reason,
-        p_reversal_date: typeof res === 'string' ? null : res.date
+        p_invoice_id: inv.id,
+        p_reason: reason,
+        p_reversal_date: isAdmin ? (typeof res === 'string' ? null : (res.date || null)) : null
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم إلغاء الفاتورة بالقيد العكسي بنجاح!', 'success');
+      toast(isAdmin ? 'تم إلغاء الفاتورة بالقيد العكسي بنجاح!' : 'تم إلغاء فاتورة اليوم وإعادة المخزون والصندوق بنجاح!', 'success');
       closePdfPreview();
       closeInvoiceDetailModal();
       await refreshPartialData({ cash: true, stock: true });
@@ -5821,7 +5985,7 @@
         inv.void_reason ? `سبب الإلغاء: ${inv.void_reason}` : ''
       ].filter(Boolean).join(' | ');
 
-      const canReverse = userProfile?.role === 'admin' && inv.status === 'posted';
+      const canReverse = !isDraftInv && canReverseInvoice(inv);
       const titleSuffix = friendly ? docDisp : `${typeLabels[inv.invoice_type] || 'فاتورة'} — ${inv.doc_no || inv.id}`;
 
       const invPdfBranchId = (inv.invoice_type?.startsWith('purchase') && inv.cash_branch_id && (state.branches || []).some(b => Number(b.id) === Number(inv.cash_branch_id) && b.branch_type === 'purchasing'))
@@ -6451,7 +6615,11 @@
       if (barTitle) barTitle.textContent = `معاينة PDF — ${reportTitle}`;
 
       const revBtn = document.getElementById('pdf-reverse-btn');
-      if (revBtn) revBtn.classList.toggle('hidden', !(showInvoiceReverse && userProfile?.role === 'admin'));
+      if (revBtn) {
+        revBtn.classList.toggle('hidden', !Boolean(showInvoiceReverse));
+        const sp = revBtn.querySelector('span');
+        if (sp) sp.textContent = userProfile?.role === 'admin' ? 'إلغاء عكسي' : 'إلغاء فاتورة اليوم';
+      }
 
       const wasHidden = overlay.classList.contains('hidden');
       if (wasHidden) pdfPreviewZoom100 = false;
@@ -6476,6 +6644,162 @@
     // 2. VOUCHERS, CASH TRANSFERS & GL-BACKED CASHBOX STATEMENT
     // =========================================================================
     let vchSettledManualMode = false;
+    let vchAccFxAnchor = 'rate'; // 'rate' | 'target'
+
+    function getSelectedVchAccountObj() {
+      const id = Number(document.getElementById('vch-account')?.value || 0);
+      if (!id) return null;
+      return (state.accounts || []).find(a => Number(a.id) === id) || null;
+    }
+
+    function onVchAccountChange() {
+      const acc = getSelectedVchAccountObj();
+      const currEl = document.getElementById('vch-currency');
+      if (acc && acc.currency && currEl && (acc.currency === 'SYP' || acc.currency === 'USD')) {
+        currEl.value = acc.currency;
+      }
+      vchAccFxAnchor = 'rate';
+      const tInp = document.getElementById('v106-acc-fx-target');
+      if (tInp) tInp.value = '';
+      syncVoucherAccFxUI({ source: 'account' });
+    }
+
+    function onVchAccFxRateInput() {
+      vchAccFxAnchor = 'rate';
+      syncVoucherAccFxUI({ source: 'rate' });
+    }
+
+    function onVchAccFxTargetInput() {
+      vchAccFxAnchor = 'target';
+      syncVoucherAccFxUI({ source: 'target' });
+    }
+
+    function syncVoucherAccFxUI(opts = {}) {
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
+      const mode = document.getElementById('vch-mode')?.value || 'party';
+      const box = document.getElementById('v106-acc-fx-box');
+      const hint = document.getElementById('v106-acc-curr-hint');
+      if (!box) return;
+
+      if (vType === 'exchange' || mode !== 'account') {
+        box.classList.add('hidden');
+        hint?.classList.add('hidden');
+        return;
+      }
+
+      const acc = getSelectedVchAccountObj();
+      const accCurr = acc?.currency || null;
+      const vchCurr = document.getElementById('vch-currency')?.value || 'SYP';
+      const officialRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+
+      if (hint) {
+        if (accCurr) {
+          const lbl = accCurr === 'USD' ? 'دولار أمريكي ($)' : 'ليرة سورية (ل.س)';
+          hint.innerHTML = `عملة هذا الحساب: <strong>${lbl}</strong> — يمكنك السداد/القبض بالعملة الأخرى وسيُعالج فرق الصرف تلقائياً.`;
+          hint.classList.remove('hidden');
+        } else {
+          hint.classList.add('hidden');
+        }
+      }
+
+      const isCross = Boolean(accCurr && accCurr !== vchCurr);
+      box.classList.toggle('hidden', !isCross);
+      if (!isCross) return;
+
+      const headingEl = document.getElementById('v106-acc-fx-heading');
+      const sysBadge = document.getElementById('v106-acc-fx-sys-badge');
+      const targetLbl = document.getElementById('v106-acc-fx-target-lbl');
+      const rateEl = document.getElementById('v106-acc-fx-rate');
+      const targetEl = document.getElementById('v106-acc-fx-target');
+      const sumEl = document.getElementById('v106-acc-fx-summary');
+      const warnEl = document.getElementById('v106-acc-fx-warn');
+
+      const cashCurrTxt = vchCurr === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)';
+      const accCurrTxt = accCurr === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)';
+      if (headingEl) headingEl.textContent = `💱 تسوية مختلفة العملة: الصندوق ${cashCurrTxt} ← الحساب ${accCurrTxt}`;
+      if (sysBadge) sysBadge.textContent = `الصرف الرسمي: ${fmt(officialRate, 0)}`;
+      if (targetLbl) targetLbl.textContent = `المبلغ المنزّل على الحساب (${accCurr === 'USD' ? '$ USD' : 'ل.س'})`;
+
+      if (rateEl && (!Number(rateEl.value) || opts.source === 'account')) {
+        rateEl.value = String(officialRate);
+      }
+
+      const amt = parseFormattedNum(document.getElementById('vch-amount')?.value);
+      let effRate = Number(rateEl?.value || 0);
+      let targetAmt = parseFormattedNum(targetEl?.value);
+
+      if (vchAccFxAnchor === 'target') {
+        if (amt > 0 && targetAmt > 0) {
+          effRate = vchCurr === 'SYP' ? (amt / targetAmt) : (targetAmt / amt);
+          if (rateEl && opts.source !== 'rate') {
+            rateEl.value = effRate > 0 ? String(Number(effRate.toFixed(2))) : '';
+          }
+        }
+      } else {
+        const useRate = effRate > 0 ? effRate : officialRate;
+        effRate = useRate;
+        if (amt > 0) {
+          targetAmt = accCurr === 'USD'
+            ? Number((amt / useRate).toFixed(4))
+            : Number((amt * useRate).toFixed(2));
+          if (targetEl && opts.source !== 'target') {
+            targetEl.value = formatNumForInput(targetAmt, accCurr === 'USD' ? 3 : 0);
+          }
+        } else if (targetEl && opts.source !== 'target') {
+          targetEl.value = '';
+          targetAmt = 0;
+        }
+      }
+
+      if (sumEl && warnEl) {
+        if (amt > 0 && targetAmt > 0 && effRate > 0) {
+          const cashDisp = vchCurr === 'USD' ? `$${fmt(amt, 3)}` : `${fmt(amt, 0)} ل.س`;
+          const accDisp = accCurr === 'USD' ? `$${fmt(targetAmt, 3)}` : `${fmt(targetAmt, 0)} ل.س`;
+          const cashUsdEq = vchCurr === 'USD' ? amt : (amt / officialRate);
+          const accUsdEq = accCurr === 'USD' ? targetAmt : (targetAmt / officialRate);
+          const diffUsd = Number((accUsdEq - cashUsdEq).toFixed(4));
+          const pctDev = ((effRate - officialRate) / officialRate) * 100;
+          const devStr = `${pctDev > 0 ? '+' : ''}${pctDev.toFixed(2)}%`;
+
+          let fxLine = '';
+          if (Math.abs(diffUsd) >= 0.005) {
+            const isPay = vType === 'payment';
+            const isGain = isPay ? (diffUsd > 0) : (diffUsd < 0);
+            fxLine = `<div style="margin-top:3px;color:${isGain ? '#15803d' : '#b91c1c'};font-weight:700;">
+              ${isGain ? '📈 ربح فرق صرف تقديري' : '📉 خسارة فرق صرف تقديرية'}: $${fmt(Math.abs(diffUsd), 3)} (${fmt(Math.round(Math.abs(diffUsd) * officialRate), 0)} ل.س)
+            </div>`;
+          } else {
+            fxLine = `<div style="margin-top:3px;color:#0f766e;">✓ مطابق للسعر الرسمي (بلا فرق صرف)</div>`;
+          }
+
+          const dirLabel = vType === 'payment' ? 'يخرج من الصندوق' : 'يدخل الصندوق';
+          sumEl.innerHTML = `
+            <div>• ${dirLabel}: <strong class="num">${cashDisp}</strong></div>
+            <div>• يُنزَّل على «<strong>${escapeHtmlText(acc.name)}</strong>»: <strong class="num">${accDisp}</strong></div>
+            <div>• الصرف المنفّذ: <strong class="num">${fmt(effRate, 2)}</strong> (انحراف عن الرسمي: <strong class="num">${devStr}</strong>)</div>
+            ${fxLine}
+          `;
+          sumEl.classList.remove('hidden');
+
+          const role = userProfile?.role || 'branch';
+          if (Math.abs(pctDev) > 5) {
+            if (role !== 'admin') {
+              warnEl.className = 'v106-fx-warn danger';
+              warnEl.textContent = `⛔ سعر الصرف المنفّذ يبتعد بنسبة ${devStr} (الحد المسموح ±5% عن السعر الرسمي ${fmt(officialRate, 0)})`;
+            } else {
+              warnEl.className = 'v106-fx-warn warn';
+              warnEl.textContent = `⚠️ تنبيه: سعر الصرف يبتعد بنسبة ${devStr} عن السعر الرسمي — سيُطلب تأكيد قبل الترحيل.`;
+            }
+            warnEl.classList.remove('hidden');
+          } else {
+            warnEl.classList.add('hidden');
+          }
+        } else {
+          sumEl.classList.add('hidden');
+          warnEl.classList.add('hidden');
+        }
+      }
+    }
 
     function getSelectedVchParty() {
       const pid = Number(document.getElementById('vch-party')?.value || 0);
@@ -6528,6 +6852,7 @@
         document.getElementById('vch-fx-hint-box')?.classList.add('hidden');
         onVoucherModeChange();
       }
+      syncVoucherAccFxUI({ source: 'type' });
     }
 
     let partyBalancesLoaded = false;
@@ -6698,18 +7023,65 @@
     }
 
     function filterVchAccounts() {
-      const vType = document.getElementById('vch-type')?.value || 'receipt';
-      const role = userProfile?.role;
-      const blockedRoles = new Set(['cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit', 'ar_control', 'ap_control', 'interbranch', 'sales', 'sales_return', 'sales_discount', 'cogs', 'income_summary', 'accum_depr', 'retained_earnings']);
-      const valid = state.accounts.filter(a => {
-        if (!a.is_active || a.is_group || blockedRoles.has(a.account_role)) return false;
-        if (role === 'branch') return a.allow_branch_user && (vType === 'payment' ? Number(a.group_no) === 5 : Number(a.group_no) === 4);
-        if (role === 'purchasing') return a.allow_purchasing_user && Number(a.group_no) === 5;
-        return vType === 'payment' ? [1, 2, 3, 5].includes(Number(a.group_no)) : [1, 2, 3, 4].includes(Number(a.group_no));
-      });
       const sel = document.getElementById('vch-account');
+      if (!sel) return;
+      const role = userProfile?.role || 'branch';
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
+      const accounts = state.accounts || [];
+      if (accounts.length > 0 && !('allowed_branch_ids' in accounts[0])) {
+        ensureAccountsMetaFields().then(() => filterVchAccounts());
+      }
+      const blockedRoles = new Set([
+        'cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit',
+        'ar_control', 'ap_control', 'interbranch', 'sales', 'sales_return',
+        'sales_discount', 'cogs', 'income_summary', 'accum_depr', 'retained_earnings',
+        'stock_gain', 'stock_loss', 'fx_gain', 'fx_loss', 'depreciation_expense'
+      ]);
+      const activeBranchId = Number(getActiveBranchId('vch-branch') || userProfile?.branch_id || 0);
+      const allowedGroups = vType === 'payment' ? [5, 2, 1, 3] : [4, 2, 1, 3];
+      const groupRank = new Map(allowedGroups.map((g, idx) => [g, idx]));
+
+      const valid = accounts.filter(a => {
+        if (!a || a.is_group || a.is_active === false) return false;
+        if (blockedRoles.has(a.account_role)) return false;
+        if (!allowedGroups.includes(Number(a.group_no))) return false;
+        if (role === 'branch') {
+          if (!a.allow_branch_user) return false;
+          if (!isBranchAllowedForAccount(a, activeBranchId)) return false;
+        } else if (role === 'purchasing') {
+          if (!a.allow_purchasing_user) return false;
+          if (!isBranchAllowedForAccount(a, activeBranchId)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const ra = groupRank.get(Number(a.group_no)) ?? 99;
+        const rb = groupRank.get(Number(b.group_no)) ?? 99;
+        if (ra !== rb) return ra - rb;
+        return String(a.code || '').localeCompare(String(b.code || ''));
+      });
+
+      const prevVal = sel.value;
       const showAccCode = role === 'admin';
-      if (sel) sel.innerHTML = valid.length ? valid.map(a => `<option value="${a.id}">${showAccCode ? `[${escapeHtmlText(a.code)}] ` : ''}${escapeHtmlText(a.name)}</option>`).join('') : `<option value="">لا توجد حسابات مناسبة</option>`;
+      sel.innerHTML = valid.length
+        ? valid.map(a => {
+            const codePart = showAccCode ? `[${escapeHtmlText(a.code)}] ` : '';
+            const hasCurrInName = a.currency && (String(a.name || '').includes('$') || String(a.name || '').includes('ل.س'));
+            const currPart = (a.currency && !hasCurrInName) ? ` (${a.currency === 'USD' ? '$' : 'ل.س'})` : '';
+            return `<option value="${a.id}">${codePart}${escapeHtmlText(a.name)}${currPart}</option>`;
+          }).join('')
+        : `<option value="">لا توجد حسابات مناسبة</option>`;
+
+      if (prevVal && valid.some(a => String(a.id) === String(prevVal))) {
+        sel.value = prevVal;
+      } else if (valid.length > 0) {
+        sel.value = String(valid[0].id);
+        const firstAcc = valid[0];
+        const currEl = document.getElementById('vch-currency');
+        if (firstAcc && firstAcc.currency && currEl && (firstAcc.currency === 'SYP' || firstAcc.currency === 'USD')) {
+          currEl.value = firstAcc.currency;
+        }
+      }
+      syncVoucherAccFxUI({ source: 'filter' });
     }
 
     function onVoucherModeChange() {
@@ -6722,6 +7094,7 @@
       document.getElementById('vch-party-dual-wrap')?.classList.toggle('hidden', !isParty);
       document.getElementById('vch-single-row')?.classList.toggle('hidden', isParty);
       if (isParty) filterVchParties(); else filterVchAccounts();
+      syncVoucherAccFxUI({ source: 'mode' });
     }
 
     function recalcPartyDualVoucher(source = 'syp') {
@@ -6890,6 +7263,10 @@
       const curr = document.getElementById('vch-currency').value;
       document.getElementById('vch-target-curr-lbl').textContent = curr === 'SYP' ? 'USD' : 'SYP';
       recalcVoucherFx(vchFxAnchor || 'amount');
+      vchAccFxAnchor = 'rate';
+      const rInp = document.getElementById('v106-acc-fx-rate');
+      if (rInp && !Number(rInp.value)) rInp.value = String(Math.max(1, Number(state.settings?.exchange_rate || 15000)));
+      syncVoucherAccFxUI({ source: 'currency' });
     }
     function updateVoucherFxDiffPreview() {
       const el = document.getElementById('vch-fx-diff-line');
@@ -7093,9 +7470,64 @@
 
       const accountId = (!isFx && mode === 'account' && document.getElementById('vch-account').value) ? Number(document.getElementById('vch-account').value) : null;
       let rpcType = 'fx_exchange';
+      let pTargetCurr = isFx ? (vchCurr === 'SYP' ? 'USD' : 'SYP') : null;
+      let pTargetAmt = isFx ? parseFormattedNum(document.getElementById('vch-target-amount').value) : null;
+      let pCustomRate = isFx ? fxRateToSend : null;
+
       if (!isFx) {
         if (!accountId) { toast('يرجى اختيار الحساب', 'error'); return; }
         rpcType = vType === 'receipt' ? 'revenue' : 'expense';
+        const acc = getSelectedVchAccountObj();
+        const accCurr = acc?.currency || null;
+        if (accCurr && accCurr !== vchCurr) {
+          const role = userProfile?.role || 'branch';
+          const rateVal = Number(document.getElementById('v106-acc-fx-rate')?.value || 0);
+          const targetVal = parseFormattedNum(document.getElementById('v106-acc-fx-target')?.value);
+          let effRate = officialRate;
+          let resolvedTargetAmt = 0;
+
+          if (vchAccFxAnchor === 'target') {
+            if (!targetVal || targetVal <= 0) {
+              toast('يرجى إدخال المبلغ المنزّل على الحساب بشكل صحيح', 'error');
+              return;
+            }
+            resolvedTargetAmt = accCurr === 'USD' ? Number(targetVal.toFixed(4)) : Number(targetVal.toFixed(2));
+            effRate = vchCurr === 'SYP' ? (amt / resolvedTargetAmt) : (resolvedTargetAmt / amt);
+            pTargetCurr = accCurr;
+            pTargetAmt = resolvedTargetAmt;
+            pCustomRate = null;
+          } else {
+            if (!rateVal || rateVal <= 0) {
+              toast('يرجى إدخال سعر الصرف المنفّذ بشكل صحيح', 'error');
+              return;
+            }
+            effRate = rateVal;
+            resolvedTargetAmt = accCurr === 'USD' ? Number((amt / effRate).toFixed(4)) : Number((amt * effRate).toFixed(2));
+            pTargetCurr = accCurr;
+            pTargetAmt = null;
+            pCustomRate = Number(effRate.toFixed(4));
+          }
+
+          if (!effRate || effRate <= 0 || effRate < officialRate * 0.25 || effRate > officialRate * 4) {
+            toast(`سعر الصرف المنفّذ (${fmt(effRate, 2)}) بعيد جداً عن السعر الرسمي (${fmt(officialRate, 0)})`, 'error');
+            return;
+          }
+
+          const pctDev = ((effRate - officialRate) / officialRate) * 100;
+          if (Math.abs(pctDev) > 5) {
+            if (role !== 'admin') {
+              toast(`سعر الصرف المنفّذ يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±5%)`, 'error');
+              return;
+            }
+            const targetDisp = accCurr === 'USD' ? `$${fmt(resolvedTargetAmt, 3)}` : `${fmt(resolvedTargetAmt, 0)} ل.س`;
+            const ok = await uiConfirm(
+              `سعر الصرف المنفّذ (${fmt(effRate, 2)}) يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (${fmt(officialRate, 0)}).\nسيُنزَّل على «${acc.name}»: ${targetDisp}.\nهل أنت متأكد من ترحيل السند؟`,
+              '⚠️ تنبيه حماية فرق الصرف (±5%)',
+              'نعم، رحّل السند'
+            );
+            if (!ok) return;
+          }
+        }
       }
 
       if (submitLocks.vch) return;
@@ -7109,11 +7541,11 @@
           p_voucher_type: rpcType,
           p_party_id: null,
           p_account_id: accountId,
-          p_currency: document.getElementById('vch-currency').value,
+          p_currency: vchCurr,
           p_amount: amt,
-          p_target_currency: isFx ? (document.getElementById('vch-currency').value === 'SYP' ? 'USD' : 'SYP') : null,
-          p_target_amount: isFx ? parseFormattedNum(document.getElementById('vch-target-amount').value) : null,
-          p_custom_rate: isFx ? fxRateToSend : null,
+          p_target_currency: pTargetCurr,
+          p_target_amount: pTargetAmt,
+          p_custom_rate: pCustomRate,
           p_notes: document.getElementById('vch-notes').value.trim() || null,
           p_voucher_date: getLocalIsoDate(new Date().toISOString()),
           p_client_request_id: pendingVchReqId
@@ -7122,10 +7554,14 @@
         pendingVchReqId = null;
         toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`, 'success');
         vchFxAnchor = 'amount';
+        vchAccFxAnchor = 'rate';
         document.getElementById('vch-amount').value = '';
         document.getElementById('vch-target-amount').value = '';
         document.getElementById('vch-notes').value = '';
+        const accTgtEl = document.getElementById('v106-acc-fx-target');
+        if (accTgtEl) accTgtEl.value = '';
         updateVoucherFxDiffPreview();
+        syncVoucherAccFxUI({ source: 'reset' });
         await refreshPartialData({ cash: true });
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');

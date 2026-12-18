@@ -1,4 +1,4 @@
-// POS SMART v106 Patch — Invoice Today Reversal, 4-Tier Advances Cross-Currency FX, Branch Account Permissions
+// POS SMART v106 Patch — Invoice Today Reversal, 4-Tier Advances Cross-Currency FX, Branch Account Permissions, Smart Payment Guard
 (function () {
   'use strict';
 
@@ -21,11 +21,16 @@
   let origOnVoucherTypeChange = null;
   let origSubmitVoucher = null;
   let origRefreshAllData = null;
+  let origRecalcInvoiceTotals = null;
+  let origPostInvoice = null;
+  let origOnInvoiceTypeChange = null;
+  let origOnInvoiceCurrencyChange = null;
 
   function getState() { return typeof state !== 'undefined' ? state : null; }
   function getSb() { return typeof sb !== 'undefined' ? sb : null; }
   function getProfile() { return typeof userProfile !== 'undefined' ? userProfile : null; }
   function getActiveInv() { return typeof activeDetailInvoice !== 'undefined' ? activeDetailInvoice : null; }
+  function getInvLinesArr() { return typeof invLines !== 'undefined' && Array.isArray(invLines) ? invLines : []; }
 
   function esc(str) {
     if (typeof escapeHtmlText === 'function') return escapeHtmlText(str);
@@ -109,6 +114,59 @@
     const style = document.createElement('style');
     style.id = 'v106-patch-styles';
     style.textContent = `
+      /* Hide Exact Cash quick-fill button to prevent accidental full payment */
+      #btn-inv-exact-cash {
+        display: none !important;
+      }
+      .v106-pay-check {
+        margin-bottom: 10px;
+        padding: 9px 12px;
+        border-radius: 11px;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.55;
+        border: 1.5px solid transparent;
+      }
+      .v106-pay-check.is-ok {
+        background: #ecfdf5;
+        color: #166534;
+        border-color: #86efac;
+      }
+      .v106-pay-check.is-warn {
+        background: #fffbeb;
+        color: #92400e;
+        border-color: #fcd34d;
+      }
+      .v106-pay-check.is-credit {
+        background: #eff6ff;
+        color: #1e40af;
+        border-color: #93c5fd;
+      }
+      .v106-pay-check.is-danger {
+        background: #fef2f2;
+        color: #991b1b;
+        border-color: #fca5a5;
+      }
+      body.dark-mode .v106-pay-check.is-ok {
+        background: rgba(22, 163, 74, 0.18);
+        color: #86efac;
+        border-color: rgba(74, 222, 128, 0.4);
+      }
+      body.dark-mode .v106-pay-check.is-warn {
+        background: rgba(217, 119, 6, 0.2);
+        color: #fde68a;
+        border-color: rgba(251, 191, 36, 0.42);
+      }
+      body.dark-mode .v106-pay-check.is-credit {
+        background: rgba(37, 99, 235, 0.2);
+        color: #bfdbfe;
+        border-color: rgba(96, 165, 250, 0.42);
+      }
+      body.dark-mode .v106-pay-check.is-danger {
+        background: rgba(185, 28, 28, 0.22);
+        color: #fecaca;
+        border-color: rgba(248, 113, 113, 0.45);
+      }
       .v106-box {
         background: #f0fdfa;
         border: 1.5px solid #99f6e4;
@@ -1089,6 +1147,274 @@
   }
 
   // =========================================================================
+  // 4) SMART INVOICE PAYMENT GUARD & HIDE EXACT-CASH BUTTON
+  // =========================================================================
+  function hideExactCashButton() {
+    const btn = document.getElementById('btn-inv-exact-cash');
+    if (btn) {
+      btn.style.display = 'none';
+      btn.disabled = true;
+      btn.setAttribute('aria-hidden', 'true');
+      btn.setAttribute('tabindex', '-1');
+    }
+  }
+
+  function ensureInvoicePayCheckBar() {
+    let bar = document.getElementById('v106-pay-check-bar');
+    if (bar) return bar;
+    const anchor = document.getElementById('inv-overpay-bar')
+      || document.getElementById('inv-change-bar')
+      || document.getElementById('inv-rem-bar');
+    if (!anchor) return null;
+    bar = document.createElement('div');
+    bar.id = 'v106-pay-check-bar';
+    bar.className = 'v106-pay-check hidden';
+    anchor.insertAdjacentElement('afterend', bar);
+    return bar;
+  }
+
+  function fmtInvCurrText(val, curr) {
+    if (curr === 'SYP') {
+      return typeof fmtSypText === 'function' ? fmtSypText(val, 0) : `${fmtNum(Math.round(val), 0)} ل.س`;
+    }
+    return `$${fmtNum(val, 3)}`;
+  }
+
+  function getInvoiceTypeLabelAr(invType) {
+    const map = {
+      sale: 'فاتورة بيع',
+      sale_return: 'مرتجع بيع',
+      purchase: 'فاتورة شراء',
+      purchase_return: 'مرتجع شراء'
+    };
+    return map[invType] || 'فاتورة';
+  }
+
+  function computeInvoicePayState() {
+    const lines = getInvLinesArr();
+    const curr = document.getElementById('inv-currency')?.value || 'SYP';
+    const invType = document.getElementById('inv-type')?.value || 'sale';
+    const isSaleSide = invType.startsWith('sale');
+    const partySel = document.getElementById('inv-party');
+    const partyId = (partySel?.value || '').trim();
+    const hasParty = Boolean(partyId);
+    const partyLabel = isSaleSide ? 'الزبون' : 'المورد';
+    let partyName = '';
+    if (hasParty) {
+      if (typeof getPartyName === 'function') {
+        partyName = getPartyName(Number(partyId));
+      } else {
+        const opt = partySel?.options?.[partySel.selectedIndex];
+        partyName = (opt?.textContent || '').trim();
+      }
+    }
+
+    const subtotal = lines.reduce((sum, l) => {
+      if (typeof getInvLineAmount === 'function') return sum + Number(getInvLineAmount(l) || 0);
+      return sum + (Number(l.qty || 0) * Number(l.unit_price || 0));
+    }, 0);
+
+    const discCalc = typeof getInvoiceDiscountCalc === 'function'
+      ? getInvoiceDiscountCalc(subtotal, curr)
+      : { mode: 'amount', pct: 0, amount: Math.max(0, parseNum(document.getElementById('inv-discount')?.value)), invalidPct: false };
+    const discount = Number(discCalc.amount || 0);
+    const net = Math.max(0, subtotal - discount);
+    const isEmpty = !lines.length || subtotal <= 0;
+
+    const paidSyp = Math.max(0, parseNum(document.getElementById('inv-paid-syp')?.value));
+    const paidUsd = Math.max(0, parseNum(document.getElementById('inv-paid-usd')?.value));
+    const changeSyp = Math.max(0, Number(document.getElementById('inv-change-syp')?.value || 0));
+    const changeUsd = Math.max(0, Number(document.getElementById('inv-change-usd')?.value || 0));
+
+    const officialRate = getOfficialRate();
+    const rateWrap = document.getElementById('inv-pay-rate-wrap');
+    const rateEl = document.getElementById('inv-paid-usd-rate');
+    const effRate = (rateWrap && !rateWrap.classList.contains('hidden') && Number(rateEl?.value || 0) > 0)
+      ? Math.max(1, Number(rateEl.value))
+      : officialRate;
+
+    const tol = curr === 'SYP' ? 1 : 0.005;
+    const totPaidEq = curr === 'SYP'
+      ? (paidSyp + (paidUsd * effRate))
+      : (paidUsd + (paidSyp / effRate));
+
+    let remCredit = Math.max(0, net - totPaidEq);
+    if (remCredit < tol) remCredit = 0;
+
+    const overpayAmt = Math.max(0, totPaidEq - net);
+    const hasOverpay = overpayAmt > tol;
+
+    const isSaleChange = hasOverpay && invType === 'sale';
+    const isPurchUsdChange = hasOverpay && invType === 'purchase' && curr === 'SYP' && paidUsd > 0 && paidSyp === 0;
+    const isOverpayError = hasOverpay && !isSaleChange && !isPurchUsdChange;
+
+    const splitWarnEl = document.getElementById('inv-change-split-warn');
+    const splitInvalid = Boolean(
+      (typeof invChangeSplitInvalid !== 'undefined' && invChangeSplitInvalid) ||
+      (splitWarnEl && !splitWarnEl.classList.contains('hidden') && splitWarnEl.textContent.trim())
+    );
+
+    const isUnpaid = paidSyp <= 0 && paidUsd <= 0;
+
+    const paidParts = [];
+    if (paidSyp > 0) paidParts.push(fmtInvCurrText(paidSyp, 'SYP'));
+    if (paidUsd > 0) paidParts.push(fmtInvCurrText(paidUsd, 'USD'));
+    const paidSummary = paidParts.length ? paidParts.join(' + ') : '0';
+
+    const changeParts = [];
+    if (changeUsd > 0) changeParts.push(fmtInvCurrText(changeUsd, 'USD'));
+    if (changeSyp > 0) changeParts.push(fmtInvCurrText(changeSyp, 'SYP'));
+    const changeSummary = changeParts.length ? changeParts.join(' + ') : fmtInvCurrText(overpayAmt, curr);
+
+    return {
+      isEmpty,
+      curr,
+      invType,
+      typeLabel: getInvoiceTypeLabelAr(invType),
+      hasParty,
+      partyLabel,
+      partyName,
+      subtotal,
+      discount,
+      discInvalid: Boolean(discCalc.invalidPct) || (subtotal > 0 && discount >= subtotal),
+      net,
+      paidSyp,
+      paidUsd,
+      changeSyp,
+      changeUsd,
+      effRate,
+      totPaidEq,
+      remCredit,
+      overpayAmt,
+      hasOverpay,
+      isSaleChange,
+      isPurchUsdChange,
+      isOverpayError,
+      splitInvalid,
+      isUnpaid,
+      paidSummary,
+      changeSummary
+    };
+  }
+
+  function syncInvoicePayCheckUI() {
+    hideExactCashButton();
+    const bar = ensureInvoicePayCheckBar();
+    if (!bar) return;
+
+    const st = computeInvoicePayState();
+    if (st.isEmpty) {
+      bar.className = 'v106-pay-check hidden';
+      bar.textContent = '';
+      return;
+    }
+
+    if (st.discInvalid) {
+      bar.className = 'v106-pay-check is-danger';
+      bar.textContent = '⛔ قيمة أو نسبة الحسم غير صالحة — يرجى تعديل الحسم قبل الترحيل.';
+      return;
+    }
+
+    if (st.isOverpayError || st.splitInvalid) {
+      bar.className = 'v106-pay-check is-danger';
+      bar.textContent = st.splitInvalid
+        ? '⛔ خطأ في تقسيم الباقي المرجع — عدّل مبالغ المرجع قبل الترحيل.'
+        : '⛔ المبلغ المدفوع يتجاوز صافي الفاتورة — عدّل المبلغ أو اضغط «ضبط مطابق».';
+      return;
+    }
+
+    if (st.isSaleChange || st.isPurchUsdChange) {
+      const chgLbl = st.isPurchUsdChange ? 'باقي ليرة مسترد من المورد' : 'باقي مرجع للزبون';
+      bar.className = 'v106-pay-check is-warn';
+      bar.textContent = `💵 فحص الدفع: مدفوع (${st.paidSummary}) لصافي ${fmtInvCurrText(st.net, st.curr)} • ${chgLbl}: ${st.changeSummary} (سيُطلب تأكيد عند الترحيل).`;
+      return;
+    }
+
+    if (st.remCredit <= 0) {
+      bar.className = 'v106-pay-check is-ok';
+      bar.textContent = `✓ فحص الدفع: المبلغ المدفوع (${st.paidSummary}) مطابق تماماً لصافي الفاتورة (${fmtInvCurrText(st.net, st.curr)}).`;
+      return;
+    }
+
+    if (!st.hasParty) {
+      bar.className = 'v106-pay-check is-danger';
+      bar.textContent = `⛔ فاتورة نقدي مباشر (بدون ${st.partyLabel}): الصافي ${fmtInvCurrText(st.net, st.curr)} والمتبقي ${fmtInvCurrText(st.remCredit, st.curr)} — أدخل كامل المبلغ المدفوع أو اختر ${st.partyLabel} لترحيل المتبقي على الذمة.`;
+      return;
+    }
+
+    if (st.isUnpaid) {
+      bar.className = 'v106-pay-check is-credit';
+      bar.textContent = `📋 فحص الدفع: حقول الدفع فارغة — سيُرحّل كامل الصافي (${fmtInvCurrText(st.net, st.curr)}) على ذمة «${st.partyName}» بعد تأكيدك.`;
+      return;
+    }
+
+    bar.className = 'v106-pay-check is-warn';
+    bar.textContent = `⚠️ فحص الدفع (تسديد جزئي): المدفوع ${st.paidSummary} • المتبقي ${fmtInvCurrText(st.remCredit, st.curr)} سيُقيّد ذمة على «${st.partyName}» بعد تأكيدك.`;
+  }
+
+  async function v106PostInvoice() {
+    const st = computeInvoicePayState();
+    if (st.isEmpty || st.discInvalid || st.isOverpayError || st.splitInvalid) {
+      if (typeof origPostInvoice === 'function') return await origPostInvoice.apply(this, arguments);
+      return;
+    }
+
+    if (st.remCredit > 0 && !st.hasParty) {
+      toast(
+        `لا يمكن ترحيل فاتورة «نقدي مباشر» مع وجود متبقي (${fmtInvCurrText(st.remCredit, st.curr)}) — أدخل كامل المبلغ المدفوع أو اختر ${st.partyLabel} أولاً`,
+        'error'
+      );
+      const targetInp = document.getElementById(st.curr === 'USD' ? 'inv-paid-usd' : 'inv-paid-syp');
+      if (targetInp && !targetInp.disabled) {
+        try { targetInp.focus(); } catch (_) {}
+      }
+      return;
+    }
+
+    if (typeof uiConfirm === 'function') {
+      if (st.remCredit > 0 && st.isUnpaid) {
+        const ok = await uiConfirm(
+          `لم يتم إدخال أي مبلغ في حقول الدفع.\n• النوع: ${st.typeLabel}\n• ${st.partyLabel}: ${st.partyName}\n• المبلغ المُرحّل ذمة بالكامل: ${fmtInvCurrText(st.net, st.curr)}\n\nهل تؤكد ترحيل الفاتورة كـ «آجل بالكامل»؟`,
+          '📋 تأكيد ترحيل فاتورة آجلة بالكامل',
+          'نعم، رحّلها آجلة'
+        );
+        if (!ok) return;
+      } else if (st.remCredit > 0) {
+        const ok = await uiConfirm(
+          `المبلغ المدفوع أقل من صافي الفاتورة:\n• النوع: ${st.typeLabel}\n• ${st.partyLabel}: ${st.partyName}\n• صافي الفاتورة: ${fmtInvCurrText(st.net, st.curr)}\n• المدفوع نقداً: ${st.paidSummary}\n• المتبقي على الذمة: ${fmtInvCurrText(st.remCredit, st.curr)}\n\nهل تؤكد الترحيل وتقييد المتبقي على الذمة؟`,
+          '⚠️ تأكيد تسديد جزئي وترحيل الذمة',
+          'نعم، رحّل وقيد الذمة'
+        );
+        if (!ok) return;
+      } else if (st.isSaleChange || st.isPurchUsdChange) {
+        const chgTitle = st.isPurchUsdChange ? 'باقي ليرة مسترد من المورد' : 'الباقي (الفراطة) المرجع للزبون';
+        const ok = await uiConfirm(
+          `• النوع: ${st.typeLabel}\n• صافي الفاتورة: ${fmtInvCurrText(st.net, st.curr)}\n• المقبوض/المدفوع: ${st.paidSummary}\n• ${chgTitle}: ${st.changeSummary}\n\nهل تؤكد الترحيل وتسوية الباقي المذكور؟`,
+          '💵 تأكيد الباقي المرجع قبل الترحيل',
+          'نعم، تأكيد وترحيل'
+        );
+        if (!ok) return;
+      }
+    }
+
+    if (typeof origPostInvoice === 'function') {
+      return await origPostInvoice.apply(this, arguments);
+    }
+  }
+
+  function bindInvoicePayCheckListeners() {
+    hideExactCashButton();
+    ensureInvoicePayCheckBar();
+
+    const partyEl = document.getElementById('inv-party');
+    if (partyEl && !partyEl.dataset.v106PayBound) {
+      partyEl.dataset.v106PayBound = '1';
+      partyEl.addEventListener('change', syncInvoicePayCheckUI);
+    }
+    syncInvoicePayCheckUI();
+  }
+
+  // =========================================================================
   // INSTALL PATCH AFTER ALL SCRIPTS PARSE
   // =========================================================================
   function installV106Patch() {
@@ -1100,6 +1426,7 @@
     injectAddAccountV106UI();
     injectAccountPermModalV106UI();
     injectVoucherAccFxUI();
+    bindInvoicePayCheckListeners();
 
     if (typeof window.exportActiveInvoicePdf === 'function') {
       origExportActiveInvoicePdf = window.exportActiveInvoicePdf;
@@ -1125,6 +1452,35 @@
     window.openAccountPermModal = v106OpenAccountPermModal;
     window.submitAccountPermUpdate = v106SubmitAccountPermUpdate;
     window.renderAccountsTreeTable = v106RenderAccountsTreeTable;
+
+    if (typeof window.recalcInvoiceTotals === 'function') {
+      origRecalcInvoiceTotals = window.recalcInvoiceTotals;
+      window.recalcInvoiceTotals = function () {
+        const res = origRecalcInvoiceTotals.apply(this, arguments);
+        syncInvoicePayCheckUI();
+        return res;
+      };
+    }
+    if (typeof window.onInvoiceTypeChange === 'function') {
+      origOnInvoiceTypeChange = window.onInvoiceTypeChange;
+      window.onInvoiceTypeChange = function () {
+        const res = origOnInvoiceTypeChange.apply(this, arguments);
+        syncInvoicePayCheckUI();
+        return res;
+      };
+    }
+    if (typeof window.onInvoiceCurrencyChange === 'function') {
+      origOnInvoiceCurrencyChange = window.onInvoiceCurrencyChange;
+      window.onInvoiceCurrencyChange = function () {
+        const res = origOnInvoiceCurrencyChange.apply(this, arguments);
+        syncInvoicePayCheckUI();
+        return res;
+      };
+    }
+    if (typeof window.postInvoice === 'function') {
+      origPostInvoice = window.postInvoice;
+      window.postInvoice = v106PostInvoice;
+    }
 
     if (typeof window.openVoucherKindForm === 'function') {
       origOpenVoucherKindForm = window.openVoucherKindForm;
@@ -1173,6 +1529,7 @@
         const res = await origRefreshAllData.apply(this, arguments);
         await ensureAccountsV106Fields();
         renderBranchCheckboxes('v106-acc-branches-grid', 'v106-add-br-chk', getCheckedBranchIds('v106-add-br-chk'));
+        bindInvoicePayCheckListeners();
         return res;
       };
     }
@@ -1180,6 +1537,7 @@
     setTimeout(function () {
       ensureAccountsV106Fields();
       v106OnAccountParentChange();
+      bindInvoicePayCheckListeners();
     }, 800);
   }
 
@@ -1189,4 +1547,3 @@
     installV106Patch();
   }
 })();
-

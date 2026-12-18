@@ -5,7 +5,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 107;
-    const APP_VERSION_LABEL = 'v107.2';
+    const APP_VERSION_LABEL = 'v107.4';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -908,7 +908,7 @@
     function extractRealDocCode(docNo, memo) {
       const d = String(docNo || '').trim();
       const m = String(memo || '').trim();
-      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|PT|RP|PR|RC|PY|VCH|TRF|MFG|CADJ|ADJ|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
+      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|PT|RP|PR|RC|PY|VCH|TRF|MFG|CADJ|ADJ|JV|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
       if (d && !/^JE-\d+$/i.test(d)) {
         const md = d.match(codeRe);
         if (md) return { prefix: md[1].toUpperCase(), num: md[2], raw: d };
@@ -955,6 +955,7 @@
       if (p === 'PY') return `دفع ${tag}`;
       if (p === 'TRF') return `تحويل ${tag}`;
       if (p === 'MFG') return `تصنيع ${tag}`;
+      if (p === 'JV') return `سند قيد ${tag}`;
       if (p === 'CADJ') return `تسوية صندوق ${tag}`;
       if (p === 'ADJ') return `تسوية ${tag}`;
       if (p === 'OPN') return `افتتاحي ${tag}`;
@@ -1309,7 +1310,7 @@
     // =========================================================================
     let subScreenParentAction = null;
     let activeAdminReportCategory = 'acct';
-    const ACCT_REPORT_PANELS = new Set(['rep-panel-accounts', 'rep-panel-journal', 'rep-panel-adjusting', 'rep-panel-account-stmt']);
+    const ACCT_REPORT_PANELS = new Set(['rep-panel-accounts', 'rep-panel-journal', 'rep-panel-manual-je', 'rep-panel-adjusting', 'rep-panel-account-stmt']);
 
     // =========================================================================
     // MOBILE BROWSER BACK-BUTTON GUARD (Chrome Android User-Activation Safe)
@@ -1958,17 +1959,23 @@
       document.querySelectorAll('#sec-reports .rep-sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId)?.classList.remove('hidden');
 
-      const hideFilter = (panelId === 'rep-panel-accounts' || panelId === 'rep-panel-adjusting');
+      const hideFilter = (panelId === 'rep-panel-accounts' || panelId === 'rep-panel-adjusting' || panelId === 'rep-panel-manual-je');
       document.getElementById('rep-shared-filter-card').classList.toggle('hidden', hideFilter);
 
-      if (panelId === 'rep-panel-accounts') { renderAccountsTreeTable(); }
+      if (panelId === 'rep-panel-accounts') {
+        if (typeof openAccountsSubView === 'function') openAccountsSubView('menu', true);
+        renderAccountsTreeTable();
+      }
+      else if (panelId === 'rep-panel-manual-je') {
+        if (typeof initManualJournalEntryPanel === 'function') initManualJournalEntryPanel();
+      }
       else if (panelId === 'rep-panel-summary') { fetchDashboardSummary(); }
       else if (panelId === 'rep-panel-trial') { fetchTrialBalance(); }
       else if (panelId === 'rep-panel-income') { fetchIncomeStatement(); }
       else if (panelId === 'rep-panel-balance') { fetchBalanceSheet(); }
       else if (panelId === 'rep-panel-analytics') { fetchFinancialAnalytics(); }
       else if (panelId === 'rep-panel-account-stmt') { filterRepAccounts(false); fetchAccountStatement(); }
-      else if (panelId === 'rep-panel-adjusting') { onAdjustingTypeChange(); onOpeningKindChange(); }
+      else if (panelId === 'rep-panel-adjusting') { openAdjSubView('menu', true); }
       else if (panelId === 'rep-panel-journal') { fetchJournalEntries(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
@@ -2011,18 +2018,43 @@
       onReportsFilterChange();
     }
 
-    function switchAdjTab(tabId, btn) {
-      document.querySelectorAll('#rep-panel-adjusting .sub-pill').forEach(b => b.classList.remove('active'));
+    const ADJ_SUB_TITLES = {
+      'adj-tab-entries': 'قيود التسوية غير النقدية',
+      'adj-tab-cashbox': 'تسوية صندوق (جرد نقدي)',
+      'adj-tab-opening': 'أرصدة افتتاحية',
+      'adj-tab-fx-reval': 'إعادة تقييم الصرف (FXR)',
+      'adj-tab-closing': 'إقفال السنة المالية'
+    };
+
+    function openAdjSubView(tabId = 'menu', skipPush = false) {
+      const hub = document.getElementById('adj-hub-menu');
       document.querySelectorAll('#rep-panel-adjusting .adj-sub-tab').forEach(t => t.classList.add('hidden'));
-      btn.classList.add('active');
+      if (!tabId || tabId === 'menu' || !document.getElementById(tabId)) {
+        if (hub) hub.classList.remove('hidden');
+        setSubScreenTitle('التسويات والافتتاحي والإقفال');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (hub) hub.classList.add('hidden');
       document.getElementById(tabId)?.classList.remove('hidden');
-      if (tabId === 'adj-tab-cashbox') {
+      setSubScreenTitle(ADJ_SUB_TITLES[tabId] || 'التسويات والافتتاحي والإقفال');
+      if (tabId === 'adj-tab-entries') {
+        if (typeof onAdjustingTypeChange === 'function') onAdjustingTypeChange();
+      } else if (tabId === 'adj-tab-cashbox') {
         if (typeof initCashboxAdjustmentTab === 'function') initCashboxAdjustmentTab();
+      } else if (tabId === 'adj-tab-opening') {
+        if (typeof onOpeningKindChange === 'function') onOpeningKindChange();
       } else if (tabId === 'adj-tab-fx-reval') {
         const rEl = document.getElementById('fxr-rate');
         if (rEl) rEl.value = state.settings.exchange_rate || 15000;
-        previewFxRevaluation();
+        if (typeof previewFxRevaluation === 'function') previewFxRevaluation();
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory(tabId);
+    }
+
+    function switchAdjTab(tabId) {
+      openAdjSubView(tabId, false);
     }
 
     function openQuickNewInvoice(type = 'sale') {
@@ -2210,6 +2242,18 @@
       }
       if (!document.getElementById('sec-reports').classList.contains('hidden') && isAdmin) {
         if (!document.getElementById('rep-detail-wrap').classList.contains('hidden')) {
+          const accPanel = document.getElementById('rep-panel-accounts');
+          const accHub = document.getElementById('acc-hub-menu');
+          if (accPanel && !accPanel.classList.contains('hidden') && accHub && accHub.classList.contains('hidden')) {
+            if (typeof openAccountsSubView === 'function') openAccountsSubView('menu', true);
+            return;
+          }
+          const adjPanel = document.getElementById('rep-panel-adjusting');
+          const adjHub = document.getElementById('adj-hub-menu');
+          if (adjPanel && !adjPanel.classList.contains('hidden') && adjHub && adjHub.classList.contains('hidden')) {
+            if (typeof openAdjSubView === 'function') openAdjSubView('menu', true);
+            return;
+          }
           backToReportsMenu(); return;
         }
         if (!document.getElementById('rep-admin-acct-wrap').classList.contains('hidden') || !document.getElementById('rep-admin-reports-wrap').classList.contains('hidden')) {
@@ -2652,7 +2696,7 @@
       navGuardNeedsReprime = true;
       const todayIso = getLocalIsoDate(new Date().toISOString());
       const monthStartIso = todayIso.slice(0, 8) + '01';
-      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
+      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'mje-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
         const el = document.getElementById(id); if (el && !el.value) el.value = todayIso;
       });
       ['rep-ps-date-from', 'im-date-from'].forEach(id => {
@@ -3318,6 +3362,7 @@
       setMandatory('trf-stock-to', '-- اختر المستودع المستلم (إلزامي) --', trfStockToOpts);
       setMandatory('adj-ent-branch', '-- اختر الفرع (إلزامي) --', brOpts);
       setMandatory('cbadj-branch', '-- اختر الصندوق / الفرع (إلزامي) --', brOpts);
+      setMandatory('mje-branch', '-- اختر الفرع (إلزامي) --', brOpts);
       setMandatory('opn-branch', '-- اختر الفرع (إلزامي) --', brOpts);
       setMandatory('prt-tx-branch', '-- اختر الصندوق (الإدارة أو فرع) --', brOpts);
 

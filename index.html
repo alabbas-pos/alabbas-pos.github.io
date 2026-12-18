@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v107.2 -->
+<!-- POS SMART HTML Version: v107.4 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -566,6 +566,126 @@
       border-color: rgba(45, 212, 191, 0.4);
       color: #5eead4;
     }
+    /* v107.3 Manual Compound Journal Entry Styles */
+    .mje-lines-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .mje-line-card {
+      background: #f9fdfb;
+      border: 1.5px solid #c5e3d9;
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mje-line-card.is-dr { border-right: 4px solid #dc2626; }
+    .mje-line-card.is-cr { border-right: 4px solid #16a34a; }
+    body.dark-mode .mje-line-card {
+      background: #0e1e1e;
+      border-color: #244845;
+    }
+    .mje-line-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mje-line-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .mje-line-del {
+      background: transparent !important;
+      border: 1px solid #fecaca !important;
+      color: #b91c1c !important;
+      border-radius: 8px !important;
+      padding: 2px 8px !important;
+      min-height: 28px !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      cursor: pointer;
+    }
+    body.dark-mode .mje-line-del {
+      border-color: rgba(248, 113, 113, 0.4) !important;
+      color: #fca5a5 !important;
+    }
+    .mje-side-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mje-amt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+    .mje-fill-btn {
+      background: #e6f4ef !important;
+      border: 1px solid #99d1bf !important;
+      color: #0f766e !important;
+      border-radius: 6px !important;
+      padding: 1px 6px !important;
+      min-height: 22px !important;
+      font-size: 10.5px !important;
+      font-weight: 800 !important;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    body.dark-mode .mje-fill-btn {
+      background: #173836 !important;
+      border-color: #2dd4bf !important;
+      color: #5eead4 !important;
+    }
+    .mje-party-hint {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+    body.dark-mode .mje-party-hint {
+      background: rgba(2, 132, 199, 0.2);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .mje-bal-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) {
+      .mje-bal-bar { grid-template-columns: 1fr 1fr; }
+      .mje-bal-bar .je-kpi-box:last-child { grid-column: 1 / -1; }
+    }
+    .mje-ib-notice {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    body.dark-mode .mje-ib-notice {
+      background: rgba(217, 119, 6, 0.18);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
   </style>
 </head>
 <body>
@@ -613,7 +733,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v107.2 ' + errList.join(' || ');
+          lastReport = 'POS SMART v107.4 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1171,9 +1291,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v107.2" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v107.4" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v107.2</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v107.4</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -4155,7 +4275,7 @@
           </button>
         </div>
 
-        <!-- Admin Level 2A: المحاسبة (5 Tiles: الدليل • اليومية • الخزينة • التسويات • كشف حركة) -->
+        <!-- Admin Level 2A: المحاسبة (6 Tiles: الدليل • اليومية • قيد محاسبي • الخزينة • التسويات • كشف حركة) -->
         <div id="rep-admin-acct-wrap" class="hidden">
           <div class="home-grid">
             <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-accounts', 'دليل الحسابات (الشجرة القياسية)')">
@@ -4178,6 +4298,16 @@
       </svg></div>
               <div class="tile-title">دفتر اليومية</div>
               <div class="tile-sub">مراجعة وتدقيق كافة القيود المزدوجة</div>
+            </button>
+
+            <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-manual-je', 'قيد محاسبي (سند قيد يدوي)')">
+              <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="8" y="6" width="28" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+        <path d="M14 15H30M14 23H26M14 31H22" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M28 34L38 24L41.5 27.5L31.5 37.5L27 38.5L28 34Z" fill="var(--ico-accent)" fill-opacity="0.28" stroke="var(--ico-accent)" stroke-width="2.3" stroke-linejoin="round"/>
+      </svg></div>
+              <div class="tile-title">قيد محاسبي</div>
+              <div class="tile-sub">سند قيد يدوي • مقاصّة • متعدد الأطراف</div>
             </button>
 
             <button type="button" class="tile-btn" onclick="openSection('sec-cashbox', 'الخزينة والسندات')">
@@ -4311,87 +4441,122 @@
             </div>
           </div>
 
-          <!-- Panel 0: Chart of Accounts (الشجرة القياسية 10000-59999) -->
+          <!-- Panel 0: Chart of Accounts Hub (v107.3 — Split into 2 Clean Tiles: Add Account | Chart Directory) -->
           <div id="rep-panel-accounts" class="rep-sub-panel admin-only hidden">
-            <div class="card">
-              <div class="card-title">
-                <span>🌳 إضافة حساب فرعي جديد في الشجرة القياسية</span>
-                <span class="text-xs text-muted">اضغط على أي حساب بالأسفل لعرض كشف حركته</span>
-              </div>
-              <div class="grid grid-3 mb-2">
-                <div>
-                  <label>الحساب الأب (التصنيف الرئيسي)</label>
-                  <select id="acc-parent" onchange="onAccountParentChange()"></select>
-                </div>
-                <div>
-                  <label>رمز الحساب (5 أرقام)</label>
-                  <input type="text" id="acc-code" dir="ltr" placeholder="مثال: 52700 أو 21204" />
-                </div>
-                <div>
-                  <label>اسم الحساب الجديد</label>
-                  <input type="text" id="acc-name" placeholder="مثال: إيجار مستودع جديد..." />
-                </div>
-              </div>
-              <div id="acc-perms-wrap" class="flex flex-wrap gap-3 mb-2" style="background:#eaf5f1;padding:9px 12px;border-radius:10px;border:1px solid #c5e3d9;">
-                <label class="flex items-center gap-1" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="acc-allow-branch" style="width:18px;height:18px;min-height:auto;" />
-                  <span>يظهر لنقاط البيع (الفروع) في السندات</span>
-                </label>
-                <label class="flex items-center gap-1" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="acc-allow-purch" style="width:18px;height:18px;min-height:auto;" />
-                  <span>يظهر لقسم المشتريات في السندات</span>
-                </label>
-              </div>
-              <div id="v106-acc-extra-wrap" class="v106-box">
-                <div class="grid grid-2 mb-2" style="gap:10px;">
-                  <div>
-                    <label style="font-size:12.5px;">عملة الحساب (للسلف والحسابات المحددة)</label>
-                    <select id="acc-currency">
-                      <option value="">متعدد العملات (افتراضي)</option>
-                      <option value="SYP">ليرة سورية فقط (SYP)</option>
-                      <option value="USD">دولار أمريكي فقط (USD)</option>
-                    </select>
-                  </div>
-                  <div class="flex items-end">
-                    <div id="v106-acc-curr-note" class="text-xs text-muted" style="padding-bottom:6px;">
-                      عند تحديد عملة للحساب (مثل السلف)، يمكن تسديده بعملة أخرى مع احتساب فرق الصرف تلقائياً.
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <div class="v106-box-title" style="margin-bottom:4px;">
-                    <span>🏢 تخصيص الظهور لفروع محددة (اختياري)</span>
-                    <button type="button" class="v106-mini-link" onclick="clearAccountBranchCheckboxes('v106-add-br-chk')">إلغاء التخصيص (كل الفروع)</button>
-                  </div>
-                  <div class="text-xs text-muted">اترك جميع الفروع غير محددة ليظهر الحساب لجميع الفروع المسموح لها.</div>
-                  <div id="v106-acc-branches-grid" class="v106-br-grid"></div>
-                </div>
-              </div>
-              <button type="button" class="btn-primary" style="width:100%;" onclick="saveAccount()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة الحساب إلى الشجرة</button>
+            <div id="acc-hub-menu" class="home-grid">
+              <button type="button" class="tile-btn" onclick="openAccountsSubView('add')">
+                <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="14" y="6" width="16" height="9" rx="2.5" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/>
+                  <path d="M22 15V24M10 24H30M10 24V31M22 24V31" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="5" y="31" width="10" height="9" rx="2" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.2"/>
+                  <circle cx="35" cy="34" r="8" fill="var(--card)" stroke="var(--ico-accent)" stroke-width="2.6"/>
+                  <path d="M35 30.2V37.8M31.2 34H38.8" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round"/>
+                </svg></div>
+                <div class="tile-title">إضافة حساب جديد</div>
+                <div class="tile-sub">فتح حساب فرعي • العملة • صلاحية الفروع</div>
+              </button>
+
+              <button type="button" class="tile-btn" onclick="openAccountsSubView('list')">
+                <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="17" y="6" width="14" height="9" rx="2.5" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/>
+                  <path d="M24 15V23M12 23H36M12 23V30M24 23V30M36 23V30" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+                  <rect x="6" y="30" width="12" height="10" rx="2.5" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-accent)" stroke-width="2.4"/>
+                  <rect x="18" y="30" width="12" height="10" rx="2.5" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.4"/>
+                  <rect x="30" y="30" width="12" height="10" rx="2.5" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-accent)" stroke-width="2.4"/>
+                </svg></div>
+                <div class="tile-title">دليل الحسابات</div>
+                <div class="tile-sub">الشجرة القياسية • تعديل الأسماء • كشف • PDF</div>
+              </button>
             </div>
 
-            <div class="card">
-              <div class="card-title">
-                <span>دليل الحسابات القياسي (1 الأصول • 2 الالتزامات • 3 الملكية • 4 الإيرادات • 5 المصاريف)</span>
-                <button type="button" class="btn-secondary btn-sm" onclick="exportAccountsTreePdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير الشجرة PDF</button>
+            <!-- Sub-view A: إضافة حساب جديد -->
+            <div id="acc-sub-add" class="hidden">
+              <div class="card">
+                <div class="card-title">
+                  <span>➕ إضافة حساب فرعي جديد في الشجرة القياسية</span>
+                  <button type="button" class="btn-outline btn-sm" onclick="openAccountsSubView('list')">🌳 عرض الدليل</button>
+                </div>
+                <div class="grid grid-3 mb-2">
+                  <div>
+                    <label>الحساب الأب (التصنيف الرئيسي)</label>
+                    <select id="acc-parent" onchange="onAccountParentChange()"></select>
+                  </div>
+                  <div>
+                    <label>رمز الحساب (5 أرقام)</label>
+                    <input type="text" id="acc-code" dir="ltr" placeholder="مثال: 52700 أو 21204" />
+                  </div>
+                  <div>
+                    <label>اسم الحساب الجديد</label>
+                    <input type="text" id="acc-name" placeholder="مثال: إيجار مستودع جديد..." />
+                  </div>
+                </div>
+                <div id="acc-perms-wrap" class="flex flex-wrap gap-3 mb-2" style="background:#eaf5f1;padding:9px 12px;border-radius:10px;border:1px solid #c5e3d9;">
+                  <label class="flex items-center gap-1" style="margin:0;cursor:pointer;">
+                    <input type="checkbox" id="acc-allow-branch" style="width:18px;height:18px;min-height:auto;" />
+                    <span>يظهر لنقاط البيع (الفروع) في السندات</span>
+                  </label>
+                  <label class="flex items-center gap-1" style="margin:0;cursor:pointer;">
+                    <input type="checkbox" id="acc-allow-purch" style="width:18px;height:18px;min-height:auto;" />
+                    <span>يظهر لقسم المشتريات في السندات</span>
+                  </label>
+                </div>
+                <div id="v106-acc-extra-wrap" class="v106-box">
+                  <div class="grid grid-2 mb-2" style="gap:10px;">
+                    <div>
+                      <label style="font-size:12.5px;">عملة الحساب (للسلف والحسابات المحددة)</label>
+                      <select id="acc-currency">
+                        <option value="">متعدد العملات (افتراضي)</option>
+                        <option value="SYP">ليرة سورية فقط (SYP)</option>
+                        <option value="USD">دولار أمريكي فقط (USD)</option>
+                      </select>
+                    </div>
+                    <div class="flex items-end">
+                      <div id="v106-acc-curr-note" class="text-xs text-muted" style="padding-bottom:6px;">
+                        عند تحديد عملة للحساب (مثل السلف)، يمكن تسديده بعملة أخرى مع احتساب فرق الصرف تلقائياً.
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="v106-box-title" style="margin-bottom:4px;">
+                      <span>🏢 تخصيص الظهور لفروع محددة (اختياري)</span>
+                      <button type="button" class="v106-mini-link" onclick="clearAccountBranchCheckboxes('v106-add-br-chk')">إلغاء التخصيص (كل الفروع)</button>
+                    </div>
+                    <div class="text-xs text-muted">اترك جميع الفروع غير محددة ليظهر الحساب لجميع الفروع المسموح لها.</div>
+                    <div id="v106-acc-branches-grid" class="v106-br-grid"></div>
+                  </div>
+                </div>
+                <button type="button" class="btn-primary" style="width:100%;" onclick="saveAccount()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة الحساب إلى الشجرة</button>
               </div>
-              <div class="mb-2">
-                <input type="text" id="accounts-search" placeholder="🔍 ابحث بالرمز أو اسم الحساب..." oninput="renderAccountsTreeTable()" />
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>الرمز</th>
-                      <th>اسم الحساب</th>
-                      <th>المجموعة</th>
-                      <th>النوع</th>
-                      <th>الصلاحية</th>
-                      <th>إجراء</th>
-                    </tr>
-                  </thead>
-                  <tbody id="accounts-list-body"></tbody>
-                </table>
+            </div>
+
+            <!-- Sub-view B: دليل الحسابات القياسي -->
+            <div id="acc-sub-list" class="hidden">
+              <div class="card">
+                <div class="card-title">
+                  <span>🌳 دليل الحسابات القياسي (1 الأصول • 2 الالتزامات • 3 الملكية • 4 الإيرادات • 5 المصاريف)</span>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" class="btn-primary btn-sm" onclick="openAccountsSubView('add')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة حساب</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="exportAccountsTreePdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير الشجرة PDF</button>
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <input type="text" id="accounts-search" placeholder="🔍 ابحث بالرمز أو اسم الحساب..." oninput="renderAccountsTreeTable()" />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>الرمز</th>
+                        <th>اسم الحساب</th>
+                        <th>المجموعة</th>
+                        <th>النوع</th>
+                        <th>الصلاحية</th>
+                        <th>إجراء</th>
+                      </tr>
+                    </thead>
+                    <tbody id="accounts-list-body"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -4749,28 +4914,62 @@
             </div>
           </div>
 
-          <!-- Panel 6: Adjusting, Opening Balances & Fiscal Year Closing -->
+          <!-- Panel 6: Adjusting, Opening Balances & Fiscal Year Closing (v107.4 — 5 Independent Icon Tiles) -->
           <div id="rep-panel-adjusting" class="rep-sub-panel admin-only hidden">
-            <div class="sub-pills">
-              <button type="button" class="sub-pill active" id="pill-adj-tab" onclick="switchAdjTab('adj-tab-entries', this)">
-                <span class="pill-ico"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>قيود التسوية
+            <div id="adj-hub-menu" class="home-grid">
+              <button type="button" class="tile-btn" id="pill-adj-tab" onclick="openAdjSubView('adj-tab-entries')">
+                <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="8" y="7" width="28" height="34" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+                  <path d="M14 16H30M14 24H25M14 32H21" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M28 33L37 24L40.5 27.5L31.5 36.5H28V33Z" fill="var(--ico-accent)" fill-opacity="0.26" stroke="var(--ico-accent)" stroke-width="2.3" stroke-linejoin="round"/>
+                </svg></div>
+                <div class="tile-title">قيود التسوية</div>
+                <div class="tile-sub">مستحقات • إهلاك • مناقلات غير نقدية</div>
               </button>
-              <button type="button" class="sub-pill" id="pill-cbadj-tab" onclick="switchAdjTab('adj-tab-cashbox', this)">
-                <span class="pill-ico"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>تسوية صندوق
+
+              <button type="button" class="tile-btn" id="pill-cbadj-tab" onclick="openAdjSubView('adj-tab-cashbox')">
+                <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="6" y="13" width="36" height="22" rx="5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/>
+                  <circle cx="24" cy="24" r="5" fill="var(--ico-accent)" fill-opacity="0.25" stroke="var(--ico-accent)" stroke-width="2.4"/>
+                  <path d="M12 24H14M34 24H36" stroke="var(--ico-main)" stroke-width="2.8" stroke-linecap="round"/>
+                </svg></div>
+                <div class="tile-title">تسوية صندوق</div>
+                <div class="tile-sub">جرد نقدي فعلي • عجز أو زيادة الدرج</div>
               </button>
-              <button type="button" class="sub-pill" id="pill-opn-tab" onclick="switchAdjTab('adj-tab-opening', this)">
-                <span class="pill-ico"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>أرصدة افتتاحية
+
+              <button type="button" class="tile-btn" id="pill-opn-tab" onclick="openAdjSubView('adj-tab-opening')">
+                <div class="tile-icon ti-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M12 40V9" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M12 10H36L31.5 18.5L36 27H12V10Z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.7" stroke-linejoin="round"/>
+                  <path d="M8 40H18" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round"/>
+                </svg></div>
+                <div class="tile-title">أرصدة افتتاحية</div>
+                <div class="tile-sub">صناديق • ذمم • أصول مقابل رأس المال</div>
               </button>
-              <button type="button" class="sub-pill" id="pill-fxr-tab" onclick="switchAdjTab('adj-tab-fx-reval', this)">
-                <span class="pill-ico"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>إعادة تقييم الصرف
+
+              <button type="button" class="tile-btn" id="pill-fxr-tab" onclick="openAdjSubView('adj-tab-fx-reval')">
+                <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <circle cx="15.5" cy="17.5" r="8" fill="var(--ico-accent)" fill-opacity="0.18" stroke="var(--ico-accent)" stroke-width="2.5"/>
+                  <circle cx="32.5" cy="30.5" r="8" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.5"/>
+                  <path d="M26 14H34V20M22 34H14V28" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg></div>
+                <div class="tile-title">إعادة تقييم الصرف</div>
+                <div class="tile-sub">تقييم أرصدة الليرة وفروقات الصرف (FXR)</div>
               </button>
-              <button type="button" class="sub-pill" id="pill-cls-tab" onclick="switchAdjTab('adj-tab-closing', this)">
-                <span class="pill-ico"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>إقفال السنة المالية
+
+              <button type="button" class="tile-btn tile-span-full" id="pill-cls-tab" onclick="openAdjSubView('adj-tab-closing')">
+                <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="11" y="21" width="26" height="19" rx="5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/>
+                  <path d="M16.5 21V15.5C16.5 11.4 19.9 8 24 8C28.1 8 31.5 11.4 31.5 15.5V21" stroke="var(--ico-main)" stroke-width="2.8" stroke-linecap="round"/>
+                  <circle cx="24" cy="30.5" r="2.8" fill="var(--ico-accent)"/>
+                </svg></div>
+                <div class="tile-title">إقفال السنة المالية</div>
+                <div class="tile-sub">تصفير الإيرادات والمصاريف وترحيل الأرباح وقفل التاريخ</div>
               </button>
             </div>
 
             <!-- Tab 6.1: Non-Cash Adjusting Entries -->
-            <div id="adj-tab-entries" class="adj-sub-tab">
+            <div id="adj-tab-entries" class="adj-sub-tab hidden">
               <div class="card">
                 <div class="card-title">
                   <span>📝 قيود التسوية غير النقدية (مصاريف مستحقة • إهلاك • إقفال)</span>
@@ -5063,6 +5262,87 @@
                   </div>
                 </div>
                 <button type="button" id="btn-close-fiscal" class="btn-warning" style="width:100%;" onclick="submitFiscalClosing()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> تنفيذ قيد الإقفال المالي</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 6B: Manual Compound Journal Entry (سند قيد محاسبي يدوي — v107.3) -->
+          <div id="rep-panel-manual-je" class="rep-sub-panel admin-only hidden">
+            <div class="card" style="border:1.5px solid var(--primary);">
+              <div class="card-title">
+                <span>📝 سند قيد محاسبي يدوي (بسيط أو مركّب)</span>
+                <span class="badge badge-info">يدعم المقاصّة وتعدد الفروع</span>
+              </div>
+
+              <!-- Branch Mode Switch -->
+              <input type="hidden" id="mje-multi-branch" value="0" />
+              <div class="stmt-seg-bar seg-2 mb-2">
+                <button type="button" id="btn-mje-single-br" class="stmt-seg-btn is-active" onclick="setMjeMultiBranch(false)">🏪 فرع واحد</button>
+                <button type="button" id="btn-mje-multi-br" class="stmt-seg-btn" onclick="setMjeMultiBranch(true)">🏢 متعدد الفروع (توسيط آلي 11900)</button>
+              </div>
+
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>تاريخ القيد</label>
+                  <input type="date" id="mje-date" />
+                </div>
+                <div>
+                  <label>عملة القيد</label>
+                  <select id="mje-currency" onchange="onMjeCurrencyChange()">
+                    <option value="SYP">ليرة سورية (SYP)</option>
+                    <option value="USD">دولار أمريكي (USD)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>سعر الصرف بالقيد (ل.س / $)</label>
+                  <div class="flex gap-1">
+                    <input type="number" id="mje-rate" step="any" min="1" dir="ltr" oninput="onMjeRateChange()" style="flex:1;" />
+                    <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetMjeRateToOfficial()" title="العودة للسعر الرسمي">↺</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2">
+                <div id="mje-branch-wrap">
+                  <label>الفرع الافتراضي للقيد (إلزامي)</label>
+                  <select id="mje-branch" onchange="recalcManualJournalState()"></select>
+                </div>
+                <div>
+                  <label>البيان العام للقيد (إلزامي)</label>
+                  <input type="text" id="mje-desc" placeholder="مثال: مقاصّة حساب زبون مع مورد / توزيع مصروف..." />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2" style="padding-top:4px;border-top:1px dashed #cce7df;">
+                <span class="font-bold text-sm" style="color:var(--secondary);">📋 أطراف القيد (من حـ / إلى حـ)</span>
+                <button type="button" class="btn-outline btn-sm" onclick="addMjeLine()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة سطر جديد</button>
+              </div>
+
+              <div id="mje-lines-wrap" class="mje-lines-list"></div>
+
+              <!-- Auto Interbranch Balancing Preview Notice -->
+              <div id="mje-ib-notice" class="mje-ib-notice hidden"></div>
+
+              <!-- Live Balance KPI Strip -->
+              <div class="mje-bal-bar">
+                <div class="je-kpi-box is-dr">
+                  <span class="je-kpi-lbl">إجمالي المدين</span>
+                  <span class="je-kpi-val num" id="mje-tot-dr">0</span>
+                </div>
+                <div class="je-kpi-box is-cr">
+                  <span class="je-kpi-lbl">إجمالي الدائن</span>
+                  <span class="je-kpi-val num" id="mje-tot-cr">0</span>
+                </div>
+                <div class="je-kpi-box is-ok" id="mje-diff-box">
+                  <span class="je-kpi-lbl">حالة التوازن</span>
+                  <span class="je-kpi-val" id="mje-diff-val">أدخل المبالغ</span>
+                </div>
+              </div>
+
+              <div class="inv-footer-actions">
+                <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="resetManualJournalForm()">↺ تفريغ</button>
+                <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:120px;" onclick="previewManualJournalPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
+                <button type="button" id="btn-post-mje" class="btn-primary" style="flex:1;" onclick="submitManualJournalEntry()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ترحيل سند القيد</button>
               </div>
             </div>
           </div>
@@ -7047,7 +7327,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=107.2"></script>
+  <script src="app.js?v=107.4"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
   <script>
@@ -7108,6 +7388,30 @@
       if (grid && !grid.querySelector('.v106-add-br-chk')) {
         renderAccountBranchCheckboxes('v106-acc-branches-grid', 'v106-add-br-chk', []);
       }
+    }
+
+    function openAccountsSubView(view = 'menu', skipPush = false) {
+      const hub = document.getElementById('acc-hub-menu');
+      const addEl = document.getElementById('acc-sub-add');
+      const listEl = document.getElementById('acc-sub-list');
+      if (!hub || !addEl || !listEl) return;
+      const v = (view === 'add' || view === 'list') ? view : 'menu';
+      hub.classList.toggle('hidden', v !== 'menu');
+      addEl.classList.toggle('hidden', v !== 'add');
+      listEl.classList.toggle('hidden', v !== 'list');
+      if (v === 'menu') {
+        setSubScreenTitle('دليل الحسابات (الشجرة القياسية)');
+      } else if (v === 'add') {
+        setSubScreenTitle('إضافة حساب جديد');
+        if (typeof renderAccountBranchCheckboxes === 'function') {
+          renderAccountBranchCheckboxes('v106-acc-branches-grid', 'v106-add-br-chk', getCheckedAccountBranchIds('v106-add-br-chk'));
+        }
+      } else {
+        setSubScreenTitle('دليل الحسابات القياسي');
+        renderAccountsTreeTable();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush && v !== 'menu') pushNavHistory('acc-' + v);
     }
 
     async function saveAccount() {
@@ -8457,6 +8761,572 @@
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
         btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // MANUAL COMPOUND JOURNAL ENTRY ENGINE (سند قيد محاسبي يدوي — v107.3)
+    // =========================================================================
+    const MJE_BLOCKED_ROLES = new Set([
+      'cash_usd', 'cash_syp', 'cash_in_transit',
+      'inventory', 'stock_in_transit',
+      'interbranch', 'sales', 'sales_return', 'cogs', 'income_summary'
+    ]);
+    let mjeLines = [];
+
+    function createBlankMjeLine() {
+      return { account_id: '', party_id: '', branch_id: '', debit: '', credit: '', memo: '' };
+    }
+
+    function initManualJournalEntryPanel() {
+      const dateEl = document.getElementById('mje-date');
+      if (dateEl && !dateEl.value) dateEl.value = getLocalIsoDate(new Date().toISOString());
+      const rateEl = document.getElementById('mje-rate');
+      if (rateEl && !Number(rateEl.value)) rateEl.value = String(Math.max(1, Number(state.settings?.exchange_rate || 15000)));
+      if (!Array.isArray(mjeLines) || mjeLines.length < 2) {
+        mjeLines = [createBlankMjeLine(), createBlankMjeLine()];
+      }
+      renderMjeLines();
+      ensurePartyBalancesFresh(false);
+    }
+
+    function setMjeMultiBranch(isMulti) {
+      const el = document.getElementById('mje-multi-branch');
+      if (el) el.value = isMulti ? '1' : '0';
+      document.getElementById('btn-mje-single-br')?.classList.toggle('is-active', !isMulti);
+      document.getElementById('btn-mje-multi-br')?.classList.toggle('is-active', Boolean(isMulti));
+      document.getElementById('mje-branch-wrap')?.classList.toggle('hidden', Boolean(isMulti));
+      if (isMulti) {
+        const defBr = document.getElementById('mje-branch')?.value || '';
+        mjeLines.forEach(l => { if (!l.branch_id && defBr) l.branch_id = defBr; });
+      }
+      renderMjeLines();
+    }
+
+    function resetMjeRateToOfficial() {
+      const rateEl = document.getElementById('mje-rate');
+      if (rateEl) rateEl.value = String(Math.max(1, Number(state.settings?.exchange_rate || 15000)));
+      renderMjeLines();
+    }
+
+    function onMjeCurrencyChange() {
+      const curr = document.getElementById('mje-currency')?.value || 'SYP';
+      // Clear any selected account that is locked to the opposite currency
+      mjeLines.forEach(l => {
+        if (l.account_id) {
+          const a = (state.accounts || []).find(x => Number(x.id) === Number(l.account_id));
+          if (a && a.currency && a.currency !== curr) {
+            l.account_id = '';
+            l.party_id = '';
+          }
+        }
+      });
+      renderMjeLines();
+    }
+
+    function onMjeRateChange() {
+      recalcManualJournalState();
+      // Update cross-currency party hints without full DOM rebuild while typing
+      mjeLines.forEach((l, idx) => updateMjePartyHintEl(idx));
+    }
+
+    function getMjeEligibleAccounts(curr) {
+      return (state.accounts || []).filter(a =>
+        a && !a.is_group && a.is_active !== false &&
+        !MJE_BLOCKED_ROLES.has(a.account_role) &&
+        (!a.currency || a.currency === curr)
+      ).sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
+    }
+
+    function buildMjeAccountOptionsHtml(selectedId, curr) {
+      const eligible = getMjeEligibleAccounts(curr);
+      const grpLabels = {
+        1: '1 — الأصول والذمم (1xxxx)',
+        2: '2 — الالتزامات والموردين والسلف (2xxxx)',
+        3: '3 — حقوق الملكية (3xxxx)',
+        4: '4 — الإيرادات (4xxxx)',
+        5: '5 — المصاريف والتكاليف (5xxxx)'
+      };
+      let htmlOpts = `<option value="">-- اختر الحساب --</option>`;
+      [1, 2, 3, 4, 5].forEach(g => {
+        const list = eligible.filter(a => Number(a.group_no) === g);
+        if (!list.length) return;
+        htmlOpts += `<optgroup label="${grpLabels[g]}">` + list.map(a => {
+          const cTag = a.currency ? ` (${a.currency === 'USD' ? '$' : 'ل.س'})` : '';
+          const sel = String(selectedId) === String(a.id) ? 'selected' : '';
+          return `<option value="${a.id}" ${sel}>[${escapeHtmlText(a.code)}] ${escapeHtmlText(a.name)}${cTag}</option>`;
+        }).join('') + `</optgroup>`;
+      });
+      return htmlOpts;
+    }
+
+    function buildMjePartyOptionsHtml(partyType, selectedId) {
+      const list = (state.parties || [])
+        .filter(p => p.is_active !== false && p.party_type === partyType)
+        .sort((a, b) => arAlphaCompare(a.name, b.name));
+      const lbl = partyType === 'customer' ? '-- اختر الزبون (إلزامي) --' : '-- اختر المورد (إلزامي) --';
+      return `<option value="">${lbl}</option>` + list.map(p => {
+        const brTag = (partyType === 'customer' && p.branch_id) ? ` (${getBranchName(p.branch_id)})` : '';
+        const bi = formatVoucherPartyBalanceInfo(p);
+        const sel = String(selectedId) === String(p.id) ? 'selected' : '';
+        return `<option value="${p.id}" ${sel}>${escapeHtmlText(p.name)}${escapeHtmlText(brTag)} • ${escapeHtmlText(bi.text)}</option>`;
+      }).join('');
+    }
+
+    function buildMjeBranchOptionsHtml(selectedId) {
+      const activeBr = (state.branches || []).filter(b => b.is_active !== false);
+      return `<option value="">-- اختر الفرع --</option>` + activeBr.map(b => {
+        const nm = b.branch_type === 'hq' ? `🏛️ ${b.name} (الإدارة)` : b.name;
+        const sel = String(selectedId) === String(b.id) ? 'selected' : '';
+        return `<option value="${b.id}" ${sel}>${escapeHtmlText(nm)}</option>`;
+      }).join('');
+    }
+
+    function getMjeLineEffectiveBranchId(l) {
+      const isMulti = document.getElementById('mje-multi-branch')?.value === '1';
+      const defBr = Number(document.getElementById('mje-branch')?.value || 0);
+      const acc = (state.accounts || []).find(x => Number(x.id) === Number(l.account_id));
+      if (acc && acc.account_role === 'ar_control' && l.party_id) {
+        const p = (state.parties || []).find(x => Number(x.id) === Number(l.party_id));
+        if (p && p.branch_id) return Number(p.branch_id);
+      }
+      if (isMulti) return Number(l.branch_id || 0);
+      return defBr || Number(l.branch_id || 0);
+    }
+
+    function updateMjePartyHintEl(idx) {
+      const el = document.getElementById(`mje-party-hint-${idx}`);
+      if (!el) return;
+      const l = mjeLines[idx];
+      if (!l || !l.party_id) { el.classList.add('hidden'); el.textContent = ''; return; }
+      const p = (state.parties || []).find(x => Number(x.id) === Number(l.party_id));
+      if (!p) { el.classList.add('hidden'); return; }
+      const curr = document.getElementById('mje-currency')?.value || 'SYP';
+      const rate = Math.max(1, Number(document.getElementById('mje-rate')?.value || state.settings?.exchange_rate || 15000));
+      const amt = parseFormattedNum(l.debit) || parseFormattedNum(l.credit);
+      const parts = [];
+      if (p.party_type === 'customer' && p.branch_id) {
+        parts.push(`🏪 فرع الزبون المعتمد تلقائياً: ${getBranchName(p.branch_id)}`);
+      }
+      if (p.currency && p.currency !== curr) {
+        if (amt > 0) {
+          const eqTxt = p.currency === 'USD'
+            ? `$${fmt(amt / rate, 3)} USD`
+            : fmtSypText(Math.round(amt * rate), 0);
+          parts.push(`💱 سيُقيّد على حساب «${p.name}» بعملته: ${eqTxt}`);
+        } else {
+          parts.push(`💱 عملة بطاقة الطرف (${p.currency}) تختلف عن القيد (${curr}) — سيُحوّل بسعر ${fmt(rate, 0)}`);
+        }
+      }
+      if (parts.length) {
+        el.textContent = parts.join(' • ');
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function addMjeLine() {
+      if (mjeLines.length >= 50) { toast('الحد الأقصى 50 سطراً للقيد الواحد', 'info'); return; }
+      const nl = createBlankMjeLine();
+      if (document.getElementById('mje-multi-branch')?.value === '1') {
+        const lastBr = mjeLines[mjeLines.length - 1]?.branch_id || document.getElementById('mje-branch')?.value || '';
+        nl.branch_id = lastBr;
+      }
+      mjeLines.push(nl);
+      renderMjeLines();
+    }
+
+    function removeMjeLine(idx) {
+      if (mjeLines.length <= 2) { toast('القيد يجب أن يحتوي على سطرين على الأقل', 'info'); return; }
+      mjeLines.splice(idx, 1);
+      renderMjeLines();
+    }
+
+    function onMjeLineAccountChange(idx, val) {
+      if (!mjeLines[idx]) return;
+      mjeLines[idx].account_id = val;
+      mjeLines[idx].party_id = '';
+      renderMjeLines();
+    }
+
+    function onMjeLinePartyChange(idx, val) {
+      if (!mjeLines[idx]) return;
+      mjeLines[idx].party_id = val;
+      const acc = (state.accounts || []).find(x => Number(x.id) === Number(mjeLines[idx].account_id));
+      if (acc && acc.account_role === 'ar_control' && val) {
+        const p = (state.parties || []).find(x => Number(x.id) === Number(val));
+        if (p && p.branch_id) mjeLines[idx].branch_id = String(p.branch_id);
+      }
+      renderMjeLines();
+    }
+
+    function onMjeLineBranchChange(idx, val) {
+      if (!mjeLines[idx]) return;
+      mjeLines[idx].branch_id = val;
+      recalcManualJournalState();
+    }
+
+    function onMjeLineMemoInput(idx, val) {
+      if (!mjeLines[idx]) return;
+      mjeLines[idx].memo = val;
+    }
+
+    function onMjeLineAmountInput(idx, side, el) {
+      if (!mjeLines[idx]) return;
+      formatLiveCommaInput(el);
+      const valStr = el.value;
+      if (side === 'debit') {
+        mjeLines[idx].debit = valStr;
+        if (parseFormattedNum(valStr) > 0) {
+          mjeLines[idx].credit = '';
+          const crEl = document.getElementById(`mje-cr-${idx}`);
+          if (crEl && crEl.value) crEl.value = '';
+        }
+      } else {
+        mjeLines[idx].credit = valStr;
+        if (parseFormattedNum(valStr) > 0) {
+          mjeLines[idx].debit = '';
+          const drEl = document.getElementById(`mje-dr-${idx}`);
+          if (drEl && drEl.value) drEl.value = '';
+        }
+      }
+      const card = document.getElementById(`mje-card-${idx}`);
+      if (card) {
+        const d = parseFormattedNum(mjeLines[idx].debit);
+        const c = parseFormattedNum(mjeLines[idx].credit);
+        card.classList.toggle('is-dr', d > 0);
+        card.classList.toggle('is-cr', c > 0);
+      }
+      updateMjePartyHintEl(idx);
+      recalcManualJournalState();
+    }
+
+    function fillMjeLineDiff(idx, side) {
+      if (!mjeLines[idx]) return;
+      const curr = document.getElementById('mje-currency')?.value || 'SYP';
+      const dec = curr === 'SYP' ? 0 : 3;
+      let otherDr = 0, otherCr = 0;
+      mjeLines.forEach((l, i) => {
+        if (i === idx) return;
+        otherDr += parseFormattedNum(l.debit);
+        otherCr += parseFormattedNum(l.credit);
+      });
+      const needed = side === 'debit' ? (otherCr - otherDr) : (otherDr - otherCr);
+      if (needed <= 0) {
+        toast('لا يوجد فرق متبقٍ لتعبئته في هذا الطرف', 'info');
+        return;
+      }
+      const formatted = formatNumForInput(needed, dec);
+      if (side === 'debit') {
+        mjeLines[idx].debit = formatted;
+        mjeLines[idx].credit = '';
+      } else {
+        mjeLines[idx].credit = formatted;
+        mjeLines[idx].debit = '';
+      }
+      renderMjeLines();
+    }
+
+    function renderMjeLines() {
+      const wrap = document.getElementById('mje-lines-wrap');
+      if (!wrap) return;
+      const curr = document.getElementById('mje-currency')?.value || 'SYP';
+      const isMulti = document.getElementById('mje-multi-branch')?.value === '1';
+
+      wrap.innerHTML = mjeLines.map((l, idx) => {
+        const acc = (state.accounts || []).find(x => Number(x.id) === Number(l.account_id));
+        const needsCust = acc && acc.account_role === 'ar_control';
+        const needsSupp = acc && acc.account_role === 'ap_control';
+        const needsParty = needsCust || needsSupp;
+        const dVal = parseFormattedNum(l.debit);
+        const cVal = parseFormattedNum(l.credit);
+        const sideCls = dVal > 0 ? 'is-dr' : (cVal > 0 ? 'is-cr' : '');
+        const custObj = needsCust && l.party_id ? (state.parties || []).find(x => Number(x.id) === Number(l.party_id)) : null;
+        const branchLockedByCust = Boolean(custObj && custObj.branch_id);
+
+        return `
+          <div id="mje-card-${idx}" class="mje-line-card ${sideCls}">
+            <div class="mje-line-head">
+              <span class="mje-line-num">سطر #${idx + 1}</span>
+              ${mjeLines.length > 2 ? `<button type="button" class="mje-line-del" onclick="removeMjeLine(${idx})">✕ حذف</button>` : ''}
+            </div>
+
+            <div>
+              <label style="font-size:12px;">الحساب</label>
+              <select data-sheet-title="اختر الحساب (سطر #${idx + 1})" onchange="onMjeLineAccountChange(${idx}, this.value)">
+                ${buildMjeAccountOptionsHtml(l.account_id, curr)}
+              </select>
+            </div>
+
+            ${needsParty ? `
+              <div>
+                <label style="font-size:12px;">${needsCust ? '👤 الزبون (إلزامي)' : '🤝 المورد (إلزامي)'}</label>
+                <select data-sheet-title="${needsCust ? 'اختر الزبون' : 'اختر المورد'}" onchange="onMjeLinePartyChange(${idx}, this.value)">
+                  ${buildMjePartyOptionsHtml(needsCust ? 'customer' : 'supplier', l.party_id)}
+                </select>
+              </div>
+              <div id="mje-party-hint-${idx}" class="mje-party-hint hidden"></div>
+            ` : ''}
+
+            ${isMulti ? `
+              <div>
+                <label style="font-size:12px;">الفرع ${branchLockedByCust ? '(مقفل تلقائياً على فرع الزبون)' : ''}</label>
+                <select data-sheet-title="اختر الفرع (سطر #${idx + 1})" ${branchLockedByCust ? 'disabled' : ''} onchange="onMjeLineBranchChange(${idx}, this.value)">
+                  ${buildMjeBranchOptionsHtml(branchLockedByCust ? custObj.branch_id : l.branch_id)}
+                </select>
+              </div>
+            ` : ''}
+
+            <div class="mje-side-grid">
+              <div>
+                <div class="mje-amt-head">
+                  <label style="margin:0;font-size:12px;color:#b91c1c;">مدين (${curr})</label>
+                  <button type="button" class="mje-fill-btn" onclick="fillMjeLineDiff(${idx}, 'debit')" title="تعبئة الفرق المتبقي في المدين">⚡ أكمل الفرق</button>
+                </div>
+                <input type="text" id="mje-dr-${idx}" inputmode="decimal" dir="ltr" value="${escapeHtmlText(l.debit)}" placeholder="0" oninput="onMjeLineAmountInput(${idx}, 'debit', this)" style="background:#ffffff;" />
+              </div>
+              <div>
+                <div class="mje-amt-head">
+                  <label style="margin:0;font-size:12px;color:#15803d;">دائن (${curr})</label>
+                  <button type="button" class="mje-fill-btn" onclick="fillMjeLineDiff(${idx}, 'credit')" title="تعبئة الفرق المتبقي في الدائن">⚡ أكمل الفرق</button>
+                </div>
+                <input type="text" id="mje-cr-${idx}" inputmode="decimal" dir="ltr" value="${escapeHtmlText(l.credit)}" placeholder="0" oninput="onMjeLineAmountInput(${idx}, 'credit', this)" style="background:#ffffff;" />
+              </div>
+            </div>
+
+            <div>
+              <input type="text" value="${escapeHtmlText(l.memo)}" placeholder="بيان خاص بالسطر (اختياري — وإلا يُعتمد البيان العام)..." oninput="onMjeLineMemoInput(${idx}, this.value)" style="min-height:36px;padding:5px 10px;font-size:12.5px;background:#ffffff;" />
+            </div>
+          </div>`;
+      }).join('');
+
+      mjeLines.forEach((_, idx) => updateMjePartyHintEl(idx));
+      recalcManualJournalState();
+    }
+
+    function recalcManualJournalState() {
+      const curr = document.getElementById('mje-currency')?.value || 'SYP';
+      const dec = curr === 'SYP' ? 0 : 3;
+      const tol = curr === 'SYP' ? 1 : 0.005;
+      let sumDr = 0, sumCr = 0;
+      const brNetMap = new Map();
+
+      mjeLines.forEach(l => {
+        const d = parseFormattedNum(l.debit);
+        const c = parseFormattedNum(l.credit);
+        sumDr += d;
+        sumCr += c;
+        const brId = getMjeLineEffectiveBranchId(l);
+        if (brId && (d > 0 || c > 0)) {
+          brNetMap.set(brId, Number(((brNetMap.get(brId) || 0) + d - c).toFixed(4)));
+        }
+      });
+
+      const diff = Number((sumDr - sumCr).toFixed(dec === 0 ? 2 : 4));
+      const absDiff = Math.abs(diff);
+      const isBalanced = sumDr > 0 && absDiff <= tol;
+
+      const drEl = document.getElementById('mje-tot-dr');
+      const crEl = document.getElementById('mje-tot-cr');
+      const diffEl = document.getElementById('mje-diff-val');
+      const diffBox = document.getElementById('mje-diff-box');
+      if (drEl) drEl.innerHTML = fmtAmtHtml(sumDr, curr, dec);
+      if (crEl) crEl.innerHTML = fmtAmtHtml(sumCr, curr, dec);
+
+      if (diffEl && diffBox) {
+        if (sumDr === 0 && sumCr === 0) {
+          diffEl.textContent = 'أدخل المبالغ';
+          diffBox.className = 'je-kpi-box';
+        } else if (isBalanced) {
+          diffEl.textContent = 'متوازن 100% ✓';
+          diffBox.className = 'je-kpi-box is-ok';
+        } else {
+          const missSide = diff > 0 ? 'ناقص بالدائن' : 'ناقص بالمدين';
+          diffEl.innerHTML = `${missSide}: ${fmtAmtHtml(absDiff, curr, dec)}`;
+          diffBox.className = 'je-kpi-box is-err';
+        }
+      }
+
+      // Live interbranch [11900] preview if entry touches >1 branch with non-zero branch nets
+      const ibBox = document.getElementById('mje-ib-notice');
+      if (ibBox) {
+        const unbalancedBrs = [...brNetMap.entries()].filter(([, net]) => Math.abs(net) > tol);
+        if (isBalanced && unbalancedBrs.length >= 2) {
+          const details = unbalancedBrs.map(([brId, net]) => {
+            const sideTxt = net > 0 ? 'دائن 11900' : 'مدين 11900';
+            const amtTxt = curr === 'SYP' ? fmtSypText(Math.abs(net), 0) : `$${fmt(Math.abs(net), 3)}`;
+            return `${getBranchName(brId)} (${sideTxt}: ${amtTxt})`;
+          }).join(' • ');
+          ibBox.innerHTML = `🏢 <strong>قيد عابر للفروع:</strong> سيُولّد النظام تلقائياً سطور <strong>جاري الفروع [11900]</strong> لموازنة كل فرع: ${escapeHtmlText(details)}`;
+          ibBox.classList.remove('hidden');
+        } else {
+          ibBox.classList.add('hidden');
+          ibBox.innerHTML = '';
+        }
+      }
+
+      return { curr, dec, tol, sumDr, sumCr, diff, isBalanced };
+    }
+
+    function resetManualJournalForm() {
+      const descEl = document.getElementById('mje-desc');
+      if (descEl) descEl.value = '';
+      const rateEl = document.getElementById('mje-rate');
+      if (rateEl) rateEl.value = String(Math.max(1, Number(state.settings?.exchange_rate || 15000)));
+      mjeLines = [createBlankMjeLine(), createBlankMjeLine()];
+      renderMjeLines();
+    }
+
+    function validateManualJournalPayload() {
+      const calc = recalcManualJournalState();
+      const desc = (document.getElementById('mje-desc')?.value || '').trim();
+      const rate = Math.max(1, Number(document.getElementById('mje-rate')?.value || state.settings?.exchange_rate || 15000));
+      const isMulti = document.getElementById('mje-multi-branch')?.value === '1';
+      const defBr = Number(document.getElementById('mje-branch')?.value || 0);
+
+      if (!desc) { toast('يرجى كتابة البيان العام للقيد', 'error'); document.getElementById('mje-desc')?.focus(); return null; }
+      if (!isMulti && !defBr) { toast('يرجى اختيار الفرع أولاً', 'error'); return null; }
+
+      const cleaned = [];
+      for (let i = 0; i < mjeLines.length; i++) {
+        const l = mjeLines[i];
+        const dr = parseFormattedNum(l.debit);
+        const cr = parseFormattedNum(l.credit);
+        if (!l.account_id && dr === 0 && cr === 0) continue;
+        if (!l.account_id) { toast(`السطر #${i + 1}: يرجى اختيار الحساب`, 'error'); return null; }
+        if ((dr > 0 && cr > 0) || (dr <= 0 && cr <= 0)) {
+          toast(`السطر #${i + 1}: أدخل مبلغاً في المدين فقط أو الدائن فقط`, 'error'); return null;
+        }
+        const acc = (state.accounts || []).find(x => Number(x.id) === Number(l.account_id));
+        if (!acc) { toast(`السطر #${i + 1}: حساب غير صالح`, 'error'); return null; }
+        if (acc.account_role === 'ar_control' && !l.party_id) {
+          toast(`السطر #${i + 1}: يرجى اختيار الزبون لحساب [${acc.code}]`, 'error'); return null;
+        }
+        if (acc.account_role === 'ap_control' && !l.party_id) {
+          toast(`السطر #${i + 1}: يرجى اختيار المورد لحساب [${acc.code}]`, 'error'); return null;
+        }
+        const effBr = getMjeLineEffectiveBranchId(l);
+        if (!effBr) { toast(`السطر #${i + 1}: يرجى تحديد الفرع`, 'error'); return null; }
+        cleaned.push({
+          account_id: Number(l.account_id),
+          account_code: acc.code,
+          account_name: acc.name,
+          party_id: l.party_id ? Number(l.party_id) : null,
+          branch_id: effBr,
+          debit: dr,
+          credit: cr,
+          memo: (l.memo || '').trim() || desc
+        });
+      }
+
+      if (cleaned.length < 2) { toast('القيد يجب أن يحتوي على سطرين على الأقل (مدين ودائن)', 'error'); return null; }
+      if (!calc.isBalanced) { toast('القيد غير متوازن! يجب أن يتساوى إجمالي المدين مع إجمالي الدائن', 'error'); return null; }
+
+      return {
+        entry_date: document.getElementById('mje-date')?.value || getLocalIsoDate(new Date().toISOString()),
+        currency: calc.curr,
+        exchange_rate: rate,
+        description: desc,
+        default_branch_id: defBr || cleaned[0].branch_id,
+        lines: cleaned,
+        total: calc.sumDr
+      };
+    }
+
+    function previewManualJournalPdf() {
+      const payload = validateManualJournalPayload();
+      if (!payload) return;
+      const curr = payload.currency;
+      const dec = curr === 'SYP' ? 0 : 3;
+      const fmtVal = (v) => curr === 'SYP' ? fmtSypText(v, 0) : `$${fmt(v, 3)}`;
+      const ordered = [...payload.lines.filter(l => l.debit > 0), ...payload.lines.filter(l => l.credit > 0)];
+      const rowsHtml = ordered.map((l, idx) => {
+        const isDr = l.debit > 0;
+        const pName = l.party_id ? getPartyName(l.party_id) : '';
+        const brParty = [getBranchName(l.branch_id), pName].filter(Boolean).join(' • ');
+        return `
+          <tr>
+            <td class="center num">${idx + 1}</td>
+            <td class="num bold">${escapeHtmlText(l.account_code)}</td>
+            <td style="text-align:right;${isDr ? '' : 'padding-right:18px;'}">
+              <strong style="color:${isDr ? '#991b1b' : '#166534'};">${isDr ? 'من حـ/' : 'إلى حـ/'}</strong>
+              ${escapeHtmlText(l.account_name)}
+              ${l.memo && l.memo !== payload.description ? `<div style="font-size:9.5px;color:#64748b;">${escapeHtmlText(l.memo)}</div>` : ''}
+            </td>
+            <td>${escapeHtmlText(brParty)}</td>
+            <td class="num bold" style="color:#991b1b;">${isDr ? escapeHtmlText(fmtVal(l.debit)) : '—'}</td>
+            <td class="num bold" style="color:#166534;">${!isDr ? escapeHtmlText(fmtVal(l.credit)) : '—'}</td>
+          </tr>`;
+      }).join('') + `
+        <tr class="row-totals">
+          <td colspan="4" style="text-align:right;font-weight:800;">إجمالي سند القيد (مسودة)</td>
+          <td class="num bold" style="color:#991b1b;">${escapeHtmlText(fmtVal(payload.total))}</td>
+          <td class="num bold" style="color:#166534;">${escapeHtmlText(fmtVal(payload.total))}</td>
+        </tr>`;
+
+      openStyledPrintPdf({
+        reportTitle: 'سند قيد محاسبي (معاينة قبل الترحيل)',
+        metaItems: [
+          { label: 'الحالة', value: 'مسودة (قبل الترحيل)' },
+          { label: 'تاريخ القيد', value: payload.entry_date },
+          { label: 'العملة', value: curr === 'SYP' ? 'ليرة سورية (ل.س)' : 'دولار أمريكي ($)' },
+          { label: 'سعر الصرف', value: fmtSypText(payload.exchange_rate, 0) }
+        ],
+        summaryBoxes: [
+          { label: 'إجمالي المدين', value: fmtVal(payload.total), num: curr === 'USD' },
+          { label: 'إجمالي الدائن', value: fmtVal(payload.total), num: curr === 'USD' },
+          { label: 'عدد الأطراف', value: fmt(ordered.length, 0), num: true, accent: true }
+        ],
+        headers: ['#', 'الرمز', 'الحساب (من حـ / إلى حـ)', 'الفرع / الطرف', `مدين (${curr === 'SYP' ? 'ل.س' : '$'})`, `دائن (${curr === 'SYP' ? 'ل.س' : '$'})`],
+        rowsHtml,
+        footerNote: `البيان: ${payload.description}`,
+        preferFooterNote: true,
+        signatureLabels: ['إعداد المحاسب', 'اعتماد الإدارة المالية']
+      });
+    }
+
+    async function submitManualJournalEntry() {
+      const payload = validateManualJournalPayload();
+      if (!payload) return;
+      const fmtVal = (v) => payload.currency === 'SYP' ? fmtSypText(v, 0) : `$${fmt(v, 3)}`;
+      const ok = await openAppDialog({
+        title: 'تأكيد ترحيل سند القيد',
+        message: `هل أنت متأكد من ترحيل سند قيد محاسبي متوازن بقيمة (${fmtVal(payload.total)}) بعدد (${payload.lines.length}) أطراف؟`,
+        okText: 'نعم، ترحيل القيد',
+        okClass: 'btn-primary'
+      });
+      if (!ok) return;
+
+      const btn = document.getElementById('btn-post-mje');
+      if (btn) btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('rpc_post_manual_journal_entry', {
+          p_entry_date: payload.entry_date,
+          p_currency: payload.currency,
+          p_exchange_rate: payload.exchange_rate,
+          p_description: payload.description,
+          p_default_branch_id: payload.default_branch_id,
+          p_lines: payload.lines.map(l => ({
+            account_id: l.account_id,
+            branch_id: l.branch_id,
+            party_id: l.party_id,
+            debit: l.debit,
+            credit: l.credit,
+            memo: l.memo
+          }))
+        });
+        if (error) { toast('خطأ في ترحيل القيد: ' + error.message, 'error'); return; }
+        const ibTxt = data?.auto_interbranch_used ? ' (مع توسيط تلقائي لجاري الفروع 11900)' : '';
+        toast(`تم ترحيل سند القيد ${data?.doc_no || ''} بنجاح!${ibTxt}`, 'success');
+        resetManualJournalForm();
+        invalidateScreenCaches('all');
+        await refreshPartialData({ accounts: false });
+        ensurePartyBalancesFresh(true);
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 

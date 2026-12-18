@@ -5,7 +5,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 106;
-    const APP_VERSION_LABEL = 'v106.2';
+    const APP_VERSION_LABEL = 'v106.3';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -40,7 +40,7 @@
 
 
     // قوائم الأعمدة الآمنة (بلا أعمدة التكلفة) لضمان التوافق مع سحب SELECT عن أعمدة التكلفة
-    const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, major_unit_id, major_unit_factor, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp';
+    const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, major_unit_id, major_unit_factor, pieces_per_unit, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp';
     const BRANCH_STOCK_SAFE_COLS = 'branch_id, item_id, qty, updated_at, min_qty';
     const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price, sale_unit, sale_qty, sale_unit_price';
     const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
@@ -2865,6 +2865,29 @@
       }
     }
 
+    let itemsPiecesHydrating = false;
+    async function ensureItemsPiecesFields() {
+      if (!sb || !Array.isArray(state.items) || state.items.length === 0) return;
+      const sample = state.items[0];
+      if ('pieces_per_unit' in sample) return;
+      if (itemsPiecesHydrating) return;
+      itemsPiecesHydrating = true;
+      try {
+        const { data, error } = await fetchAllRows(() =>
+          sb.from('items').select('id, pieces_per_unit').not('pieces_per_unit', 'is', null).order('id')
+        );
+        if (!error && Array.isArray(data)) {
+          const byId = new Map(data.map(r => [Number(r.id), Number(r.pieces_per_unit || 0) || null]));
+          state.items.forEach(it => {
+            it.pieces_per_unit = byId.has(Number(it.id)) ? byId.get(Number(it.id)) : null;
+          });
+        }
+      } catch (_) {
+      } finally {
+        itemsPiecesHydrating = false;
+      }
+    }
+
     let accountsMetaHydrating = false;
     async function ensureAccountsMetaFields() {
       if (!sb || !Array.isArray(state.accounts) || state.accounts.length === 0) return;
@@ -3004,7 +3027,7 @@
           applyLoadedPriceListSnapshots(resPlSnap);
         }
 
-        await ensureAccountsMetaFields();
+        await Promise.all([ensureAccountsMetaFields(), ensureItemsPiecesFields()]);
         rebuildStateMaps();
         invalidateScreenCaches('all');
         lastDataSyncAt = Date.now();

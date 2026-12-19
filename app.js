@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 109;
-    const APP_VERSION_LABEL = 'v109';
+    const APP_VERSION_NUM = 110;
+    const APP_VERSION_LABEL = 'v110';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -2737,11 +2737,26 @@
     const cappedTableRegistry = new Map();
 
     // Smart row cap for detailed ledger/audit tables (keeps all rows in memory for exact totals & PDF/Excel)
-    const stmtSortOrder = { invoices: 'desc', cashbox: 'desc', party: 'desc', item: 'desc', account: 'desc' };
+    const stmtSortOrder = { invoices: 'desc', cashbox: 'desc', party: 'asc', item: 'desc', account: 'desc' };
 
     function getSortedStatementRows(rows, key) {
       const arr = Array.isArray(rows) ? rows : [];
-      return stmtSortOrder[key] === 'desc' ? [...arr].reverse() : arr;
+      if (stmtSortOrder[key] !== 'desc') return arr;
+      if (key === 'party') {
+        // عند الترتيب «الأحدث أولاً»: نعكس الحركات/القيود مع إبقاء سطور الفاتورة الواحدة بترتيبها الطبيعي (الفاتورة ← المدفوع ← الأجور)
+        const groups = [];
+        for (const r of arr) {
+          const eid = r && r.entry_id != null ? String(r.entry_id) : null;
+          const last = groups.length ? groups[groups.length - 1] : null;
+          if (eid && last && last.eid === eid) last.items.push(r);
+          else groups.push({ eid, items: [r] });
+        }
+        groups.reverse();
+        const out = [];
+        for (const g of groups) out.push(...g.items);
+        return out;
+      }
+      return [...arr].reverse();
     }
 
     function getStmtSortLabel(key) {
@@ -5387,14 +5402,10 @@
             cfHint.style.color = '#b91c1c';
             cfHint.textContent = `⚠️ عملة الفاتورة (${curr}) لا تطابق عملة حساب الزبون ${cfParty.name} (${cfParty.currency}) — وحّد العملة أولاً.`;
           } else {
-            const outParts = [];
-            if (cfSyp > 0) outParts.push(fmtSypText(cfSyp, 0));
-            if (cfUsd > 0) outParts.push(`$${fmt(cfUsd, 3)}`);
-            const totalOnAcct = Number((remCredit + cfCharged).toFixed(curr === 'SYP' ? 0 : 3));
-            cfHint.style.color = '#115e59';
-            cfHint.textContent = `🚚 يخرج من الصندوق (${outParts.join(' + ')}) ويُقيّد على حساب «${cfParty.name}»: ${fmtInvText(cfCharged)} • إجمالي المُقيّد ذمة مع الفاتورة: ${fmtInvText(totalOnAcct)}`;
+            cfHint.textContent = '';
+            cfHint.classList.add('hidden');
           }
-          cfHint.classList.remove('hidden');
+          if (cfHint.textContent) cfHint.classList.remove('hidden');
         } else {
           cfHint.textContent = '';
           cfHint.classList.add('hidden');
@@ -7084,7 +7095,7 @@
       if (hint) {
         if (accCurr) {
           const lbl = accCurr === 'USD' ? 'دولار أمريكي ($)' : 'ليرة سورية (ل.س)';
-          hint.innerHTML = `عملة هذا الحساب: <strong>${lbl}</strong> — يمكنك السداد/القبض بالعملة الأخرى وسيُعالج فرق الصرف تلقائياً.`;
+          hint.innerHTML = `عملة الحساب: <strong>${lbl}</strong>`;
           hint.classList.remove('hidden');
         } else {
           hint.classList.add('hidden');
@@ -7336,9 +7347,7 @@
       const curMode = document.getElementById('vch-mode')?.value || 'party';
       const partyLbl = document.getElementById('vch-party-lbl');
       if (partyLbl) {
-        partyLbl.textContent = vType === 'receipt'
-          ? 'الزبون'
-          : (curMode === 'party_customer' ? 'الزبون (تُقيّد الدفعة على حسابه)' : 'المورد');
+        partyLbl.textContent = (vType === 'receipt' || curMode === 'party_customer') ? 'الزبون' : 'المورد';
       }
 
       const sypLbl = document.getElementById('vch-pay-syp-lbl');
@@ -7616,9 +7625,7 @@
       document.getElementById('vch-single-row')?.classList.toggle('hidden', isParty);
       const partyLbl = document.getElementById('vch-party-lbl');
       if (partyLbl) {
-        partyLbl.textContent = vType === 'receipt'
-          ? 'الزبون'
-          : (isPayCust ? 'الزبون (تُقيّد الدفعة على حسابه)' : 'المورد');
+        partyLbl.textContent = (vType === 'receipt' || isPayCust) ? 'الزبون' : 'المورد';
       }
       const discWrap = document.getElementById('vch-discount-wrap');
       if (discWrap) discWrap.classList.toggle('hidden', isPayCust);
@@ -7628,7 +7635,7 @@
       }
       const settledLblEl = document.getElementById('vch-settled-lbl');
       if (settledLblEl) {
-        settledLblEl.textContent = isPayCust ? '✅ الصافي المُقيّد على حساب الزبون' : '✅ صافي النقد المنزّل';
+        settledLblEl.textContent = isPayCust ? '✅ المبلغ المُقيّد على الزبون' : '✅ صافي النقد المنزّل';
       }
       if (isParty) filterVchParties(); else filterVchAccounts();
       syncVoucherAccFxUI({ source: 'mode' });

@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 111;
-    const APP_VERSION_LABEL = 'v111';
+    const APP_VERSION_NUM = 112;
+    const APP_VERSION_LABEL = 'v112';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -1536,6 +1536,7 @@
       ['vch-amount', 'vch-target-amount', 'vch-notes', 'v106-acc-fx-target'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
+      vchNotesAutoFilled = false;
       vchAccFxAnchor = 'rate';
       const accRateInp = document.getElementById('v106-acc-fx-rate');
       if (accRateInp) accRateInp.value = String(Math.max(1, Number(state.settings?.exchange_rate || 15000)));
@@ -7061,6 +7062,7 @@
       vchAccFxAnchor = 'rate';
       const tInp = document.getElementById('v106-acc-fx-target');
       if (tInp) tInp.value = '';
+      syncVoucherAutoNotes(false);
       syncVoucherAccFxUI({ source: 'account' });
     }
 
@@ -7258,15 +7260,54 @@
       else sel.value = opts[0].value;
     }
 
-    // v108/v109: Quick-Select Presets & Mandatory Validation for Voucher Notes
+    // v108/v112: Smart Auto-Fill Notes for Accounts/FX + Minimal Quick-Select Chips for Parties
+    let vchNotesAutoFilled = false;
     const VCH_QUICK_NOTES = {
-      payment_party:    ['دفعة نقدية', 'أجور شحن ونقل', 'حوالة مالية', 'تسديد فاتورة', 'تصفية حساب'],
-      payment_customer: ['أجور شحن ونقل', 'أجور توصيل / سائق', 'مصاريف شحن مكتب', 'دفعة نقدية للزبون', 'تصفية رصيد للزبون'],
-      receipt_party:    ['دفعة من الحساب', 'تسديد فاتورة', 'حوالة مالية', 'تصفية حساب'],
-      payment_account:  ['مصاريف نقل وشحن', 'مصاريف يومية', 'سلفة / دفعة', 'فواتير وخدمات', 'إيجار'],
-      receipt_account:  ['إيراد نقدي', 'تسديد سلفة', 'إيداع بالصندوق', 'استرداد مبلغ'],
-      exchange:         ['تصريف عملة بالصندوق', 'شراء دولار للسداد', 'بيع دولار لتغطية الليرة', 'تصريف مكتب صرافة']
+      payment_party:    ['دفعة نقدية', 'أجور شحن ونقل'],
+      payment_customer: ['دفعة نقدية', 'أجور شحن ونقل'],
+      receipt_party:    ['دفعة نقدية'],
+      payment_account:  [],
+      receipt_account:  [],
+      exchange:         []
     };
+
+    function isGenericMiscAccountName(name) {
+      const norm = normalizeSmartSearch(name || '');
+      if (!norm) return true;
+      return /(^|\s)(ال)?(مختلفه|مختلف|نثريه|نثري|متنوعه|متنوع|عامه|عام|اخري|اخر|متفرقه|متفرق)(\s|$)/.test(norm);
+    }
+
+    function syncVoucherAutoNotes(force = false) {
+      const inp = document.getElementById('vch-notes');
+      if (!inp) return;
+      const curVal = String(inp.value || '').trim();
+      if (!force && curVal && !vchNotesAutoFilled) return;
+
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
+      if (vType === 'exchange') {
+        inp.value = 'تصريف عملة';
+        vchNotesAutoFilled = true;
+        inp.classList.remove('v108-note-err');
+        return;
+      }
+
+      const mode = document.getElementById('vch-mode')?.value || 'party';
+      if (mode === 'account') {
+        const acc = getSelectedVchAccountObj();
+        const accName = String(acc?.name || '').trim();
+        if (accName && !isGenericMiscAccountName(accName)) {
+          inp.value = accName;
+          vchNotesAutoFilled = true;
+          inp.classList.remove('v108-note-err');
+        } else {
+          if (vchNotesAutoFilled) inp.value = '';
+          vchNotesAutoFilled = false;
+        }
+      } else {
+        if (vchNotesAutoFilled) inp.value = '';
+        vchNotesAutoFilled = false;
+      }
+    }
 
     function getVoucherQuickNoteKey() {
       const vType = document.getElementById('vch-type')?.value || 'receipt';
@@ -7280,7 +7321,13 @@
       const wrap = document.getElementById('vch-quick-notes');
       if (!wrap) return;
       const key = getVoucherQuickNoteKey();
-      const presets = VCH_QUICK_NOTES[key] || VCH_QUICK_NOTES.payment_party;
+      const presets = Array.isArray(VCH_QUICK_NOTES[key]) ? VCH_QUICK_NOTES[key] : [];
+      if (!presets.length) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
       const curVal = String(document.getElementById('vch-notes')?.value || '').trim();
       wrap.innerHTML = presets.map(txt => {
         const isAct = curVal === txt || curVal.startsWith(txt + ' ');
@@ -7292,6 +7339,7 @@
       const inp = document.getElementById('vch-notes');
       if (!inp) return;
       inp.value = String(text || '').trim();
+      vchNotesAutoFilled = false;
       inp.classList.remove('v108-note-err');
       renderVoucherQuickNotes();
       try {
@@ -7304,6 +7352,7 @@
     function onVchNotesInput() {
       const inp = document.getElementById('vch-notes');
       if (!inp) return;
+      vchNotesAutoFilled = false;
       const clean = String(inp.value || '').replace(/\s+/g, ' ').trim();
       if (clean.length >= 3) inp.classList.remove('v108-note-err');
       renderVoucherQuickNotes();
@@ -7380,6 +7429,7 @@
         onVoucherModeChange();
       }
       syncVoucherAccFxUI({ source: 'type' });
+      syncVoucherAutoNotes(false);
       renderVoucherQuickNotes();
     }
 
@@ -7612,6 +7662,9 @@
           currEl.value = firstAcc.currency;
         }
       }
+      if (!document.getElementById('cb-vouchers')?.classList.contains('hidden')) {
+        syncVoucherAutoNotes(false);
+      }
       syncVoucherAccFxUI({ source: 'filter' });
     }
 
@@ -7640,6 +7693,7 @@
         settledLblEl.textContent = isPayCust ? '✅ المبلغ المُقيّد على الزبون' : '✅ صافي النقد المنزّل';
       }
       if (isParty) filterVchParties(); else filterVchAccounts();
+      syncVoucherAutoNotes(false);
       syncVoucherAccFxUI({ source: 'mode' });
       renderVoucherQuickNotes();
     }
@@ -8023,6 +8077,7 @@
           toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!${fxTag}`, 'success');
           resetPartyDualVoucherFields();
           document.getElementById('vch-notes').value = '';
+          vchNotesAutoFilled = false;
           renderVoucherQuickNotes();
           await refreshPartialData({ cash: true });
           fetchPartyBalances();
@@ -8154,6 +8209,8 @@
         document.getElementById('vch-amount').value = '';
         document.getElementById('vch-target-amount').value = '';
         document.getElementById('vch-notes').value = '';
+        vchNotesAutoFilled = false;
+        syncVoucherAutoNotes(true);
         renderVoucherQuickNotes();
         const accTgtEl = document.getElementById('v106-acc-fx-target');
         if (accTgtEl) accTgtEl.value = '';

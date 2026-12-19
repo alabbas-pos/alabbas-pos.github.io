@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 107;
-    const APP_VERSION_LABEL = 'v107.4';
+    const APP_VERSION_NUM = 109;
+    const APP_VERSION_LABEL = 'v109';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -45,7 +45,7 @@
     const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price, sale_unit, sale_qty, sale_unit_price';
     const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
     const TRANSFERS_SAFE_COLS = 'id, doc_no, transfer_date, transfer_type, from_branch_id, to_branch_id, currency, amount, exchange_rate, status, notes, reject_reason, send_journal_entry_id, resolve_journal_entry_id, sent_by, resolved_by, sent_at, resolved_at, created_at, sender_ack_at, transfer_items(id, transfer_id, item_id, qty)';
-    const INVOICES_LIST_COLS = 'id, doc_no, invoice_date, branch_id, cash_branch_id, invoice_type, price_tier, party_id, currency, exchange_rate, subtotal, discount_amount, discount_pct, net_total, net_total_usd, paid_syp, paid_usd, paid_usd_rate, change_syp, change_usd, purchase_expense_syp, purchase_expense_usd, purchase_expense_usd_total, expense_alloc_method, return_reason, notes, status, void_reason, created_at';
+    const INVOICES_LIST_COLS = 'id, doc_no, invoice_date, branch_id, cash_branch_id, invoice_type, price_tier, party_id, currency, exchange_rate, subtotal, discount_amount, discount_pct, net_total, net_total_usd, paid_syp, paid_usd, paid_usd_rate, change_syp, change_usd, purchase_expense_syp, purchase_expense_usd, purchase_expense_usd_total, expense_alloc_method, customer_freight_syp, customer_freight_usd, customer_freight_charged, customer_freight_note, return_reason, notes, status, void_reason, created_at';
 
     // خرائط بحث فوري O(1) + كاش ذكي للشاشات المتكررة + تتبّع التحميل الكسول
     const stateMaps = { branches: new Map(), items: new Map(), parties: new Map(), stock: new Map() };
@@ -908,7 +908,7 @@
     function extractRealDocCode(docNo, memo) {
       const d = String(docNo || '').trim();
       const m = String(memo || '').trim();
-      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|PT|RP|PR|RC|PY|VCH|TRF|MFG|CADJ|ADJ|JV|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
+      const codeRe = /\b(SL|SR|PU|PUR|PRR|PRT|PT|RP|PR|RC|PC|PY|VCH|TRF|MFG|CADJ|ADJ|JV|OPN|REV|FXR|DST|BD)-(\d+)\b/i;
       if (d && !/^JE-\d+$/i.test(d)) {
         const md = d.match(codeRe);
         if (md) return { prefix: md[1].toUpperCase(), num: md[2], raw: d };
@@ -952,6 +952,7 @@
       if (p === 'PRR' || p === 'PRT' || p === 'PT' || p === 'RP') return `مرتجع شراء ${tag}`;
       if (p === 'PR') return isPurchaseReturnHint(raw, m, hint) ? `مرتجع شراء ${tag}` : `شراء ${tag}`;
       if (p === 'RC') return `قبض ${tag}`;
+      if (p === 'PC') return `دفع عن زبون ${tag}`;
       if (p === 'PY') return `دفع ${tag}`;
       if (p === 'TRF') return `تحويل ${tag}`;
       if (p === 'MFG') return `تصنيع ${tag}`;
@@ -1014,6 +1015,7 @@
 
       // 6) Dual-currency receipts/payments: "قبض من أبو أحمد (ليرة) — RC-6"
       s = s.replace(/^قبض من\s+/g, 'سند قبض من ');
+      s = s.replace(/^دفع عن\/إلى\s+/g, 'سند دفع عن/إلى ');
       s = s.replace(/^دفع (?:إلى|لـ)\s*/g, 'سند دفع إلى ');
 
       // 6.5) Strip accounting chart codes like [52100] for branch & purchasing users
@@ -1038,7 +1040,7 @@
       s = s.replace(/(?:\s*[—–-]\s*)?\bPU(?:R)?-(\d+)\b/gi, ' (فاتورة مشتريات \u2066#$1\u2069)');
       s = s.replace(/(?:\s*[—–-]\s*)?\b(?:PRR|PRT|PT|RP)-(\d+)\b/gi, ' (مرتجع مشتريات \u2066#$1\u2069)');
       s = s.replace(/(?:\s*[—–-]\s*)?\bPR-(\d+)\b/gi, prIsRet ? ' (مرتجع مشتريات \u2066#$1\u2069)' : ' (فاتورة مشتريات \u2066#$1\u2069)');
-      s = s.replace(/(?:\s*[—–-]\s*)?\b(?:VCH|RC|PY|TRF|MFG|ADJ|OPN|REV|JE|BD)-(\d+)\b/gi, ' (\u2066#$1\u2069)');
+      s = s.replace(/(?:\s*[—–-]\s*)?\b(?:VCH|RC|PC|PY|TRF|MFG|ADJ|OPN|REV|JE|BD)-(\d+)\b/gi, ' (\u2066#$1\u2069)');
 
       // 9) Friendly currency units inside text
       s = s.replace(/\bSYP\b/g, 'ل.س').replace(/\bUSD\b/g, 'دولار');
@@ -1176,6 +1178,9 @@
         expSyp: document.getElementById('inv-exp-syp')?.value || '',
         expUsd: document.getElementById('inv-exp-usd')?.value || '',
         expAlloc: document.getElementById('inv-exp-alloc')?.value || 'value',
+        cfSyp: document.getElementById('inv-cf-syp')?.value || '',
+        cfUsd: document.getElementById('inv-cf-usd')?.value || '',
+        cfNote: document.getElementById('inv-cf-note')?.value || '',
         returnReason: document.getElementById('inv-return-reason')?.value || '',
         notes: document.getElementById('inv-notes')?.value || '',
         notebookMode: Boolean(invNotebookMode),
@@ -1192,7 +1197,7 @@
       pendingInvReqId = null;
       invLines = [];
       clearInvoiceDraft(typeKey);
-      ['inv-party-search', 'inv-item-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-change-syp-input', 'inv-change-usd-input', 'inv-exp-syp', 'inv-exp-usd', 'inv-return-reason', 'inv-notes'].forEach(id => {
+      ['inv-party-search', 'inv-item-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-change-syp-input', 'inv-change-usd-input', 'inv-exp-syp', 'inv-exp-usd', 'inv-cf-syp', 'inv-cf-usd', 'inv-cf-note', 'inv-return-reason', 'inv-notes'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
       const payRateResetEl = document.getElementById('inv-paid-usd-rate');
@@ -1210,6 +1215,7 @@
       if (expAllocEl) expAllocEl.value = 'value';
       if (typeof setInvDiscountMode === 'function') setInvDiscountMode('amount', { silent: true });
       if (typeof togglePurchaseExpensesBox === 'function') togglePurchaseExpensesBox(false);
+      if (typeof toggleCustomerFreightBox === 'function') toggleCustomerFreightBox(false);
       if (String(typeKey || '').startsWith('sale')) {
         const currEl = document.getElementById('inv-currency');
         if (currEl) currEl.value = 'SYP';
@@ -1272,6 +1278,14 @@
       if (expAllocEl) expAllocEl.value = d.expAlloc === 'qty' ? 'qty' : 'value';
       const hasExp = typeKey === 'purchase' && (parseFormattedNum(d.expSyp) > 0 || parseFormattedNum(d.expUsd) > 0);
       if (typeof togglePurchaseExpensesBox === 'function') togglePurchaseExpensesBox(hasExp);
+      const cfSypEl = document.getElementById('inv-cf-syp');
+      const cfUsdEl = document.getElementById('inv-cf-usd');
+      const cfNoteEl = document.getElementById('inv-cf-note');
+      if (cfSypEl) cfSypEl.value = typeKey === 'sale' ? (d.cfSyp || '') : '';
+      if (cfUsdEl) cfUsdEl.value = typeKey === 'sale' ? (d.cfUsd || '') : '';
+      if (cfNoteEl) cfNoteEl.value = typeKey === 'sale' ? (d.cfNote || '') : '';
+      const hasCf = typeKey === 'sale' && (parseFormattedNum(d.cfSyp) > 0 || parseFormattedNum(d.cfUsd) > 0 || Boolean(String(d.cfNote || '').trim()));
+      if (typeof toggleCustomerFreightBox === 'function') toggleCustomerFreightBox(hasCf);
       document.getElementById('inv-return-reason').value = d.returnReason || '';
       document.getElementById('inv-notes').value = d.notes || '';
       renderInvoiceLines();
@@ -1509,11 +1523,14 @@
       document.getElementById('vch-type').value = vType;
       const headings = { receipt: '📥 سند قبض جديد', payment: '📤 سند دفع / صرف جديد', exchange: '💱 سند تصريف عملة جديد' };
       document.getElementById('vch-form-heading').textContent = headings[vType] || 'سند مالي جديد';
-      const modeEl = document.getElementById('vch-mode');
-      if (modeEl && vType !== 'exchange') {
-        if (userProfile?.role === 'branch' && vType === 'payment') modeEl.value = 'account';
-        else if (userProfile?.role === 'purchasing' && vType === 'receipt') modeEl.value = 'account';
-        else modeEl.value = 'party';
+      if (vType !== 'exchange') {
+        syncVoucherModeOptions(vType);
+        const modeEl = document.getElementById('vch-mode');
+        if (modeEl) {
+          if (userProfile?.role === 'branch' && vType === 'payment') modeEl.value = 'account';
+          else if (userProfile?.role === 'purchasing' && vType === 'receipt') modeEl.value = 'account';
+          else modeEl.value = 'party';
+        }
       }
       resetPartyDualVoucherFields();
       ['vch-amount', 'vch-target-amount', 'vch-notes', 'v106-acc-fx-target'].forEach(id => {
@@ -1522,7 +1539,9 @@
       vchAccFxAnchor = 'rate';
       const accRateInp = document.getElementById('v106-acc-fx-rate');
       if (accRateInp) accRateInp.value = String(Math.max(1, Number(state.settings?.exchange_rate || 15000)));
+      document.getElementById('vch-notes')?.classList.remove('v108-note-err');
       onVoucherTypeChange();
+      renderVoucherQuickNotes();
       syncVoucherAccFxUI({ source: 'open' });
       openCashboxSubPanel('cb-vouchers', titleText);
       if (vType !== 'exchange') ensurePartyBalancesFresh(false);
@@ -3677,6 +3696,7 @@
         saveInvoiceDraft();
       }
       updateInvoiceHeaderSummary();
+      recalcInvoiceTotals();
     }
 
     function filterInvParties() {
@@ -4343,6 +4363,7 @@
       document.getElementById('inv-disc-label')?.classList.toggle('hidden', isPurchAny);
       document.getElementById('inv-disc-mode-toggle')?.classList.toggle('hidden', !isPurchAny);
       document.getElementById('inv-purch-exp-wrap')?.classList.toggle('hidden', type !== 'purchase');
+      document.getElementById('inv-cust-freight-wrap')?.classList.toggle('hidden', type !== 'sale');
       if (!isPurchAny && typeof setInvDiscountMode === 'function') {
         setInvDiscountMode('amount', { silent: true });
       }
@@ -4987,6 +5008,15 @@
       if (arrow) arrow.textContent = open ? '➖' : '➕';
     }
 
+    function toggleCustomerFreightBox(forceOpen = null) {
+      const body = document.getElementById('inv-cf-body');
+      const arrow = document.getElementById('inv-cf-arrow');
+      if (!body) return;
+      const open = forceOpen !== null ? Boolean(forceOpen) : body.classList.contains('hidden');
+      body.classList.toggle('hidden', !open);
+      if (arrow) arrow.textContent = open ? '➖' : '➕';
+    }
+
     function onInvChangeSplitInput(which) {
       invChangeManualMode = which === 'usd' ? 'usd' : 'syp';
       recalcInvoiceTotals(which === 'usd' ? 'chg_usd' : 'chg_syp');
@@ -5010,6 +5040,11 @@
       const expAllocEl = document.getElementById('inv-exp-alloc');
       const expBadge = document.getElementById('inv-purch-exp-badge');
       const expHint = document.getElementById('inv-exp-summary-hint');
+      const cfSypEl = document.getElementById('inv-cf-syp');
+      const cfUsdEl = document.getElementById('inv-cf-usd');
+      const cfNoteEl = document.getElementById('inv-cf-note');
+      const cfBadge = document.getElementById('inv-cf-badge');
+      const cfHint = document.getElementById('inv-cf-summary-hint');
       const exactSypBtn = document.getElementById('btn-inv-exact-syp');
       const netSypEqEl = document.getElementById('inv-net-syp-eq');
       const remSypEqEl = document.getElementById('inv-credit-rem-syp');
@@ -5036,6 +5071,9 @@
       if (expSypEl) expSypEl.disabled = isEmpty;
       if (expUsdEl) expUsdEl.disabled = isEmpty;
       if (expAllocEl) expAllocEl.disabled = isEmpty;
+      if (cfSypEl) cfSypEl.disabled = isEmpty;
+      if (cfUsdEl) cfUsdEl.disabled = isEmpty;
+      if (cfNoteEl) cfNoteEl.disabled = isEmpty;
       if (exactSypBtn) {
         exactSypBtn.classList.toggle('hidden', curr !== 'USD');
         exactSypBtn.disabled = isEmpty;
@@ -5052,6 +5090,11 @@
         if (chgUsdInp && chgUsdInp.value) chgUsdInp.value = '';
         if (expSypEl && expSypEl.value) expSypEl.value = '';
         if (expUsdEl && expUsdEl.value) expUsdEl.value = '';
+        if (cfSypEl && cfSypEl.value) cfSypEl.value = '';
+        if (cfUsdEl && cfUsdEl.value) cfUsdEl.value = '';
+        if (cfNoteEl && cfNoteEl.value) cfNoteEl.value = '';
+        cfBadge?.classList.add('hidden');
+        if (cfHint) { cfHint.textContent = ''; cfHint.classList.add('hidden'); }
         invChangeManualMode = 'auto';
         document.getElementById('inv-change-syp').value = 0;
         document.getElementById('inv-change-usd').value = 0;
@@ -5191,8 +5234,11 @@
         }
       }
 
-      // إظهار حقل سعر الصرف الفعلي تلقائياً في فواتير الدولار، أو عند الدفع/الرد بعملة مخالفة في فواتير الليرة
-      const crossCurr = (curr === 'SYP' && (paidUsd > 0 || changeUsd > 0)) || (curr === 'USD' && (paidSyp > 0 || changeSyp > 0));
+      const cfSyp = invType === 'sale' ? Math.max(0, parseFormattedNum(cfSypEl?.value || '')) : 0;
+      const cfUsd = invType === 'sale' ? Math.max(0, parseFormattedNum(cfUsdEl?.value || '')) : 0;
+
+      // إظهار حقل سعر الصرف الفعلي تلقائياً في فواتير الدولار، أو عند الدفع/الرد/الشحن بعملة مخالفة في فواتير الليرة
+      const crossCurr = (curr === 'SYP' && (paidUsd > 0 || changeUsd > 0 || cfUsd > 0)) || (curr === 'USD' && (paidSyp > 0 || changeSyp > 0 || cfSyp > 0));
       const showRateBox = (curr === 'USD') || crossCurr;
       if (rateWrap) {
         if (showRateBox) {
@@ -5214,7 +5260,7 @@
             : '💱 سعر الصرف الفعلي للفاتورة (ل.س لكل 1$)';
         }
         const devPct = Math.abs(usdRate - officialRate) / officialRate;
-        const isHighDev = devPct > 0.05;
+        const isHighDev = devPct > 0.30;
         rateWrap.classList.toggle('warn', isHighDev);
         const netUsdMoved = paidUsd - changeUsd;
         const eqTxt = curr === 'SYP'
@@ -5316,6 +5362,45 @@
         }
       }
 
+      // حساب أجور الشحن المدفوعة عن الزبون (في فاتورة البيع فقط — تُقيّد على حساب الزبون وتخرج من الصندوق)
+      const cfCharged = invType === 'sale' && (cfSyp > 0 || cfUsd > 0)
+        ? (curr === 'USD'
+            ? Number((cfUsd + (cfSyp / usdRate)).toFixed(3))
+            : Math.round(cfSyp + (cfUsd * usdRate)))
+        : 0;
+      if (cfBadge) {
+        if (cfCharged > 0) {
+          cfBadge.textContent = `+${fmtInvText(cfCharged)}`;
+          cfBadge.classList.remove('hidden');
+        } else {
+          cfBadge.classList.add('hidden');
+        }
+      }
+      if (cfHint) {
+        if (cfCharged > 0) {
+          const cfPartyId = Number(document.getElementById('inv-party')?.value || 0);
+          const cfParty = cfPartyId ? (state.parties || []).find(x => Number(x.id) === cfPartyId) : null;
+          if (!cfParty) {
+            cfHint.style.color = '#b91c1c';
+            cfHint.textContent = '⚠️ لا يمكن تقييد أجور الشحن على «نقدي مباشر» — افتح الترويسة بالأعلى واختر الزبون أولاً.';
+          } else if (cfParty.currency && cfParty.currency !== curr) {
+            cfHint.style.color = '#b91c1c';
+            cfHint.textContent = `⚠️ عملة الفاتورة (${curr}) لا تطابق عملة حساب الزبون ${cfParty.name} (${cfParty.currency}) — وحّد العملة أولاً.`;
+          } else {
+            const outParts = [];
+            if (cfSyp > 0) outParts.push(fmtSypText(cfSyp, 0));
+            if (cfUsd > 0) outParts.push(`$${fmt(cfUsd, 3)}`);
+            const totalOnAcct = Number((remCredit + cfCharged).toFixed(curr === 'SYP' ? 0 : 3));
+            cfHint.style.color = '#115e59';
+            cfHint.textContent = `🚚 يخرج من الصندوق (${outParts.join(' + ')}) ويُقيّد على حساب «${cfParty.name}»: ${fmtInvText(cfCharged)} • إجمالي المُقيّد ذمة مع الفاتورة: ${fmtInvText(totalOnAcct)}`;
+          }
+          cfHint.classList.remove('hidden');
+        } else {
+          cfHint.textContent = '';
+          cfHint.classList.add('hidden');
+        }
+      }
+
       const cntLabel = cnt === 1 ? 'مادة واحدة' : cnt === 2 ? 'مادتان' : `${cnt} مواد`;
       if (bodyBadge) {
         bodyBadge.textContent = `${cntLabel} • ${fmtInvText(subtotal)}`;
@@ -5410,9 +5495,15 @@
       const changeUsd = Number(document.getElementById('inv-change-usd').value || 0);
       const expSyp = invType === 'purchase' ? parseFormattedNum(document.getElementById('inv-exp-syp')?.value || '') : 0;
       const expUsd = invType === 'purchase' ? parseFormattedNum(document.getElementById('inv-exp-usd')?.value || '') : 0;
+      const cfSyp = invType === 'sale' ? Math.max(0, parseFormattedNum(document.getElementById('inv-cf-syp')?.value || '')) : 0;
+      const cfUsd = invType === 'sale' ? Math.max(0, parseFormattedNum(document.getElementById('inv-cf-usd')?.value || '')) : 0;
+      const cfNote = invType === 'sale' ? (document.getElementById('inv-cf-note')?.value?.trim() || '') : '';
       const officialRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
       const payRate = Math.max(1, Number(document.getElementById('inv-paid-usd-rate')?.value || officialRate));
       const expTotalUsd = Number((expUsd + (expSyp / officialRate)).toFixed(4));
+      const cfCharged = (cfSyp > 0 || cfUsd > 0)
+        ? (curr === 'USD' ? Number((cfUsd + (cfSyp / payRate)).toFixed(4)) : Math.round(cfSyp + (cfUsd * payRate)))
+        : 0;
       const branchId = getActiveBranchId('inv-branch');
 
       const prevInv = activeDetailInvoice;
@@ -5441,6 +5532,10 @@
           purchase_expense_usd: expUsd,
           purchase_expense_usd_total: expTotalUsd,
           expense_alloc_method: document.getElementById('inv-exp-alloc')?.value || 'value',
+          customer_freight_syp: cfSyp,
+          customer_freight_usd: cfUsd,
+          customer_freight_charged: cfCharged,
+          customer_freight_note: cfNote,
           status: 'draft',
           return_reason: document.getElementById('inv-return-reason')?.value?.trim() || '',
           notes: document.getElementById('inv-notes')?.value?.trim() || ''
@@ -5538,6 +5633,26 @@
         if (chgSypVal > 0) chgParts.push(fmtInvVal(chgSypVal, 'SYP'));
         const changeSummary = chgParts.length ? chgParts.join(' + ') : fmtInvVal(overpayAmt, curr);
 
+        const cfSypChk = invType === 'sale' ? Math.max(0, parseFormattedNum(document.getElementById('inv-cf-syp')?.value || '')) : 0;
+        const cfUsdChk = invType === 'sale' ? Math.max(0, parseFormattedNum(document.getElementById('inv-cf-usd')?.value || '')) : 0;
+        const hasCfChk = cfSypChk > 0 || cfUsdChk > 0;
+        const cfChargedChk = hasCfChk
+          ? (curr === 'USD' ? Number((cfUsdChk + (cfSypChk / effRate)).toFixed(3)) : Math.round(cfSypChk + (cfUsdChk * effRate)))
+          : 0;
+
+        if (hasCfChk && !hasParty) {
+          toast('لا يمكن تقييد أجور شحن على فاتورة «نقدي مباشر» — افتح الترويسة واختر الزبون أولاً', 'error');
+          toggleInvoiceHeaderCollapse(false);
+          return;
+        }
+        if (hasCfChk && hasParty) {
+          const cfPartyObj = (state.parties || []).find(x => Number(x.id) === Number(partyIdVal));
+          if (cfPartyObj && cfPartyObj.currency && cfPartyObj.currency !== curr) {
+            toast(`عملة الفاتورة (${curr}) لا تطابق عملة حساب الزبون «${cfPartyObj.name}» (${cfPartyObj.currency}) — وحّد العملة أولاً`, 'error');
+            return;
+          }
+        }
+
         if (remCredit > 0 && !hasParty) {
           toast(`لا يمكن ترحيل فاتورة «نقدي مباشر» مع وجود متبقي (${fmtInvVal(remCredit, curr)}) — أدخل كامل المبلغ المدفوع أو اختر ${partyLabel} أولاً`, 'error');
           const targetInp = document.getElementById(curr === 'USD' ? 'inv-paid-usd' : 'inv-paid-syp');
@@ -5545,11 +5660,12 @@
           return;
         }
 
+        const cfExtraTxt = hasCfChk ? ` + أجور شحن (${fmtInvVal(cfChargedChk, curr)})` : '';
         if (remCredit > 0 && isUnpaid) {
           const dlgTitle = isReturn ? 'تأكيد قيد المرتجع' : 'تأكيد الترحيل على الحساب';
           const dlgMsg = isReturn
             ? `هل أنت متأكد من قيد المبلغ (${fmtInvVal(net, curr)}) في حساب ${partyLabel} «${partyName}»؟`
-            : `هل أنت متأكد من إضافة المبلغ (${fmtInvVal(net, curr)}) على حساب ${partyLabel} «${partyName}»؟`;
+            : `هل أنت متأكد من إضافة المبلغ (${fmtInvVal(net, curr)})${cfExtraTxt} على حساب ${partyLabel} «${partyName}»؟`;
           const ok = await openAppDialog({
             title: dlgTitle,
             message: dlgMsg,
@@ -5558,9 +5674,18 @@
           });
           if (!ok) return;
         } else if (remCredit > 0) {
-          const dlgMsg = `هل أنت متأكد من إضافة المبلغ المتبقي (${fmtInvVal(remCredit, curr)}) على حساب ${partyLabel} «${partyName}»؟`;
+          const dlgMsg = `هل أنت متأكد من إضافة المبلغ المتبقي (${fmtInvVal(remCredit, curr)})${cfExtraTxt} على حساب ${partyLabel} «${partyName}»؟`;
           const ok = await openAppDialog({
             title: 'تأكيد إضافة المتبقي',
+            message: dlgMsg,
+            okText: 'نعم، تأكيد',
+            okClass: 'btn-primary'
+          });
+          if (!ok) return;
+        } else if (hasCfChk) {
+          const dlgMsg = `هل أنت متأكد من ترحيل الفاتورة وتقييد أجور الشحن (${fmtInvVal(cfChargedChk, curr)}) على حساب الزبون «${partyName}» وخصمها من الصندوق؟`;
+          const ok = await openAppDialog({
+            title: 'تأكيد تقييد أجور الشحن',
             message: dlgMsg,
             okText: 'نعم، تأكيد',
             okClass: 'btn-primary'
@@ -5584,6 +5709,9 @@
       const expSyp = invType === 'purchase' ? Math.max(0, parseFormattedNum(document.getElementById('inv-exp-syp')?.value || '')) : 0;
       const expUsd = invType === 'purchase' ? Math.max(0, parseFormattedNum(document.getElementById('inv-exp-usd')?.value || '')) : 0;
       const expAlloc = invType === 'purchase' ? (document.getElementById('inv-exp-alloc')?.value || 'value') : 'value';
+      const cfSypPost = invType === 'sale' ? Math.max(0, parseFormattedNum(document.getElementById('inv-cf-syp')?.value || '')) : 0;
+      const cfUsdPost = invType === 'sale' ? Math.max(0, parseFormattedNum(document.getElementById('inv-cf-usd')?.value || '')) : 0;
+      const cfNotePost = invType === 'sale' ? (document.getElementById('inv-cf-note')?.value?.trim() || null) : null;
 
       // v90: دمج البنود المتشابهة (نفس المادة ونفس السعر) تلقائياً لحظة الترحيل لإبقاء المخزون وكشف المادة نظيفين
       const linesToPost = mergeInvoiceLinesForPost(invLines, curr);
@@ -5623,7 +5751,10 @@
         p_discount_pct: discCalc.pct,
         p_purchase_expense_syp: expSyp,
         p_purchase_expense_usd: expUsd,
-        p_expense_alloc_method: expAlloc
+        p_expense_alloc_method: expAlloc,
+        p_customer_freight_syp: cfSypPost,
+        p_customer_freight_usd: cfUsdPost,
+        p_customer_freight_note: cfNotePost
       };
 
       // Snapshot purchase invoice lines & previous costs before clearing draft (for smart post-purchase pricing check — v45)
@@ -5926,6 +6057,9 @@
         expSyp: invType === 'purchase' && Number(inv.purchase_expense_syp || 0) > 0 ? formatNumForInput(Number(inv.purchase_expense_syp), 0) : '',
         expUsd: invType === 'purchase' && Number(inv.purchase_expense_usd || 0) > 0 ? formatNumForInput(Number(inv.purchase_expense_usd), 3) : '',
         expAlloc: inv.expense_alloc_method === 'qty' ? 'qty' : 'value',
+        cfSyp: invType === 'sale' && Number(inv.customer_freight_syp || 0) > 0 ? formatNumForInput(Number(inv.customer_freight_syp), 0) : '',
+        cfUsd: invType === 'sale' && Number(inv.customer_freight_usd || 0) > 0 ? formatNumForInput(Number(inv.customer_freight_usd), 3) : '',
+        cfNote: invType === 'sale' ? (inv.customer_freight_note || '') : '',
         returnReason: inv.return_reason || '',
         notes: inv.notes || '',
         notebookMode: false,
@@ -6177,6 +6311,16 @@
       if (expSypVal > 0) expParts.push(fmtSypText(expSypVal, 0));
       const expSummary = expParts.length ? expParts.join(' + ') : (expTotUsd > 0 ? `$${fmt(expTotUsd, 3)}` : '');
 
+      const cfSypVal = Number(inv.customer_freight_syp || 0);
+      const cfUsdVal = Number(inv.customer_freight_usd || 0);
+      const cfChargedVal = Number(inv.customer_freight_charged || 0) || (
+        (cfSypVal > 0 || cfUsdVal > 0)
+          ? (curr === 'USD' ? Number((cfUsdVal + (cfSypVal / payRate)).toFixed(4)) : Math.round(cfSypVal + (cfUsdVal * payRate)))
+          : 0
+      );
+      const cfNoteVal = String(inv.customer_freight_note || '').trim();
+      const totalWithFreightOnAcct = Number((remCredit + cfChargedVal).toFixed(dec));
+
       const isUsdSaleBlank = String(inv.invoice_type || '').startsWith('sale') && curr === 'USD' && isHideUsdStmtBrandingEnabled();
 
       const metaItems = [
@@ -6207,12 +6351,24 @@
           value: curr === 'USD' ? `${fmtValText(remCredit, dec)} (≈ ${fmtSypText(remSypEquivPdf, 0)})` : fmtValText(remCredit, dec),
           num: false
         }] : []),
+        ...(cfChargedVal > 0 ? [{
+          label: '🚚 أجور شحن مدفوعة عن الزبون',
+          value: fmtValText(cfChargedVal, dec),
+          num: curr === 'USD'
+        }] : []),
+        ...(cfChargedVal > 0 && remCredit > 0 ? [{
+          label: 'إجمالي المُقيّد على الحساب',
+          value: fmtValText(totalWithFreightOnAcct, dec),
+          num: curr === 'USD',
+          accent: true
+        }] : []),
         ...(expSummary ? [{ label: 'مصاريف شراء (مرسملة للكلفة)', value: expSummary }] : [])
       ];
 
       const expAllocLbl = inv.expense_alloc_method === 'qty' ? 'حسب الكمية' : 'حسب القيمة';
       const footerNotes = [
         inv.return_reason ? `سبب المرتجع: ${inv.return_reason}` : '',
+        cfChargedVal > 0 ? `أجور الشحن (${fmtValText(cfChargedVal, dec)})${cfNoteVal ? ' — ' + cfNoteVal : ''} مدفوعة نقداً عن الزبون ومُقيّدة على حسابه` : '',
         expSummary ? `مصاريف الشراء (${expSummary} — توزيع ${expAllocLbl}) مدفوعة من صندوق المشتريات ولا تدخل برصيد المورد` : '',
         inv.notes ? `ملاحظات: ${inv.notes}` : '',
         inv.void_reason ? `سبب الإلغاء: ${inv.void_reason}` : ''
@@ -7015,10 +7171,10 @@
           sumEl.classList.remove('hidden');
 
           const role = userProfile?.role || 'branch';
-          if (Math.abs(pctDev) > 5) {
+          if (Math.abs(pctDev) > 30) {
             if (role !== 'admin') {
               warnEl.className = 'v106-fx-warn danger';
-              warnEl.textContent = `⛔ سعر الصرف المنفّذ يبتعد بنسبة ${devStr} (الحد المسموح ±5% عن السعر الرسمي ${fmt(officialRate, 0)})`;
+              warnEl.textContent = `⛔ سعر الصرف المنفّذ يبتعد بنسبة ${devStr} (الحد المسموح ±30% عن السعر الرسمي ${fmt(officialRate, 0)})`;
             } else {
               warnEl.className = 'v106-fx-warn warn';
               warnEl.textContent = `⚠️ تنبيه: سعر الصرف يبتعد بنسبة ${devStr} عن السعر الرسمي — سيُطلب تأكيد قبل الترحيل.`;
@@ -7039,6 +7195,127 @@
       return state.parties.find(x => x.id === pid) || null;
     }
 
+
+    // v109: Voucher Mode Helpers (supporting payment_customer for Admin & Branch)
+    function isVoucherPartyMode(mode) {
+      return mode === 'party' || mode === 'party_customer';
+    }
+
+    function resolvePartyVoucherRpcType(vType, mode) {
+      if (vType === 'receipt') return 'receipt_customer';
+      if (mode === 'party_customer') return 'payment_customer';
+      return 'payment_supplier';
+    }
+
+    function syncVoucherModeOptions(vType) {
+      const sel = document.getElementById('vch-mode');
+      if (!sel || vType === 'exchange') return;
+      const role = userProfile?.role || 'branch';
+      const isAdmin = role === 'admin';
+      const prev = sel.value;
+      const accLabel = isAdmin
+        ? 'حساب من الشجرة (مصاريف / إيرادات / أصول / التزامات)'
+        : 'مصاريف أو إيرادات أخرى';
+      let opts = [];
+      if (vType === 'receipt') {
+        opts = [
+          { value: 'party', label: 'زبون (قبض من حسابه)' },
+          { value: 'account', label: accLabel }
+        ];
+      } else if (vType === 'payment') {
+        if (role === 'branch') {
+          opts = [
+            { value: 'account', label: accLabel },
+            { value: 'party_customer', label: '🚚 زبون (أجور شحن / دفع على حسابه)' }
+          ];
+        } else if (role === 'purchasing') {
+          opts = [
+            { value: 'party', label: 'مورد (سند دفع لمورد)' },
+            { value: 'account', label: accLabel }
+          ];
+        } else {
+          opts = [
+            { value: 'party', label: 'مورد (سند دفع لمورد)' },
+            { value: 'party_customer', label: '🚚 زبون (أجور شحن / دفع على حسابه)' },
+            { value: 'account', label: accLabel }
+          ];
+        }
+      }
+      if (!opts.length) return;
+      sel.innerHTML = opts.map(o => `<option value="${o.value}">${escapeHtmlText(o.label)}</option>`).join('');
+      if (prev && opts.some(o => o.value === prev)) sel.value = prev;
+      else sel.value = opts[0].value;
+    }
+
+    // v108/v109: Quick-Select Presets & Mandatory Validation for Voucher Notes
+    const VCH_QUICK_NOTES = {
+      payment_party:    ['دفعة نقدية', 'أجور شحن ونقل', 'حوالة مالية', 'تسديد فاتورة', 'تصفية حساب'],
+      payment_customer: ['أجور شحن ونقل', 'أجور توصيل / سائق', 'مصاريف شحن مكتب', 'دفعة نقدية للزبون', 'تصفية رصيد للزبون'],
+      receipt_party:    ['دفعة من الحساب', 'تسديد فاتورة', 'حوالة مالية', 'تصفية حساب'],
+      payment_account:  ['مصاريف نقل وشحن', 'مصاريف يومية', 'سلفة / دفعة', 'فواتير وخدمات', 'إيجار'],
+      receipt_account:  ['إيراد نقدي', 'تسديد سلفة', 'إيداع بالصندوق', 'استرداد مبلغ'],
+      exchange:         ['تصريف عملة بالصندوق', 'شراء دولار للسداد', 'بيع دولار لتغطية الليرة', 'تصريف مكتب صرافة']
+    };
+
+    function getVoucherQuickNoteKey() {
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
+      if (vType === 'exchange') return 'exchange';
+      const mode = document.getElementById('vch-mode')?.value || 'party';
+      if (vType === 'payment' && mode === 'party_customer') return 'payment_customer';
+      return `${vType === 'payment' ? 'payment' : 'receipt'}_${mode === 'account' ? 'account' : 'party'}`;
+    }
+
+    function renderVoucherQuickNotes() {
+      const wrap = document.getElementById('vch-quick-notes');
+      if (!wrap) return;
+      const key = getVoucherQuickNoteKey();
+      const presets = VCH_QUICK_NOTES[key] || VCH_QUICK_NOTES.payment_party;
+      const curVal = String(document.getElementById('vch-notes')?.value || '').trim();
+      wrap.innerHTML = presets.map(txt => {
+        const isAct = curVal === txt || curVal.startsWith(txt + ' ');
+        return `<button type="button" class="v108-qnote-chip${isAct ? ' is-active' : ''}" data-qnote="${escapeHtmlText(txt)}" onclick="applyVoucherQuickNote(this.dataset.qnote)">${escapeHtmlText(txt)}</button>`;
+      }).join('');
+    }
+
+    function applyVoucherQuickNote(text) {
+      const inp = document.getElementById('vch-notes');
+      if (!inp) return;
+      inp.value = String(text || '').trim();
+      inp.classList.remove('v108-note-err');
+      renderVoucherQuickNotes();
+      try {
+        inp.focus();
+        const len = inp.value.length;
+        if (typeof inp.setSelectionRange === 'function') inp.setSelectionRange(len, len);
+      } catch (_) {}
+    }
+
+    function onVchNotesInput() {
+      const inp = document.getElementById('vch-notes');
+      if (!inp) return;
+      const clean = String(inp.value || '').replace(/\s+/g, ' ').trim();
+      if (clean.length >= 3) inp.classList.remove('v108-note-err');
+      renderVoucherQuickNotes();
+    }
+
+    function validateAndGetVoucherNotes() {
+      const inp = document.getElementById('vch-notes');
+      const clean = String(inp?.value || '').replace(/\s+/g, ' ').trim();
+      if (clean.length < 3) {
+        toast('يرجى كتابة بيان / ملاحظة واضحة للسند (3 أحرف على الأقل — إلزامي)', 'error');
+        if (inp) {
+          inp.classList.add('v108-note-err');
+          try {
+            inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            inp.focus();
+          } catch (_) {}
+        }
+        return null;
+      }
+      if (inp) inp.classList.remove('v108-note-err');
+      return clean;
+    }
+
     function resetPartyDualVoucherFields() {
       vchSettledManualMode = false;
       ['vch-pay-syp', 'vch-pay-usd', 'vch-settled-amt', 'vch-discount-amt'].forEach(id => {
@@ -7055,8 +7332,14 @@
       const vType = document.getElementById('vch-type').value;
       const isFx = vType === 'exchange';
       document.getElementById('vch-mode-wrap').classList.toggle('hidden', isFx);
+      if (!isFx) syncVoucherModeOptions(vType);
+      const curMode = document.getElementById('vch-mode')?.value || 'party';
       const partyLbl = document.getElementById('vch-party-lbl');
-      if (partyLbl) partyLbl.textContent = vType === 'receipt' ? 'الزبون' : 'المورد';
+      if (partyLbl) {
+        partyLbl.textContent = vType === 'receipt'
+          ? 'الزبون'
+          : (curMode === 'party_customer' ? 'الزبون (تُقيّد الدفعة على حسابه)' : 'المورد');
+      }
 
       const sypLbl = document.getElementById('vch-pay-syp-lbl');
       const usdLbl = document.getElementById('vch-pay-usd-lbl');
@@ -7086,6 +7369,7 @@
         onVoucherModeChange();
       }
       syncVoucherAccFxUI({ source: 'type' });
+      renderVoucherQuickNotes();
     }
 
     let partyBalancesLoaded = false;
@@ -7119,7 +7403,10 @@
 
     function filterVchParties() {
       const vType = document.getElementById('vch-type')?.value || 'receipt';
-      const targetType = vType === 'receipt' ? 'customer' : (vType === 'payment' ? 'supplier' : null);
+      const mode = document.getElementById('vch-mode')?.value || 'party';
+      const targetType = (vType === 'receipt' || mode === 'party_customer')
+        ? 'customer'
+        : (vType === 'payment' ? 'supplier' : null);
       const q = (document.getElementById('vch-party-search')?.value || '').trim();
       const list = state.parties.filter(p => p.is_active && (!targetType || p.party_type === targetType) && partyMatchesSearch(p, q));
       const sel = document.getElementById('vch-party');
@@ -7321,19 +7608,37 @@
       const vType = document.getElementById('vch-type')?.value || 'receipt';
       if (vType === 'exchange') return;
       const mode = document.getElementById('vch-mode').value;
-      const isParty = mode === 'party';
+      const isParty = isVoucherPartyMode(mode);
+      const isPayCust = (vType === 'payment' && mode === 'party_customer');
       document.getElementById('vch-party-wrap').classList.toggle('hidden', !isParty);
       document.getElementById('vch-account-wrap').classList.toggle('hidden', isParty);
       document.getElementById('vch-party-dual-wrap')?.classList.toggle('hidden', !isParty);
       document.getElementById('vch-single-row')?.classList.toggle('hidden', isParty);
+      const partyLbl = document.getElementById('vch-party-lbl');
+      if (partyLbl) {
+        partyLbl.textContent = vType === 'receipt'
+          ? 'الزبون'
+          : (isPayCust ? 'الزبون (تُقيّد الدفعة على حسابه)' : 'المورد');
+      }
+      const discWrap = document.getElementById('vch-discount-wrap');
+      if (discWrap) discWrap.classList.toggle('hidden', isPayCust);
+      if (isPayCust) {
+        const dEl = document.getElementById('vch-discount-amt');
+        if (dEl) dEl.value = '';
+      }
+      const settledLblEl = document.getElementById('vch-settled-lbl');
+      if (settledLblEl) {
+        settledLblEl.textContent = isPayCust ? '✅ الصافي المُقيّد على حساب الزبون' : '✅ صافي النقد المنزّل';
+      }
       if (isParty) filterVchParties(); else filterVchAccounts();
       syncVoucherAccFxUI({ source: 'mode' });
+      renderVoucherQuickNotes();
     }
 
     function recalcPartyDualVoucher(source = 'syp') {
       const vType = document.getElementById('vch-type')?.value || 'receipt';
       const mode = document.getElementById('vch-mode')?.value || 'party';
-      if (vType === 'exchange' || mode !== 'party') return;
+      if (vType === 'exchange' || !isVoucherPartyMode(mode)) return;
 
       const p = getSelectedVchParty();
       const partyCurr = p?.currency || 'SYP';
@@ -7408,7 +7713,9 @@
       }
 
       box.classList.remove('hidden');
-      const pName = party ? escapeHtmlText(party.name) : (vType === 'receipt' ? 'الزبون' : 'المورد');
+      const curMode = document.getElementById('vch-mode')?.value || 'party';
+      const isPayCust = (vType === 'payment' && curMode === 'party_customer');
+      const pName = party ? escapeHtmlText(party.name) : (vType === 'receipt' || isPayCust ? 'الزبون' : 'المورد');
       const dec = partyCurr === 'SYP' ? 0 : 3;
       const fmtPartyAmt = (val) => partyCurr === 'SYP'
         ? `<span class="num">${fmt(val, 0)}</span> ل.س`
@@ -7441,7 +7748,9 @@
       const breakdownSuffix = discVal > 0
         ? ` <span class="text-xs text-muted">(نقداً: ${fmtPartyAmt(settledVal)} + حسم: ${fmtPartyAmt(discVal)})</span>`
         : '';
-      sumEl.innerHTML = `✅ إجمالي المنزّل من حساب <strong>${pName}</strong>: <span style="color:var(--primary-dark);">${fmtPartyAmt(totalSettledVal)}</span>${breakdownSuffix}${rateSuffix}`;
+      sumEl.innerHTML = isPayCust
+        ? `🚚 إجمالي المُقيّد على حساب الزبون <strong>${pName}</strong>: <span style="color:#b45309;">${fmtPartyAmt(totalSettledVal)}</span>${rateSuffix}`
+        : `✅ إجمالي المنزّل من حساب <strong>${pName}</strong>: <span style="color:var(--primary-dark);">${fmtPartyAmt(totalSettledVal)}</span>${breakdownSuffix}${rateSuffix}`;
 
       const isAdminRole = userProfile?.role === 'admin';
       if (discEl) {
@@ -7480,9 +7789,12 @@
 
       if (hasCross && effRate > 0 && Number.isFinite(effRate)) {
         const pctDev = ((effRate - sysRate) / sysRate) * 100;
-        if (Math.abs(pctDev) > 5) {
+        if (Math.abs(pctDev) > 30) {
           warnEl.classList.remove('hidden');
-          warnEl.innerHTML = `⚠️ تنبيه حماية (±5%): سعر الصرف الفعلي (<span class="num">${fmt(effRate, 2)}</span>) يبتعد بنسبة <span class="num">${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}%</span> عن السعر الرسمي (<span class="num">${fmt(sysRate, 0)}</span>) — تأكد من عدم وجود خطأ كتابي قبل الترحيل.`;
+          const role = userProfile?.role || 'branch';
+          warnEl.innerHTML = role !== 'admin'
+            ? `⛔ سعر الصرف الفعلي (<span class="num">${fmt(effRate, 2)}</span>) يبتعد بنسبة <span class="num">${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}%</span> عن السعر الرسمي (<span class="num">${fmt(sysRate, 0)}</span>) — الحد المسموح ±30%.`
+            : `⚠️ تنبيه حماية (±30%): سعر الصرف الفعلي (<span class="num">${fmt(effRate, 2)}</span>) يبتعد بنسبة <span class="num">${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}%</span> عن السعر الرسمي (<span class="num">${fmt(sysRate, 0)}</span>) — تأكد من عدم وجود خطأ كتابي قبل الترحيل.`;
         } else {
           warnEl.classList.add('hidden');
         }
@@ -7580,9 +7892,11 @@
       const mode = isFx ? 'fx' : document.getElementById('vch-mode').value;
       const branchId = getActiveBranchId('vch-branch');
       if (!branchId) { toast('يرجى اختيار الفرع / الصندوق أولاً', 'error'); return; }
+      const cleanVchNotes = validateAndGetVoucherNotes();
+      if (!cleanVchNotes) return;
 
-      // Branch A: Dual-currency customer receipt / supplier payment via rpc_post_party_voucher
-      if (!isFx && mode === 'party') {
+      // Branch A: Dual-currency customer receipt / customer payment (freight) / supplier payment via rpc_post_party_voucher
+      if (!isFx && isVoucherPartyMode(mode)) {
         const party = getSelectedVchParty();
         if (!party) { toast('يرجى اختيار الزبون أو المورد أولاً', 'error'); return; }
 
@@ -7625,20 +7939,25 @@
           }
 
           const pctDev = ((effRate - sysRate) / sysRate) * 100;
-          if (Math.abs(pctDev) > 5) {
+          if (Math.abs(pctDev) > 30) {
+            if ((userProfile?.role || 'branch') !== 'admin') {
+              toast(`سعر الصرف الفعلي يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±30%)`, 'error');
+              return;
+            }
             const settledStr = partyCurr === 'SYP' ? `${fmt(settledVal, 0)} ل.س` : `$${fmt(settledVal, 3)}`;
             const ok = await uiConfirm(
               `سعر الصرف المتفق عليه (${fmt(effRate, 2)} ل.س) يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (${fmt(sysRate, 0)} ل.س).
 سيُنزَّل من حساب «${party.name}»: ${settledStr}.
 هل أنت متأكد من صحة الأرقام وترحيل السند؟`,
-              '⚠️ تنبيه حماية فرق الصرف (±5%)',
+              '⚠️ تنبيه حماية فرق الصرف (±30%)',
               'نعم، رحّل السند'
             );
             if (!ok) return;
           }
         }
 
-        const discAmt = parseFormattedNum(document.getElementById('vch-discount-amt')?.value);
+        const rpcPartyVchType = resolvePartyVoucherRpcType(vType, mode);
+        const discAmt = rpcPartyVchType === 'payment_customer' ? 0 : parseFormattedNum(document.getElementById('vch-discount-amt')?.value);
         if (discAmt < 0) { toast('قيمة الحسم لا يمكن أن تكون سالبة', 'error'); return; }
 
         if (submitLocks.vch) return;
@@ -7649,13 +7968,13 @@
         try {
           const { data, error } = await sb.rpc('rpc_post_party_voucher', {
             p_branch_id: branchId,
-            p_voucher_type: vType === 'receipt' ? 'receipt_customer' : 'payment_supplier',
+            p_voucher_type: rpcPartyVchType,
             p_party_id: party.id,
             p_paid_syp: paidSyp,
             p_paid_usd: paidUsd,
             p_deal_rate: hasCross && !vchSettledManualMode ? effRate : null,
             p_settled_amount: hasCross && vchSettledManualMode ? settledVal : null,
-            p_notes: document.getElementById('vch-notes').value.trim() || null,
+            p_notes: cleanVchNotes,
             p_voucher_date: getLocalIsoDate(new Date().toISOString()),
             p_discount_amount: discAmt,
             p_client_request_id: pendingVchReqId
@@ -7670,6 +7989,7 @@
           toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!${fxTag}`, 'success');
           resetPartyDualVoucherFields();
           document.getElementById('vch-notes').value = '';
+          renderVoucherQuickNotes();
           await refreshPartialData({ cash: true });
           fetchPartyBalances();
         } catch (err) {
@@ -7695,7 +8015,14 @@
           fxRateToSend = Number(impliedRate.toFixed(4));
         }
         if (!fxRateToSend || fxRateToSend <= 0) { toast('تعذّر احتساب سعر الصرف المنفّذ', 'error'); return; }
-        if (fxRateToSend < officialRate * 0.33 || fxRateToSend > officialRate * 3) {
+        if ((userProfile?.role || 'branch') !== 'admin') {
+          const fxPctDev = ((fxRateToSend - officialRate) / officialRate) * 100;
+          if (Math.abs(fxPctDev) > 30) {
+            toast(`سعر الصرف المنفّذ (${fmt(fxRateToSend, 2)}) يبتعد بنسبة ${fxPctDev > 0 ? '+' : ''}${fxPctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±30%)`, 'error');
+            return;
+          }
+        }
+        if (fxRateToSend < officialRate * 0.25 || fxRateToSend > officialRate * 4) {
           toast(`سعر الصرف المنفّذ (${fmt(fxRateToSend, 2)}) يبتعد كثيراً عن السعر الرسمي (${fmt(officialRate, 0)}) — راجع المبلغين`, 'error');
           return;
         }
@@ -7747,15 +8074,15 @@
           }
 
           const pctDev = ((effRate - officialRate) / officialRate) * 100;
-          if (Math.abs(pctDev) > 5) {
+          if (Math.abs(pctDev) > 30) {
             if (role !== 'admin') {
-              toast(`سعر الصرف المنفّذ يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±5%)`, 'error');
+              toast(`سعر الصرف المنفّذ يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±30%)`, 'error');
               return;
             }
             const targetDisp = accCurr === 'USD' ? `$${fmt(resolvedTargetAmt, 3)}` : `${fmt(resolvedTargetAmt, 0)} ل.س`;
             const ok = await uiConfirm(
               `سعر الصرف المنفّذ (${fmt(effRate, 2)}) يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (${fmt(officialRate, 0)}).\nسيُنزَّل على «${acc.name}»: ${targetDisp}.\nهل أنت متأكد من ترحيل السند؟`,
-              '⚠️ تنبيه حماية فرق الصرف (±5%)',
+              '⚠️ تنبيه حماية فرق الصرف (±30%)',
               'نعم، رحّل السند'
             );
             if (!ok) return;
@@ -7779,7 +8106,7 @@
           p_target_currency: pTargetCurr,
           p_target_amount: pTargetAmt,
           p_custom_rate: pCustomRate,
-          p_notes: document.getElementById('vch-notes').value.trim() || null,
+          p_notes: cleanVchNotes,
           p_voucher_date: getLocalIsoDate(new Date().toISOString()),
           p_client_request_id: pendingVchReqId
         });
@@ -7791,6 +8118,7 @@
         document.getElementById('vch-amount').value = '';
         document.getElementById('vch-target-amount').value = '';
         document.getElementById('vch-notes').value = '';
+        renderVoucherQuickNotes();
         const accTgtEl = document.getElementById('v106-acc-fx-target');
         if (accTgtEl) accTgtEl.value = '';
         updateVoucherFxDiffPreview();
@@ -9809,6 +10137,7 @@
 
       const typeMap = {
         receipt_customer: 'إيصال سند قبض من زبون',
+        payment_customer: 'سند دفع عن / إلى زبون',
         payment_supplier: 'سند دفع لمورد',
         receipt_account: 'سند قبض نقدي',
         payment_account: 'سند دفع / صرف نقدي',
@@ -9827,9 +10156,10 @@
       const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : (friendly ? 'ملغى' : 'ملغى عكسياً');
       const dtStr = formatDocDateTime(vObj.voucher_date || getLocalIsoDate(new Date().toISOString()), vObj.created_at, { html: false });
 
-      const isPartyDual = vType === 'receipt_customer' || vType === 'payment_supplier';
+      const isPartyDual = vType === 'receipt_customer' || vType === 'payment_customer' || vType === 'payment_supplier';
+      const isPayCust = vType === 'payment_customer';
       const partyCurr = party?.currency || vObj.currency || 'SYP';
-      const isUsdCustBlank = (vType === 'receipt_customer') && (partyCurr === 'USD') && isHideUsdStmtBrandingEnabled();
+      const isUsdCustBlank = (vType === 'receipt_customer' || vType === 'payment_customer') && (partyCurr === 'USD') && isHideUsdStmtBrandingEnabled();
 
       const metaItems = [
         { label: 'رقم السند', value: docNo },
@@ -9877,9 +10207,9 @@
         if (paidSyp > 0) detailRows.push(`<tr><td class="bold" style="text-align:right;">النقد بالليرة السورية (SYP)</td><td class="bold">${escapeHtmlText(fmtSypText(paidSyp, 0))}</td></tr>`);
         if (paidUsd > 0) detailRows.push(`<tr><td class="bold" style="text-align:right;">النقد بالدولار الأمريكي (USD)</td><td class="num bold">$${fmt(paidUsd, 3)}</td></tr>`);
         if (hasCross) detailRows.push(`<tr><td class="bold" style="text-align:right;">سعر الصرف المتفق عليه</td><td class="num bold">${fmt(dealRate, 2)} ل.س</td></tr>`);
-        detailRows.push(`<tr><td class="bold" style="text-align:right;">صافي النقد المنزّل في الحساب</td><td class="bold">${escapeHtmlText(fmtP(cashSettled))}</td></tr>`);
+        detailRows.push(`<tr><td class="bold" style="text-align:right;">${isPayCust ? 'الصافي المُقيّد على حساب الزبون' : 'صافي النقد المنزّل في الحساب'}</td><td class="bold">${escapeHtmlText(fmtP(cashSettled))}</td></tr>`);
         if (discAmt > 0) detailRows.push(`<tr><td class="bold" style="text-align:right;">حسم عند السداد</td><td class="bold">${escapeHtmlText(fmtP(discAmt))}</td></tr>`);
-        detailRows.push(`<tr><td class="bold" style="text-align:right;">إجمالي التنزيل من الحساب</td><td class="bold">${escapeHtmlText(fmtP(totalSettled))}</td></tr>`);
+        if (!isPayCust) detailRows.push(`<tr><td class="bold" style="text-align:right;">إجمالي التنزيل من الحساب</td><td class="bold">${escapeHtmlText(fmtP(totalSettled))}</td></tr>`);
         if (vObj.notes) detailRows.push(`<tr><td class="bold" style="text-align:right;">البيان / الملاحظات</td><td style="text-align:right;">${escapeHtmlText(vObj.notes)}</td></tr>`);
         rowsHtml = detailRows.join('');
 
@@ -9888,7 +10218,7 @@
           ...(paidSyp > 0 ? [{ label: 'مدفوع بالليرة', value: fmtSypText(paidSyp, 0) }] : []),
           ...(paidUsd > 0 ? [{ label: 'مدفوع بالدولار', value: `$${fmt(paidUsd, 3)}`, num: true }] : []),
           ...(discAmt > 0 ? [{ label: 'حسم عند السداد', value: fmtP(discAmt), num: partyCurr === 'USD' }] : []),
-          { label: 'إجمالي المنزّل في الحساب', value: fmtP(totalSettled), num: partyCurr === 'USD', accent: true },
+          { label: isPayCust ? 'إجمالي المُقيّد على حساب الزبون' : 'إجمالي المنزّل في الحساب', value: fmtP(totalSettled), num: partyCurr === 'USD', accent: true },
           ...(partyCurr === 'USD' && sypEqTotal > 0 ? [{ label: `المعادل بالليرة (بسعر ${fmt(dealRate, 0)})`, value: fmtSypText(sypEqTotal, 0) }] : [])
         ];
       } else {
@@ -9907,9 +10237,11 @@
 
       const sigs = vType === 'receipt_customer'
         ? ['توقيع المُسلِّم (الزبون)', 'توقيع أمين الصندوق']
-        : (vType === 'payment_supplier'
-          ? ['توقيع المُستلِم (المورد)', 'توقيع أمين الصندوق']
-          : ['توقيع أمين الصندوق', 'توقيع الطرف الآخر / الاعتماد']);
+        : (vType === 'payment_customer'
+          ? ['توقيع المُستلِم / السائق', 'توقيع أمين الصندوق']
+          : (vType === 'payment_supplier'
+            ? ['توقيع المُستلِم (المورد)', 'توقيع أمين الصندوق']
+            : ['توقيع أمين الصندوق', 'توقيع الطرف الآخر / الاعتماد']));
 
       const footerParts = [];
       if (vObj.void_reason) footerParts.push(`سبب الإلغاء: ${vObj.void_reason}`);
@@ -9957,7 +10289,7 @@
         return;
       }
 
-      if (mode === 'party') {
+      if (isVoucherPartyMode(mode)) {
         const p = getSelectedVchParty();
         if (!p) { toast('اختر الزبون أو المورد أولاً للمعاينة', 'error'); return; }
         const paidSyp = parseFormattedNum(document.getElementById('vch-pay-syp')?.value);
@@ -9975,7 +10307,7 @@
         }
         if (paidSyp <= 0 && paidUsd <= 0) { toast('أدخل المبلغ بالليرة أو بالدولار أولاً للمعاينة', 'error'); return; }
         renderVoucherReceiptPdfDoc({
-          voucher_type: vTypeUi === 'receipt' ? 'receipt_customer' : 'payment_supplier',
+          voucher_type: resolvePartyVoucherRpcType(vTypeUi, mode),
           branch_id: branchId,
           party_id: p.id,
           currency: p.currency || 'SYP',
@@ -11752,10 +12084,15 @@
         if (/مرتجع\s*(?:بيع|مبيعات)|SR-\d+/i.test(raw)) return `إلغاء مرتجع مبيعات${numSuffix}`;
         if (/مشتريات|شراء|(?:PU|PUR|PR)-\d+/i.test(raw)) return `إلغاء فاتورة مشتريات${numSuffix}`;
         if (/مبيعات|بيع|SL-\d+/i.test(raw)) return `إلغاء فاتورة مبيعات${numSuffix}`;
-        if (/سند|قبض|دفع|(?:VCH|RC|PY)-\d+/i.test(raw)) {
-          return isSupp ? `إلغاء سند دفع${numSuffix}` : `إلغاء سند قبض${numSuffix}`;
+        if (/سند|قبض|دفع|\b(?:VCH|RC|PC|PY)-\d+/i.test(raw)) {
+          return (isSupp || /\bPC-\d+|دفع عن/i.test(raw)) ? `إلغاء سند دفع${numSuffix}` : `إلغاء سند قبض${numSuffix}`;
         }
         return `إلغاء حركة${numSuffix}`;
+      }
+      // 5A-0) أجور شحن مدفوعة عن الزبون ومُقيّدة على حسابه ضمن فاتورة البيع
+      if (r.is_customer_freight === true) {
+        const numSuffix = refNum ? ` رقم ${refNum}` : '';
+        return `أجور شحن — فاتورة مبيعات${numSuffix}`;
       }
       // 5A) سداد / دفعة نقدية فورية أو أجور نقل/شحن مرافقة لفاتورة (الترحيل الإجمالي لزبائن الجملة والموردين)
       if (r.is_invoice_payment === true) {
@@ -11789,15 +12126,15 @@
         return `فاتورة مبيعات${numSuffix}`;
       }
       // 6) السندات النقدية (قبض / دفع) — بيان صافٍ بدون تكرار المبلغ والعملة
-      if (st === 'voucher' || (code && ['VCH', 'RC', 'PY'].includes(code.prefix)) || /سند\s*(?:قبض|دفع|صرف)/.test(raw)) {
+      if (st === 'voucher' || (code && ['VCH', 'RC', 'PC', 'PY'].includes(code.prefix)) || /سند\s*(?:قبض|دفع|صرف)/.test(raw)) {
         const numSuffix = refNum ? ` رقم ${refNum}` : '';
         if (isSupp) {
           return (Number(r.credit_native || 0) > 0 && Number(r.debit_native || 0) === 0)
             ? `سند قبض من المورد${numSuffix}`
             : `سند دفع للمورد${numSuffix}`;
         }
-        return (Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0)
-          ? `سند دفع للزبون${numSuffix}`
+        return (code?.prefix === 'PC' || (Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0))
+          ? `سند دفع عن زبون${numSuffix}`
           : `سند قبض من الزبون${numSuffix}`;
       }
 
@@ -11810,11 +12147,51 @@
       return cleaned || 'حركة مالية';
     }
 
+
+    // v108: Prioritize descriptive voucher notes over generic labels, keeping reference as subtle sub-line
+    function isAutoAmountOnlyNote(txt) {
+      const s = String(txt || '').trim();
+      if (!s) return true;
+      return /^(\$[0-9,]+(\.[0-9]+)?|[0-9,]+(\.[0-9]+)?\s*ل\.س)$/.test(s);
+    }
+
+    function resolvePartyStmtRowPresentation(r, isSupp, psHint = {}) {
+      const baseDesc = formatCleanPartyStmtDesc(r, isSupp, psHint);
+      const rawDesc = String(r.description || '');
+      const st = String(r.source_type || '').toLowerCase();
+      const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
+      const isBdRow = st === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
+      const isRevRow = st === 'reversal' || /^عكس\b|^إلغاء\b/.test(rawDesc);
+      const rawNote = String(r.note || '').trim();
+      const cleanNote = isAutoAmountOnlyNote(rawNote) ? '' : rawNote;
+
+      // للسندات النقدية (قبض/دفع): الملاحظة تصبح العنوان الرئيسي بالخط العريض وتحتها المرجع بخط صغير
+      if (st === 'voucher' && !isDiscRow && !isBdRow && !isRevRow && cleanNote) {
+        return {
+          primaryText: cleanNote,
+          subText: `مرجع: ${baseDesc}`,
+          isNotePrimary: true,
+          baseDesc,
+          cleanNote
+        };
+      }
+
+      // لباقي الحركات (الفواتير / سطور الحسم / الإلغاء): العنوان القياسي أولاً والملاحظة تحته إن وُجدت
+      const showSub = Boolean(cleanNote && !baseDesc.includes(cleanNote));
+      return {
+        primaryText: baseDesc,
+        subText: showSub ? cleanNote : '',
+        isNotePrimary: false,
+        baseDesc,
+        cleanNote
+      };
+    }
+
     async function loadPartyStatementInvoiceDetails(partyId, rows) {
       if (!partyId || !rows?.length) return;
       const docNos = [...new Set(
         rows
-          .filter(r => r.source_type === 'invoice' && r.is_invoice_payment !== true)
+          .filter(r => r.source_type === 'invoice' && r.is_invoice_payment !== true && r.is_customer_freight !== true)
           .map(r => getPartyStmtInvoiceKey(r))
           .filter(Boolean)
       )];
@@ -11965,27 +12342,32 @@
 
       const buildRowCtx = (r) => {
         const isInvPay = r.is_invoice_payment === true;
+        const isCustFreight = r.is_customer_freight === true;
         const isPRet = r.invoice_type
           ? (r.invoice_type === 'purchase_return')
-          : (isSupp && r.source_type === 'invoice' && !isInvPay && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
+          : (isSupp && r.source_type === 'invoice' && !isInvPay && !isCustFreight && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
         const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: isPRet } : {};
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
-        const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
+        const pres = resolvePartyStmtRowPresentation(r, isSupp, psHint);
+        const descDisp = pres.primaryText;
+        const descSub = pres.subText;
         const rawDesc = String(r.description || '');
         const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
         const isBdRow = r.source_type === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
         const tagHtml = isBdRow
           ? '<span class="badge badge-danger">دين معدوم</span>'
-          : (isDiscRow
-            ? '<span class="badge badge-warning">حسم سداد</span>'
-            : (isInvPay
-              ? ((r.payment_is_freight === true || /أجور\s*(?:نقل|شحن)/.test(rawDesc))
-                  ? '<span class="badge badge-warning">🚚 أجور نقل/شحن</span>'
-                  : `<span class="badge ${r.is_fully_cash_invoice ? 'badge-success' : 'badge-info'}">${r.is_fully_cash_invoice ? 'سداد فوري' : 'دفعة فاتورة'}</span>`)
-              : (r.is_fully_cash_invoice ? '<span class="badge badge-gray">نقدي</span>' : '')));
-        const invKey = (isDetailed && r.source_type === 'invoice' && !isInvPay) ? getPartyStmtInvoiceKey(r) : null;
+          : (isCustFreight
+            ? '<span class="badge badge-warning">🚚 أجور شحن</span>'
+            : (isDiscRow
+              ? '<span class="badge badge-warning">حسم سداد</span>'
+              : (isInvPay
+                ? ((r.payment_is_freight === true || /أجور\s*(?:نقل|شحن)/.test(rawDesc))
+                    ? '<span class="badge badge-warning">🚚 أجور نقل/شحن</span>'
+                    : `<span class="badge ${r.is_fully_cash_invoice ? 'badge-success' : 'badge-info'}">${r.is_fully_cash_invoice ? 'سداد فوري' : 'دفعة فاتورة'}</span>`)
+                : (r.is_fully_cash_invoice ? '<span class="badge badge-gray">نقدي</span>' : ''))));
+        const invKey = (isDetailed && r.source_type === 'invoice' && !isInvPay && !isCustFreight) ? getPartyStmtInvoiceKey(r) : null;
         const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
-        return { isInvPay, docDisp, descDisp, isDiscRow, isBdRow, tagHtml, det };
+        return { isInvPay, isCustFreight, docDisp, descDisp, descSub, isDiscRow, isBdRow, tagHtml, det };
       };
 
       syncStmtSortButton('party');
@@ -11998,16 +12380,17 @@
         expandKey: 'party_stmt',
         newestFirst: stmtSortOrder.party === 'desc',
         renderRow: r => {
-          const { isInvPay, docDisp, descDisp, isDiscRow, isBdRow, tagHtml, det } = buildRowCtx(r);
+          const { isInvPay, isCustFreight, docDisp, descDisp, descSub, isDiscRow, isBdRow, tagHtml, det } = buildRowCtx(r);
           const rowBg = isBdRow
             ? 'background:#fef2f2;'
-            : (isDiscRow ? 'background:#fffbeb;' : (isInvPay ? 'background:#f0fdf4;' : ''));
+            : ((isDiscRow || isCustFreight) ? 'background:#fffbeb;' : (isInvPay ? 'background:#f0fdf4;' : ''));
+          const subLineHtml = descSub ? `<div class="ps-ref-sub">${escapeHtmlText(descSub)}</div>` : '';
           let mainRow = `
         <tr class="${showBranchCol && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}" style="${rowBg}">
           <td class="text-xs num">${formatDocDateTime(r.entry_date, r.created_at)}</td>
           <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
           <td class="${showBranchCol ? '' : 'hidden'}">${r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}</td>
-          <td class="text-xs" style="white-space:normal;">${tagHtml ? tagHtml + ' ' : ''}<span class="font-bold">${escapeHtmlText(descDisp)}</span></td>
+          <td class="text-xs" style="white-space:normal;">${tagHtml ? tagHtml + ' ' : ''}<span class="font-bold">${escapeHtmlText(descDisp)}</span>${subLineHtml}</td>
           <td class="num font-bold" style="color:#b91c1c;">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td>
           <td class="num font-bold" style="color:#15803d;">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td>
           <td class="num font-bold">${fmtDir(r.balance_native)}</td>
@@ -12036,10 +12419,10 @@
           return mainRow;
         },
         renderCard: r => {
-          const { isInvPay, docDisp, descDisp, isDiscRow, isBdRow, tagHtml, det } = buildRowCtx(r);
+          const { isInvPay, isCustFreight, docDisp, descDisp, descSub, isDiscRow, isBdRow, tagHtml, det } = buildRowCtx(r);
           const isDr = Number(r.debit_native || 0) > 0;
           const isCr = Number(r.credit_native || 0) > 0;
-          const cardCls = isBdRow ? 'tx-bd' : (isDiscRow ? 'tx-warn' : (isInvPay ? 'tx-pay' : (isDr ? 'tx-debit' : (isCr ? 'tx-credit' : ''))));
+          const cardCls = isBdRow ? 'tx-bd' : ((isDiscRow || isCustFreight) ? 'tx-warn' : (isInvPay ? 'tx-pay' : (isDr ? 'tx-debit' : (isCr ? 'tx-credit' : ''))));
           const amtText = isDr
             ? `${fmt(r.debit_native, dec)} ${currUnit}`
             : (isCr ? `${fmt(r.credit_native, dec)} ${currUnit}` : '0');
@@ -12079,6 +12462,7 @@
               <div class="stmt-tx-top">
                 <div class="stmt-tx-main">
                   <div class="stmt-tx-title">${escapeHtmlText(descDisp)}</div>
+                  ${descSub ? `<div class="ps-ref-sub">${escapeHtmlText(descSub)}</div>` : ''}
                   <div class="stmt-tx-tags">
                     <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
                     ${tagHtml}
@@ -12251,10 +12635,11 @@
             ? (r.invoice_type === 'purchase_return')
             : (r.source_type === 'invoice' && !isInvPay && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
           const psHint = (r.source_type === 'invoice') ? { isPurchaseReturn: isPRet } : {};
-          const descDisp = formatCleanPartyStmtDesc(r, true, psHint);
-          const cleanNote = String(r.note || '').trim();
-          const showNoteSub = cleanNote && !descDisp.includes(cleanNote);
-          const noteHtml = showNoteSub ? `<div class="ps-pdf-note">${escapeHtmlText(cleanNote)}</div>` : '';
+          const pres = resolvePartyStmtRowPresentation(r, true, psHint);
+          const descDisp = pres.primaryText;
+          const noteHtml = pres.subText
+            ? `<div class="${pres.isNotePrimary ? 'ps-pdf-ref-sub' : 'ps-pdf-note'}">${escapeHtmlText(pres.subText)}</div>`
+            : '';
           const trClass = isFreight
             ? ' class="row-freight"'
             : (isPRet ? ' class="row-return"' : '');
@@ -12330,17 +12715,23 @@
       const pdfRows = getSortedStatementRows(filteredRows, 'party');
       const rowsHtml = pdfRows.map((r, i) => {
         const isInvPay = r.is_invoice_payment === true;
+        const isCustFreight = r.is_customer_freight === true;
         const isPRet = r.invoice_type
           ? (r.invoice_type === 'purchase_return')
-          : (isSupp && r.source_type === 'invoice' && !isInvPay && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
+          : (isSupp && r.source_type === 'invoice' && !isInvPay && !isCustFreight && Number(r.debit_native || 0) > 0 && Number(r.credit_native || 0) === 0);
         const psHint = (isSupp && r.source_type === 'invoice') ? { isPurchaseReturn: isPRet } : {};
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type || '', r.description, psHint);
-        const descDisp = formatCleanPartyStmtDesc(r, isSupp, psHint);
-        const rowStyle = isInvPay ? ' style="background:#f0fdf4;"' : '';
+        const pres = resolvePartyStmtRowPresentation(r, isSupp, psHint);
+        const descDisp = pres.primaryText;
+        const subPdfHtml = pres.subText
+          ? `<div class="${pres.isNotePrimary ? 'ps-pdf-ref-sub' : 'ps-pdf-note'}">${escapeHtmlText(pres.subText)}</div>`
+          : '';
+        const rowClass = isCustFreight ? ' class="row-freight"' : '';
+        const rowStyle = (!isCustFreight && isInvPay) ? ' style="background:#f0fdf4;"' : '';
         let mainTr = `
-        <tr${rowStyle}><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td class="bold" style="text-align:right;">${escapeHtmlText(descDisp)}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
+        <tr${rowClass}${rowStyle}><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td style="text-align:right;"><div class="bold">${escapeHtmlText(descDisp)}</div>${subPdfHtml}</td><td class="num bold">${r.debit_native > 0 ? fmt(r.debit_native, dec) : '—'}</td><td class="num bold">${r.credit_native > 0 ? fmt(r.credit_native, dec) : '—'}</td><td class="bold">${escapeHtmlText(fmtDir(r.balance_native))}</td></tr>`;
 
-        if (isDetailed && r.source_type === 'invoice' && !isInvPay) {
+        if (isDetailed && r.source_type === 'invoice' && !isInvPay && !isCustFreight) {
           const invKey = getPartyStmtInvoiceKey(r);
           const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
           if (det && det.lines?.length) {

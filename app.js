@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 110;
-    const APP_VERSION_LABEL = 'v110';
+    const APP_VERSION_NUM = 111;
+    const APP_VERSION_LABEL = 'v111';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -7369,6 +7369,8 @@
         document.getElementById('vch-fx-target-wrap').classList.remove('hidden');
         document.getElementById('vch-fx-hint-box')?.classList.add('hidden');
         vchFxAnchor = 'amount';
+        vchFxUserSetAmount = false;
+        vchFxUserSetTarget = false;
         document.getElementById('vch-custom-rate').value = state.settings.exchange_rate || 15000;
         onVoucherCurrChange();
       } else {
@@ -7811,9 +7813,13 @@
     }
 
     let vchFxAnchor = 'amount';
+    let vchFxUserSetAmount = false;
+    let vchFxUserSetTarget = false;
     function onVoucherCurrChange() {
       const curr = document.getElementById('vch-currency').value;
       document.getElementById('vch-target-curr-lbl').textContent = curr === 'SYP' ? 'USD' : 'SYP';
+      vchFxUserSetAmount = false;
+      vchFxUserSetTarget = false;
       recalcVoucherFx(vchFxAnchor || 'amount');
       vchAccFxAnchor = 'rate';
       const rInp = document.getElementById('v106-acc-fx-rate');
@@ -7864,28 +7870,49 @@
       if (source === 'amount') {
         vchFxAnchor = 'amount';
         if (amt > 0) {
-          const targetVal = curr === 'SYP' ? Number((amt / rate).toFixed(3)) : Math.round(amt * rate);
-          targetEl.value = formatNumForInput(targetVal, curr === 'SYP' ? 3 : 0);
+          vchFxUserSetAmount = true;
+          if (vchFxUserSetTarget && targetAmt > 0) {
+            const effRate = curr === 'SYP' ? (amt / targetAmt) : (targetAmt / amt);
+            if (Number.isFinite(effRate) && effRate > 0) {
+              rateEl.value = String(Number(effRate.toFixed(4)));
+            }
+          } else {
+            const targetVal = curr === 'SYP' ? Number((amt / rate).toFixed(3)) : Math.round(amt * rate);
+            targetEl.value = formatNumForInput(targetVal, curr === 'SYP' ? 3 : 0);
+          }
         } else {
-          targetEl.value = '';
+          vchFxUserSetAmount = false;
+          if (!vchFxUserSetTarget) targetEl.value = '';
         }
       } else if (source === 'target') {
         vchFxAnchor = 'target';
         if (targetAmt > 0) {
-          const outVal = curr === 'SYP' ? Math.round(targetAmt * rate) : Number((targetAmt / rate).toFixed(3));
-          amtEl.value = formatNumForInput(outVal, curr === 'SYP' ? 0 : 3);
+          vchFxUserSetTarget = true;
+          if (vchFxUserSetAmount && amt > 0) {
+            const effRate = curr === 'SYP' ? (amt / targetAmt) : (targetAmt / amt);
+            if (Number.isFinite(effRate) && effRate > 0) {
+              rateEl.value = String(Number(effRate.toFixed(4)));
+            }
+          } else {
+            const outVal = curr === 'SYP' ? Math.round(targetAmt * rate) : Number((targetAmt / rate).toFixed(3));
+            amtEl.value = formatNumForInput(outVal, curr === 'SYP' ? 0 : 3);
+          }
         } else {
-          amtEl.value = '';
+          vchFxUserSetTarget = false;
+          if (!vchFxUserSetAmount) amtEl.value = '';
         }
       } else if (source === 'rate') {
         if (rawRate <= 0) { updateVoucherFxDiffPreview(); return; }
         if (vchFxAnchor === 'target' && targetAmt > 0) {
+          vchFxUserSetAmount = false;
           const outVal = curr === 'SYP' ? Math.round(targetAmt * rawRate) : Number((targetAmt / rawRate).toFixed(3));
           amtEl.value = formatNumForInput(outVal, curr === 'SYP' ? 0 : 3);
         } else if (amt > 0) {
+          vchFxUserSetTarget = false;
           const targetVal = curr === 'SYP' ? Number((amt / rawRate).toFixed(3)) : Math.round(amt * rawRate);
           targetEl.value = formatNumForInput(targetVal, curr === 'SYP' ? 3 : 0);
         } else if (targetAmt > 0) {
+          vchFxUserSetAmount = false;
           const outVal = curr === 'SYP' ? Math.round(targetAmt * rawRate) : Number((targetAmt / rawRate).toFixed(3));
           amtEl.value = formatNumForInput(outVal, curr === 'SYP' ? 0 : 3);
         }
@@ -8121,6 +8148,8 @@
         pendingVchReqId = null;
         toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`, 'success');
         vchFxAnchor = 'amount';
+        vchFxUserSetAmount = false;
+        vchFxUserSetTarget = false;
         vchAccFxAnchor = 'rate';
         document.getElementById('vch-amount').value = '';
         document.getElementById('vch-target-amount').value = '';

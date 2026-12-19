@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v112 -->
+<!-- POS SMART HTML Version: v113 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -790,6 +790,253 @@
     body.dark-mode .inv-cust-freight-box .inv-purch-exp-title {
       color: #fde68a;
     }
+    /* v113 Lightweight Branch Employees & Payroll Styles */
+    .emp-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) {
+      .emp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .emp-kpi-grid .je-kpi-box:first-child { grid-column: 1 / -1; }
+    }
+    .emp-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .emp-card {
+      background: #ffffff;
+      border: 1.5px solid #cde5dd;
+      border-radius: 14px;
+      padding: 12px 13px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .emp-card:hover {
+      border-color: #0f766e;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.08);
+    }
+    .emp-card.is-inactive {
+      opacity: 0.68;
+      border-style: dashed;
+      border-color: #cbd5e1;
+    }
+    body.dark-mode .emp-card {
+      background: #102020;
+      border-color: #244845;
+    }
+    body.dark-mode .emp-card:hover { border-color: #2dd4bf; }
+    .emp-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .emp-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .emp-card-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .emp-card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+    .emp-bal-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .emp-bal-pill.is-due {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .emp-bal-pill.is-adv {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    .emp-bal-pill.is-zero {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+    body.dark-mode .emp-bal-pill.is-due {
+      background: rgba(22, 163, 74, 0.22);
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+    body.dark-mode .emp-bal-pill.is-adv {
+      background: rgba(185, 28, 28, 0.24);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+    body.dark-mode .emp-bal-pill.is-zero {
+      background: rgba(100, 116, 139, 0.22);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+    .emp-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #d5ebe4;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    body.dark-mode .emp-card-foot { border-top-color: #214542; }
+    .emp-cycle-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+    body.dark-mode .emp-cycle-pill {
+      background: rgba(2, 132, 199, 0.22);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .emp-pend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    body.dark-mode .emp-pend-pill {
+      background: rgba(217, 119, 6, 0.22);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+    .emp-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 480px) {
+      .emp-actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .emp-act-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 8px;
+      min-height: 44px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1.5px solid #b7dcd0;
+      background: #f0fdfa;
+      color: #0f766e;
+      transition: all 0.14s ease;
+    }
+    .emp-act-btn:hover { background: #ccfbf1; border-color: #0f766e; }
+    .emp-act-btn.is-active { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+    .emp-act-btn.is-pay { background: #ecfdf5; border-color: #86efac; color: #166534; }
+    .emp-act-btn.is-pay.is-active { background: #15803d; border-color: #15803d; color: #ffffff; }
+    .emp-act-btn.is-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .emp-act-btn.is-warn.is-active { background: #d97706; border-color: #d97706; color: #ffffff; }
+    .emp-act-btn.is-danger { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .emp-act-btn.is-danger.is-active { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    body.dark-mode .emp-act-btn {
+      background: #102626; border-color: #265450; color: #5eead4;
+    }
+    body.dark-mode .emp-act-btn.is-active {
+      background: #0d9488; border-color: #14b8a6; color: #ffffff;
+    }
+    body.dark-mode .emp-act-btn.is-pay {
+      background: rgba(22, 163, 74, 0.16); border-color: rgba(74, 222, 128, 0.4); color: #86efac;
+    }
+    body.dark-mode .emp-act-btn.is-warn {
+      background: rgba(217, 119, 6, 0.16); border-color: rgba(251, 191, 36, 0.4); color: #fde68a;
+    }
+    body.dark-mode .emp-act-btn.is-danger {
+      background: rgba(185, 28, 28, 0.18); border-color: rgba(248, 113, 113, 0.4); color: #fecaca;
+    }
+    .emp-tx-drawer {
+      background: #f4fbf8;
+      border: 2px solid #0f766e;
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    body.dark-mode .emp-tx-drawer {
+      background: #0d2020;
+      border-color: #14b8a6;
+    }
+    .emp-rate-preview {
+      background: #eef8f5;
+      border: 1px dashed #6eb8a3;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f766e;
+      line-height: 1.6;
+    }
+    body.dark-mode .emp-rate-preview {
+      background: rgba(15, 118, 110, 0.16);
+      border-color: rgba(45, 212, 191, 0.4);
+      color: #5eead4;
+    }
+    .emp-audit-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    body.dark-mode .emp-audit-box {
+      background: rgba(217, 119, 6, 0.15);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
+    .emp-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
@@ -837,7 +1084,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v112 ' + errList.join(' || ');
+          lastReport = 'POS SMART v113 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1395,9 +1642,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v112" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v113" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v112</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v113</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1493,13 +1740,15 @@
             <div class="tile-sub">إضافة زبون • كشف حساب • ديون معدومة</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات')">
-            <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linejoin="round"/>
-      <circle cx="24" cy="23.5" r="5.5" stroke="var(--ico-accent)" stroke-width="2.8"/>
+          <button type="button" class="tile-btn" onclick="openSection('sec-employees', 'العمال والرواتب')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="19" cy="16" r="6" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.7"/>
+      <path d="M7 37C7.4 31.4 12.2 27.5 19 27.5C25.8 27.5 30.6 31.4 31 37" stroke="var(--ico-main)" stroke-width="2.9" stroke-linecap="round"/>
+      <rect x="29" y="13" width="13" height="16" rx="3" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.4"/>
+      <path d="M32.5 18.5H38.5M32.5 23H36.5" stroke="var(--ico-dark)" stroke-width="2.3" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">الإعدادات</div>
-            <div class="tile-sub">اسم العرض • المظهر • كلمة المرور • خروج</div>
+            <div class="tile-title">العمال</div>
+            <div class="tile-sub">بطاقة عامل • أجور • غياب • مكافآت • سلف</div>
           </button>
         </div>
 
@@ -3886,6 +4135,17 @@
             <div class="tile-title">المالكون (الشركاء)</div>
             <div class="tile-sub">حسابات قراءة فقط • صلاحيات التقارير</div>
           </button>
+
+          <button type="button" class="tile-btn" onclick="openSection('sec-employees', 'العمال والرواتب')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="19" cy="16" r="6" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.7"/>
+      <path d="M7 37C7.4 31.4 12.2 27.5 19 27.5C25.8 27.5 30.6 31.4 31 37" stroke="var(--ico-main)" stroke-width="2.9" stroke-linecap="round"/>
+      <rect x="29" y="13" width="13" height="16" rx="3" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.4"/>
+      <path d="M32.5 18.5H38.5M32.5 23H36.5" stroke="var(--ico-dark)" stroke-width="2.3" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">العمال والرواتب</div>
+            <div class="tile-sub">رقابة عمال الفروع • أجور • سلف • كشوفات</div>
+          </button>
         </div>
 
         <!-- Step B: Dedicated Sub-Panel View -->
@@ -5531,6 +5791,7 @@
                     <option value="partner_distribution">توزيع الشركاء (DST)</option>
                     <option value="partner_tx">حركات الشركاء (سحب/إيداع)</option>
                     <option value="bad_debt">الديون المعدومة</option>
+                    <option value="payroll">الرواتب وأجور العمال</option>
                     <option value="reversal">قيود عكسية</option>
                   </select>
                 </div>
@@ -6222,10 +6483,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v112</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v113</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v112</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v113</button>
                   </div>
                 </div>
               </div>
@@ -7275,6 +7536,326 @@
         </div>
       </section>
 
+      <!-- =========================================================
+           SECTION 10: EMPLOYEES & PAYROLL SUB-LEDGER (العمال والرواتب — v113)
+      ========================================================== -->
+      <section id="sec-employees" class="sec-panel hidden">
+
+        <!-- VIEW A: Workers List & Balances -->
+        <div id="emp-list-view">
+          <div class="card">
+            <div class="card-title">
+              <span>👷 العمال والأجور (ليرة سورية)</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" id="btn-emp-new-top" class="btn-primary btn-sm" onclick="openEmployeeForm(null)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> عامل جديد</button>
+                <button type="button" class="btn-outline btn-sm" onclick="fetchEmployeesSummary()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="exportEmployeesSummaryPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> كشف PDF</button>
+              </div>
+            </div>
+
+            <div class="emp-kpi-grid">
+              <div class="je-kpi-box">
+                <span class="je-kpi-lbl">العمال الفعّالون</span>
+                <span class="je-kpi-val num" id="emp-kpi-active">0</span>
+              </div>
+              <div class="je-kpi-box is-ok">
+                <span class="je-kpi-lbl">مستحق للعمال (لهم)</span>
+                <span class="je-kpi-val" id="emp-kpi-due">0 ل.س</span>
+              </div>
+              <div class="je-kpi-box is-dr">
+                <span class="je-kpi-lbl">سلف على العمال (عليهم)</span>
+                <span class="je-kpi-val" id="emp-kpi-adv">0 ل.س</span>
+              </div>
+            </div>
+
+            <div class="je-toolbar">
+              <div class="je-toolbar-row1">
+                <input type="text" id="emp-search" placeholder="🔍 ابحث باسم العامل أو الهاتف أو الصفة..." oninput="renderEmployeesCards()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+                <div class="admin-only">
+                  <select id="emp-branch-filter" onchange="fetchEmployeesSummary()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+                </div>
+              </div>
+              <div class="je-toolbar-row2">
+                <button type="button" id="btn-emp-show-inactive" class="je-toggle-chip" onclick="toggleEmployeesShowInactive()">👁️ إظهار الموقوفين</button>
+              </div>
+            </div>
+
+            <div id="emp-cards-list" class="emp-cards-list">
+              <div class="text-muted text-sm" style="text-align:center;padding:18px;">جاري تحميل قائمة العمال...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW B: Create / Edit Employee Card -->
+        <div id="emp-form-view" class="hidden">
+          <div class="card">
+            <div class="card-title">
+              <span id="emp-form-title">➕ إضافة عامل جديد</span>
+              <button type="button" class="btn-outline btn-sm" onclick="closeEmployeeForm()">إلغاء</button>
+            </div>
+            <input type="hidden" id="emp-f-id" value="" />
+
+            <div id="emp-f-branch-wrap" class="admin-only mb-2">
+              <label>الفرع التابع له العامل (إلزامي)</label>
+              <select id="emp-f-branch"></select>
+            </div>
+
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>اسم العامل <span class="v108-req-badge">إلزامي</span></label>
+                <input type="text" id="emp-f-name" placeholder="الاسم الكامل للعامل..." />
+              </div>
+              <div>
+                <label>رقم الهاتف (اختياري)</label>
+                <input type="text" id="emp-f-phone" dir="ltr" placeholder="09xx..." />
+              </div>
+              <div>
+                <label>الصفة / العمل (اختياري)</label>
+                <input type="text" id="emp-f-job" placeholder="مثال: بائع • سائق • مستودع..." />
+              </div>
+            </div>
+
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label>دورية الأجر</label>
+                <select id="emp-f-cycle" onchange="onEmpCycleChange()">
+                  <option value="monthly">شهري</option>
+                  <option value="weekly">أسبوعي</option>
+                  <option value="daily">يومي</option>
+                </select>
+              </div>
+              <div>
+                <label>الأجر المحدد (ل.س) <span class="v108-req-badge">إلزامي</span></label>
+                <input type="text" id="emp-f-salary" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);updateEmpFormRatePreview()" />
+              </div>
+            </div>
+
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label>عدد أيام الدوام في الفترة</label>
+                <input type="number" id="emp-f-days" step="0.5" min="1" max="31" dir="ltr" value="30" oninput="updateEmpFormRatePreview()" />
+              </div>
+              <div>
+                <label>عدد ساعات العمل اليومية</label>
+                <input type="number" id="emp-f-hours" step="0.5" min="1" max="24" dir="ltr" value="8" oninput="updateEmpFormRatePreview()" />
+              </div>
+            </div>
+
+            <div id="emp-f-rate-preview" class="emp-rate-preview mb-2">أجر اليوم الواحد: 0 ل.س • أجر الساعة: 0 ل.س</div>
+
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label>تاريخ المباشرة</label>
+                <input type="date" id="emp-f-hire-date" />
+              </div>
+              <div id="emp-f-active-wrap" class="hidden">
+                <label>حالة العامل</label>
+                <select id="emp-f-active">
+                  <option value="true">✅ فعّال (على رأس عمله)</option>
+                  <option value="false">⛔ موقوف / ترك العمل</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Admin-only Salary Modification Audit Trail -->
+            <div id="emp-f-audit-wrap" class="emp-audit-box hidden mb-2"></div>
+
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" id="btn-emp-save" class="btn-primary" style="flex:1;" onclick="saveEmployeeForm()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ بطاقة العامل</button>
+              <button type="button" class="btn-outline" onclick="closeEmployeeForm()">إلغاء</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW C: Worker Profile, Quick Actions & Statement -->
+        <div id="emp-detail-view" class="hidden">
+          <div class="card">
+            <div class="card-title">
+              <div>
+                <div id="emp-d-name" style="font-size:16px;font-weight:800;">—</div>
+                <div id="emp-d-meta" class="text-xs text-muted" style="margin-top:2px;"></div>
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" id="btn-emp-d-edit" class="btn-outline btn-sm" onclick="editActiveEmployeeCard()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> تعديل</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="exportEmployeeStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> كشف PDF</button>
+              </div>
+            </div>
+
+            <div id="emp-d-rates" class="emp-rate-preview mb-2"></div>
+
+            <!-- Live Balance Hero Box -->
+            <div id="emp-d-hero" class="stmt-hero-box mb-2">
+              <div class="stmt-hero-top">
+                <span class="stmt-hero-lbl" id="emp-d-final-lbl">صافي المستحق الآن</span>
+                <span class="stmt-hero-val" id="emp-d-final">0 ل.س</span>
+              </div>
+              <div class="stmt-hero-metrics">
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl">رصيد سابق</span>
+                  <span class="stmt-metric-val" id="emp-d-opening">0 ل.س</span>
+                </div>
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl">له (+)</span>
+                  <span class="stmt-metric-val is-credit" id="emp-d-credit">0 ل.س</span>
+                </div>
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl">عليه (-)</span>
+                  <span class="stmt-metric-val is-debit" id="emp-d-debit">0 ل.س</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="emp-d-pending-bar" class="hidden mb-2" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;"></div>
+
+            <!-- 6 Quick Action Buttons -->
+            <div id="emp-quick-actions" class="emp-actions-grid">
+              <button type="button" class="emp-act-btn" data-etype="wage_accrual" onclick="openEmployeeTxForm('wage_accrual')">✅ تنزيل أجر</button>
+              <button type="button" class="emp-act-btn is-pay" data-etype="payment" onclick="openEmployeeTxForm('payment')">💵 تسديد / سلفة</button>
+              <button type="button" class="emp-act-btn is-warn" data-etype="absence" onclick="openEmployeeTxForm('absence')">🚫 غياب</button>
+              <button type="button" class="emp-act-btn" data-etype="bonus" onclick="openEmployeeTxForm('bonus')">🎁 مكافأة / إضافي</button>
+              <button type="button" class="emp-act-btn is-danger" data-etype="deduction" onclick="openEmployeeTxForm('deduction')">✂️ خصم</button>
+              <button type="button" class="emp-act-btn" data-etype="advance_return" onclick="openEmployeeTxForm('advance_return')">↩️ ردّ سلفة</button>
+            </div>
+
+            <!-- Smart Inline Action Drawer -->
+            <div id="emp-tx-form-card" class="emp-tx-drawer hidden">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div id="emp-tx-title" style="font-size:14.5px;font-weight:800;color:var(--primary-dark);">—</div>
+                <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 10px;" onclick="closeEmployeeTxForm()">✕ إغلاق</button>
+              </div>
+              <input type="hidden" id="emp-tx-type" value="" />
+              <input type="hidden" id="emp-tx-unit-kind" value="fixed" />
+
+              <!-- Wage Accrual Period + Work Days -->
+              <div id="emp-tx-period-wrap" class="hidden">
+                <div class="grid grid-3 mb-2" style="gap:8px;">
+                  <div>
+                    <label>الفترة من</label>
+                    <input type="date" id="emp-tx-pfrom" />
+                  </div>
+                  <div>
+                    <label>الفترة إلى</label>
+                    <input type="date" id="emp-tx-pto" />
+                  </div>
+                  <div>
+                    <label>أيام الدوام الفعلية</label>
+                    <input type="number" id="emp-tx-wage-days" step="0.5" min="0.5" max="31" dir="ltr" oninput="onEmpTxWageDaysInput()" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Absence Presets (Full Day / Half Day / Days / Hours) -->
+              <div id="emp-tx-abs-wrap" class="hidden">
+                <div class="emp-preset-row">
+                  <button type="button" class="v108-qnote-chip" data-absp="1d" onclick="applyEmpAbsencePreset('day', 1)">غياب يوم كامل</button>
+                  <button type="button" class="v108-qnote-chip" data-absp="0.5d" onclick="applyEmpAbsencePreset('day', 0.5)">نصف يوم</button>
+                  <button type="button" class="v108-qnote-chip" data-absp="h" onclick="applyEmpAbsencePreset('hour', 1)">بالساعات</button>
+                </div>
+                <div class="grid grid-2 mb-2" style="gap:8px;">
+                  <div>
+                    <label>وحدة الغياب</label>
+                    <select id="emp-tx-abs-unit" onchange="recalcEmpAbsenceAmount()">
+                      <option value="day">بالأيام</option>
+                      <option value="hour">بالساعات</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label id="emp-tx-abs-qty-lbl">عدد الأيام</label>
+                    <input type="number" id="emp-tx-abs-qty" step="0.5" min="0.5" dir="ltr" value="1" oninput="recalcEmpAbsenceAmount()" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bonus Mode (Fixed vs Overtime Hours) -->
+              <div id="emp-tx-bonus-wrap" class="hidden">
+                <div class="stmt-seg-bar seg-2 mb-2">
+                  <button type="button" id="btn-emp-bonus-fixed" class="stmt-seg-btn is-active" onclick="setEmpBonusMode('fixed')">💵 مبلغ مباشر</button>
+                  <button type="button" id="btn-emp-bonus-hours" class="stmt-seg-btn" onclick="setEmpBonusMode('hour')">⏱️ ساعات إضافية</button>
+                </div>
+                <div id="emp-tx-bonus-hours-wrap" class="hidden mb-2">
+                  <label>عدد الساعات الإضافية</label>
+                  <input type="number" id="emp-tx-bonus-hours" step="0.5" min="0.5" dir="ltr" placeholder="مثال: 3" oninput="recalcEmpBonusAmount()" />
+                </div>
+              </div>
+
+              <!-- Admin-Only Cashbox Branch Selector (for Payment / Advance Return) -->
+              <div id="emp-tx-cash-branch-wrap" class="hidden mb-2">
+                <label>الصندوق النقدي (ليرة سورية)</label>
+                <select id="emp-tx-cash-branch"></select>
+              </div>
+
+              <!-- Amount + Date -->
+              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
+                <div>
+                  <label class="flex items-center justify-between gap-1">
+                    <span id="emp-tx-amt-lbl">المبلغ (ل.س)</span>
+                    <button type="button" id="btn-emp-fill-bal" class="v106-mini-link hidden" onclick="fillEmpTxFullBalance()">تعبئة الرصيد</button>
+                  </label>
+                  <input type="text" id="emp-tx-amt" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);updateEmpTxLiveHint()" style="background:#ffffff;" />
+                </div>
+                <div>
+                  <label>التاريخ</label>
+                  <input type="date" id="emp-tx-date" style="background:#ffffff;" />
+                </div>
+              </div>
+
+              <!-- Quick Notes Chips (for Payments) + Notes Input -->
+              <div class="mb-2">
+                <label id="emp-tx-notes-lbl">البيان / السبب</label>
+                <div id="emp-tx-qnotes" class="v108-quick-notes-wrap hidden"></div>
+                <input type="text" id="emp-tx-notes" placeholder="اكتب البيان..." style="background:#ffffff;" />
+              </div>
+
+              <div id="emp-tx-live-hint" class="emp-rate-preview hidden mb-2"></div>
+
+              <button type="button" id="btn-emp-tx-submit" class="btn-primary" style="width:100%;" onclick="submitEmployeeTx()">✅ حفظ وترحيل الحركة</button>
+            </div>
+
+            <!-- Statement Filters -->
+            <div class="stmt-controls-wrap">
+              <div class="stmt-date-grid">
+                <div>
+                  <label>من تاريخ</label>
+                  <input type="date" id="emp-st-from" onchange="markStmtPresetActive('emp-range-seg','');fetchEmployeeStatement();" />
+                </div>
+                <div>
+                  <label>إلى تاريخ</label>
+                  <input type="date" id="emp-st-to" onchange="markStmtPresetActive('emp-range-seg','');fetchEmployeeStatement();" />
+                </div>
+              </div>
+              <div id="emp-range-seg" class="stmt-seg-bar seg-3">
+                <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setEmployeeStatementRange('month')">هذا الشهر</button>
+                <button type="button" class="stmt-seg-btn" data-preset="30d" onclick="setEmployeeStatementRange('30d')">آخر 30 يوم</button>
+                <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setEmployeeStatementRange('all')">الكل</button>
+              </div>
+              <button type="button" id="btn-emp-sort-toggle" class="stmt-chip-btn is-asc" style="width:100%;" onclick="toggleEmpStatementSort()">⬆️ الأقدم أولاً</button>
+            </div>
+
+            <!-- Statement Table (Desktop) + Mobile Card Feed -->
+            <div class="table-wrap stmt-desktop-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>النوع</th>
+                    <th>البيان / التفاصيل</th>
+                    <th>له (+)</th>
+                    <th>عليه (-)</th>
+                    <th>الرصيد</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="emp-st-body">
+                  <tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة بعد</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="emp-st-mobile-feed" class="stmt-mobile-feed"></div>
+          </div>
+        </div>
+
+      </section>
+
     </main>
 
     <!-- Fixed Bottom Navigation Bar (5 items, centered Home) -->
@@ -7460,7 +8041,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=112"></script>
+  <script src="app.js?v=113"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
   <script>
@@ -9479,7 +10060,8 @@
       fx_revaluation: { label: 'إعادة تقييم صرف', cls: 'je-src-adj' },
       partner_distribution: { label: 'توزيع شركاء', cls: 'je-src-sys' },
       partner_tx: { label: 'حركة شريك', cls: 'je-src-vch' },
-      bad_debt: { label: 'دين معدوم', cls: 'je-src-rev' }
+      bad_debt: { label: 'دين معدوم', cls: 'je-src-rev' },
+      payroll: { label: 'رواتب وعمال', cls: 'je-src-vch' }
     };
     let jeHideReversed = false;
     let jeExpandedIds = new Set();

@@ -7679,39 +7679,72 @@
       ========================================================== -->
       <section id="sec-employees" class="sec-panel hidden">
 
-        <!-- VIEW A: Workers List & Balances -->
-        <div id="emp-list-view">
+        <!-- HUB: 3 Clean Tiles (Add Worker | Payments & Wages | Movements Log) -->
+        <div id="emp-hub-menu" class="home-grid">
+          <button type="button" id="emp-tile-add" class="tile-btn" onclick="openEmployeeForm(null, 'hub')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="19" cy="17" r="6.5" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M7 38C7 32.2 12.2 28 19 28C25.8 28 31 32.2 31 38" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="35.5" cy="21" r="6.5" fill="var(--ico-accent)" fill-opacity="0.18" stroke="var(--ico-accent)" stroke-width="2.4"/>
+      <path d="M35.5 18V24M32.5 21H38.5" stroke="var(--ico-accent)" stroke-width="2.4" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">إضافة عامل جديد</div>
+            <div class="tile-sub">بطاقة عامل • الأجر • الدوام</div>
+          </button>
+
+          <button type="button" id="emp-tile-ops" class="tile-btn" onclick="openEmployeesListView()">
+            <span class="tile-alert-badge num hidden" id="badge-emp-unclosed-tile">0</span>
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="6" y="13" width="36" height="24" rx="6" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/>
+      <circle cx="24" cy="25" r="5.5" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4"/>
+      <path d="M12 25H14.5M33.5 25H36" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">معالجة الدفعات والأجور</div>
+            <div class="tile-sub">تسديد • سلف • غياب • مكافآت • اعتماد</div>
+          </button>
+
+          <button type="button" id="emp-tile-stmt" class="tile-btn tile-span-full" onclick="openEmployeeStatementView(null, 'hub')">
+            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="10" y="6" width="28" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
+      <path d="M16 15H32M16 22H32M16 29H24" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M27 33L30.5 36.5L36.5 30" stroke="var(--ico-accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">سجل الحركات وكشف عامل</div>
+            <div class="tile-sub">كشف الحساب • إلغاء حركة • PDF</div>
+          </button>
+        </div>
+
+        <!-- VIEW A: Workers List & Balances (Payments Entry) -->
+        <div id="emp-list-view" class="hidden">
           <div class="card">
             <div class="card-title">
-              <span>👷 العمال والأجور (ليرة سورية)</span>
+              <span>💵 معالجة الدفعات والأجور</span>
               <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" id="btn-emp-new-top" class="btn-primary btn-sm" onclick="openEmployeeForm(null)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> عامل جديد</button>
                 <button type="button" class="btn-outline btn-sm" onclick="fetchEmployeesSummary()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
                 <button type="button" class="btn-secondary btn-sm" onclick="exportEmployeesSummaryPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> كشف PDF</button>
               </div>
             </div>
 
-            <!-- Pending Finished Periods Review Banner (Global List) -->
             <div id="emp-unclosed-global-banner" class="emp-review-banner hidden"></div>
 
             <div class="emp-kpi-grid">
               <div class="je-kpi-box">
-                <span class="je-kpi-lbl">العمال الفعّالون</span>
+                <span class="je-kpi-lbl">الفعّالون</span>
                 <span class="je-kpi-val num" id="emp-kpi-active">0</span>
               </div>
               <div class="je-kpi-box is-ok">
-                <span class="je-kpi-lbl">مستحق للعمال (شامل الجاري)</span>
+                <span class="je-kpi-lbl">مستحق للعمال</span>
                 <span class="je-kpi-val" id="emp-kpi-due">0 ل.س</span>
               </div>
               <div class="je-kpi-box is-dr">
-                <span class="je-kpi-lbl">سلف زائدة على العمال</span>
+                <span class="je-kpi-lbl">سلف على العمال</span>
                 <span class="je-kpi-val" id="emp-kpi-adv">0 ل.س</span>
               </div>
             </div>
 
             <div class="je-toolbar">
               <div class="je-toolbar-row1">
-                <input type="text" id="emp-search" placeholder="🔍 ابحث باسم العامل أو الهاتف أو الصفة..." oninput="renderEmployeesCards()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+                <input type="text" id="emp-search" placeholder="🔍 بحث بالاسم أو الهاتف أو الصفة..." oninput="renderEmployeesCards()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
                 <div class="admin-only">
                   <select id="emp-branch-filter" onchange="fetchEmployeesSummary()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
                 </div>
@@ -7722,7 +7755,7 @@
             </div>
 
             <div id="emp-cards-list" class="emp-cards-list">
-              <div class="text-muted text-sm" style="text-align:center;padding:18px;">جاري تحميل قائمة العمال...</div>
+              <div class="text-muted text-sm" style="text-align:center;padding:18px;">جاري التحميل...</div>
             </div>
           </div>
         </div>
@@ -7737,22 +7770,22 @@
             <input type="hidden" id="emp-f-id" value="" />
 
             <div id="emp-f-branch-wrap" class="admin-only mb-2">
-              <label>الفرع التابع له العامل (إلزامي)</label>
+              <label>الفرع</label>
               <select id="emp-f-branch"></select>
             </div>
 
             <div class="grid grid-3 mb-2">
               <div>
                 <label>اسم العامل <span class="v108-req-badge">إلزامي</span></label>
-                <input type="text" id="emp-f-name" placeholder="الاسم الكامل للعامل..." />
+                <input type="text" id="emp-f-name" placeholder="الاسم الكامل..." />
               </div>
               <div>
-                <label>رقم الهاتف (اختياري)</label>
+                <label>الهاتف</label>
                 <input type="text" id="emp-f-phone" dir="ltr" placeholder="09xx..." />
               </div>
               <div>
-                <label>الصفة / العمل (اختياري)</label>
-                <input type="text" id="emp-f-job" placeholder="مثال: بائع • سائق • مستودع..." />
+                <label>الصفة</label>
+                <input type="text" id="emp-f-job" placeholder="بائع • سائق • مستودع..." />
               </div>
             </div>
 
@@ -7760,29 +7793,29 @@
               <div>
                 <label>دورية الأجر</label>
                 <select id="emp-f-cycle" onchange="onEmpCycleChange()">
-                  <option value="monthly">شهري (من 1 إلى آخر الشهر)</option>
-                  <option value="weekly">أسبوعي (الجمعة ← الخميس • المحاسبة الخميس مساءً)</option>
+                  <option value="monthly">شهري</option>
+                  <option value="weekly">أسبوعي</option>
                   <option value="daily">يومي</option>
                 </select>
               </div>
               <div>
-                <label>الأجر المحدد (ل.س) <span class="v108-req-badge">إلزامي</span></label>
+                <label>الأجر (ل.س) <span class="v108-req-badge">إلزامي</span></label>
                 <input type="text" id="emp-f-salary" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);updateEmpFormRatePreview()" />
               </div>
             </div>
 
             <div class="grid grid-2 mb-2">
               <div>
-                <label>عدد أيام الدوام في الفترة</label>
+                <label>أيام الدوام</label>
                 <input type="number" id="emp-f-days" step="0.5" min="1" max="31" dir="ltr" value="30" oninput="updateEmpFormRatePreview()" />
               </div>
               <div>
-                <label>عدد ساعات العمل اليومية</label>
+                <label>ساعات اليوم</label>
                 <input type="number" id="emp-f-hours" step="0.5" min="1" max="24" dir="ltr" value="8" oninput="updateEmpFormRatePreview()" />
               </div>
             </div>
 
-            <div id="emp-f-rate-preview" class="emp-rate-preview mb-2">أجر اليوم الواحد: 0 ل.س • أجر الساعة: 0 ل.س</div>
+            <div id="emp-f-rate-preview" class="emp-rate-preview mb-2">اليوم: 0 ل.س • الساعة: 0 ل.س</div>
 
             <div class="grid grid-2 mb-2">
               <div>
@@ -7790,25 +7823,24 @@
                 <input type="date" id="emp-f-hire-date" />
               </div>
               <div id="emp-f-active-wrap" class="hidden">
-                <label>حالة العامل</label>
+                <label>الحالة</label>
                 <select id="emp-f-active">
-                  <option value="true">✅ فعّال (على رأس عمله)</option>
-                  <option value="false">⛔ موقوف / ترك العمل</option>
+                  <option value="true">✅ فعّال</option>
+                  <option value="false">⛔ موقوف</option>
                 </select>
               </div>
             </div>
 
-            <!-- Admin-only Salary Modification Audit Trail -->
             <div id="emp-f-audit-wrap" class="emp-audit-box hidden mb-2"></div>
 
             <div class="flex gap-2 flex-wrap">
-              <button type="button" id="btn-emp-save" class="btn-primary" style="flex:1;" onclick="saveEmployeeForm()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ بطاقة العامل</button>
+              <button type="button" id="btn-emp-save" class="btn-primary" style="flex:1;" onclick="saveEmployeeForm()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ</button>
               <button type="button" class="btn-outline" onclick="closeEmployeeForm()">إلغاء</button>
             </div>
           </div>
         </div>
 
-        <!-- VIEW C: Worker Profile, Live Open-Period Balance, FIFO Carryover & Statement -->
+        <!-- VIEW C: Worker Payments & Operations (Focused, No Statement Table) -->
         <div id="emp-detail-view" class="hidden">
           <div class="card">
             <div class="card-title">
@@ -7817,122 +7849,109 @@
                 <div id="emp-d-meta" class="text-xs text-muted" style="margin-top:2px;"></div>
               </div>
               <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" class="btn-secondary btn-sm" onclick="openEmployeeStatementView(activeEmployeeId, 'detail')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> السجل</button>
                 <button type="button" id="btn-emp-d-edit" class="btn-outline btn-sm" onclick="editActiveEmployeeCard()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> تعديل</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="exportEmployeeStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> كشف PDF</button>
               </div>
             </div>
 
             <div id="emp-d-rates" class="emp-rate-preview mb-2"></div>
-
-            <!-- Unclosed Finished Periods Review Banner (Worker-level) -->
             <div id="emp-d-review-banner" class="emp-review-banner hidden"></div>
 
-            <!-- Live Balance Hero Box (High-Contrast White/Mint on Dark Teal Header) -->
             <div id="emp-d-hero" class="stmt-hero-box mb-2">
               <div class="stmt-hero-top">
-                <span class="stmt-hero-lbl" id="emp-d-final-lbl">المتبقي للعامل الآن</span>
+                <span class="stmt-hero-lbl" id="emp-d-final-lbl">المتبقي للعامل</span>
                 <span class="stmt-hero-val" id="emp-d-final" style="color:#ffffff;">0 ل.س</span>
               </div>
               <div class="stmt-hero-metrics">
                 <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl" id="emp-d-m1-lbl">مدوّر من السابق</span>
+                  <span class="stmt-metric-lbl" id="emp-d-m1-lbl">مدوّر سابق</span>
                   <span class="stmt-metric-val" id="emp-d-opening">0 ل.س</span>
                 </div>
                 <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl" id="emp-d-m2-lbl">أجر الفترة الجارية</span>
+                  <span class="stmt-metric-lbl" id="emp-d-m2-lbl">أجر الفترة</span>
                   <span class="stmt-metric-val is-credit" id="emp-d-credit">0 ل.س</span>
                 </div>
                 <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl" id="emp-d-m3-lbl">المسحوب / المحسوم</span>
+                  <span class="stmt-metric-lbl" id="emp-d-m3-lbl">مسحوب / محسوم</span>
                   <span class="stmt-metric-val is-debit" id="emp-d-debit">0 ل.س</span>
                 </div>
               </div>
             </div>
 
-            <!-- Live Open-Period & FIFO Carryover Breakdown Box -->
             <div id="emp-d-fifo-box" class="emp-fifo-box hidden"></div>
 
-            <div id="emp-d-pending-bar" class="hidden mb-2" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;"></div>
-
-            <!-- 6 Quick Action Buttons -->
             <div id="emp-quick-actions" class="emp-actions-grid">
               <button type="button" class="emp-act-btn is-pay" data-etype="payment" onclick="openEmployeeTxForm('payment')">💵 تسديد / سلفة</button>
               <button type="button" class="emp-act-btn is-warn" data-etype="absence" onclick="openEmployeeTxForm('absence')">🚫 غياب</button>
               <button type="button" class="emp-act-btn" data-etype="bonus" onclick="openEmployeeTxForm('bonus')">🎁 مكافأة / إضافي</button>
               <button type="button" class="emp-act-btn is-danger" data-etype="deduction" onclick="openEmployeeTxForm('deduction')">✂️ خصم</button>
-              <button type="button" class="emp-act-btn" data-etype="wage_accrual" onclick="openEmployeeTxForm('wage_accrual')">✅ اعتماد / تصفية أجر</button>
+              <button type="button" class="emp-act-btn" data-etype="wage_accrual" onclick="openEmployeeTxForm('wage_accrual')">✅ اعتماد أجر</button>
               <button type="button" id="btn-emp-act-adv-ret" class="emp-act-btn" data-etype="advance_return" onclick="openEmployeeTxForm('advance_return')">↩️ ردّ سلفة</button>
             </div>
 
-            <!-- Smart Inline Action Drawer -->
             <div id="emp-tx-form-card" class="emp-tx-drawer hidden">
               <div class="flex items-center justify-between gap-2 mb-2">
                 <div id="emp-tx-title" style="font-size:14.5px;font-weight:800;color:var(--primary-dark);">—</div>
-                <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 10px;" onclick="closeEmployeeTxForm()">✕ إغلاق</button>
+                <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 10px;" onclick="closeEmployeeTxForm()">✕</button>
               </div>
               <input type="hidden" id="emp-tx-type" value="" />
               <input type="hidden" id="emp-tx-unit-kind" value="fixed" />
               <input type="hidden" id="emp-tx-round-adj" value="0" />
 
-              <!-- Wage Accrual Period + Work Days -->
               <div id="emp-tx-period-wrap" class="hidden">
                 <div class="grid grid-3 mb-2" style="gap:8px;">
                   <div>
-                    <label>الفترة من</label>
+                    <label>من</label>
                     <input type="date" id="emp-tx-pfrom" />
                   </div>
                   <div>
-                    <label>الفترة إلى</label>
+                    <label>إلى</label>
                     <input type="date" id="emp-tx-pto" />
                   </div>
                   <div>
-                    <label>أيام الدوام الفعلية</label>
+                    <label>أيام الدوام</label>
                     <input type="number" id="emp-tx-wage-days" step="0.5" min="0.5" max="31" dir="ltr" oninput="onEmpTxWageDaysInput()" />
                   </div>
                 </div>
               </div>
 
-              <!-- Absence Presets (Full Day / Half Day / Days / Hours) -->
               <div id="emp-tx-abs-wrap" class="hidden">
                 <div class="emp-preset-row">
-                  <button type="button" class="v108-qnote-chip" data-absp="1d" onclick="applyEmpAbsencePreset('day', 1)">غياب يوم كامل</button>
+                  <button type="button" class="v108-qnote-chip" data-absp="1d" onclick="applyEmpAbsencePreset('day', 1)">يوم كامل</button>
                   <button type="button" class="v108-qnote-chip" data-absp="0.5d" onclick="applyEmpAbsencePreset('day', 0.5)">نصف يوم</button>
-                  <button type="button" class="v108-qnote-chip" data-absp="h" onclick="applyEmpAbsencePreset('hour', 1)">بالساعات</button>
+                  <button type="button" class="v108-qnote-chip" data-absp="h" onclick="applyEmpAbsencePreset('hour', 1)">ساعات</button>
                 </div>
                 <div class="grid grid-2 mb-2" style="gap:8px;">
                   <div>
-                    <label>وحدة الغياب</label>
+                    <label>الوحدة</label>
                     <select id="emp-tx-abs-unit" onchange="recalcEmpAbsenceAmount()">
-                      <option value="day">بالأيام</option>
-                      <option value="hour">بالساعات</option>
+                      <option value="day">أيام</option>
+                      <option value="hour">ساعات</option>
                     </select>
                   </div>
                   <div>
-                    <label id="emp-tx-abs-qty-lbl">عدد الأيام</label>
+                    <label id="emp-tx-abs-qty-lbl">العدد</label>
                     <input type="number" id="emp-tx-abs-qty" step="0.5" min="0.5" dir="ltr" value="1" oninput="recalcEmpAbsenceAmount()" />
                   </div>
                 </div>
               </div>
 
-              <!-- Bonus Mode (Fixed vs Overtime Hours) -->
               <div id="emp-tx-bonus-wrap" class="hidden">
                 <div class="stmt-seg-bar seg-2 mb-2">
-                  <button type="button" id="btn-emp-bonus-fixed" class="stmt-seg-btn is-active" onclick="setEmpBonusMode('fixed')">💵 مبلغ مباشر</button>
-                  <button type="button" id="btn-emp-bonus-hours" class="stmt-seg-btn" onclick="setEmpBonusMode('hour')">⏱️ ساعات إضافية</button>
+                  <button type="button" id="btn-emp-bonus-fixed" class="stmt-seg-btn is-active" onclick="setEmpBonusMode('fixed')">💵 مبلغ</button>
+                  <button type="button" id="btn-emp-bonus-hours" class="stmt-seg-btn" onclick="setEmpBonusMode('hour')">⏱️ ساعات</button>
                 </div>
                 <div id="emp-tx-bonus-hours-wrap" class="hidden mb-2">
-                  <label>عدد الساعات الإضافية</label>
-                  <input type="number" id="emp-tx-bonus-hours" step="0.5" min="0.5" dir="ltr" placeholder="مثال: 3" oninput="recalcEmpBonusAmount()" />
+                  <label>عدد الساعات</label>
+                  <input type="number" id="emp-tx-bonus-hours" step="0.5" min="0.5" dir="ltr" placeholder="0" oninput="recalcEmpBonusAmount()" />
                 </div>
               </div>
 
-              <!-- Admin-Only Cashbox Branch Selector (for Payment / Advance Return) -->
               <div id="emp-tx-cash-branch-wrap" class="hidden mb-2">
-                <label>الصندوق النقدي (ليرة سورية)</label>
+                <label>الصندوق (ل.س)</label>
                 <select id="emp-tx-cash-branch"></select>
               </div>
 
-              <!-- Amount + Date -->
               <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
                 <div>
                   <label class="flex items-center justify-between gap-1">
@@ -7947,28 +7966,61 @@
                 </div>
               </div>
 
-              <!-- 1,000 SYP Final Settlement Rounding Tool (Worker-Favorable — No 500 Notes) -->
               <div id="emp-tx-round1000-wrap" class="emp-round-box hidden">
                 <label class="emp-round-chk-lbl">
                   <input type="checkbox" id="emp-tx-round1000-chk" onchange="onEmpRound1000Toggle()" />
-                  <span id="emp-tx-round1000-title">✨ تصفية وتقريب لأقرب 1,000 ل.س لمصلحة العامل</span>
+                  <span id="emp-tx-round1000-title">تقريب لأقرب 1,000 ل.س</span>
                 </label>
-                <div id="emp-tx-round1000-sub" class="emp-round-sub"></div>
               </div>
 
-              <!-- Quick Notes Chips (for Payments) + Notes Input -->
               <div class="mb-2">
-                <label id="emp-tx-notes-lbl">البيان / السبب</label>
+                <label id="emp-tx-notes-lbl">البيان</label>
                 <div id="emp-tx-qnotes" class="v108-quick-notes-wrap hidden"></div>
-                <input type="text" id="emp-tx-notes" placeholder="اكتب البيان..." style="background:#ffffff;" />
+                <input type="text" id="emp-tx-notes" placeholder="البيان..." style="background:#ffffff;" />
               </div>
 
-              <div id="emp-tx-live-hint" class="emp-rate-preview hidden mb-2"></div>
+              <button type="button" id="btn-emp-tx-submit" class="btn-primary" style="width:100%;" onclick="submitEmployeeTx()">✅ حفظ وترحيل</button>
+            </div>
+          </div>
+        </div>
 
-              <button type="button" id="btn-emp-tx-submit" class="btn-primary" style="width:100%;" onclick="submitEmployeeTx()">✅ حفظ وترحيل الحركة</button>
+        <!-- VIEW D: Standalone Movements Log & Statement -->
+        <div id="emp-stmt-view" class="hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>📋 سجل حركات عامل</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" class="btn-outline btn-sm" onclick="fetchEmployeeStatement()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="exportEmployeeStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF</button>
+              </div>
             </div>
 
-            <!-- Statement Filters -->
+            <div class="mb-2">
+              <label>العامل</label>
+              <select id="emp-st-worker-select" onchange="onEmpStmtWorkerChange()"></select>
+            </div>
+
+            <div id="emp-st-hero" class="stmt-hero-box mb-2 hidden">
+              <div class="stmt-hero-top">
+                <span class="stmt-hero-lbl" id="emp-st-final-lbl">المتبقي للعامل</span>
+                <span class="stmt-hero-val" id="emp-st-final" style="color:#ffffff;">0 ل.س</span>
+              </div>
+              <div class="stmt-hero-metrics">
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl">رصيد سابق</span>
+                  <span class="stmt-metric-val" id="emp-st-opening">0 ل.س</span>
+                </div>
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl">له (+)</span>
+                  <span class="stmt-metric-val is-credit" id="emp-st-credit">0 ل.س</span>
+                </div>
+                <div class="stmt-metric-col">
+                  <span class="stmt-metric-lbl">عليه (-)</span>
+                  <span class="stmt-metric-val is-debit" id="emp-st-debit">0 ل.س</span>
+                </div>
+              </div>
+            </div>
+
             <div class="stmt-controls-wrap">
               <div class="stmt-date-grid">
                 <div>
@@ -7982,20 +8034,19 @@
               </div>
               <div id="emp-range-seg" class="stmt-seg-bar seg-3">
                 <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setEmployeeStatementRange('month')">هذا الشهر</button>
-                <button type="button" class="stmt-seg-btn" data-preset="30d" onclick="setEmployeeStatementRange('30d')">آخر 30 يوم</button>
+                <button type="button" class="stmt-seg-btn" data-preset="30d" onclick="setEmployeeStatementRange('30d')">30 يوم</button>
                 <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setEmployeeStatementRange('all')">الكل</button>
               </div>
               <button type="button" id="btn-emp-sort-toggle" class="stmt-chip-btn is-asc" style="width:100%;" onclick="toggleEmpStatementSort()">⬆️ الأقدم أولاً</button>
             </div>
 
-            <!-- Statement Table (Desktop) + Mobile Card Feed -->
             <div class="table-wrap stmt-desktop-table">
               <table>
                 <thead>
                   <tr>
                     <th>التاريخ</th>
                     <th>النوع</th>
-                    <th>البيان / التفاصيل</th>
+                    <th>البيان</th>
                     <th>له (+)</th>
                     <th>عليه (-)</th>
                     <th>الرصيد</th>
@@ -8003,7 +8054,7 @@
                   </tr>
                 </thead>
                 <tbody id="emp-st-body">
-                  <tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد حركات مسجلة بعد</td></tr>
+                  <tr><td colspan="7" class="text-muted" style="text-align:center;">اختر عاملاً</td></tr>
                 </tbody>
               </table>
             </div>

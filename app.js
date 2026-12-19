@@ -13171,6 +13171,12 @@ ${parts.join(' • ')}
         btn.className = isMaint ? 'btn-success' : 'btn-warning';
         btn.innerHTML = isMaint ? `${uiIcon('check')} إيقاف وضع الصيانة وإعادة تشغيل النظام` : `${uiIcon('lock')} تفعيل وضع الصيانة وإيقاف المستخدمين`;
       }
+      const curVerLbl = document.getElementById('set-cur-ver-lbl');
+      const curVerBtn = document.getElementById('btn-set-cur-ver');
+      if (curVerLbl) curVerLbl.textContent = APP_VERSION_LABEL;
+      if (curVerBtn) {
+        curVerBtn.innerHTML = `<svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على ${APP_VERSION_LABEL}`;
+      }
       if (msgEl && document.activeElement !== msgEl) msgEl.value = msg;
       if (verEl && document.activeElement !== verEl) verEl.value = minVer;
       if (banner) banner.classList.toggle('hidden', !(userProfile?.role === 'admin' && isMaint));

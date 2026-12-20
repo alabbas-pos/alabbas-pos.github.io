@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 120;
-    const APP_VERSION_LABEL = 'v120';
+    const APP_VERSION_NUM = 121;
+    const APP_VERSION_LABEL = 'v121';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -4068,7 +4068,10 @@
             if (fromBrId) parts.push(`الرصيد الحالي بالفرع: ${fmt(getStockQty(fromBrId, item.id), 3)}`);
             return parts.join(' • ');
           },
-          onSelect: null
+          onSelect: (selId) => {
+            const itObj = (state.items || []).find(i => Number(i.id) === Number(selId));
+            applyQtyInputMode(document.getElementById('req-item-qty'), Boolean(itObj && isItemIntegerOnly(itObj, 'base')));
+          }
         };
       }
       // key === 'im' (Item Movement Card)
@@ -4491,6 +4494,45 @@
       return getItemPiecesPerUnit(item) > 0;
     }
 
+    // v121: هل المادة (أو وضع البيع المختار) تلزم بأعداد صحيحة فقط وتقفل الإجمالي العكسي؟
+    function isItemIntegerOnly(item, saleUnit = 'base') {
+      if (!item) return false;
+      if (saleUnit === 'piece') return true;
+      if (isDualPieceItem(item)) return false; // في وضع الكيلو/الوزن للمادة المزدوجة تُقبل الكسور
+      return item.allow_decimals !== true;
+    }
+
+    function isStrictIntegerQty(val) {
+      const n = Number(val);
+      return Number.isFinite(n) && n > 0 && Math.abs(n - Math.round(n)) < 1e-9;
+    }
+
+    function applyQtyInputMode(el, isIntOnly, intPlaceholder = 'عدد صحيح...', decPlaceholder = 'أدخل الكمية...') {
+      if (!el) return;
+      el.step = isIntOnly ? '1' : 'any';
+      el.min = isIntOnly ? '1' : '0.0001';
+      el.setAttribute('inputmode', isIntOnly ? 'numeric' : 'decimal');
+      el.placeholder = isIntOnly ? intPlaceholder : decPlaceholder;
+    }
+
+    function syncInvLineTotalLockUI(isIntOnly) {
+      const totEl = document.getElementById('inv-item-line-total');
+      const badgeEl = document.getElementById('inv-total-lock-badge');
+      const locked = Boolean(isIntOnly);
+      if (totEl) {
+        totEl.readOnly = locked;
+        totEl.classList.toggle('inv-total-locked', locked);
+        totEl.tabIndex = locked ? -1 : 0;
+        if (locked) {
+          totEl.title = 'هذه المادة قطع صحيحة — يُحسب الإجمالي تلقائياً من الكمية × السعر';
+          invLineInputMode = 'qty';
+        } else {
+          totEl.removeAttribute('title');
+        }
+      }
+      if (badgeEl) badgeEl.classList.toggle('hidden', !locked);
+    }
+
     function getItemSalePriceForUnit(item, tier = 'retail', saleUnit = 'base', curr = 'SYP') {
       const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
       const p = getItemEffectivePrices(item, tier);
@@ -4550,17 +4592,19 @@
         btnB.textContent = `⚖️ ${baseUName}`;
       }
 
+      const isIntOnly = Boolean(item && isItemIntegerOnly(item, finalUnit));
       const qtyEl = document.getElementById('inv-item-qty');
       const qtyLbl = document.getElementById('inv-qty-lbl');
       const priceLbl = document.getElementById('inv-price-lbl');
       if (qtyEl) {
-        qtyEl.step = finalUnit === 'piece' ? '1' : 'any';
-        qtyEl.min = finalUnit === 'piece' ? '1' : '0.0001';
-        qtyEl.placeholder = finalUnit === 'piece' ? 'عدد القطع...' : 'أدخل الكمية...';
-        if (finalUnit === 'piece' && qtyEl.value && !Number.isInteger(Number(qtyEl.value))) {
-          qtyEl.value = String(Math.max(1, Math.round(Number(qtyEl.value))));
+        const intPh = finalUnit === 'piece' ? 'عدد القطع...' : 'عدد صحيح...';
+        applyQtyInputMode(qtyEl, isIntOnly, intPh, 'أدخل الكمية...');
+        if (isIntOnly && qtyEl.value && !isStrictIntegerQty(Number(qtyEl.value))) {
+          const roundedQ = Math.max(1, Math.round(Number(qtyEl.value)));
+          qtyEl.value = String(roundedQ);
         }
       }
+      syncInvLineTotalLockUI(isIntOnly);
       if (qtyLbl) qtyLbl.textContent = isDual ? (finalUnit === 'piece' ? 'الكمية (قطعة)' : `الكمية (${baseUName})`) : 'الكمية';
       if (priceLbl) priceLbl.textContent = isDual ? (finalUnit === 'piece' ? 'سعر القطعة' : `سعر ${baseUName}`) : 'سعر الوحدة';
 
@@ -4642,6 +4686,14 @@
       const price = parseFormattedNum(document.getElementById('inv-item-price').value);
       document.getElementById('inv-item-line-total').value = (qty > 0 && price > 0) ? formatNumForInput(qty * price, curr === 'SYP' ? 0 : 3) : '';
     }
+    function isCurrentInvSelectionIntegerOnly() {
+      const itemId = Number(document.getElementById('inv-item-select')?.value || 0);
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return false;
+      const type = document.getElementById('inv-type')?.value || '';
+      const su = (type.startsWith('sale') && isDualPieceItem(item) && document.getElementById('inv-sale-unit')?.value === 'piece') ? 'piece' : 'base';
+      return isItemIntegerOnly(item, su);
+    }
     function onInvPriceInput() {
       const priceEl = document.getElementById('inv-item-price');
       if (isBranchPriceLocked()) {
@@ -4653,13 +4705,19 @@
       const price = parseFormattedNum(priceEl.value);
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
-      if (invLineInputMode === 'total') {
+      if (invLineInputMode === 'total' && !isCurrentInvSelectionIntegerOnly()) {
         document.getElementById('inv-item-qty').value = (lineTotal > 0 && price > 0) ? Number((lineTotal / price).toFixed(4)) : '';
       } else {
+        invLineInputMode = 'qty';
         document.getElementById('inv-item-line-total').value = (qty > 0 && price > 0) ? formatNumForInput(qty * price, curr === 'SYP' ? 0 : 3) : '';
       }
     }
     function onInvLineTotalInput() {
+      if (isCurrentInvSelectionIntegerOnly()) {
+        invLineInputMode = 'qty';
+        onInvQtyInput();
+        return;
+      }
       invLineInputMode = 'total';
       const lineTotalEl = document.getElementById('inv-item-line-total');
       formatLiveCommaInput(lineTotalEl);
@@ -4709,7 +4767,9 @@
       document.getElementById('inv-item-price').value = formatNumForInput(editPrice, priceDec);
       document.getElementById('inv-item-line-total').value = formatNumForInput(editPrice === Number(disp.dispPrice || 0) ? getInvLineAmount(line) : (Number(disp.dispQty || 0) * editPrice), dec);
       syncBranchPriceLockUI();
-      invLineInputMode = (line.fixed_line_total !== undefined && line.fixed_line_total !== null && Number(line.fixed_line_total) > 0) ? 'total' : 'qty';
+      const editItObj = state.items.find(x => x.id === line.item_id);
+      const editIsIntOnly = Boolean(editItObj && isItemIntegerOnly(editItObj, lineSaleUnit));
+      invLineInputMode = (!editIsIntOnly && line.fixed_line_total !== undefined && line.fixed_line_total !== null && Number(line.fixed_line_total) > 0) ? 'total' : 'qty';
 
       invEditLineIdx = idx;
       syncInvEditButtonUI();
@@ -4820,11 +4880,12 @@
         const offVal = getItemSalePriceForUnit(item, tier, saleUnit, curr);
         if (offVal > 0) unitPrice = offVal;
       }
+      const isIntOnly = Boolean(item && isItemIntegerOnly(item, saleUnit));
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
       let qty = Number(document.getElementById('inv-item-qty').value || 0);
       let fixedTotal = null;
 
-      if (lineTotal > 0 && unitPrice > 0) {
+      if (!isIntOnly && lineTotal > 0 && unitPrice > 0) {
         const calcQty = Number((lineTotal / unitPrice).toFixed(4));
         if (!qty || qty <= 0) {
           qty = calcQty;
@@ -4837,9 +4898,18 @@
         }
       }
       if (!item || qty <= 0 || unitPrice < 0) { toast('اختر مادة من البحث أو التصفح ثم أدخل كمية وسعراً صحيحين', 'error'); return; }
-      if (saleUnit === 'piece' && !Number.isInteger(qty)) {
-        toast('عند البيع بالقطعة يجب إدخال عدد صحيح (لا يمكن بيع نصف قطعة)', 'error');
-        return;
+      if (isIntOnly) {
+        if (!isStrictIntegerQty(qty)) {
+          toast(
+            saleUnit === 'piece'
+              ? 'عند التعامل بالقطعة يجب إدخال عدد صحيح فقط (لا يُسمح بنصف قطعة)'
+              : `المادة «${item.name}» قطع صحيحة ولا تقبل الكسور — يرجى إدخال عدد صحيح في حقل الكمية`,
+            'error'
+          );
+          document.getElementById('inv-item-qty')?.focus();
+          return;
+        }
+        qty = Math.round(qty);
       }
 
       let newRow;
@@ -9147,12 +9217,19 @@
       syncSmartItemPicker('mfgIn', preserveSelected);
       onMfgInSelect();
     }
-    function onMfgOutputChange() { filterMfgInputItems(true); recalcMfgCost(); }
+    function onMfgOutputChange() {
+      const outId = Number(document.getElementById('mfg-output-item')?.value || 0);
+      const outIt = state.items.find(i => i.id === outId);
+      applyQtyInputMode(document.getElementById('mfg-output-qty'), Boolean(outIt && isItemIntegerOnly(outIt, 'base')));
+      filterMfgInputItems(true);
+      recalcMfgCost();
+    }
     function onMfgInSelect() {
       const hintEl = document.getElementById('mfg-in-stock-hint');
       if (!hintEl) return;
       const itemId = Number(document.getElementById('mfg-in-item')?.value || 0);
       const item = state.items.find(i => i.id === itemId);
+      applyQtyInputMode(document.getElementById('mfg-in-qty'), Boolean(item && isItemIntegerOnly(item, 'base')));
       const brId = userProfile?.branch_id;
       if (!item || !brId) { hintEl.textContent = ''; hintEl.style.color = ''; return; }
       const avail = getMfgAvailableStock(brId, itemId);
@@ -9167,9 +9244,15 @@
       const qty = Number(document.getElementById('mfg-in-qty').value);
       const item = state.items.find(i => i.id === itemId);
       if (!item || qty <= 0 || itemId === outId) { toast('اختر مادة من البحث أو التصفح ثم أدخل كمية صحيحة', 'error'); return; }
+      if (isItemIntegerOnly(item, 'base') && !isStrictIntegerQty(qty)) {
+        toast(`المادة «${item.name}» قطع صحيحة ولا تقبل الكسور في التصنيع`, 'error');
+        document.getElementById('mfg-in-qty')?.focus();
+        return;
+      }
+      const cleanQty = isItemIntegerOnly(item, 'base') ? Math.round(qty) : Number(qty.toFixed(4));
       const ex = mfgInputs.find(x => x.item_id === itemId);
-      if (ex) ex.qty = Number((ex.qty + qty).toFixed(4));
-      else mfgInputs.push({ item_id: itemId, name: item.name, qty, unit_cost_usd: Number(item.avg_cost_usd || 0) });
+      if (ex) ex.qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.qty + cleanQty) : Number((ex.qty + cleanQty).toFixed(4));
+      else mfgInputs.push({ item_id: itemId, name: item.name, qty: cleanQty, unit_cost_usd: Number(item.avg_cost_usd || 0) });
       document.getElementById('mfg-in-qty').value = '';
       clearSmartPickerSelection('mfgIn');
       onMfgInSelect();
@@ -9206,6 +9289,12 @@
       const outputItemId = Number(document.getElementById('mfg-output-item').value);
       const outputQty = Number(document.getElementById('mfg-output-qty').value);
       if (!docDate || !outputItemId || outputQty <= 0 || !mfgInputs.length) { toast('أكمل بيانات التصنيع أولاً', 'error'); return; }
+      const outItemObj = state.items.find(i => i.id === outputItemId);
+      if (outItemObj && isItemIntegerOnly(outItemObj, 'base') && !isStrictIntegerQty(outputQty)) {
+        toast(`المنتج المُصنّع «${outItemObj.name}» قطع صحيحة ولا يقبل الكسور`, 'error');
+        document.getElementById('mfg-output-qty')?.focus();
+        return;
+      }
       const btn = document.getElementById('btn-post-mfg');
       if (!pendingMfgReqId) pendingMfgReqId = genClientReqId();
       submitLocks.mfg = true;
@@ -9278,6 +9367,7 @@
       if (!hintEl) return;
       const itemId = Number(document.getElementById('trf-item-select')?.value || 0);
       const item = state.items.find(i => i.id === itemId);
+      applyQtyInputMode(document.getElementById('trf-item-qty'), Boolean(item && isItemIntegerOnly(item, 'base')));
       const fromBr = getTrfFromBranchId();
       if (!item || !fromBr) { hintEl.textContent = ''; hintEl.style.color = ''; return; }
       const avail = getTrfAvailableStock(fromBr, itemId);
@@ -9352,8 +9442,15 @@
       const qty = Number(document.getElementById('trf-item-qty').value);
       const item = state.items.find(i => i.id === itemId);
       if (!item || qty <= 0) { toast('اختر مادة من البحث أو التصفح ثم أدخل كمية صحيحة', 'error'); return; }
+      if (isItemIntegerOnly(item, 'base') && !isStrictIntegerQty(qty)) {
+        toast(`المادة «${item.name}» قطع صحيحة ولا تقبل الكسور في التحويلات`, 'error');
+        document.getElementById('trf-item-qty')?.focus();
+        return;
+      }
+      const cleanQty = isItemIntegerOnly(item, 'base') ? Math.round(qty) : Number(qty.toFixed(4));
       const ex = trfLines.find(x => x.item_id === itemId);
-      if (ex) ex.qty = Number((ex.qty + qty).toFixed(4)); else trfLines.push({ item_id: itemId, name: item.name, qty });
+      if (ex) ex.qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.qty + cleanQty) : Number((ex.qty + cleanQty).toFixed(4));
+      else trfLines.push({ item_id: itemId, name: item.name, qty: cleanQty });
       document.getElementById('trf-item-qty').value = '';
       clearSmartPickerSelection('trf');
       renderTransferLines();
@@ -9367,7 +9464,13 @@
         renderTransferLines();
         return;
       }
-      trfLines[idx].qty = Number(val.toFixed(4));
+      const itObj = state.items.find(i => Number(i.id) === Number(trfLines[idx].item_id));
+      if (itObj && isItemIntegerOnly(itObj, 'base') && !isStrictIntegerQty(val)) {
+        toast(`المادة «${itObj.name}» قطع صحيحة ولا تقبل الكسور`, 'error');
+        renderTransferLines();
+        return;
+      }
+      trfLines[idx].qty = (itObj && isItemIntegerOnly(itObj, 'base')) ? Math.round(val) : Number(val.toFixed(4));
       renderTransferLines();
       saveTransferDraft();
     }
@@ -9606,9 +9709,15 @@
         toast('اختر مادة ثم أدخل كمية مطلوبة أكبر من صفر', 'error');
         return;
       }
+      if (isItemIntegerOnly(item, 'base') && !isStrictIntegerQty(qty)) {
+        toast(`المادة «${item.name}» قطع صحيحة ولا تقبل الكسور في الطلبيات`, 'error');
+        document.getElementById('req-item-qty')?.focus();
+        return;
+      }
+      const cleanQty = isItemIntegerOnly(item, 'base') ? Math.round(qty) : Number(qty.toFixed(4));
       const ex = reqDraftLines.find(x => Number(x.item_id) === itemId);
-      if (ex) ex.requested_qty = Number((ex.requested_qty + qty).toFixed(4));
-      else reqDraftLines.push({ item_id: itemId, name: item.name, requested_qty: Number(qty.toFixed(4)) });
+      if (ex) ex.requested_qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.requested_qty + cleanQty) : Number((ex.requested_qty + cleanQty).toFixed(4));
+      else reqDraftLines.push({ item_id: itemId, name: item.name, requested_qty: cleanQty });
       document.getElementById('req-item-qty').value = '';
       clearSmartPickerSelection('req');
       renderStockRequestLines();
@@ -9622,7 +9731,13 @@
         renderStockRequestLines();
         return;
       }
-      reqDraftLines[idx].requested_qty = Number(val.toFixed(4));
+      const itObj = (state.items || []).find(i => Number(i.id) === Number(reqDraftLines[idx].item_id));
+      if (itObj && isItemIntegerOnly(itObj, 'base') && !isStrictIntegerQty(val)) {
+        toast(`المادة «${itObj.name}» قطع صحيحة ولا تقبل الكسور`, 'error');
+        renderStockRequestLines();
+        return;
+      }
+      reqDraftLines[idx].requested_qty = (itObj && isItemIntegerOnly(itObj, 'base')) ? Math.round(val) : Number(val.toFixed(4));
       renderStockRequestLines();
     }
 
@@ -9817,8 +9932,15 @@
       for (const li of (req.items || [])) {
         const inp = document.getElementById(`req-ful-qty-${req.id}-${li.item_id}`);
         const q = Math.max(0, Number(inp ? inp.value : li.requested_qty));
-        itemsPayload.push({ item_id: Number(li.item_id), fulfilled_qty: Number(q.toFixed(4)) });
-        totalSend += q;
+        const itObj = (state.items || []).find(i => Number(i.id) === Number(li.item_id));
+        if (q > 0 && itObj && isItemIntegerOnly(itObj, 'base') && !isStrictIntegerQty(q)) {
+          toast(`المادة «${itObj.name}» قطع صحيحة ولا تقبل الكسور عند التجهيز`, 'error');
+          inp?.focus();
+          return;
+        }
+        const cleanQ = (itObj && isItemIntegerOnly(itObj, 'base')) ? Math.round(q) : Number(q.toFixed(4));
+        itemsPayload.push({ item_id: Number(li.item_id), fulfilled_qty: cleanQ });
+        totalSend += cleanQ;
       }
       if (totalSend <= 0) {
         toast('أدخل كمية أكبر من صفر لمادة واحدة على الأقل قبل الإرسال', 'error');

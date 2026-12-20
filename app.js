@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 119;
-    const APP_VERSION_LABEL = 'v119';
+    const APP_VERSION_NUM = 120;
+    const APP_VERSION_LABEL = 'v120';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -2177,6 +2177,11 @@
       const trfModal = document.getElementById('trf-detail-modal');
       if (trfModal && !trfModal.classList.contains('hidden')) {
         closeTransferDetailModal();
+        return;
+      }
+      const plOrderModal = document.getElementById('pl-order-modal');
+      if (plOrderModal && !plOrderModal.classList.contains('hidden')) {
+        closePriceListOrderModal();
         return;
       }
       const reqRedirModal = document.getElementById('req-redirect-modal');
@@ -6896,6 +6901,8 @@
         if (ips && !ips.classList.contains('hidden')) { closeItemPickerSheet(); return; }
         const ss = document.getElementById('select-sheet-backdrop');
         if (ss && !ss.classList.contains('hidden')) { closeSelectSheet(); return; }
+        const plOrder = document.getElementById('pl-order-modal');
+        if (plOrder && !plOrder.classList.contains('hidden')) { closePriceListOrderModal(); return; }
         const overlay = document.getElementById('pdf-preview-overlay');
         if (overlay && !overlay.classList.contains('hidden')) closePdfPreview();
       }

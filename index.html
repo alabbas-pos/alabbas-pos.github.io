@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v118 -->
+<!-- POS SMART HTML Version: v119 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1292,7 +1292,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v118 ' + errList.join(' || ');
+          lastReport = 'POS SMART v119 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1850,9 +1850,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v118" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v119" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v118</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v119</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1949,6 +1949,7 @@
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-employees', 'العمال والرواتب')">
+            <span class="tile-alert-badge emp-unclosed-badge num hidden" id="badge-emp-home-branch" title="فترات عمال منتهية بانتظار الإغلاق">0</span>
             <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="19" cy="16" r="6" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.7"/>
       <path d="M7 37C7.4 31.4 12.2 27.5 19 27.5C25.8 27.5 30.6 31.4 31 37" stroke="var(--ico-main)" stroke-width="2.9" stroke-linecap="round"/>
@@ -2030,6 +2031,7 @@
                 <!-- Admin Home Grid (6 Clean ERP Pillars) -->
         <div id="admin-home-grid" class="home-grid hidden">
           <button type="button" class="tile-btn" onclick="openSection('sec-branches', 'إدارة الفروع والمستخدمين')">
+            <span class="tile-alert-badge emp-unclosed-badge num hidden" id="badge-emp-home-admin" title="فترات عمال منتهية بانتظار الإغلاق">0</span>
             <div class="tile-icon ti-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="19" cy="17" r="6.5" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.8"/>
       <path d="M7 38C7 32.2 12.2 28 19 28C25.8 28 31 32.2 31 38" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round"/>
@@ -4345,6 +4347,7 @@
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-employees', 'العمال والرواتب')">
+            <span class="tile-alert-badge emp-unclosed-badge num hidden" id="badge-emp-branches-admin" title="فترات عمال منتهية بانتظار الإغلاق">0</span>
             <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="19" cy="16" r="6" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.7"/>
       <path d="M7 37C7.4 31.4 12.2 27.5 19 27.5C25.8 27.5 30.6 31.4 31 37" stroke="var(--ico-main)" stroke-width="2.9" stroke-linecap="round"/>
@@ -6691,10 +6694,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v118</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v119</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v118</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v119</button>
                   </div>
                 </div>
               </div>
@@ -7568,7 +7571,7 @@
             <div id="aud-sub-cancelled" class="aud-sub-panel admin-only hidden">
               <div class="card" style="border-right:4px solid #b91c1c;">
                 <div class="card-title">
-                  <span>↩️ رقابة السندات والتصنيع الملغى (للمحاسب الرئيسي فقط)</span>
+                  <span>↩️ رقابة السندات والتصنيع وحركات العمال الملغاة (للمحاسب الرئيسي فقط)</span>
                   <div class="flex items-center gap-1 flex-wrap">
                     <span class="badge badge-danger num" id="aud-canc-badge">0 ملغيات</span>
                     <button type="button" class="btn-outline btn-sm" onclick="fetchCancelledAudit()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
@@ -7592,6 +7595,10 @@
                   <div class="stat-box" style="padding:8px 10px;background:#fffbeb;border-color:#fcd34d;">
                     <div class="stat-label" style="color:#92400e;">تصنيع ملغى (عدد / تكلفة)</div>
                     <div class="stat-val text-xs" id="aud-canc-mfg-sum" style="font-size:13.5px;color:#92400e;">0 • $0.000</div>
+                  </div>
+                  <div class="stat-box" style="padding:8px 10px;background:#f0fdfa;border-color:#99d1bf;grid-column:1 / -1;">
+                    <div class="stat-label" style="color:#0f766e;">👷 حركات عمال ملغاة (عدد / قيمة)</div>
+                    <div class="stat-val text-xs" id="aud-canc-emp-sum" style="font-size:14px;color:#0f766e;">0 • 0 ل.س</div>
                   </div>
                 </div>
 
@@ -7633,6 +7640,27 @@
                     </thead>
                     <tbody id="aud-canc-mfg-body">
                       <tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد أوامر تصنيع ملغاة في هذه الفترة ✓</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="font-bold text-sm mb-2 mt-2" style="color:var(--secondary);">👷 حركات العمال والرواتب الملغاة</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>تاريخ الإلغاء</th>
+                        <th>الرقم</th>
+                        <th>الفرع</th>
+                        <th>العامل</th>
+                        <th>النوع</th>
+                        <th>المبلغ (ل.س)</th>
+                        <th>المنشئ / الملغي</th>
+                        <th>سبب الإلغاء</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aud-canc-emp-body">
+                      <tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد حركات عمال ملغاة في هذه الفترة ✓</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -7792,6 +7820,7 @@
               <div class="flex items-center gap-1 flex-wrap">
                 <button type="button" class="btn-outline btn-sm" onclick="fetchEmployeesSummary()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
                 <button type="button" class="btn-secondary btn-sm" onclick="exportEmployeesSummaryPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> كشف PDF</button>
+                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('employees')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
               </div>
             </div>
 
@@ -8010,6 +8039,7 @@
                   <span>الرصيد المدوّر القادم</span>
                   <strong id="emp-close-carry-val">0 ل.س (خالص)</strong>
                 </div>
+                <div id="emp-close-later-note" class="hidden" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;line-height:1.55;margin-bottom:8px;"></div>
               </div>
 
               <div id="emp-tx-abs-wrap" class="hidden">
@@ -8082,6 +8112,7 @@
               <div class="flex items-center gap-1 flex-wrap">
                 <button type="button" class="btn-outline btn-sm" onclick="fetchEmployeeStatement()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
                 <button type="button" class="btn-secondary btn-sm" onclick="exportEmployeeStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF</button>
+                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('employee_statement')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
               </div>
             </div>
 
@@ -8338,7 +8369,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=118"></script>
+  <script src="app.js?v=119"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
   <script>
@@ -11416,6 +11447,31 @@
         const srcList = (Array.isArray(lastFilteredJournalEntries) && lastFilteredJournalEntries.length) ? lastFilteredJournalEntries : cachedJournalEntries;
         const flat = srcList.flatMap(je => (je.lines || []).map(l => ({ 'القيد': je.doc_no, 'التاريخ': je.entry_date, 'المصدر': getJeSourceMeta(je.source_type).label, 'الحالة': je.status === 'reversed' ? 'معكوس' : 'مرحّل', 'الرمز': l.account_code, 'الحساب': l.account_name, 'الفرع': l.branch_name, 'الطرف': l.party_name || '', 'الأصلي': l.amount_original, 'العملة': l.currency, 'مدين ($)': l.debit_usd, 'دائن ($)': l.credit_usd, 'البيان': l.memo || je.description })));
         downloadSheet(flat, 'دفتر_اليومية', 'دفتر_اليومية_العام');
+      } else if (kind === 'employees' && cachedEmployeesSummary) {
+        const rows = (cachedEmployeesSummary.rows || []).map(r => ({
+          'الاسم': r.full_name,
+          'الفرع': r.branch_name,
+          'الدورية': r.pay_cycle === 'daily' ? 'يومي' : (r.pay_cycle === 'weekly' ? 'أسبوعي' : 'شهري'),
+          'الأجر (ل.س)': Number(r.base_salary_syp || 0),
+          'المستحق / الرصيد (ل.س)': Number(r.display_net_syp ?? r.net_payable_syp ?? 0),
+          'الرصيد المرحّل (ل.س)': Number(r.actual_net_syp || 0),
+          'تاريخ المباشرة': r.hire_date || '',
+          'الحالة': r.is_active ? 'فعّال' : 'موقوف'
+        }));
+        downloadSheet(rows, 'العمال_والرواتب', 'ملخص_العمال_والرواتب');
+      } else if (kind === 'employee_statement' && cachedEmployeeStmt) {
+        const d = cachedEmployeeStmt;
+        const emp = d.employee || {};
+        const model = typeof buildEmpStatementDisplayModel === 'function' ? buildEmpStatementDisplayModel(d) : { rowsAsc: d.rows || [] };
+        const tLbl = { virtual_wage: 'أجر الفترة الجارية', wage_accrual: 'إغلاق فترة', payment: 'دفعة للعامل', absence: 'غياب', bonus: 'مكافأة / إضافي', deduction: 'خصم', advance_return: 'استرداد مبلغ' };
+        downloadSheet((model.rowsAsc || []).map(r => ({
+          'التاريخ': r.tx_date,
+          'النوع': tLbl[r.tx_type] || r.tx_type,
+          'البيان': r.notes || '',
+          'له (ل.س)': Number(r.credit_syp || 0),
+          'عليه (ل.س)': Number(r.debit_syp || 0),
+          'الرصيد (ل.س)': Number(r.balance_syp || 0)
+        })), 'كشف_عامل', `كشف_${emp.full_name || 'عامل'}`);
       }
     }
 
@@ -14722,6 +14778,7 @@ ${reasons.join(' • ')}
       if (userProfile?.role !== 'admin') return;
       const vBody = document.getElementById('aud-canc-vch-body');
       const mBody = document.getElementById('aud-canc-mfg-body');
+      const eBody = document.getElementById('aud-canc-emp-body');
       if (!vBody || !mBody) return;
       const dateFrom = (document.getElementById('own-aud-from')?.value || '').trim() || null;
       const dateTo = (document.getElementById('own-aud-to')?.value || '').trim() || null;
@@ -14730,6 +14787,7 @@ ${reasons.join(' • ')}
 
       vBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري تحميل السندات الملغاة...</td></tr>`;
       mBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري تحميل التصنيع الملغى...</td></tr>`;
+      if (eBody) eBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري تحميل حركات العمال الملغاة...</td></tr>`;
 
       const { data, error } = await sb.rpc('rpc_admin_get_cancelled_audit', {
         p_date_from: dateFrom, p_date_to: dateTo, p_branch_id: pBr
@@ -14738,6 +14796,7 @@ ${reasons.join(' • ')}
         toast('خطأ في جلب سجل الملغيات: ' + error.message, 'error');
         vBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">تعذر تحميل السندات الملغاة</td></tr>`;
         mBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">تعذر تحميل التصنيع الملغى</td></tr>`;
+        if (eBody) eBody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">تعذر تحميل حركات العمال الملغاة</td></tr>`;
         return;
       }
       cachedCancelledAudit = data;
@@ -14749,13 +14808,15 @@ ${reasons.join(' • ')}
       if (!d) return;
       const s = d.summary || {};
       const q = (document.getElementById('own-aud-search')?.value || '').trim().toLowerCase();
-      const totalCnt = Number(s.cancelled_vouchers_count || 0) + Number(s.voided_mfg_count || 0);
+      const totalCnt = Number(s.cancelled_vouchers_count || 0) + Number(s.voided_mfg_count || 0) + Number(s.cancelled_emp_tx_count || 0);
       const badgeEl = document.getElementById('aud-canc-badge');
       if (badgeEl) badgeEl.textContent = `${fmt(totalCnt, 0)} ملغيات`;
       document.getElementById('aud-canc-vch-cnt').textContent = fmt(s.cancelled_vouchers_count || 0, 0);
       document.getElementById('aud-canc-vch-syp').innerHTML = fmtSypHtml(s.cancelled_vouchers_syp || 0, 0);
       document.getElementById('aud-canc-vch-usd').textContent = `$${fmt(s.cancelled_vouchers_usd || 0, 3)}`;
       document.getElementById('aud-canc-mfg-sum').textContent = `${fmt(s.voided_mfg_count || 0, 0)} • $${fmt(s.voided_mfg_cost_usd || 0, 3)}`;
+      const empSumEl = document.getElementById('aud-canc-emp-sum');
+      if (empSumEl) empSumEl.innerHTML = `${fmt(s.cancelled_emp_tx_count || 0, 0)} • ${fmtSypHtml(s.cancelled_emp_tx_syp || 0, 0)}`;
 
       const vTypeMap = {
         receipt_customer: 'قبض زبون', payment_customer: 'دفع عن زبون', payment_supplier: 'دفع مورد',
@@ -14810,6 +14871,34 @@ ${reasons.join(' • ')}
           <td class="text-xs" style="color:#7f1d1d;">${escapeHtmlText(r.void_reason || '—')}</td>
         </tr>`;
       }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد أوامر تصنيع ملغاة في هذه الفترة ✓</td></tr>`;
+
+      const eTypeMap = {
+        wage_accrual: 'إغلاق فترة', payment: 'دفعة للعامل', absence: 'غياب',
+        bonus: 'مكافأة / إضافي', deduction: 'خصم', advance_return: 'استرداد مبلغ'
+      };
+      const eBodyEl = document.getElementById('aud-canc-emp-body');
+      if (eBodyEl) {
+        const eRows = (d.employee_transactions || []).filter(r => !q
+          || (r.doc_no || '').toLowerCase().includes(q)
+          || (r.branch_name || '').toLowerCase().includes(q)
+          || (r.employee_name || '').toLowerCase().includes(q)
+          || (r.void_reason || '').toLowerCase().includes(q)
+          || (r.reversed_by_name || '').toLowerCase().includes(q)
+          || (r.created_by_name || '').toLowerCase().includes(q));
+        eBodyEl.innerHTML = eRows.map(r => {
+          const dtTxt = r.reversal_date ? `${r.reversal_date} <div class="text-xs text-muted">الأصل: ${r.tx_date}</div>` : (r.tx_date || '—');
+          return `<tr style="background:#f0fdfa;">
+            <td class="text-xs num">${dtTxt}</td>
+            <td class="num font-bold">${escapeHtmlText(r.doc_no || '-')}</td>
+            <td>${escapeHtmlText(r.branch_name || '-')}</td>
+            <td class="font-bold">${escapeHtmlText(r.employee_name || '-')}</td>
+            <td><span class="badge badge-info">${escapeHtmlText(eTypeMap[r.tx_type] || r.tx_type)}</span></td>
+            <td class="font-bold" style="color:#0f766e;">${fmtSypHtml(r.amount_syp || 0, 0)}</td>
+            <td class="text-xs"><div>أُنشئ: ${escapeHtmlText(r.created_by_name)}</div><div style="color:#b91c1c;font-weight:700;">أُلغي: ${escapeHtmlText(r.reversed_by_name)}</div></td>
+            <td class="text-xs" style="color:#7f1d1d;">${escapeHtmlText(r.void_reason || '—')}</td>
+          </tr>`;
+        }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد حركات عمال ملغاة في هذه الفترة ✓</td></tr>`;
+      }
     }
 
     function exportCancelledAuditPdf() {
@@ -14845,8 +14934,25 @@ ${reasons.join(' • ')}
           <td>${escapeHtmlText(r.void_reason || '—')}</td>
         </tr>`).join('');
 
+      const eTypeMapPdf = {
+        wage_accrual: 'إغلاق فترة', payment: 'دفعة للعامل', absence: 'غياب',
+        bonus: 'مكافأة / إضافي', deduction: 'خصم', advance_return: 'استرداد مبلغ'
+      };
+      const baseOff = (d.vouchers || []).length + (d.manufacturing || []).length;
+      const eRows = (d.employee_transactions || []).map((r, i) => `
+        <tr style="background:#f0fdfa;">
+          <td class="center num">${baseOff + i + 1}</td>
+          <td class="num">${escapeHtmlText(r.reversal_date || r.tx_date)}</td>
+          <td class="num bold">${escapeHtmlText(r.doc_no)}</td>
+          <td>${escapeHtmlText(r.branch_name)}</td>
+          <td class="bold">عامل: ${escapeHtmlText(r.employee_name)} (${escapeHtmlText(eTypeMapPdf[r.tx_type] || r.tx_type)})</td>
+          <td class="num bold">${fmtSypText(r.amount_syp || 0, 0)}</td>
+          <td>${escapeHtmlText(r.reversed_by_name)}</td>
+          <td>${escapeHtmlText(r.void_reason || '—')}</td>
+        </tr>`).join('');
+
       openStyledPrintPdf({
-        reportTitle: 'تقرير رقابة السندات وأوامر التصنيع الملغاة',
+        reportTitle: 'تقرير رقابة السندات والتصنيع وحركات العمال الملغاة',
         metaItems: [
           { label: 'الفترة', value: `${fFrom} ← ${fTo}` },
           { label: 'النطاق', value: brName }
@@ -14854,11 +14960,11 @@ ${reasons.join(' • ')}
         summaryBoxes: [
           { label: 'السندات الملغاة', value: `${fmt(s.cancelled_vouchers_count || 0, 0)} سند`, num: false },
           { label: 'إجمالي السندات (ل.س)', value: fmtSypText(s.cancelled_vouchers_syp || 0, 0), num: false },
-          { label: 'إجمالي السندات ($)', value: `$${fmt(s.cancelled_vouchers_usd || 0, 3)}`, num: true },
-          { label: 'التصنيع الملغى', value: `${fmt(s.voided_mfg_count || 0, 0)} • $${fmt(s.voided_mfg_cost_usd || 0, 3)}`, num: false, accent: true }
+          { label: 'التصنيع الملغى', value: `${fmt(s.voided_mfg_count || 0, 0)} • $${fmt(s.voided_mfg_cost_usd || 0, 3)}`, num: false },
+          { label: 'حركات عمال ملغاة', value: `${fmt(s.cancelled_emp_tx_count || 0, 0)} • ${fmtSypText(s.cancelled_emp_tx_syp || 0, 0)}`, num: false, accent: true }
         ],
-        headers: ['#', 'تاريخ الإلغاء', 'الرقم', 'الفرع', 'الجهة / المنتج', 'القيمة', 'أُلغي بواسطة', 'سبب الإلغاء'],
-        rowsHtml: (vRows + mRows) || '<tr><td colspan="8" class="center">لا توجد مستندات ملغاة في هذه الفترة ✓</td></tr>',
+        headers: ['#', 'تاريخ الإلغاء', 'الرقم', 'الفرع', 'الجهة / المنتج / العامل', 'القيمة', 'أُلغي بواسطة', 'سبب الإلغاء'],
+        rowsHtml: (vRows + mRows + eRows) || '<tr><td colspan="8" class="center">لا توجد مستندات ملغاة في هذه الفترة ✓</td></tr>',
         footerNote: 'تقرير رقابي سري — المحاسب الرئيسي فقط'
       });
     }

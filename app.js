@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 118;
-    const APP_VERSION_LABEL = 'v118';
+    const APP_VERSION_NUM = 119;
+    const APP_VERSION_LABEL = 'v119';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -1201,7 +1201,7 @@
       pendingInvReqId = null;
       invLines = [];
       clearInvoiceDraft(typeKey);
-      ['inv-party-search', 'inv-item-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-change-syp-input', 'inv-change-usd-input', 'inv-exp-syp', 'inv-exp-usd', 'inv-cf-syp', 'inv-cf-usd', 'inv-cf-note', 'inv-return-reason', 'inv-notes'].forEach(id => {
+      ['inv-party-search', 'inv-item-qty', 'inv-item-line-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-change-syp-input', 'inv-change-usd-input', 'inv-exp-syp', 'inv-exp-usd', 'inv-cf-syp', 'inv-cf-usd', 'inv-cf-note', 'inv-return-reason', 'inv-notes'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
       const payRateResetEl = document.getElementById('inv-paid-usd-rate');
@@ -1212,7 +1212,6 @@
       if (chgUsdEl) chgUsdEl.value = 0;
       const selItemEl = document.getElementById('inv-item-select');
       if (selItemEl) selItemEl.value = '';
-      document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
       if (typeof closeInvPickerResults === 'function') closeInvPickerResults();
       if (typeof invActiveCatId !== 'undefined') invActiveCatId = 'all';
       const expAllocEl = document.getElementById('inv-exp-alloc');
@@ -1238,8 +1237,6 @@
       const hasLines = Array.isArray(d.lines) && d.lines.length > 0;
       const partySearchEl = document.getElementById('inv-party-search');
       if (partySearchEl) partySearchEl.value = '';
-      const itemSearchEl = document.getElementById('inv-item-search');
-      if (itemSearchEl) itemSearchEl.value = '';
       filterInvParties();
       filterInvItems();
 
@@ -2669,7 +2666,6 @@
 
       const invBrLbl = document.getElementById('inv-branch-label');
       if (invBrLbl) invBrLbl.textContent = isPurch ? 'المستودع المستلم للبضاعة' : 'الفرع / المستودع';
-      document.getElementById('inv-purch-cash-note')?.classList.toggle('hidden', !isPurch);
 
       const psCard = document.getElementById('party-statement-card');
       const psSlot = document.getElementById('parties-statement-slot');
@@ -4685,9 +4681,6 @@
       const dec = curr === 'SYP' ? 0 : 3;
       const priceDec = curr === 'SYP' ? 0 : 4;
 
-      const searchEl = document.getElementById('inv-item-search');
-      if (searchEl) searchEl.value = '';
-      document.getElementById('btn-inv-search-clear')?.classList.add('hidden');
       closeInvPickerResults();
 
       const sel = document.getElementById('inv-item-select');
@@ -8845,7 +8838,6 @@
       const thMin = document.getElementById('low-th-min');
       const thShort = document.getElementById('low-th-shortage');
       const thOther = document.getElementById('low-th-other');
-      const hintEl = document.getElementById('low-mode-hint');
       const warnLbl = document.getElementById('low-kpi-warn-lbl');
 
       if (thQty) thQty.textContent = isCompanyMode ? 'إجمالي الشركة' : 'رصيد الفرع';
@@ -8853,7 +8845,6 @@
       if (thShort) thShort.textContent = isCompanyMode ? 'النقص / المطلوب' : 'نقص الفرع';
       if (thOther) thOther.textContent = isCompanyMode ? 'توزيع الفروع (النقص والفائض المتاح)' : 'متوفر بباقي المستودعات';
       if (warnLbl) warnLbl.textContent = canFilterAll ? '🟠 طلب شراء (تحت الحد)' : '🟠 تحت الحد الأدنى';
-      if (hintEl) { hintEl.innerHTML = ''; hintEl.classList.add('hidden'); }
 
       const catVal = document.getElementById('low-stock-category')?.value || 'all';
       const actionVal = canFilterAll ? (document.getElementById('low-stock-action')?.value || 'all') : 'all';
@@ -8993,9 +8984,6 @@
       openWarehouseSubPanel('wh-movement', 'بطاقة وحركة مادة');
       syncSmartItemPicker('im', true);
       if (itemId) {
-        const searchEl = document.getElementById('im-item-search');
-        if (searchEl) searchEl.value = '';
-        document.getElementById('sp-im-clear')?.classList.add('hidden');
         closeSmartPickerResults('im');
         document.getElementById('im-item-select').value = String(itemId);
         renderSmartPickerChip('im');
@@ -9473,7 +9461,8 @@
       in_stock_requests: 0,
       rej_stock_requests: 0,
       in_bad_debts: 0,
-      rej_bad_debts: 0
+      rej_bad_debts: 0,
+      unclosed_emp_periods: 0
     };
     let actionAlertsInitialized = false;
 
@@ -9510,6 +9499,7 @@
       setBadgeGroup('.stock-req-badge', reqTotal, next.rej_stock_requests > 0);
       setBadgeGroup('.wh-action-badge', whTotal, (next.rej_stock_transfers + next.rej_stock_requests) > 0);
       setBadgeGroup('.bad-debt-badge', bdTotal, next.rej_bad_debts > 0);
+      setBadgeGroup('.emp-unclosed-badge', next.unclosed_emp_periods, false);
 
       if (announce) {
         if (next.in_cash_transfers > prev.in_cash_transfers) {
@@ -11887,7 +11877,6 @@
     async function initBadDebtPanel(preselectPartyId = null) {
       const isAdmin = userProfile?.role === 'admin';
       const isBranch = userProfile?.role === 'branch';
-      document.getElementById('bd-branch-info')?.classList.toggle('hidden', !isBranch);
       const hdg = document.getElementById('bd-form-heading');
       const bdg = document.getElementById('bd-form-badge');
       const btn = document.getElementById('btn-submit-bad-debt');
@@ -13820,6 +13809,9 @@ ${parts.join(' • ')}
         hubBadge.textContent = totalUnclosedAll > 99 ? '99+' : String(totalUnclosedAll);
         hubBadge.classList.toggle('hidden', totalUnclosedAll <= 0);
       }
+      if ((!isAdmin || brVal === 'all') && typeof applyActionAlerts === 'function') {
+        applyActionAlerts({ unclosed_emp_periods: totalUnclosedAll }, { announce: false });
+      }
 
       renderEmployeesCards();
       populateEmpStmtWorkerSelect(activeEmployeeId);
@@ -14270,7 +14262,7 @@ ${parts.join(' • ')}
       const openBal = Number(d?.opening_syp || 0);
       const rawRows = Array.isArray(d?.rows) ? d.rows : [];
 
-      const curFrom = snap.cur_period_from || '';
+      const curFrom = snap.cur_effective_from || snap.cur_period_from || '';
       const curTo = snap.cur_period_to || '';
       const vWage = Number(snap.cur_virtual_wage_syp || 0);
       const showVirtual = snap.cur_period_open === true
@@ -14605,6 +14597,21 @@ ${parts.join(' • ')}
       const carryEl = document.getElementById('emp-close-carry-val');
       if (carryEl) carryEl.textContent = fmtDir(carryBal);
 
+      const laterEl = document.getElementById('emp-close-later-note');
+      if (laterEl) {
+        const laterRows = (cachedEmployeeStmt?.rows || []).filter(r => String(r.tx_date || '') > cutoff);
+        if (laterRows.length > 0) {
+          const laterNet = laterRows.reduce((s, r) => s + Number(r.credit_syp || 0) - Number(r.debit_syp || 0), 0);
+          const liveAfterLater = carryBal + laterNet;
+          const signTxt = laterNet >= 0 ? `+${fmt(laterNet, 0)}` : `-${fmt(Math.abs(laterNet), 0)}`;
+          laterEl.textContent = `ℹ️ تنبيه: توجد (${laterRows.length}) حركات أحدث بعد ${cutoff} (صافيها ${signTxt} ل.س)، فيكون الرصيد الحي النهائي بعدها: ${fmtDir(liveAfterLater)}.`;
+          laterEl.classList.remove('hidden');
+        } else {
+          laterEl.textContent = '';
+          laterEl.classList.add('hidden');
+        }
+      }
+
       if (userProfile?.role === 'admin' && document.getElementById('emp-tx-type')?.value === 'wage_accrual') {
         document.getElementById('emp-tx-cash-branch-wrap')?.classList.toggle('hidden', payAmt <= 0);
       }
@@ -14694,10 +14701,20 @@ ${parts.join(' • ')}
       document.getElementById('emp-tx-title').textContent = titles[txType] || 'حركة عامل';
 
       const today = getLocalIsoDate(new Date().toISOString());
+      const isBranchLockDate = userProfile?.role === 'branch' && txType !== 'wage_accrual';
       const dateEl = document.getElementById('emp-tx-date');
       if (dateEl) {
         dateEl.value = today;
         dateEl.max = today;
+        if (isBranchLockDate) {
+          dateEl.min = today;
+          dateEl.readOnly = true;
+          dateEl.title = 'التسجيل لنقطة البيع محصور بتاريخ اليوم الحالي فقط';
+        } else {
+          dateEl.removeAttribute('min');
+          dateEl.readOnly = false;
+          dateEl.title = '';
+        }
       }
 
       const isCloseAcct = txType === 'wage_accrual';
@@ -14748,6 +14765,7 @@ ${parts.join(' • ')}
         const targetP = prefillPeriod || (unclosedList.length > 0 ? unclosedList[0] : null);
         const pFromEl = document.getElementById('emp-tx-pfrom');
         const pToEl = document.getElementById('emp-tx-pto');
+        if (pFromEl) pFromEl.max = today;
 
         if (targetP) {
           pFromEl.value = targetP.period_from;
@@ -14755,7 +14773,10 @@ ${parts.join(' • ')}
           onEmpClosePeriodDatesChange(targetP);
         } else {
           const bnd = getEmpPeriodBoundsLocal(emp.pay_cycle, today);
-          pFromEl.value = bnd.from;
+          const effFrom = (emp.hire_date && emp.hire_date > bnd.from && emp.hire_date <= bnd.to)
+            ? emp.hire_date
+            : bnd.from;
+          pFromEl.value = effFrom;
           pToEl.value = bnd.to;
           onEmpClosePeriodDatesChange(null);
         }
@@ -14869,7 +14890,9 @@ ${parts.join(' • ')}
       if (txType === 'wage_accrual') {
         const pFrom = document.getElementById('emp-tx-pfrom')?.value || '';
         const pTo = document.getElementById('emp-tx-pto')?.value || '';
+        const todayChk = getLocalIsoDate(new Date().toISOString());
         if (!pFrom || !pTo) { toast('يرجى تحديد تاريخ البداية والنهاية', 'error'); return; }
+        if (pFrom > todayChk) { toast('لا يُسمح بإغلاق فترة عمل مستقبلية لم تبدأ بعد', 'error'); return; }
         if (pFrom > pTo) { toast('تاريخ البداية لا يمكن أن يكون أحدث من تاريخ النهاية', 'error'); return; }
 
         const curNotesBefore = (document.getElementById('emp-tx-notes')?.value || '').trim();

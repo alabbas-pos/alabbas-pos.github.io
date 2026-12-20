@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 117;
-    const APP_VERSION_LABEL = 'v117';
+    const APP_VERSION_NUM = 118;
+    const APP_VERSION_LABEL = 'v118';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -1136,14 +1136,15 @@
       const dec = currency === 'SYP' ? 0 : 3;
       const curTxt = fmtFriendlyCurr(currency);
       const val = Number(v || 0);
+      if (partyType !== 'supplier') {
+        if (Math.abs(val) < 0.01) return '0 (خالص)';
+        return `${fmt(Math.abs(val), dec)} ${curTxt} (${val > 0 ? 'عليه' : 'له'})`;
+      }
       if (!isNonAdminFriendlyUI()) {
         return Math.abs(val) < 0.01 ? '0 (متوازن)' : `${fmt(Math.abs(val), dec)} ${currency} (${val > 0 ? 'مدين / لنا' : 'دائن / علينا'})`;
       }
       if (Math.abs(val) < 0.01) return '0 (خالص)';
-      if (partyType === 'supplier') {
-        return `${fmt(Math.abs(val), dec)} ${curTxt} (${val > 0 ? 'لنا عنده' : 'له علينا'})`;
-      }
-      return `${fmt(Math.abs(val), dec)} ${curTxt} (${val > 0 ? 'لنا عليه' : 'له عندنا'})`;
+      return `${fmt(Math.abs(val), dec)} ${curTxt} (${val > 0 ? 'لنا عنده' : 'له علينا'})`;
     }
 
         function formatNumForInput(n, dec = 3) {
@@ -12442,8 +12443,8 @@
       const friendly = isNonAdminFriendlyUI();
       const dec = data.currency === 'SYP' ? 0 : 3;
       const isSupp = data.party_type === 'supplier';
-      const drShort = !friendly ? 'مدين (عليه)' : (isSupp ? 'دفعنا له' : 'عليه');
-      const crShort = !friendly ? 'دائن (له)' : (isSupp ? 'له علينا' : 'دفع لنا');
+      const drShort = !isSupp ? 'عليه' : (!friendly ? 'مدين (عليه)' : 'دفعنا له');
+      const crShort = !isSupp ? 'له' : (!friendly ? 'دائن (له)' : 'له علينا');
       const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
       const pdDr = scope === 'credit_only'
         ? filteredRows.reduce((s, r) => s + Number(r.debit_native || 0), 0)
@@ -12483,8 +12484,8 @@
       const desktopCols = showBranchCol ? 7 : 6;
       document.getElementById('rep-ps-th-br')?.classList.toggle('hidden', !showBranchCol);
 
-      const drShortLbl = !friendly ? 'مدين' : (isSupp ? 'دفعنا له' : 'عليه');
-      const crShortLbl = !friendly ? 'دائن' : (isSupp ? 'له علينا' : 'دفع لنا');
+      const drShortLbl = !isSupp ? 'عليه' : (!friendly ? 'مدين' : 'دفعنا له');
+      const crShortLbl = !isSupp ? 'له' : (!friendly ? 'دائن' : 'له علينا');
 
       const buildRowCtx = (r) => {
         const isInvPay = r.is_invoice_payment === true;
@@ -12670,8 +12671,8 @@
       }
 
       const isSupp = data.party_type === 'supplier';
-      const drLbl = !friendly ? 'مدين (عليه)' : (isSupp ? 'دفعنا له' : 'عليه (مبيعات)');
-      const crLbl = !friendly ? 'دائن (له)' : (isSupp ? 'له (مشترياتنا)' : 'دفع لنا');
+      const drLbl = !isSupp ? 'عليه' : (!friendly ? 'مدين (عليه)' : 'دفعنا له');
+      const crLbl = !isSupp ? 'له' : (!friendly ? 'دائن (له)' : 'له (مشترياتنا)');
       const fmtDir = (v) => formatPartyDirLabel(v, data.party_type, data.currency);
 
       const thDr = document.getElementById('rep-ps-th-dr');
@@ -12839,11 +12840,11 @@
         ],
         summaryBoxes: [
           { label: 'الرصيد المدوّر', value: fmtAccBal(d.opening_native) },
-          { label: 'مدين الفترة', value: `${fmt(pdfPdDr, dec)} ${currUnit}` },
-          { label: 'دائن الفترة', value: `${fmt(pdfPdCr, dec)} ${currUnit}` },
+          { label: isSupp ? 'مدين الفترة' : 'إجمالي عليه', value: `${fmt(pdfPdDr, dec)} ${currUnit}` },
+          { label: isSupp ? 'دائن الفترة' : 'إجمالي له', value: `${fmt(pdfPdCr, dec)} ${currUnit}` },
           { label: 'صافي الرصيد النهائي', value: fmtAccBal(d.ending_native), accent: true }
         ],
-        headers: ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'],
+        headers: isSupp ? ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'] : ['التاريخ', 'البيان', 'عليه', 'له', 'الرصيد'],
         rowsHtml: openingRowHtml + txRowsHtml + totalsRowHtml,
         footerNote: isUsdCustBlank ? '' : 'يرجى مراجعة هذا الكشف ومطابقته مع سجلاتكم، وإشعارنا بأي ملاحظة.',
         preferFooterNote: true

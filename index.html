@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v117 -->
+<!-- POS SMART HTML Version: v118 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1292,7 +1292,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v117 ' + errList.join(' || ');
+          lastReport = 'POS SMART v118 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1850,9 +1850,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v117" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v118" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v117</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v118</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6077,11 +6077,11 @@
                 <span class="stmt-metric-val" id="rep-ps-opening">0</span>
               </div>
               <div class="stmt-metric-col">
-                <span class="stmt-metric-lbl" id="rep-ps-dr-sum-lbl">عليه (مدين)</span>
+                <span class="stmt-metric-lbl" id="rep-ps-dr-sum-lbl">عليه</span>
                 <span class="stmt-metric-val is-debit num" id="rep-ps-dr-sum">0</span>
               </div>
               <div class="stmt-metric-col">
-                <span class="stmt-metric-lbl" id="rep-ps-cr-sum-lbl">دفع (دائن)</span>
+                <span class="stmt-metric-lbl" id="rep-ps-cr-sum-lbl">له</span>
                 <span class="stmt-metric-val is-credit num" id="rep-ps-cr-sum">0</span>
               </div>
             </div>
@@ -6095,8 +6095,8 @@
                   <th>المرجع</th>
                   <th id="rep-ps-th-br">الفرع</th>
                   <th>البيان</th>
-                  <th id="rep-ps-th-dr">مدين (عليه)</th>
-                  <th id="rep-ps-th-cr">دائن (له)</th>
+                  <th id="rep-ps-th-dr">عليه</th>
+                  <th id="rep-ps-th-cr">له</th>
                   <th>الرصيد</th>
                 </tr>
               </thead>
@@ -6691,10 +6691,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v117</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v118</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v117</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v118</button>
                   </div>
                 </div>
               </div>
@@ -8338,7 +8338,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=117"></script>
+  <script src="app.js?v=118"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
   <script>
@@ -11367,7 +11367,9 @@
         downloadSheet(getFilteredPartyStmtRows(cachedPartyStmt).map(r => {
           const pres = typeof resolvePartyStmtRowPresentation === 'function' ? resolvePartyStmtRowPresentation(r, isSuppEx) : null;
           const descOut = pres ? (pres.subText ? `${pres.primaryText} (${pres.subText})` : pres.primaryText) : r.description;
-          return { 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'الفرع': r.branch_name, 'البيان': descOut, 'مدين': r.debit_native, 'دائن': r.credit_native, 'الرصيد': r.balance_native };
+          return isSuppEx
+            ? { 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'الفرع': r.branch_name, 'البيان': descOut, 'مدين': r.debit_native, 'دائن': r.credit_native, 'الرصيد': r.balance_native }
+            : { 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'الفرع': r.branch_name, 'البيان': descOut, 'عليه': r.debit_native, 'له': r.credit_native, 'الرصيد': r.balance_native };
         }), 'كشف_حساب', `كشف_${cachedPartyStmt.party_name}`);
       } else if (kind === 'item_movement' && cachedItemMovement) {
         downloadSheet((cachedItemMovement.rows || []).map(r => ({ 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'المستودع': r.branch_name, 'البيان': r.notes, 'وارد': r.qty_in, 'صادر': r.qty_out, 'الرصيد': r.balance_qty })), 'حركة_مادة', `حركة_${cachedItemMovement.item_name}`);

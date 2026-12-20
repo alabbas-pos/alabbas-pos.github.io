@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 121;
-    const APP_VERSION_LABEL = 'v121';
+    const APP_VERSION_NUM = 122;
+    const APP_VERSION_LABEL = 'v122';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -50,7 +50,7 @@
     // خرائط بحث فوري O(1) + كاش ذكي للشاشات المتكررة + تتبّع التحميل الكسول
     const stateMaps = { branches: new Map(), items: new Map(), parties: new Map(), stock: new Map() };
     const lazyLoaded = { mfg: false, transfers: false, adjustments: false };
-    const screenCache = { invoices: new Map(), cashbox: new Map(), partyStmt: new Map() };
+    const screenCache = { invoices: new Map(), cashbox: new Map(), expenses: new Map(), partyStmt: new Map() };
     const SCREEN_CACHE_TTL_MS = 60000;
 
     function rebuildStateMaps() {
@@ -62,7 +62,7 @@
 
     function invalidateScreenCaches(target = 'all') {
       if (target === 'all' || target === 'invoices') screenCache.invoices.clear();
-      if (target === 'all' || target === 'cashbox') screenCache.cashbox.clear();
+      if (target === 'all' || target === 'cashbox') { screenCache.cashbox.clear(); screenCache.expenses.clear(); }
       if (target === 'all' || target === 'partyStmt') {
         screenCache.partyStmt.clear();
         partyBalancesFetchedAt = 0;
@@ -215,6 +215,7 @@
     let cachedPartnersData = null;
     let cachedJournalEntries = [];
     let cachedCashboxStmt = null;
+    let cachedCashboxExpenses = null;
     let cachedPartyStmt = null;
     let cachedAccountStmt = null;
     let cachedStockAsOf = null;
@@ -1558,6 +1559,7 @@
       document.querySelectorAll('#sec-cashbox .sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId).classList.remove('hidden');
       if (panelId === 'cb-statement') fetchCashboxStatement();
+      else if (panelId === 'cb-expenses') { populateCashboxExpensesAccountFilter(); fetchCashboxExpensesStatement(); }
       else if (panelId === 'cb-transfers') { renderTransfersTables(); ensureLazyLoaded('transfers'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
@@ -2743,7 +2745,7 @@
       navGuardNeedsReprime = true;
       const todayIso = getLocalIsoDate(new Date().toISOString());
       const monthStartIso = todayIso.slice(0, 8) + '01';
-      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'mje-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
+      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'mje-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'cb-exp-date-from', 'cb-exp-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
         const el = document.getElementById(id); if (el && !el.value) el.value = todayIso;
       });
       ['rep-ps-date-from', 'im-date-from'].forEach(id => {
@@ -2765,7 +2767,7 @@
     const cappedTableRegistry = new Map();
 
     // Smart row cap for detailed ledger/audit tables (keeps all rows in memory for exact totals & PDF/Excel)
-    const stmtSortOrder = { invoices: 'desc', cashbox: 'desc', party: 'asc', item: 'desc', account: 'desc' };
+    const stmtSortOrder = { invoices: 'desc', cashbox: 'desc', expenses: 'desc', party: 'asc', item: 'desc', account: 'desc' };
 
     function getSortedStatementRows(rows, key) {
       const arr = Array.isArray(rows) ? rows : [];
@@ -2795,6 +2797,7 @@
       const btnMap = {
         invoices: 'btn-inv-hist-sort-toggle',
         cashbox: 'btn-cb-sort-toggle',
+        expenses: 'btn-cb-exp-sort-toggle',
         party: 'btn-ps-sort-toggle',
         item: 'btn-im-sort-toggle',
         account: 'btn-acc-sort-toggle'
@@ -2812,6 +2815,7 @@
       syncStmtSortButton(key);
       if (key === 'invoices') renderInvoicesHistoryTable();
       else if (key === 'cashbox') renderCashboxStatementTable();
+      else if (key === 'expenses') renderCashboxExpensesTable();
       else if (key === 'party') renderPartyStatementTable();
       else if (key === 'item') renderItemMovementTable();
       else if (key === 'account') renderAccountStatementTable();
@@ -3462,6 +3466,7 @@
         if ([...el.options].some(o => o.value === target)) el.value = target;
       };
       setFilter('cb-st-branch', 'كافة الصناديق', brOpts);
+      setFilter('cb-exp-branch', 'كافة الصناديق', brOpts);
       setFilter('rep-branch-filter', 'كافة الفروع (تقرير إجمالي)', brOpts);
       setFilter('inv-hist-branch', 'كافة الفروع', whOpts);
       const canMonStock = canViewAllStock();
@@ -8342,7 +8347,8 @@
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast(isNonAdminFriendlyUI() ? 'تم إلغاء السند وإعادة المبلغ بنجاح' : 'تم إلغاء السند بالقيد العكسي بنجاح', 'success');
       await refreshPartialData({ cash: true });
-      fetchCashboxStatement();
+      if (!document.getElementById('cb-expenses')?.classList.contains('hidden')) fetchCashboxExpensesStatement(true);
+      if (!document.getElementById('cb-statement')?.classList.contains('hidden')) fetchCashboxStatement();
     }
 
     function getDateRangePreset(mode) {
@@ -8522,6 +8528,354 @@
         headers,
         rowsHtml,
         footerNote: (friendly ? 'كشف حركة الصندوق — ' : 'كشف صندوق مطابق لدفتر الأستاذ — ') + getCompanyName()
+      });
+    }
+
+    // =========================================================================
+    // v122: CASHBOX EXPENSES STATEMENT (كشف مصاريف الصندوق المستقل)
+    // =========================================================================
+    function populateCashboxExpensesAccountFilter() {
+      const sel = document.getElementById('cb-exp-account');
+      if (!sel) return;
+      const role = userProfile?.role;
+      const brId = role === 'admin'
+        ? (document.getElementById('cb-exp-branch')?.value || 'all')
+        : String(userProfile?.branch_id || '');
+      const prev = sel.value || 'all';
+      const expAccs = (state.accounts || []).filter(a => {
+        if (a.is_group || a.root_type !== 'expense') return false;
+        if (role === 'admin') return true;
+        if (role === 'branch') return a.allow_branch_user === true && (brId === 'all' || isBranchAllowedForAccount(a, Number(brId)));
+        if (role === 'purchasing') return a.allow_purchasing_user === true;
+        return false;
+      }).sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
+
+      const friendly = isNonAdminFriendlyUI();
+      sel.innerHTML = `<option value="all">كافة بنود المصاريف</option>` +
+        expAccs.map(a => `<option value="${a.id}">${friendly ? escapeHtmlText(a.name) : `[${escapeHtmlText(a.code)}] ${escapeHtmlText(a.name)}`}</option>`).join('');
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+      else sel.value = 'all';
+    }
+
+    function setCashboxExpensesRange(mode) {
+      const r = getDateRangePreset(mode);
+      const fromEl = document.getElementById('cb-exp-date-from');
+      const toEl = document.getElementById('cb-exp-date-to');
+      if (fromEl) fromEl.value = r.from;
+      if (toEl) toEl.value = r.to;
+      markStmtPresetActive('cb-exp-range-seg', mode);
+      fetchCashboxExpensesStatement();
+    }
+
+    function selectCashboxExpenseAccountChip(accountId) {
+      const sel = document.getElementById('cb-exp-account');
+      if (!sel) return;
+      const targetVal = (accountId === 'all' || !accountId) ? 'all' : String(accountId);
+      if (sel.value === targetVal && targetVal !== 'all') {
+        sel.value = 'all';
+      } else if ([...sel.options].some(o => o.value === targetVal)) {
+        sel.value = targetVal;
+      } else if (targetVal !== 'all') {
+        const opt = document.createElement('option');
+        opt.value = targetVal;
+        const found = (cachedCashboxExpenses?.by_account || []).find(x => String(x.account_id) === targetVal);
+        opt.textContent = found ? found.account_name : `#${targetVal}`;
+        sel.appendChild(opt);
+        sel.value = targetVal;
+      }
+      fetchCashboxExpensesStatement();
+    }
+
+    async function fetchCashboxExpensesStatement(force = false) {
+      const tbody = document.getElementById('cb-exp-list-body');
+      if (!tbody) return;
+      const isAdmin = userProfile?.role === 'admin';
+      const brVal = isAdmin ? (document.getElementById('cb-exp-branch')?.value || 'all') : String(userProfile?.branch_id || '');
+      const accVal = document.getElementById('cb-exp-account')?.value || 'all';
+      const curr = document.getElementById('cb-exp-currency')?.value || 'all';
+      const dateFrom = (document.getElementById('cb-exp-date-from')?.value || '').trim() || null;
+      const dateTo = (document.getElementById('cb-exp-date-to')?.value || '').trim() || null;
+
+      const cacheKey = `${brVal}|${accVal}|${curr}|${dateFrom || ''}|${dateTo || ''}`;
+      const cached = screenCache.expenses.get(cacheKey);
+      let data = null;
+      if (!force && cached && ((Date.now() - cached.ts) < SCREEN_CACHE_TTL_MS)) {
+        data = cached.data;
+      } else {
+        if (!cached) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">جاري تحميل كشف المصاريف...</td></tr>`;
+          const feed = document.getElementById('cb-exp-mobile-feed');
+          if (feed) feed.innerHTML = `<div class="stmt-feed-empty">جاري تحميل كشف المصاريف...</div>`;
+        }
+        const res = await sb.rpc('rpc_get_cashbox_expenses_statement', {
+          p_branch_id: brVal === 'all' ? null : Number(brVal),
+          p_account_id: accVal === 'all' ? null : Number(accVal),
+          p_currency: curr,
+          p_date_from: dateFrom,
+          p_date_to: dateTo
+        });
+        if (res.error) {
+          toast('خطأ في كشف المصاريف: ' + res.error.message, 'error');
+          return;
+        }
+        data = res.data || { count: 0, total_syp: 0, total_usd: 0, by_account: [], rows: [] };
+        screenCache.expenses.set(cacheKey, { data, ts: Date.now() });
+      }
+
+      const scopeName = brVal === 'all' ? 'كافة الصناديق' : getBranchName(Number(brVal));
+      const accSel = document.getElementById('cb-exp-account');
+      const accLabel = (accVal !== 'all' && accSel?.selectedOptions?.[0]) ? accSel.selectedOptions[0].textContent.trim() : 'كافة بنود المصاريف';
+      cachedCashboxExpenses = {
+        ...data,
+        branchVal: brVal,
+        accountVal: accVal,
+        accountLabel: accLabel,
+        currency: curr,
+        dateFrom,
+        dateTo,
+        scopeName
+      };
+      renderCashboxExpensesTable();
+    }
+
+    function getFilteredCashboxExpenseRows() {
+      const rows = cachedCashboxExpenses?.rows || [];
+      const rawQ = (document.getElementById('cb-exp-search')?.value || '').trim();
+      if (!rawQ) return rows;
+      const q = normalizeSelectSearchText(rawQ);
+      return rows.filter(r => {
+        const hay = normalizeSelectSearchText(`${r.doc_no || ''} ${r.account_name || ''} ${r.account_code || ''} ${r.notes || ''} ${r.branch_name || ''}`);
+        return hay.includes(q);
+      });
+    }
+
+    function renderCashboxExpensesTable() {
+      const data = cachedCashboxExpenses;
+      if (!data) return;
+      syncStmtSortButton('expenses');
+      const friendly = isNonAdminFriendlyUI();
+      const showBranchCol = !friendly && data.scopeName === 'كافة الصناديق';
+      document.getElementById('cb-exp-th-br')?.classList.toggle('hidden', !showBranchCol);
+
+      const filtered = getFilteredCashboxExpenseRows();
+      const totSyp = filtered.filter(r => r.currency === 'SYP').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const totUsd = filtered.filter(r => r.currency === 'USD').reduce((s, r) => s + Number(r.amount || 0), 0);
+
+      // Compute breakdown by account from filtered rows so search updates chips & counts live
+      const byAccMap = new Map();
+      filtered.forEach(r => {
+        const key = String(r.account_id || r.account_name || 'other');
+        if (!byAccMap.has(key)) {
+          byAccMap.set(key, {
+            account_id: r.account_id,
+            account_code: r.account_code || '',
+            account_name: r.account_name || 'مصروف عام',
+            count: 0,
+            total_syp: 0,
+            total_usd: 0,
+            total_usd_eq: 0
+          });
+        }
+        const g = byAccMap.get(key);
+        g.count += 1;
+        if (r.currency === 'USD') {
+          g.total_usd += Number(r.amount || 0);
+          g.total_usd_eq += Number(r.amount || 0);
+        } else {
+          g.total_syp += Number(r.amount || 0);
+          g.total_usd_eq += Number(r.amount || 0) / Math.max(1, Number(r.exchange_rate || 15000));
+        }
+      });
+      const byAccList = Array.from(byAccMap.values()).sort((a, b) => b.total_usd_eq - a.total_usd_eq || arAlphaCompare(a.account_name, b.account_name));
+
+      const sypEl = document.getElementById('cb-exp-tot-syp');
+      const usdEl = document.getElementById('cb-exp-tot-usd');
+      const cntEl = document.getElementById('cb-exp-count');
+      const accCntEl = document.getElementById('cb-exp-acc-count');
+      if (sypEl) sypEl.innerHTML = fmtSypHtml(Math.round(totSyp), 0);
+      if (usdEl) usdEl.textContent = `$${fmt(totUsd, 3)}`;
+      if (cntEl) cntEl.textContent = fmt(filtered.length, 0);
+      if (accCntEl) accCntEl.textContent = fmt(byAccList.length, 0);
+
+      // Render interactive breakdown chips
+      const bdWrap = document.getElementById('cb-exp-breakdown-wrap');
+      const bdChips = document.getElementById('cb-exp-breakdown-chips');
+      const clrAccBtn = document.getElementById('btn-cb-exp-clear-acc');
+      if (clrAccBtn) clrAccBtn.classList.toggle('hidden', data.accountVal === 'all');
+      if (bdWrap && bdChips) {
+        if (!byAccList.length) {
+          bdWrap.classList.add('hidden');
+          bdChips.innerHTML = '';
+        } else {
+          bdWrap.classList.remove('hidden');
+          bdChips.innerHTML = byAccList.map(g => {
+            const parts = [];
+            if (g.total_syp > 0) parts.push(fmtSypText(Math.round(g.total_syp), 0));
+            if (g.total_usd > 0) parts.push(`$${fmt(g.total_usd, 3)}`);
+            const isAct = data.accountVal !== 'all' && String(g.account_id) === String(data.accountVal);
+            return `<button type="button" class="cb-exp-chip ${isAct ? 'is-active' : ''}" onclick="selectCashboxExpenseAccountChip('${g.account_id || 'all'}')">
+              <span class="cb-exp-chip-name">${escapeHtmlText(g.account_name)} <span class="num" style="opacity:0.75;">(${g.count})</span></span>
+              <span class="cb-exp-chip-val">${escapeHtmlText(parts.join(' + ') || '0')}</span>
+            </button>`;
+          }).join('');
+        }
+      }
+
+      const displayRows = getSortedStatementRows(filtered, 'expenses');
+      const cancelLbl = friendly ? 'إلغاء' : 'إلغاء عكسي';
+
+      renderCappedTableRows({
+        tbodyId: 'cb-exp-list-body',
+        mobileFeedId: 'cb-exp-mobile-feed',
+        rows: displayRows,
+        colspan: 7,
+        emptyText: 'لا توجد مصاريف مسجّلة من الصندوق في الفترة المحددة',
+        expandKey: 'cashbox_expenses_stmt',
+        newestFirst: stmtSortOrder.expenses === 'desc',
+        renderRow: r => {
+          const docDisp = formatFriendlyDocNo(r.doc_no, 'voucher', r.notes);
+          const dec = r.currency === 'SYP' ? 0 : 3;
+          const accDisp = friendly ? r.account_name : `[${r.account_code}] ${r.account_name}`;
+          const amtHtml = r.currency === 'SYP' ? fmtSypHtml(r.amount, 0) : fmtUsdHtml(r.amount, 3);
+          return `
+            <tr class="${showBranchCol && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(r.branch_id, r.branch_name) : ''}">
+              <td class="text-xs num">${formatDocDateTime(r.voucher_date, r.created_at)}</td>
+              <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
+              <td class="${showBranchCol ? '' : 'hidden'}">${renderBranchBadge(r.branch_id, r.branch_name)}</td>
+              <td><span class="badge badge-danger">${escapeHtmlText(accDisp)}</span></td>
+              <td class="text-xs">${escapeHtmlText(r.notes || '-')}</td>
+              <td class="font-bold" style="color:#b91c1c;">${amtHtml}</td>
+              <td>
+                <div class="flex gap-1 flex-wrap">
+                  <button type="button" class="btn-secondary btn-sm" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">${uiIcon('pdf')} PDF</button>
+                  ${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                </div>
+              </td>
+            </tr>`;
+        },
+        renderCard: r => {
+          const docDisp = formatFriendlyDocNo(r.doc_no, 'voucher', r.notes);
+          const accDisp = friendly ? r.account_name : `[${r.account_code}] ${r.account_name}`;
+          const amtText = r.currency === 'SYP' ? `-${fmt(r.amount, 0)} ل.س` : `-$${fmt(r.amount, 3)}`;
+          return `
+            <div class="stmt-tx-card tx-debit">
+              <div class="stmt-tx-top">
+                <div class="stmt-tx-main">
+                  <div class="stmt-tx-title">${escapeHtmlText(r.notes || r.account_name || '-')}</div>
+                  <div class="stmt-tx-tags">
+                    <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
+                    <span class="badge badge-danger">${escapeHtmlText(accDisp)}</span>
+                    ${showBranchCol && r.branch_name ? renderBranchBadge(r.branch_id, r.branch_name) : ''}
+                  </div>
+                </div>
+                <div class="stmt-tx-amt-col">
+                  <span class="stmt-tx-amt num is-debit">${amtText}</span>
+                  <span class="stmt-tx-amt-lbl">مصروف</span>
+                </div>
+              </div>
+              <div class="stmt-tx-foot">
+                <span class="text-xs text-muted">${formatDocDateTime(r.voucher_date, r.created_at)}</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" class="btn-secondary btn-sm" style="min-height:30px;padding:2px 9px;font-size:11.5px;" onclick="openVoucherPdfById(${r.voucher_id})">${uiIcon('pdf')} إيصال</button>
+                  ${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" style="min-height:30px;padding:2px 9px;font-size:11.5px;" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }
+      });
+    }
+
+    function exportCashboxExpensesPdf() {
+      const d = cachedCashboxExpenses;
+      if (!d) { toast('لا توجد بيانات للتصدير', 'info'); return; }
+      const filtered = getFilteredCashboxExpenseRows();
+      if (!filtered.length) { toast('لا توجد مصاريف في الفترة المحددة للتصدير', 'info'); return; }
+
+      const friendly = isNonAdminFriendlyUI();
+      const showBranchCol = !friendly && d.scopeName === 'كافة الصناديق';
+      const pdfRows = getSortedStatementRows(filtered, 'expenses');
+      const totSyp = filtered.filter(r => r.currency === 'SYP').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const totUsd = filtered.filter(r => r.currency === 'USD').reduce((s, r) => s + Number(r.amount || 0), 0);
+
+      // Summary by expense account
+      const byAccMap = new Map();
+      filtered.forEach(r => {
+        const key = String(r.account_id || r.account_name || 'other');
+        if (!byAccMap.has(key)) {
+          byAccMap.set(key, { name: r.account_name || 'مصروف عام', count: 0, syp: 0, usd: 0 });
+        }
+        const g = byAccMap.get(key);
+        g.count += 1;
+        if (r.currency === 'USD') g.usd += Number(r.amount || 0);
+        else g.syp += Number(r.amount || 0);
+      });
+      const accGroups = Array.from(byAccMap.values()).sort((a, b) => (b.syp - a.syp) || (b.usd - a.usd));
+
+      let summaryTableHtml = '';
+      if (accGroups.length > 1) {
+        const grpRows = accGroups.map((g, i) => `
+          <tr>
+            <td class="center num">${i + 1}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(g.name)}</td>
+            <td class="center num">${g.count}</td>
+            <td class="num bold">${g.syp > 0 ? fmtSypText(Math.round(g.syp), 0) : '—'}</td>
+            <td class="num bold">${g.usd > 0 ? `$${fmt(g.usd, 3)}` : '—'}</td>
+          </tr>`).join('');
+        summaryTableHtml = `
+          <div style="font-size:12px;font-weight:800;color:#0f4c46;margin:4px 0 5px;">ملخص المصاريف حسب البند</div>
+          <table style="margin-bottom:12px;">
+            <thead><tr><th style="width:36px;">#</th><th>بند المصروف</th><th style="width:70px;">العدد</th><th>الإجمالي (ل.س)</th><th>الإجمالي ($)</th></tr></thead>
+            <tbody>${grpRows}</tbody>
+          </table>
+          <div style="font-size:12px;font-weight:800;color:#0f4c46;margin:4px 0 5px;">تفصيل سندات المصاريف</div>`;
+      }
+
+      const detailHeaders = showBranchCol
+        ? ['#', 'التاريخ والوقت', 'المرجع', 'الفرع', 'بند المصروف', 'البيان', 'المبلغ']
+        : ['#', 'التاريخ والوقت', 'المرجع', 'بند المصروف', 'البيان', 'المبلغ'];
+
+      const detailRowsHtml = pdfRows.map((r, i) => {
+        const docDisp = formatFriendlyDocNo(r.doc_no, 'voucher', r.notes);
+        const amtDisp = r.currency === 'SYP' ? fmtSypHtml(r.amount, 0) : fmtUsdHtml(r.amount, 3);
+        return `
+          <tr>
+            <td class="center num">${i + 1}</td>
+            <td class="num">${escapeHtmlText(formatDocDateTime(r.voucher_date, r.created_at, { html: false }))}</td>
+            <td class="bold">${escapeHtmlText(docDisp)}</td>
+            ${showBranchCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}
+            <td class="bold">${escapeHtmlText(r.account_name || '-')}</td>
+            <td style="text-align:right;">${escapeHtmlText(r.notes || '-')}</td>
+            <td class="bold" style="color:#991b1b;">${amtDisp}</td>
+          </tr>`;
+      }).join('');
+
+      const fullBodyHtml = `
+        ${summaryTableHtml}
+        <table>
+          <thead><tr>${detailHeaders.map(h => `<th>${escapeHtmlText(h)}</th>`).join('')}</tr></thead>
+          <tbody>${detailRowsHtml}</tbody>
+        </table>`;
+
+      const summaryBoxes = [
+        { label: 'عدد سندات المصاريف', value: fmt(filtered.length, 0), num: true },
+        { label: 'إجمالي المصاريف (ل.س)', value: fmtSypText(Math.round(totSyp), 0), accent: totSyp > 0 },
+        { label: 'إجمالي المصاريف ($ USD)', value: `$${fmt(totUsd, 3)}`, num: true, accent: totUsd > 0 && totSyp === 0 }
+      ];
+
+      const currLbl = d.currency === 'all' ? 'الكل (ل.س + $)' : fmtFriendlyCurr(d.currency);
+      openStyledPrintPdf({
+        reportTitle: 'كشف مصاريف الصندوق',
+        branchId: d.branchVal === 'all' ? null : Number(d.branchVal),
+        metaItems: [
+          { label: 'الصندوق', value: d.scopeName },
+          { label: 'الفترة', value: `${d.dateFrom || 'البداية'} ← ${d.dateTo || 'اليوم'}` },
+          { label: 'البند', value: d.accountLabel || 'كافة بنود المصاريف' },
+          { label: 'العملة', value: currLbl },
+          { label: 'الترتيب', value: getStmtSortLabel('expenses') }
+        ],
+        summaryBoxes,
+        customBodyHtml: fullBodyHtml,
+        footerNote: 'كشف مصاريف الصندوق — ' + getCompanyName()
       });
     }
 

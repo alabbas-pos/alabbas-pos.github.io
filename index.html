@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v116 -->
+<!-- POS SMART HTML Version: v117 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1175,6 +1175,76 @@
     .emp-act-btn.is-disabled-hint {
       opacity: 0.58;
     }
+    /* v117 Virtual Open-Period Row & Unified Close-Period Summary Box */
+    .emp-virtual-row {
+      background: #f0fdfa !important;
+      border-right: 3.5px dashed #0d9488 !important;
+    }
+    body.dark-mode .emp-virtual-row {
+      background: rgba(13, 148, 136, 0.14) !important;
+      border-right-color: #2dd4bf !important;
+    }
+    .stmt-tx-card.is-virtual {
+      background: #f0fdfa;
+      border: 1.5px dashed #14b8a6;
+    }
+    body.dark-mode .stmt-tx-card.is-virtual {
+      background: rgba(13, 148, 136, 0.14);
+      border-color: rgba(45, 212, 191, 0.5);
+    }
+    .emp-close-summary {
+      background: #ffffff;
+      border: 1.5px solid #99d1bf;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+    body.dark-mode .emp-close-summary {
+      background: #102424;
+      border-color: #265450;
+      color: #e2e8f0;
+    }
+    .emp-close-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 0;
+    }
+    .emp-close-row.is-total {
+      border-top: 1px dashed #b7dcd0;
+      margin-top: 5px;
+      padding-top: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f766e;
+    }
+    body.dark-mode .emp-close-row.is-total {
+      border-top-color: #2b5450;
+      color: #5eead4;
+    }
+    .emp-close-carry {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #065f46;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    body.dark-mode .emp-close-carry {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
   </style>
 </head>
 <body>
@@ -1222,7 +1292,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v116 ' + errList.join(' || ');
+          lastReport = 'POS SMART v117 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1780,9 +1850,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v116" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v117" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v116</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v117</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6621,10 +6691,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v116</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v117</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v116</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v117</button>
                   </div>
                 </div>
               </div>
@@ -7864,16 +7934,16 @@
               </div>
               <div class="stmt-hero-metrics">
                 <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl" id="emp-d-m1-lbl">له (+)</span>
-                  <span class="stmt-metric-val is-credit" id="emp-d-opening">0 ل.س</span>
+                  <span class="stmt-metric-lbl" id="emp-d-m1-lbl">مدوّر سابق</span>
+                  <span class="stmt-metric-val" id="emp-d-opening">0 ل.س</span>
                 </div>
                 <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl" id="emp-d-m2-lbl">عليه (-)</span>
-                  <span class="stmt-metric-val is-debit" id="emp-d-credit">0 ل.س</span>
+                  <span class="stmt-metric-lbl" id="emp-d-m2-lbl">أجر الفترة</span>
+                  <span class="stmt-metric-val is-credit" id="emp-d-credit">0 ل.س</span>
                 </div>
                 <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl" id="emp-d-m3-lbl">معلّق للإغلاق</span>
-                  <span class="stmt-metric-val" id="emp-d-debit">0 ل.س</span>
+                  <span class="stmt-metric-lbl" id="emp-d-m3-lbl">حسم ودفعات</span>
+                  <span class="stmt-metric-val is-debit" id="emp-d-debit">0 ل.س</span>
                 </div>
               </div>
             </div>
@@ -7896,7 +7966,6 @@
               </div>
               <input type="hidden" id="emp-tx-type" value="" />
               <input type="hidden" id="emp-tx-unit-kind" value="fixed" />
-              <input type="hidden" id="emp-tx-round-adj" value="0" />
 
               <div id="emp-tx-period-wrap" class="hidden">
                 <input type="hidden" id="emp-tx-wage-days" value="7" />
@@ -7909,6 +7978,37 @@
                     <label>إلى</label>
                     <input type="date" id="emp-tx-pto" onchange="onEmpClosePeriodDatesChange()" />
                   </div>
+                </div>
+
+                <div id="emp-close-summary-box" class="emp-close-summary">
+                  <div class="emp-close-row">
+                    <span>الرصيد قبل التقريب</span>
+                    <strong id="emp-close-pre-val">0 ل.س</strong>
+                  </div>
+                  <div id="emp-close-round-row" class="emp-close-row hidden">
+                    <label class="emp-round-chk-lbl" style="font-size:12px;">
+                      <input type="checkbox" id="emp-close-round-chk" checked onchange="updateEmpClosePreview()" />
+                      <span id="emp-close-round-lbl">تقريب لأقرب 1,000</span>
+                    </label>
+                    <strong class="num" id="emp-close-round-val">0</strong>
+                  </div>
+                  <div class="emp-close-row is-total">
+                    <span id="emp-close-net-lbl">الصافي بعد التقريب</span>
+                    <strong id="emp-close-net-val">0 ل.س</strong>
+                  </div>
+                </div>
+
+                <div class="mb-2">
+                  <label class="flex items-center justify-between gap-1">
+                    <span>💵 الدفعة النقدية الآن <span class="text-xs text-muted">(اختياري)</span></span>
+                    <button type="button" id="btn-emp-close-fill-pay" class="v106-mini-link hidden" onclick="fillEmpCloseFullPay()">تعبئة الكامل</button>
+                  </label>
+                  <input type="text" id="emp-close-pay-amt" inputmode="decimal" dir="ltr" placeholder="0 (اتركه فارغاً للتدوير)" oninput="formatLiveCommaInput(this);updateEmpClosePreview()" style="background:#ffffff;" />
+                </div>
+
+                <div id="emp-close-carry-box" class="emp-close-carry">
+                  <span>الرصيد المدوّر القادم</span>
+                  <strong id="emp-close-carry-val">0 ل.س (خالص)</strong>
                 </div>
               </div>
 
@@ -7955,19 +8055,12 @@
                     <span id="emp-tx-amt-lbl">المبلغ (ل.س)</span>
                     <button type="button" id="btn-emp-fill-bal" class="v106-mini-link hidden" onclick="fillEmpTxFullBalance()">تعبئة الرصيد</button>
                   </label>
-                  <input type="text" id="emp-tx-amt" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onEmpTxAmtManualInput()" style="background:#ffffff;" />
+                  <input type="text" id="emp-tx-amt" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this)" style="background:#ffffff;" />
                 </div>
                 <div>
                   <label>التاريخ</label>
                   <input type="date" id="emp-tx-date" style="background:#ffffff;" />
                 </div>
-              </div>
-
-              <div id="emp-tx-round1000-wrap" class="emp-round-box hidden">
-                <label class="emp-round-chk-lbl">
-                  <input type="checkbox" id="emp-tx-round1000-chk" onchange="onEmpRound1000Toggle()" />
-                  <span id="emp-tx-round1000-title">تقريب لأقرب 1,000 ل.س</span>
-                </label>
               </div>
 
               <div class="mb-2">
@@ -8245,7 +8338,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=116"></script>
+  <script src="app.js?v=117"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
   <script>

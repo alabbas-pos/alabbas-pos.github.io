@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 122;
-    const APP_VERSION_LABEL = 'v122';
+    const APP_VERSION_NUM = 123;
+    const APP_VERSION_LABEL = 'v123';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -185,6 +185,7 @@
     let invLines = [];
     let invEditLineIdx = null;
     let invLineInputMode = 'qty';
+    let invTotalCalcTarget = 'qty'; // 'qty' | 'price'
     let invNotebookMode = false;
     let mfgInputs = [];
     let trfLines = [];
@@ -1195,6 +1196,7 @@
     function resetInvoiceFormToDefaults(typeKey = currentInvTypeKey) {
       invEditLineIdx = null;
       invLineInputMode = 'qty';
+      invTotalCalcTarget = 'qty';
       invNotebookMode = false;
       invChangeManualMode = 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
@@ -4478,6 +4480,7 @@
         }
       }
       if (lockBadge) lockBadge.classList.toggle('hidden', !locked);
+      if (typeof syncInvLineTotalUI === 'function') syncInvLineTotalUI();
     }
     function onInvoiceBranchChange() { filterInvItems(true); updateInvoiceHeaderSummary(); }
     function onInvoiceCurrencyChange() {
@@ -4520,22 +4523,98 @@
       el.placeholder = isIntOnly ? intPlaceholder : decPlaceholder;
     }
 
-    function syncInvLineTotalLockUI(isIntOnly) {
+    function getInvLineTotalCapabilities() {
+      const itemId = Number(document.getElementById('inv-item-select')?.value || 0);
+      const item = state.items.find(i => i.id === itemId) || null;
+      const type = document.getElementById('inv-type')?.value || '';
+      const su = (item && type.startsWith('sale') && isDualPieceItem(item) && document.getElementById('inv-sale-unit')?.value === 'piece')
+        ? 'piece' : 'base';
+      const isIntOnly = Boolean(item && isItemIntegerOnly(item, su));
+      const priceLocked = isBranchPriceLocked();
+      const canCalcQty = !isIntOnly;
+      const canCalcPrice = !priceLocked;
+      const locked = Boolean(item && !canCalcQty && !canCalcPrice);
+      return { item, su, isIntOnly, priceLocked, canCalcQty, canCalcPrice, locked };
+    }
+
+    function resolveInvTotalTarget(preferred = null) {
+      const caps = getInvLineTotalCapabilities();
+      if (caps.locked) return 'none';
+      if (caps.canCalcQty && caps.canCalcPrice) {
+        const p = preferred || invTotalCalcTarget;
+        return p === 'price' ? 'price' : 'qty';
+      }
+      return caps.canCalcPrice ? 'price' : 'qty';
+    }
+
+    function syncInvLineTotalUI(preferredTarget = null) {
+      const caps = getInvLineTotalCapabilities();
       const totEl = document.getElementById('inv-item-line-total');
-      const badgeEl = document.getElementById('inv-total-lock-badge');
-      const locked = Boolean(isIntOnly);
+      const btnEl = document.getElementById('btn-inv-total-mode');
+      invTotalCalcTarget = resolveInvTotalTarget(preferredTarget);
+
       if (totEl) {
-        totEl.readOnly = locked;
-        totEl.classList.toggle('inv-total-locked', locked);
-        totEl.tabIndex = locked ? -1 : 0;
-        if (locked) {
-          totEl.title = 'هذه المادة قطع صحيحة — يُحسب الإجمالي تلقائياً من الكمية × السعر';
+        totEl.readOnly = caps.locked;
+        totEl.classList.toggle('inv-total-locked', caps.locked);
+        totEl.tabIndex = caps.locked ? -1 : 0;
+        if (caps.locked) {
+          totEl.title = 'السعر مقفل وهذه المادة قطع صحيحة — يُحسب الإجمالي تلقائياً من الكمية × السعر';
           invLineInputMode = 'qty';
+        } else if (invTotalCalcTarget === 'price') {
+          totEl.title = 'الكتابة هنا تُثبّت الكمية وتعدّل سعر الوحدة تلقائياً';
         } else {
-          totEl.removeAttribute('title');
+          totEl.title = 'الكتابة هنا تُثبّت سعر الوحدة وتحسب الكمية تلقائياً';
         }
       }
-      if (badgeEl) badgeEl.classList.toggle('hidden', !locked);
+
+      if (btnEl) {
+        if (!caps.item) {
+          btnEl.classList.add('hidden');
+          return;
+        }
+        btnEl.classList.remove('hidden', 'is-mode-price', 'is-mode-qty', 'is-locked');
+        if (caps.locked) {
+          btnEl.classList.add('is-locked');
+          btnEl.disabled = true;
+          btnEl.textContent = '🔒 تلقائي (قطع صحيحة)';
+          btnEl.title = 'السعر مقفل وهذه المادة قطع صحيحة';
+        } else if (caps.canCalcQty && caps.canCalcPrice) {
+          btnEl.disabled = false;
+          if (invTotalCalcTarget === 'price') {
+            btnEl.classList.add('is-mode-price');
+            btnEl.textContent = '⇄ يعدّل السعر';
+            btnEl.title = 'الكتابة في الإجمالي تثبّت الكمية وتعدّل السعر — اضغط للتبديل إلى حساب الكمية';
+          } else {
+            btnEl.classList.add('is-mode-qty');
+            btnEl.textContent = '⇄ يحسب الكمية';
+            btnEl.title = 'الكتابة في الإجمالي تثبّت السعر وتحسب الكمية — اضغط للتبديل إلى تعديل السعر';
+          }
+        } else if (caps.canCalcPrice) {
+          btnEl.classList.add('is-mode-price');
+          btnEl.disabled = true;
+          btnEl.textContent = '⇄ يعدّل السعر (قطع صحيحة)';
+          btnEl.title = 'المادة قطع صحيحة — الكتابة في الإجمالي تثبّت عدد القطع وتعدّل السعر فقط';
+        } else {
+          btnEl.classList.add('is-mode-qty');
+          btnEl.disabled = true;
+          btnEl.textContent = '⇄ يحسب الكمية';
+          btnEl.title = 'السعر مقفل — الكتابة في الإجمالي تحسب الكمية تلقائياً';
+        }
+      }
+    }
+
+    function toggleInvTotalCalcTarget() {
+      const caps = getInvLineTotalCapabilities();
+      if (!(caps.canCalcQty && caps.canCalcPrice)) return;
+      const next = invTotalCalcTarget === 'price' ? 'qty' : 'price';
+      syncInvLineTotalUI(next);
+      toast(
+        next === 'price'
+          ? 'الكتابة في الإجمالي الآن تُثبّت الكمية وتعدّل السعر'
+          : 'الكتابة في الإجمالي الآن تُثبّت السعر وتحسب الكمية',
+        'info'
+      );
+      document.getElementById('inv-item-line-total')?.focus();
     }
 
     function getItemSalePriceForUnit(item, tier = 'retail', saleUnit = 'base', curr = 'SYP') {
@@ -4609,7 +4688,8 @@
           qtyEl.value = String(roundedQ);
         }
       }
-      syncInvLineTotalLockUI(isIntOnly);
+      const curQtyForMode = Number(qtyEl?.value || 0);
+      syncInvLineTotalUI(isIntOnly ? 'price' : (curQtyForMode > 0 ? 'price' : 'qty'));
       if (qtyLbl) qtyLbl.textContent = isDual ? (finalUnit === 'piece' ? 'الكمية (قطعة)' : `الكمية (${baseUName})`) : 'الكمية';
       if (priceLbl) priceLbl.textContent = isDual ? (finalUnit === 'piece' ? 'سعر القطعة' : `سعر ${baseUName}`) : 'سعر الوحدة';
 
@@ -4674,6 +4754,7 @@
       document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
       document.getElementById('inv-item-line-total').value = qty > 0 ? formatNumForInput(qty * priceVal, curr === 'SYP' ? 0 : 3) : '';
+      syncInvLineTotalUI(qty > 0 ? 'price' : 'qty');
     }
 
     function getInvLineAmount(l) {
@@ -4690,14 +4771,8 @@
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
       const price = parseFormattedNum(document.getElementById('inv-item-price').value);
       document.getElementById('inv-item-line-total').value = (qty > 0 && price > 0) ? formatNumForInput(qty * price, curr === 'SYP' ? 0 : 3) : '';
-    }
-    function isCurrentInvSelectionIntegerOnly() {
-      const itemId = Number(document.getElementById('inv-item-select')?.value || 0);
-      const item = state.items.find(i => i.id === itemId);
-      if (!item) return false;
-      const type = document.getElementById('inv-type')?.value || '';
-      const su = (type.startsWith('sale') && isDualPieceItem(item) && document.getElementById('inv-sale-unit')?.value === 'piece') ? 'piece' : 'base';
-      return isItemIntegerOnly(item, su);
+      // عند إدخال الكمية يدوياً يتحول حقل الإجمالي تلقائياً لوضع «يعدّل السعر»، وعند تفريغها يعود لـ «يحسب الكمية»
+      syncInvLineTotalUI(qty > 0 ? 'price' : 'qty');
     }
     function onInvPriceInput() {
       const priceEl = document.getElementById('inv-item-price');
@@ -4706,11 +4781,12 @@
         return;
       }
       formatLiveCommaInput(priceEl);
+      const caps = getInvLineTotalCapabilities();
       const curr = document.getElementById('inv-currency').value;
       const price = parseFormattedNum(priceEl.value);
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
-      if (invLineInputMode === 'total' && !isCurrentInvSelectionIntegerOnly()) {
+      if (invLineInputMode === 'total_qty' && caps.canCalcQty) {
         document.getElementById('inv-item-qty').value = (lineTotal > 0 && price > 0) ? Number((lineTotal / price).toFixed(4)) : '';
       } else {
         invLineInputMode = 'qty';
@@ -4718,17 +4794,40 @@
       }
     }
     function onInvLineTotalInput() {
-      if (isCurrentInvSelectionIntegerOnly()) {
+      const caps = getInvLineTotalCapabilities();
+      if (caps.locked) {
         invLineInputMode = 'qty';
         onInvQtyInput();
         return;
       }
-      invLineInputMode = 'total';
       const lineTotalEl = document.getElementById('inv-item-line-total');
       formatLiveCommaInput(lineTotalEl);
       const lineTotal = parseFormattedNum(lineTotalEl.value);
-      const price = parseFormattedNum(document.getElementById('inv-item-price').value);
-      document.getElementById('inv-item-qty').value = (lineTotal > 0 && price > 0) ? Number((lineTotal / price).toFixed(4)) : '';
+      const curr = document.getElementById('inv-currency').value;
+      const target = resolveInvTotalTarget();
+
+      if (target === 'price') {
+        const qty = Number(document.getElementById('inv-item-qty').value || 0);
+        if (qty > 0) {
+          invLineInputMode = 'total_price';
+          const newPrice = lineTotal > 0 ? (lineTotal / qty) : 0;
+          const priceDec = curr === 'SYP' ? 2 : 4;
+          document.getElementById('inv-item-price').value = newPrice > 0 ? formatNumForInput(newPrice, priceDec) : '';
+        } else if (caps.canCalcQty) {
+          // الكمية فارغة والمادة تقبل الكسور -> حساب الكمية تلقائياً (الحالة 2)
+          syncInvLineTotalUI('qty');
+          invLineInputMode = 'total_qty';
+          const price = parseFormattedNum(document.getElementById('inv-item-price').value);
+          document.getElementById('inv-item-qty').value = (lineTotal > 0 && price > 0) ? Number((lineTotal / price).toFixed(4)) : '';
+        } else {
+          // مادة قطع صحيحة والكمية فارغة -> لا نحسب كمية كسرية أبداً
+          invLineInputMode = 'total_price';
+        }
+      } else {
+        invLineInputMode = 'total_qty';
+        const price = parseFormattedNum(document.getElementById('inv-item-price').value);
+        document.getElementById('inv-item-qty').value = (lineTotal > 0 && price > 0) ? Number((lineTotal / price).toFixed(4)) : '';
+      }
     }
 
     function syncInvEditButtonUI() {
@@ -4747,7 +4846,7 @@
       if (!line) return;
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const dec = curr === 'SYP' ? 0 : 3;
-      const priceDec = curr === 'SYP' ? 0 : 4;
+      const priceDec = curr === 'SYP' ? 2 : 4;
 
       closeInvPickerResults();
 
@@ -4774,7 +4873,13 @@
       syncBranchPriceLockUI();
       const editItObj = state.items.find(x => x.id === line.item_id);
       const editIsIntOnly = Boolean(editItObj && isItemIntegerOnly(editItObj, lineSaleUnit));
-      invLineInputMode = (!editIsIntOnly && line.fixed_line_total !== undefined && line.fixed_line_total !== null && Number(line.fixed_line_total) > 0) ? 'total' : 'qty';
+      const hasFixed = line.fixed_line_total !== undefined && line.fixed_line_total !== null && Number(line.fixed_line_total) > 0;
+      if (hasFixed) {
+        invLineInputMode = (editIsIntOnly || line.total_mode === 'price') ? 'total_price' : 'total_qty';
+      } else {
+        invLineInputMode = 'qty';
+      }
+      syncInvLineTotalUI(Number(disp.dispQty || 0) > 0 ? 'price' : 'qty');
 
       invEditLineIdx = idx;
       syncInvEditButtonUI();
@@ -4786,6 +4891,7 @@
     function cancelEditInvoiceLine() {
       invEditLineIdx = null;
       invLineInputMode = 'qty';
+      invTotalCalcTarget = 'qty';
       const sel = document.getElementById('inv-item-select');
       if (sel) sel.value = '';
       document.getElementById('inv-item-qty').value = '';
@@ -4839,6 +4945,7 @@
           if (raw.fixed_line_total !== undefined && raw.fixed_line_total !== null && Number(raw.fixed_line_total) > 0) {
             clone.fixed_line_total = Number(raw.fixed_line_total);
           }
+          if (raw.total_mode) clone.total_mode = raw.total_mode;
           byKey.set(key, clone);
           merged.push(clone);
         } else if (saleUnit === 'piece' && ppu > 0) {
@@ -4850,17 +4957,45 @@
           existing.fixed_line_total = exactTot;
           existing.unit_price = existing.qty > 0 ? Number((exactTot / existing.qty).toFixed(4)) : salePrice;
         } else {
+          const isIntBase = Boolean(itObj && isItemIntegerOnly(itObj, 'base'));
           const hasFixed = (raw.fixed_line_total !== undefined && raw.fixed_line_total !== null)
             || (existing.fixed_line_total !== undefined && existing.fixed_line_total !== null);
-          if (hasFixed && unitPrice > 0) {
+          if (isIntBase) {
+            existing.qty = Math.round(existing.qty + qty);
+            existing.sale_qty = existing.qty;
+            if (hasFixed) {
+              const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(raw);
+              const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
+              existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
+              existing.sale_unit_price = existing.unit_price;
+              if (Math.abs((existing.qty * existing.unit_price) - mergedTotal) > 0.00005) {
+                existing.fixed_line_total = mergedTotal;
+              } else {
+                delete existing.fixed_line_total;
+              }
+            }
+          } else if (hasFixed && unitPrice > 0) {
             const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(raw);
             const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
-            existing.qty = Number((mergedTotal / unitPrice).toFixed(4));
-            existing.sale_qty = existing.qty;
-            if (Math.abs((existing.qty * unitPrice) - mergedTotal) > 0.00005) {
-              existing.fixed_line_total = mergedTotal;
+            const keepQtyFixed = existing.total_mode === 'price' || raw.total_mode === 'price';
+            if (keepQtyFixed) {
+              existing.qty = Number((existing.qty + qty).toFixed(4));
+              existing.sale_qty = existing.qty;
+              existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
+              existing.sale_unit_price = existing.unit_price;
+              if (Math.abs((existing.qty * existing.unit_price) - mergedTotal) > 0.00005) {
+                existing.fixed_line_total = mergedTotal;
+              } else {
+                delete existing.fixed_line_total;
+              }
             } else {
-              delete existing.fixed_line_total;
+              existing.qty = Number((mergedTotal / unitPrice).toFixed(4));
+              existing.sale_qty = existing.qty;
+              if (Math.abs((existing.qty * unitPrice) - mergedTotal) > 0.00005) {
+                existing.fixed_line_total = mergedTotal;
+              } else {
+                delete existing.fixed_line_total;
+              }
             }
           } else {
             existing.qty = Number((existing.qty + qty).toFixed(4));
@@ -4879,8 +5014,9 @@
       const ppu = getItemPiecesPerUnit(item);
       const saleUnit = (invType.startsWith('sale') && ppu > 0 && document.getElementById('inv-sale-unit')?.value === 'piece') ? 'piece' : 'base';
 
+      const priceLocked = isBranchPriceLocked();
       let unitPrice = parseFormattedNum(document.getElementById('inv-item-price').value);
-      if (item && isBranchPriceLocked()) {
+      if (item && priceLocked) {
         const tier = document.getElementById('inv-price-tier')?.value || 'retail';
         const offVal = getItemSalePriceForUnit(item, tier, saleUnit, curr);
         if (offVal > 0) unitPrice = offVal;
@@ -4889,20 +5025,41 @@
       const lineTotal = parseFormattedNum(document.getElementById('inv-item-line-total').value);
       let qty = Number(document.getElementById('inv-item-qty').value || 0);
       let fixedTotal = null;
+      let totalModeTag = null;
 
-      if (!isIntOnly && lineTotal > 0 && unitPrice > 0) {
+      if (invLineInputMode === 'total_price' && !priceLocked && qty > 0 && lineTotal > 0) {
+        // الحالة 3: الكمية ثابتة والمستخدم عدّل الإجمالي -> تعديل السعر وتثبيت الإجمالي بدقة الليرة
+        const targetTotal = curr === 'SYP' ? Math.round(lineTotal) : Number(lineTotal.toFixed(4));
+        unitPrice = Number((targetTotal / qty).toFixed(4));
+        totalModeTag = 'price';
+        if (Math.abs((qty * unitPrice) - targetTotal) > 0.00005) {
+          fixedTotal = targetTotal;
+        }
+      } else if (!isIntOnly && lineTotal > 0 && unitPrice > 0) {
+        // الحالة 2: المادة تقبل الكسور والمستخدم أدخل الإجمالي لحساب الكمية
         const calcQty = Number((lineTotal / unitPrice).toFixed(4));
         if (!qty || qty <= 0) {
           qty = calcQty;
           fixedTotal = curr === 'SYP' ? Math.round(lineTotal) : Number(lineTotal.toFixed(4));
-        } else if (invLineInputMode === 'total' && Math.abs(qty - calcQty) <= 0.0001) {
+          totalModeTag = 'qty';
+        } else if (invLineInputMode === 'total_qty' && Math.abs(qty - calcQty) <= 0.0001) {
           const targetTotal = curr === 'SYP' ? Math.round(lineTotal) : Number(lineTotal.toFixed(4));
+          totalModeTag = 'qty';
           if (Math.abs((qty * unitPrice) - targetTotal) > 0.00005) {
             fixedTotal = targetTotal;
           }
         }
       }
-      if (!item || qty <= 0 || unitPrice < 0) { toast('اختر مادة من البحث أو التصفح ثم أدخل كمية وسعراً صحيحين', 'error'); return; }
+      if (!item || qty <= 0 || unitPrice < 0) {
+        toast(
+          (item && isIntOnly && (!qty || qty <= 0))
+            ? `المادة «${item.name}» قطع صحيحة — يرجى إدخال عدد القطع أولاً في حقل الكمية`
+            : 'اختر مادة من البحث أو التصفح ثم أدخل كمية وسعراً صحيحين',
+          'error'
+        );
+        if (item && isIntOnly && (!qty || qty <= 0)) document.getElementById('inv-item-qty')?.focus();
+        return;
+      }
       if (isIntOnly) {
         if (!isStrictIntegerQty(qty)) {
           toast(
@@ -4921,17 +5078,21 @@
       if (saleUnit === 'piece') {
         const saleQty = Math.round(qty);
         const baseKgQty = Number((saleQty / ppu).toFixed(6));
-        const exactTot = curr === 'SYP' ? Math.round(saleQty * unitPrice) : Number((saleQty * unitPrice).toFixed(4));
+        const exactTot = (totalModeTag === 'price' && lineTotal > 0)
+          ? (curr === 'SYP' ? Math.round(lineTotal) : Number(lineTotal.toFixed(4)))
+          : (curr === 'SYP' ? Math.round(saleQty * unitPrice) : Number((saleQty * unitPrice).toFixed(4)));
+        const effSaleUnitPrice = saleQty > 0 ? Number((exactTot / saleQty).toFixed(4)) : unitPrice;
         newRow = {
           item_id: itemId,
           name: item.name,
           qty: baseKgQty,
-          unit_price: baseKgQty > 0 ? Number((exactTot / baseKgQty).toFixed(4)) : unitPrice,
+          unit_price: baseKgQty > 0 ? Number((exactTot / baseKgQty).toFixed(4)) : effSaleUnitPrice,
           fixed_line_total: exactTot,
           sale_unit: 'piece',
           sale_qty: saleQty,
-          sale_unit_price: unitPrice
+          sale_unit_price: effSaleUnitPrice
         };
+        if (totalModeTag) newRow.total_mode = totalModeTag;
       } else {
         newRow = {
           item_id: itemId,
@@ -4943,6 +5104,7 @@
           sale_unit_price: unitPrice
         };
         if (fixedTotal !== null) newRow.fixed_line_total = fixedTotal;
+        if (totalModeTag) newRow.total_mode = totalModeTag;
       }
 
       if (invEditLineIdx !== null && invEditLineIdx >= 0 && invEditLineIdx < invLines.length) {
@@ -4969,15 +5131,42 @@
             existing.unit_price = existing.qty > 0 ? Number((exactTot / existing.qty).toFixed(4)) : unitPrice;
           } else {
             const hasFixed = (fixedTotal !== null) || (existing.fixed_line_total !== undefined && existing.fixed_line_total !== null);
-            if (hasFixed && unitPrice > 0) {
+            if (isIntOnly) {
+              existing.qty = Math.round(existing.qty + qty);
+              existing.sale_qty = existing.qty;
+              if (hasFixed) {
+                const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(newRow);
+                const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
+                existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
+                existing.sale_unit_price = existing.unit_price;
+                if (Math.abs((existing.qty * existing.unit_price) - mergedTotal) > 0.00005) {
+                  existing.fixed_line_total = mergedTotal;
+                } else {
+                  delete existing.fixed_line_total;
+                }
+              }
+            } else if (hasFixed && unitPrice > 0) {
               const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(newRow);
               const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
-              existing.qty = Number((mergedTotal / unitPrice).toFixed(4));
-              existing.sale_qty = existing.qty;
-              if (Math.abs((existing.qty * unitPrice) - mergedTotal) > 0.00005) {
-                existing.fixed_line_total = mergedTotal;
+              const keepQtyFixed = existing.total_mode === 'price' || newRow.total_mode === 'price';
+              if (keepQtyFixed) {
+                existing.qty = Number((existing.qty + qty).toFixed(4));
+                existing.sale_qty = existing.qty;
+                existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
+                existing.sale_unit_price = existing.unit_price;
+                if (Math.abs((existing.qty * existing.unit_price) - mergedTotal) > 0.00005) {
+                  existing.fixed_line_total = mergedTotal;
+                } else {
+                  delete existing.fixed_line_total;
+                }
               } else {
-                delete existing.fixed_line_total;
+                existing.qty = Number((mergedTotal / unitPrice).toFixed(4));
+                existing.sale_qty = existing.qty;
+                if (Math.abs((existing.qty * unitPrice) - mergedTotal) > 0.00005) {
+                  existing.fixed_line_total = mergedTotal;
+                } else {
+                  delete existing.fixed_line_total;
+                }
               }
             } else {
               existing.qty = Number((existing.qty + qty).toFixed(4));
@@ -4989,6 +5178,7 @@
         }
       }
       invLineInputMode = 'qty';
+      invTotalCalcTarget = 'qty';
       const sel = document.getElementById('inv-item-select');
       if (sel) sel.value = '';
       document.getElementById('inv-item-qty').value = '';
@@ -5019,7 +5209,7 @@
       const mobileBox = document.getElementById('inv-lines-mobile-body');
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const dec = curr === 'SYP' ? 0 : 3;
-      const priceDec = curr === 'SYP' ? 0 : 4;
+      const priceDec = curr === 'SYP' ? 2 : 4;
       const currUnit = curr === 'SYP' ? 'ل.س' : '$';
       const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
       const delSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
@@ -6369,7 +6559,7 @@
       const friendly = isNonAdminFriendlyUI();
       const curr = inv.currency || 'SYP';
       const dec = curr === 'SYP' ? 0 : 3;
-      const priceDec = curr === 'SYP' ? 0 : 4;
+      const priceDec = curr === 'SYP' ? 2 : 4;
       const currUnit = curr === 'SYP' ? 'ل.س' : '$';
       const fmtValText = (v, d = dec) => curr === 'SYP' ? fmtSypText(v, d) : `$${fmt(v, d)}`;
       const fmtValHtml = (v, d = dec) => fmtAmtHtml(v, curr, d);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v122 -->
+<!-- POS SMART HTML Version: v123 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1474,6 +1474,71 @@
     body.dark-mode .cb-exp-chip.is-active .cb-exp-chip-val {
       color: #ffffff;
     }
+
+    /* v123 Smart Invoice Total Mode Toggle Pill */
+    .inv-tot-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .inv-tot-label-row label {
+      margin: 0 !important;
+    }
+    .inv-tot-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px !important;
+      min-height: 24px !important;
+      height: auto !important;
+      border-radius: 999px;
+      font-size: 11px !important;
+      font-weight: 800;
+      font-family: inherit;
+      border: 1.5px solid #99d1bf;
+      background: #e6f4ef;
+      color: #0f766e;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .inv-tot-mode-pill.is-mode-price {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .inv-tot-mode-pill.is-mode-qty {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
+    .inv-tot-mode-pill.is-locked {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+      cursor: default;
+    }
+    .inv-tot-mode-pill:disabled {
+      opacity: 0.92;
+      cursor: default;
+    }
+    body.dark-mode .inv-tot-mode-pill.is-mode-price {
+      background: rgba(217, 119, 6, 0.22);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+    body.dark-mode .inv-tot-mode-pill.is-mode-qty {
+      background: rgba(2, 132, 199, 0.22);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+    body.dark-mode .inv-tot-mode-pill.is-locked {
+      background: #132222;
+      border-color: #335c58;
+      color: #94a3b8;
+    }
   </style>
 </head>
 <body>
@@ -1521,7 +1586,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v122 ' + errList.join(' || ');
+          lastReport = 'POS SMART v123 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -2114,9 +2179,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v122" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v123" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v122</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v123</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -3027,7 +3092,10 @@
                   </div>
                 </div>
                 <div>
-                  <label>الإجمالي (<span class="inv-curr-lbl">SYP</span>) <span id="inv-total-lock-badge" class="inv-lock-pill hidden">🔒 تلقائي (قطع صحيحة)</span></label>
+                  <div class="inv-tot-label-row">
+                    <label for="inv-item-line-total">الإجمالي (<span class="inv-curr-lbl">SYP</span>)</label>
+                    <button type="button" id="btn-inv-total-mode" class="inv-tot-mode-pill is-mode-qty hidden" onclick="toggleInvTotalCalcTarget()">⇄ يحسب الكمية</button>
+                  </div>
                   <input type="text" id="inv-item-line-total" inputmode="decimal" dir="ltr" placeholder="0" oninput="onInvLineTotalInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="background:#ffffff;" />
                 </div>
                 <div class="text-xs text-muted mt-1" id="inv-item-type-hint"></div>
@@ -7075,10 +7143,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v122</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v123</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v122</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v123</button>
                   </div>
                 </div>
               </div>
@@ -8767,7 +8835,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=122"></script>
+  <script src="app.js?v=123"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
   <script>

@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 123;
-    const APP_VERSION_LABEL = 'v123';
+    const APP_VERSION_NUM = 124;
+    const APP_VERSION_LABEL = 'v124';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -4118,8 +4118,12 @@
       };
     }
 
+    let ipsFocusTimer = null;
+    let ipsTouchStartY = 0;
+
     function openItemPickerSheet(key) {
       if (!SMART_PICKER_STATE[key]) return;
+      if (ipsFocusTimer) { clearTimeout(ipsFocusTimer); ipsFocusTimer = null; }
       try { if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch {}
       activeItemPickerKey = key;
       SMART_PICKER_STATE[key].open = true;
@@ -4142,17 +4146,24 @@
       renderItemPickerSheet();
       backdrop.classList.remove('hidden');
 
-      // Scroll to currently selected row WITHOUT focusing search input (zero auto-keyboard!)
+      // تمرير داخلي على القائمة فقط بدون scrollIntoView لمنع ارتداد الكيبورد والشاشة على أندرويد (v124)
       requestAnimationFrame(() => {
         const listEl = document.getElementById('ips-list');
         if (!listEl) return;
         const selRow = listEl.querySelector('.inv-pick-row.is-selected');
-        if (selRow) selRow.scrollIntoView({ block: 'center', behavior: 'instant' });
-        else listEl.scrollTop = 0;
+        if (selRow) {
+          const rowRect = selRow.getBoundingClientRect();
+          const listRect = listEl.getBoundingClientRect();
+          const targetTop = listEl.scrollTop + (rowRect.top - listRect.top) - (listEl.clientHeight / 2) + (rowRect.height / 2);
+          listEl.scrollTop = Math.max(0, targetTop);
+        } else {
+          listEl.scrollTop = 0;
+        }
       });
     }
 
     function closeItemPickerSheet() {
+      if (ipsFocusTimer) { clearTimeout(ipsFocusTimer); ipsFocusTimer = null; }
       const backdrop = document.getElementById('item-picker-sheet-backdrop');
       if (backdrop) backdrop.classList.add('hidden');
       const searchEl = document.getElementById('ips-search');
@@ -4175,6 +4186,19 @@
       }
     }
 
+    function onItemPickerListTouchStart(ev) {
+      if (ev && ev.touches && ev.touches.length === 1) {
+        ipsTouchStartY = ev.touches[0].clientY;
+      }
+    }
+
+    function onItemPickerListTouchMove(ev) {
+      if (!ev || !ev.touches || ev.touches.length !== 1) return;
+      if (Math.abs(ev.touches[0].clientY - ipsTouchStartY) > 12) {
+        blurItemPickerSearchOnScroll();
+      }
+    }
+
     function selectItemPickerSheetCategory(catId) {
       if (!activeItemPickerKey) return;
       const val = String(catId || 'all');
@@ -4190,6 +4214,8 @@
       const val = document.getElementById('ips-search')?.value || '';
       document.getElementById('ips-search-clear')?.classList.toggle('hidden', !val.trim());
       renderItemPickerSheet();
+      const listEl = document.getElementById('ips-list');
+      if (listEl) listEl.scrollTop = 0;
     }
 
     function clearItemPickerSheetSearch() {
@@ -4329,10 +4355,13 @@
       if (sel) sel.value = String(itemId);
       closeInvPickerResults();
       onInvItemSelect();
-      setTimeout(() => {
+      if (ipsFocusTimer) clearTimeout(ipsFocusTimer);
+      ipsFocusTimer = setTimeout(() => {
+        ipsFocusTimer = null;
+        if (activeItemPickerKey) return;
         const qtyEl = document.getElementById('inv-item-qty');
         if (qtyEl) { qtyEl.focus(); qtyEl.select?.(); }
-      }, 60);
+      }, 120);
     }
     function filterInvItems(preserveSelected = false, skipOnSelect = false) {
       const eligible = getEligibleInvoiceItems();
@@ -4385,10 +4414,13 @@
       renderSmartPickerChip(key);
       if (typeof cfg.onSelect === 'function') cfg.onSelect(itemId);
       if (cfg.focusAfterId) {
-        setTimeout(() => {
+        if (ipsFocusTimer) clearTimeout(ipsFocusTimer);
+        ipsFocusTimer = setTimeout(() => {
+          ipsFocusTimer = null;
+          if (activeItemPickerKey) return;
           const target = document.getElementById(cfg.focusAfterId);
           if (target) { target.focus(); target.select?.(); }
-        }, 60);
+        }, 120);
       }
     }
     function clearSmartPickerSelection(key) {

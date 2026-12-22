@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 124;
-    const APP_VERSION_LABEL = 'v124';
+    const APP_VERSION_NUM = 125;
+    const APP_VERSION_LABEL = 'v125';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -44,7 +44,7 @@
     const BRANCH_STOCK_SAFE_COLS = 'branch_id, item_id, qty, updated_at, min_qty';
     const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price, sale_unit, sale_qty, sale_unit_price';
     const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
-    const TRANSFERS_SAFE_COLS = 'id, doc_no, transfer_date, transfer_type, from_branch_id, to_branch_id, currency, amount, exchange_rate, status, notes, reject_reason, send_journal_entry_id, resolve_journal_entry_id, sent_by, resolved_by, sent_at, resolved_at, created_at, sender_ack_at, transfer_items(id, transfer_id, item_id, qty)';
+    const TRANSFERS_SAFE_COLS = 'id, doc_no, transfer_date, transfer_type, from_branch_id, to_branch_id, currency, amount, exchange_rate, status, notes, reject_reason, send_journal_entry_id, resolve_journal_entry_id, sent_by, resolved_by, sent_at, resolved_at, created_at, sender_ack_at, transfer_items(id, transfer_id, item_id, qty, item_note)';
     const INVOICES_LIST_COLS = 'id, doc_no, invoice_date, branch_id, cash_branch_id, invoice_type, price_tier, party_id, currency, exchange_rate, subtotal, discount_amount, discount_pct, net_total, net_total_usd, paid_syp, paid_usd, paid_usd_rate, change_syp, change_usd, purchase_expense_syp, purchase_expense_usd, purchase_expense_usd_total, expense_alloc_method, customer_freight_syp, customer_freight_usd, customer_freight_charged, customer_freight_note, return_reason, notes, status, void_reason, created_at';
 
     // خرائط بحث فوري O(1) + كاش ذكي للشاشات المتكررة + تتبّع التحميل الكسول
@@ -10008,6 +10008,8 @@
       resendFromTransferMeta = null;
       document.getElementById('trf-stock-notes').value = '';
       document.getElementById('trf-item-qty').value = '';
+      const trfNoteEl = document.getElementById('trf-item-note');
+      if (trfNoteEl) trfNoteEl.value = '';
       clearSmartPickerSelection('trf');
       localStorage.removeItem(getTrfDraftKey());
       syncResendTransferBannerUI();
@@ -10016,6 +10018,8 @@
     function addTransferLine() {
       const itemId = Number(document.getElementById('trf-item-select').value);
       const qty = Number(document.getElementById('trf-item-qty').value);
+      const noteEl = document.getElementById('trf-item-note');
+      const note = (noteEl?.value || '').trim().slice(0, 250);
       const item = state.items.find(i => i.id === itemId);
       if (!item || qty <= 0) { toast('اختر مادة من البحث أو التصفح ثم أدخل كمية صحيحة', 'error'); return; }
       if (isItemIntegerOnly(item, 'base') && !isStrictIntegerQty(qty)) {
@@ -10025,9 +10029,18 @@
       }
       const cleanQty = isItemIntegerOnly(item, 'base') ? Math.round(qty) : Number(qty.toFixed(4));
       const ex = trfLines.find(x => x.item_id === itemId);
-      if (ex) ex.qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.qty + cleanQty) : Number((ex.qty + cleanQty).toFixed(4));
-      else trfLines.push({ item_id: itemId, name: item.name, qty: cleanQty });
+      if (ex) {
+        ex.qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.qty + cleanQty) : Number((ex.qty + cleanQty).toFixed(4));
+        if (note) {
+          ex.item_note = ex.item_note
+            ? (ex.item_note === note ? ex.item_note : `${ex.item_note} | ${note}`.slice(0, 250))
+            : note;
+        }
+      } else {
+        trfLines.push({ item_id: itemId, name: item.name, qty: cleanQty, item_note: note });
+      }
       document.getElementById('trf-item-qty').value = '';
+      if (noteEl) noteEl.value = '';
       clearSmartPickerSelection('trf');
       renderTransferLines();
       saveTransferDraft();
@@ -10050,16 +10063,40 @@
       renderTransferLines();
       saveTransferDraft();
     }
+    function updateTransferLineNote(idx, rawVal) {
+      if (!trfLines[idx]) return;
+      trfLines[idx].item_note = String(rawVal || '').trim().slice(0, 250);
+      saveTransferDraft();
+    }
     function removeTransferLine(idx) { trfLines.splice(idx, 1); renderTransferLines(); saveTransferDraft(); }
     function renderTransferLines() {
       const tbody = document.getElementById('trf-lines-body');
       const mobileBox = document.getElementById('trf-lines-mobile-body');
       if (!trfLines.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>`;
         mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة</div>`;
       } else {
-        tbody.innerHTML = trfLines.map((l, i) => `<tr><td class="num font-bold" style="text-align:center;">${i + 1}</td><td class="font-bold">${escapeHtmlText(l.name)}</td><td><input type="number" step="any" min="0.0001" dir="ltr" value="${l.qty}" onchange="updateTransferLineQty(${i}, this.value)" style="min-height:34px;padding:4px 8px;font-size:13.5px;font-weight:700;max-width:120px;background:#ffffff;" /></td><td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeTransferLine(${i})">حذف</button></td></tr>`).join('');
-        mobileBox.innerHTML = trfLines.map((l, i) => `<div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;"><div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;"><div style="flex:1;min-width:130px;"><span class="badge badge-info num">${i + 1}</span> <strong>${escapeHtmlText(l.name)}</strong></div><div class="flex items-center gap-1"><input type="number" step="any" min="0.0001" dir="ltr" value="${l.qty}" onchange="updateTransferLineQty(${i}, this.value)" style="width:88px;min-height:34px;padding:4px 8px;font-size:13.5px;font-weight:700;background:#ffffff;" /><button type="button" class="btn-danger btn-sm" style="min-height:34px;padding:4px 10px;" onclick="removeTransferLine(${i})">حذف</button></div></div></div>`).join('');
+        tbody.innerHTML = trfLines.map((l, i) => `
+          <tr>
+            <td class="num font-bold" style="text-align:center;">${i + 1}</td>
+            <td class="font-bold">${escapeHtmlText(l.name)}</td>
+            <td><input type="number" step="any" min="0.0001" dir="ltr" value="${l.qty}" onchange="updateTransferLineQty(${i}, this.value)" style="min-height:34px;padding:4px 8px;font-size:13.5px;font-weight:700;max-width:120px;background:#ffffff;" /></td>
+            <td><input type="text" maxlength="250" value="${escapeHtmlText(l.item_note || '')}" placeholder="مثال: 2 كيس 25 + 1 كيس 10..." oninput="updateTransferLineNote(${i}, this.value)" style="min-height:34px;padding:4px 8px;font-size:12.5px;background:#ffffff;" /></td>
+            <td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeTransferLine(${i})">حذف</button></td>
+          </tr>`).join('');
+        mobileBox.innerHTML = trfLines.map((l, i) => `
+          <div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;">
+            <div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;">
+              <div style="flex:1;min-width:130px;"><span class="badge badge-info num">${i + 1}</span> <strong>${escapeHtmlText(l.name)}</strong></div>
+              <div class="flex items-center gap-1">
+                <input type="number" step="any" min="0.0001" dir="ltr" value="${l.qty}" onchange="updateTransferLineQty(${i}, this.value)" style="width:88px;min-height:34px;padding:4px 8px;font-size:13.5px;font-weight:700;background:#ffffff;" />
+                <button type="button" class="btn-danger btn-sm" style="min-height:34px;padding:4px 10px;" onclick="removeTransferLine(${i})">حذف</button>
+              </div>
+            </div>
+            <div style="margin-top:6px;">
+              <input type="text" maxlength="250" value="${escapeHtmlText(l.item_note || '')}" placeholder="📝 ملاحظة التعبئة / الأحجام (اختياري)..." oninput="updateTransferLineNote(${i}, this.value)" style="min-height:34px;padding:4px 9px;font-size:12.5px;background:#ffffff;" />
+            </div>
+          </div>`).join('');
       }
       filterTrfItems(true);
     }
@@ -10081,7 +10118,8 @@
       trfLines = (t.transfer_items || []).map(li => ({
         item_id: Number(li.item_id),
         name: getItemName(li.item_id),
-        qty: Number(li.qty || 0)
+        qty: Number(li.qty || 0),
+        item_note: String(li.item_note || '').trim()
       })).filter(x => x.qty > 0);
 
       const notesEl = document.getElementById('trf-stock-notes');
@@ -10280,6 +10318,8 @@
     function addStockRequestLine() {
       const itemId = Number(document.getElementById('req-item-select')?.value || 0);
       const qty = Number(document.getElementById('req-item-qty')?.value || 0);
+      const noteEl = document.getElementById('req-item-note');
+      const note = (noteEl?.value || '').trim().slice(0, 250);
       const item = (state.items || []).find(i => Number(i.id) === itemId);
       if (!item || qty <= 0) {
         toast('اختر مادة ثم أدخل كمية مطلوبة أكبر من صفر', 'error');
@@ -10292,9 +10332,18 @@
       }
       const cleanQty = isItemIntegerOnly(item, 'base') ? Math.round(qty) : Number(qty.toFixed(4));
       const ex = reqDraftLines.find(x => Number(x.item_id) === itemId);
-      if (ex) ex.requested_qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.requested_qty + cleanQty) : Number((ex.requested_qty + cleanQty).toFixed(4));
-      else reqDraftLines.push({ item_id: itemId, name: item.name, requested_qty: cleanQty });
+      if (ex) {
+        ex.requested_qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.requested_qty + cleanQty) : Number((ex.requested_qty + cleanQty).toFixed(4));
+        if (note) {
+          ex.item_note = ex.item_note
+            ? (ex.item_note === note ? ex.item_note : `${ex.item_note} | ${note}`.slice(0, 250))
+            : note;
+        }
+      } else {
+        reqDraftLines.push({ item_id: itemId, name: item.name, requested_qty: cleanQty, item_note: note });
+      }
       document.getElementById('req-item-qty').value = '';
+      if (noteEl) noteEl.value = '';
       clearSmartPickerSelection('req');
       renderStockRequestLines();
     }
@@ -10317,6 +10366,11 @@
       renderStockRequestLines();
     }
 
+    function updateStockRequestDraftNote(idx, rawVal) {
+      if (!reqDraftLines[idx]) return;
+      reqDraftLines[idx].item_note = String(rawVal || '').trim().slice(0, 250);
+    }
+
     function removeStockRequestDraftLine(idx) {
       reqDraftLines.splice(idx, 1);
       renderStockRequestLines();
@@ -10327,7 +10381,7 @@
       const mobileBox = document.getElementById('req-lines-mobile-body');
       if (!tbody || !mobileBox) return;
       if (!reqDraftLines.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>`;
         mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة للطلبية بعد</div>`;
         return;
       }
@@ -10336,6 +10390,7 @@
           <td class="num font-bold" style="text-align:center;">${i + 1}</td>
           <td class="font-bold">${escapeHtmlText(l.name)}</td>
           <td><input type="number" step="any" min="0.0001" dir="ltr" value="${l.requested_qty}" onchange="updateStockRequestDraftQty(${i}, this.value)" style="min-height:34px;padding:4px 8px;font-size:13.5px;font-weight:700;max-width:120px;background:#ffffff;" /></td>
+          <td><input type="text" maxlength="250" value="${escapeHtmlText(l.item_note || '')}" placeholder="مثال: 2 كيس 25 + 1 كيس 10..." oninput="updateStockRequestDraftNote(${i}, this.value)" style="min-height:34px;padding:4px 8px;font-size:12.5px;background:#ffffff;" /></td>
           <td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeStockRequestDraftLine(${i})">حذف</button></td>
         </tr>`).join('');
       mobileBox.innerHTML = reqDraftLines.map((l, i) => `
@@ -10346,6 +10401,9 @@
               <input type="number" step="any" min="0.0001" dir="ltr" value="${l.requested_qty}" onchange="updateStockRequestDraftQty(${i}, this.value)" style="width:88px;min-height:34px;padding:4px 8px;font-size:13.5px;font-weight:700;background:#ffffff;" />
               <button type="button" class="btn-danger btn-sm" style="min-height:34px;padding:4px 10px;" onclick="removeStockRequestDraftLine(${i})">حذف</button>
             </div>
+          </div>
+          <div style="margin-top:6px;">
+            <input type="text" maxlength="250" value="${escapeHtmlText(l.item_note || '')}" placeholder="📝 ملاحظة التعبئة / الأحجام (اختياري)..." oninput="updateStockRequestDraftNote(${i}, this.value)" style="min-height:34px;padding:4px 9px;font-size:12.5px;background:#ffffff;" />
           </div>
         </div>`).join('');
     }
@@ -10374,7 +10432,7 @@
         if (ex) {
           if (reqQ > ex.requested_qty) ex.requested_qty = reqQ;
         } else {
-          reqDraftLines.push({ item_id: Number(it.id), name: it.name, requested_qty: reqQ });
+          reqDraftLines.push({ item_id: Number(it.id), name: it.name, requested_qty: reqQ, item_note: '' });
         }
         addedCount++;
       }
@@ -10394,6 +10452,8 @@
       if (saveBtn) saveBtn.textContent = '📤 إرسال الطلبية للمستودع المستهدف';
       document.getElementById('req-notes').value = '';
       document.getElementById('req-item-qty').value = '';
+      const reqNoteEl = document.getElementById('req-item-note');
+      if (reqNoteEl) reqNoteEl.value = '';
       clearSmartPickerSelection('req');
       reqDraftLines = [];
       pendingStockReqSubmitId = null;
@@ -10416,7 +10476,8 @@
       reqDraftLines = (req.items || []).map(li => ({
         item_id: Number(li.item_id),
         name: getItemName(li.item_id),
-        requested_qty: Number(li.requested_qty || 0)
+        requested_qty: Number(li.requested_qty || 0),
+        item_note: String(li.item_note || '').trim()
       })).filter(x => x.requested_qty > 0);
       renderStockRequestLines();
       openStockRequestView('new', true);
@@ -10452,7 +10513,7 @@
           p_from_branch_id: fromBr,
           p_to_branch_id: toBr,
           p_notes: document.getElementById('req-notes')?.value?.trim() || null,
-          p_items: reqDraftLines.map(l => ({ item_id: l.item_id, requested_qty: l.requested_qty })),
+          p_items: reqDraftLines.map(l => ({ item_id: l.item_id, requested_qty: l.requested_qty, item_note: (l.item_note || '').trim() || null })),
           p_client_request_id: editId ? null : pendingStockReqSubmitId
         });
         if (error) {
@@ -10658,6 +10719,7 @@
             const myAvail = getStockQty(Number(r.to_branch_id), Number(li.item_id));
             const reqQ = Number(li.requested_qty || 0);
             const fulQ = Number(li.fulfilled_qty || 0);
+            const noteHtml = li.item_note ? `<div><span class="req-item-note-pill">📝 ${escapeHtmlText(li.item_note)}</span></div>` : '';
             if (isPend) {
               const suggestAvail = Math.min(reqQ, Math.max(0, myAvail));
               return `
@@ -10665,6 +10727,7 @@
                   <div style="flex:1;min-width:150px;">
                     <div class="font-bold">${escapeHtmlText(getItemName(li.item_id))} <span class="text-xs text-muted">${uName ? '(' + escapeHtmlText(uName) + ')' : ''}</span></div>
                     <div class="text-xs text-muted">المطلوب: <strong class="num">${fmt(reqQ, 3)}</strong> • المتوفر عندي: <strong class="num" style="color:${myAvail >= reqQ ? '#15803d' : '#b45309'};">${fmt(myAvail, 3)}</strong></div>
+                    ${noteHtml}
                   </div>
                   <div class="flex items-center gap-1">
                     <button type="button" class="btn-outline btn-sm" style="min-height:34px;padding:3px 8px;font-size:11.5px;" onclick="setReqFulfillRowQty(${r.id}, ${li.item_id}, ${suggestAvail})" title="ضبط على المتوفر لدي">متاح</button>
@@ -10679,7 +10742,10 @@
               : (r.status === 'fulfilled' ? `<span class="badge badge-success">أُرسل كامل (${fmt(fulQ, 3)})</span>` : '');
             return `
               <div class="req-line-row">
-                <div class="font-bold">${escapeHtmlText(getItemName(li.item_id))}</div>
+                <div style="flex:1;min-width:140px;">
+                  <div class="font-bold">${escapeHtmlText(getItemName(li.item_id))}</div>
+                  ${noteHtml}
+                </div>
                 <div class="text-xs">مطلوب: <strong class="num">${fmt(reqQ, 3)}</strong> ${diffBadge}</div>
               </div>`;
           }).join('');
@@ -10736,9 +10802,13 @@
                       : `<span class="badge badge-warning">أُرسل ${fmt(fulQ, 3)} / نقص ${fmt(Math.max(0, reqQ - fulQ), 3)}</span>`)
                   : `<span class="badge badge-success">أُرسل ${fmt(fulQ, 3)} ✓</span>`)
               : '';
+            const outNoteHtml = li.item_note ? `<div><span class="req-item-note-pill">📝 ${escapeHtmlText(li.item_note)}</span></div>` : '';
             return `
               <div class="req-line-row">
-                <div class="font-bold">${escapeHtmlText(getItemName(li.item_id))}</div>
+                <div style="flex:1;min-width:140px;">
+                  <div class="font-bold">${escapeHtmlText(getItemName(li.item_id))}</div>
+                  ${outNoteHtml}
+                </div>
                 <div class="text-xs">مطلوب: <strong class="num">${fmt(reqQ, 3)}</strong> ${diffBadge}</div>
               </div>`;
           }).join('');
@@ -10786,7 +10856,7 @@
       const trfResStr = t.resolved_at ? ` • الحسم: ${formatStmtDateTime(t.resolved_at)}` : '';
       document.getElementById('trfd-meta').textContent = `من: ${getBranchName(t.from_branch_id)} ← إلى: ${getBranchName(t.to_branch_id)} • ${trfSentStr}${trfResStr}`;
       document.getElementById('trfd-search').value = '';
-      activeDetailTrfLines = (t.transfer_items || []).map((li, idx) => ({ seq: idx + 1, name: getItemName(li.item_id), qty: Number(li.qty || 0) }));
+      activeDetailTrfLines = (t.transfer_items || []).map((li, idx) => ({ seq: idx + 1, name: getItemName(li.item_id), qty: Number(li.qty || 0), item_note: String(li.item_note || '').trim() }));
       document.getElementById('trfd-count').textContent = activeDetailTrfLines.length;
       document.getElementById('trfd-total-qty').textContent = fmt(activeDetailTrfLines.reduce((s, r) => s + r.qty, 0), 4);
       filterTransferDetailLines();
@@ -10816,7 +10886,10 @@
     }
     function filterTransferDetailLines() {
       const q = (document.getElementById('trfd-search').value || '').trim().toLowerCase();
-      document.getElementById('trfd-lines-body').innerHTML = activeDetailTrfLines.filter(r => !q || r.name.toLowerCase().includes(q)).map(r => `<tr><td class="num font-bold" style="text-align:center;">${r.seq}</td><td class="font-bold">${escapeHtmlText(r.name)}</td><td class="num font-bold">${fmt(r.qty, 4)}</td></tr>`).join('') || `<tr><td colspan="3" class="text-muted" style="text-align:center;">لا توجد بنود</td></tr>`;
+      document.getElementById('trfd-lines-body').innerHTML = activeDetailTrfLines
+        .filter(r => !q || r.name.toLowerCase().includes(q) || (r.item_note || '').toLowerCase().includes(q))
+        .map(r => `<tr><td class="num font-bold" style="text-align:center;">${r.seq}</td><td class="font-bold">${escapeHtmlText(r.name)}</td><td class="num font-bold">${fmt(r.qty, 4)}</td><td>${r.item_note ? `<span class="req-item-note-pill">📝 ${escapeHtmlText(r.item_note)}</span>` : '<span class="text-muted">—</span>'}</td></tr>`)
+        .join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد بنود</td></tr>`;
     }
     function closeTransferDetailModal() { document.getElementById('trf-detail-modal').classList.add('hidden'); }
 
@@ -10846,6 +10919,7 @@
         const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
         const unitName = it ? (getUnitName(it.unit_id) || '—') : '—';
         const qty = Number(r.qty || 0);
+        const noteTxt = String(r.item_note || '').trim();
         return `
           <tr>
             <td class="center num">${idx + 1}</td>
@@ -10853,8 +10927,9 @@
             <td>${escapeHtmlText(catName)}</td>
             <td>${escapeHtmlText(unitName)}</td>
             <td class="num bold">${fmt(qty, 4)}</td>
+            <td style="text-align:right;">${noteTxt ? escapeHtmlText(noteTxt) : '—'}</td>
           </tr>`;
-      }).join('') || `<tr><td colspan="5" class="center">لا توجد مواد مسجّلة في هذه الإرسالية</td></tr>`;
+      }).join('') || `<tr><td colspan="6" class="center">لا توجد مواد مسجّلة في هذه الإرسالية</td></tr>`;
 
       const metaItems = [
         { label: 'رقم الإرسالية', value: docNo },
@@ -10881,7 +10956,7 @@
         branchId: trfObj.from_branch_id ? Number(trfObj.from_branch_id) : null,
         metaItems,
         summaryBoxes,
-        headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية'],
+        headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية', 'ملاحظة / التعبئة'],
         rowsHtml,
         footerNote: footerParts.join(' • '),
         showSignatures: true,
@@ -10911,7 +10986,8 @@
       const lines = trfLines.map(l => ({
         item_id: l.item_id,
         name: l.name,
-        qty: Number(l.qty || 0)
+        qty: Number(l.qty || 0),
+        item_note: String(l.item_note || '').trim()
       }));
       renderStockTransferPdfDoc(trfObj, lines, { isDraft: true });
     }
@@ -10925,7 +11001,8 @@
       const lines = (t.transfer_items || []).map(li => ({
         item_id: li.item_id,
         name: getItemName(li.item_id),
-        qty: Number(li.qty || 0)
+        qty: Number(li.qty || 0),
+        item_note: String(li.item_note || '').trim()
       }));
       renderStockTransferPdfDoc(t, lines, { isDraft: false });
     }
@@ -11260,6 +11337,7 @@
         const name = li.name || it?.name || getItemName(li.item_id);
         const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
         const unitName = it ? (getUnitName(it.unit_id) || '—') : '—';
+        const noteTxt = String(li.item_note || '').trim();
         return `
           <tr>
             <td class="center num">${idx + 1}</td>
@@ -11268,8 +11346,9 @@
             <td>${escapeHtmlText(unitName)}</td>
             <td class="num bold">${fmt(Number(li.requested_qty || 0), 4)}</td>
             ${showFulfilledCol ? `<td class="num bold">${fmt(Number(li.fulfilled_qty || 0), 4)}</td>` : ''}
+            <td style="text-align:right;">${noteTxt ? escapeHtmlText(noteTxt) : '—'}</td>
           </tr>`;
-      }).join('') || `<tr><td colspan="${showFulfilledCol ? 6 : 5}" class="center">لا توجد مواد في الطلبية</td></tr>`;
+      }).join('') || `<tr><td colspan="${showFulfilledCol ? 7 : 6}" class="center">لا توجد مواد في الطلبية</td></tr>`;
 
       const metaItems = [
         { label: 'رقم الطلبية', value: docNo },
@@ -11294,8 +11373,8 @@
         metaItems,
         summaryBoxes,
         headers: showFulfilledCol
-          ? ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية المطلوبة', 'الكمية المُرسَلة']
-          : ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية المطلوبة'],
+          ? ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية المطلوبة', 'الكمية المُرسَلة', 'ملاحظة / التعبئة']
+          : ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية المطلوبة', 'ملاحظة / التعبئة'],
         rowsHtml,
         footerNote: footerParts.join(' • '),
         showSignatures: true,
@@ -11506,7 +11585,7 @@
         const { error } = await sb.rpc('rpc_send_transfer', {
           p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'stock',
           p_currency: null, p_amount: 0, p_notes: document.getElementById('trf-stock-notes').value.trim() || null,
-          p_items: trfLines.map(l => ({ item_id: l.item_id, qty: l.qty })),
+          p_items: trfLines.map(l => ({ item_id: l.item_id, qty: l.qty, item_note: (l.item_note || '').trim() || null })),
           p_client_request_id: pendingStockTrfReqId
         });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
@@ -11520,7 +11599,7 @@
         resendFromTransferMeta = null;
         syncResendTransferBannerUI();
         toast(isNonAdminFriendlyUI() ? 'تم إرسال البضاعة بنجاح (بانتظار استلام الفرع)' : 'تم إرسال البضاعة (حساب 11500 بضاعة بالطريق)', 'success');
-        trfLines = []; document.getElementById('trf-stock-notes').value = ''; localStorage.removeItem(getTrfDraftKey());
+        trfLines = []; document.getElementById('trf-stock-notes').value = ''; const trfNoteClr = document.getElementById('trf-item-note'); if (trfNoteClr) trfNoteClr.value = ''; localStorage.removeItem(getTrfDraftKey());
         renderTransferLines(); await refreshPartialData({ stock: true, transfers: true });
         openTransferView('log', true);
       } catch (err) {

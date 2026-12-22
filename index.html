@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v124 -->
+<!-- POS SMART HTML Version: v125 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1539,6 +1539,26 @@
       border-color: #335c58;
       color: #94a3b8;
     }
+
+    /* v125 Per-Item Note Pill in Stock Requests */
+    .req-item-note-pill {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    body.dark-mode .req-item-note-pill {
+      background: rgba(217, 119, 6, 0.2);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
   </style>
 </head>
 <body>
@@ -1586,7 +1606,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v124 ' + errList.join(' || ');
+          lastReport = 'POS SMART v125 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1878,6 +1898,7 @@
               <th style="width:46px;text-align:center;position:sticky;top:0;z-index:2;">#</th>
               <th style="position:sticky;top:0;z-index:2;">المادة</th>
               <th style="position:sticky;top:0;z-index:2;">الكمية</th>
+              <th style="position:sticky;top:0;z-index:2;">ملاحظة / التعبئة</th>
             </tr>
           </thead>
           <tbody id="trfd-lines-body"></tbody>
@@ -2179,9 +2200,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v124" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v125" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v124</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v125</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -4325,15 +4346,17 @@
                     <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('trf')">تغيير</button>
                   </div>
                 </div>
-              <div class="grid grid-2 items-center">
+              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
                 <div>
                   <label>الكمية <span id="trf-item-stock-hint" class="text-xs text-muted"></span></label>
                   <input type="number" id="trf-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTransferLine();}" style="background:#ffffff;" />
                 </div>
-                <div style="display:flex;align-items:flex-end;">
-                  <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addTransferLine()">+ إضافة للتحويل</button>
+                <div>
+                  <label>ملاحظة المادة <span class="text-xs text-muted">(اختياري)</span></label>
+                  <input type="text" id="trf-item-note" maxlength="250" placeholder="مثال: 2 كيس 25 + 1 كيس 10..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTransferLine();}" style="background:#ffffff;" />
                 </div>
               </div>
+              <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addTransferLine()">+ إضافة للتحويل</button>
             </div>
 
             <div class="table-wrap mb-2 inv-desktop-table">
@@ -4342,12 +4365,13 @@
                   <tr>
                     <th style="width:46px;text-align:center;">#</th>
                     <th>المادة</th>
-                    <th style="width:140px;">الكمية (قابلة للتعديل)</th>
+                    <th style="width:130px;">الكمية (قابلة للتعديل)</th>
+                    <th>ملاحظة المادة / التعبئة</th>
                     <th style="width:68px;text-align:center;">حذف</th>
                   </tr>
                 </thead>
                 <tbody id="trf-lines-body">
-                  <tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>
+                  <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>
                 </tbody>
               </table>
             </div>
@@ -4701,15 +4725,17 @@
                   <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('req')">تغيير</button>
                 </div>
               </div>
-              <div class="grid grid-2 items-center">
+              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
                 <div>
                   <label>الكمية المطلوبة</label>
                   <input type="number" id="req-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." onkeydown="if(event.key==='Enter'){event.preventDefault();addStockRequestLine();}" style="background:#ffffff;" />
                 </div>
-                <div style="display:flex;align-items:flex-end;">
-                  <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addStockRequestLine()">+ إضافة للطلبية</button>
+                <div>
+                  <label>ملاحظة المادة <span class="text-xs text-muted">(اختياري)</span></label>
+                  <input type="text" id="req-item-note" maxlength="250" placeholder="مثال: 2 كيس 25 + 1 كيس 10..." onkeydown="if(event.key==='Enter'){event.preventDefault();addStockRequestLine();}" style="background:#ffffff;" />
                 </div>
               </div>
+              <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addStockRequestLine()">+ إضافة للطلبية</button>
             </div>
 
             <div class="table-wrap mb-2 inv-desktop-table">
@@ -4718,12 +4744,13 @@
                   <tr>
                     <th style="width:46px;text-align:center;">#</th>
                     <th>المادة</th>
-                    <th style="width:140px;">الكمية المطلوبة</th>
+                    <th style="width:130px;">الكمية المطلوبة</th>
+                    <th>ملاحظة المادة / التعبئة</th>
                     <th style="width:68px;text-align:center;">حذف</th>
                   </tr>
                 </thead>
                 <tbody id="req-lines-body">
-                  <tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>
+                  <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>
                 </tbody>
               </table>
             </div>
@@ -7143,10 +7170,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v124</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v125</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v124</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v125</button>
                   </div>
                 </div>
               </div>
@@ -8835,7 +8862,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=124"></script>
+  <script src="app.js?v=125"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (Isolated) -->
   <script>

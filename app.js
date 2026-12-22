@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 125;
-    const APP_VERSION_LABEL = 'v125';
+    const APP_VERSION_NUM = 126;
+    const APP_VERSION_LABEL = 'v126';
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -42,7 +42,7 @@
     // قوائم الأعمدة الآمنة (بلا أعمدة التكلفة) لضمان التوافق مع سحب SELECT عن أعمدة التكلفة
     const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, major_unit_id, major_unit_factor, pieces_per_unit, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp';
     const BRANCH_STOCK_SAFE_COLS = 'branch_id, item_id, qty, updated_at, min_qty';
-    const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price, sale_unit, sale_qty, sale_unit_price';
+    const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price, sale_unit, sale_qty, sale_unit_price, price_tier';
     const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
     const TRANSFERS_SAFE_COLS = 'id, doc_no, transfer_date, transfer_type, from_branch_id, to_branch_id, currency, amount, exchange_rate, status, notes, reject_reason, send_journal_entry_id, resolve_journal_entry_id, sent_by, resolved_by, sent_at, resolved_at, created_at, sender_ack_at, transfer_items(id, transfer_id, item_id, qty, item_note)';
     const INVOICES_LIST_COLS = 'id, doc_no, invoice_date, branch_id, cash_branch_id, invoice_type, price_tier, party_id, currency, exchange_rate, subtotal, discount_amount, discount_pct, net_total, net_total_usd, paid_syp, paid_usd, paid_usd_rate, change_syp, change_usd, purchase_expense_syp, purchase_expense_usd, purchase_expense_usd_total, expense_alloc_method, customer_freight_syp, customer_freight_usd, customer_freight_charged, customer_freight_note, return_reason, notes, status, void_reason, created_at';
@@ -3655,6 +3655,70 @@
       if (typeof updateInvoiceGrossPartyHint === 'function') updateInvoiceGrossPartyHint();
     }
 
+    function getInvHeaderPriceTier() {
+      const type = document.getElementById('inv-type')?.value || '';
+      if (!type.startsWith('sale')) return 'retail';
+      return document.getElementById('inv-price-tier')?.value === 'wholesale' ? 'wholesale' : 'retail';
+    }
+
+    function getActiveInvLinePriceTier() {
+      const type = document.getElementById('inv-type')?.value || '';
+      if (!type.startsWith('sale')) return 'retail';
+      const el = document.getElementById('inv-line-price-tier');
+      if (el && (el.value === 'wholesale' || el.value === 'retail')) return el.value;
+      return getInvHeaderPriceTier();
+    }
+
+    function setInvLinePriceTier(tier, opts = {}) {
+      const type = document.getElementById('inv-type')?.value || '';
+      const isSale = type.startsWith('sale');
+      const headerTier = getInvHeaderPriceTier();
+      const normTier = isSale ? (tier === 'wholesale' ? 'wholesale' : 'retail') : 'retail';
+
+      const inp = document.getElementById('inv-line-price-tier');
+      if (inp) inp.value = normTier;
+
+      const wrap = document.getElementById('inv-line-tier-wrap');
+      if (wrap) {
+        wrap.classList.toggle('hidden', !isSale);
+        wrap.classList.toggle('is-override', isSale && normTier !== headerTier);
+      }
+      const btnRet = document.getElementById('btn-inv-lt-retail');
+      const btnWh = document.getElementById('btn-inv-lt-wholesale');
+      if (btnRet) btnRet.classList.toggle('active', normTier === 'retail');
+      if (btnWh) btnWh.classList.toggle('active', normTier === 'wholesale');
+
+      if (!opts.skipPrice && isSale) {
+        const itemId = Number(document.getElementById('inv-item-select')?.value || 0);
+        const item = state.items.find(i => i.id === itemId);
+        if (item) {
+          const curr = document.getElementById('inv-currency')?.value || 'SYP';
+          const isDual = isDualPieceItem(item);
+          const targetSaleUnit = isDual
+            ? (opts.keepSaleUnit
+                ? (document.getElementById('inv-sale-unit')?.value === 'piece' ? 'piece' : 'base')
+                : (normTier === 'wholesale' ? 'base' : 'piece'))
+            : 'base';
+          setInvSaleUnit(targetSaleUnit, { skipPrice: true });
+          const priceVal = getItemSalePriceForUnit(item, normTier, targetSaleUnit, curr);
+          document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
+          const qtyEl = document.getElementById('inv-item-qty');
+          const qty = Number(qtyEl?.value || 0);
+          const totEl = document.getElementById('inv-item-line-total');
+          if (qty > 0 && priceVal > 0) {
+            invLineInputMode = 'qty';
+            if (totEl) totEl.value = formatNumForInput(qty * priceVal, curr === 'SYP' ? 0 : 3);
+          } else if (invLineInputMode === 'total_qty' && totEl && parseFormattedNum(totEl.value) > 0 && priceVal > 0 && !isItemIntegerOnly(item, targetSaleUnit)) {
+            if (qtyEl) qtyEl.value = Number((parseFormattedNum(totEl.value) / priceVal).toFixed(4));
+          } else {
+            if (totEl) totEl.value = '';
+          }
+          syncInvLineTotalUI(qty > 0 ? 'price' : 'qty');
+        }
+      }
+      if (activeItemPickerKey === 'inv') renderItemPickerSheet();
+    }
+
     function setInvoicePriceTier(tier, opts = {}) {
       const normTier = tier === 'wholesale' ? 'wholesale' : 'retail';
       const tierInput = document.getElementById('inv-price-tier');
@@ -3668,9 +3732,11 @@
 
       const type = document.getElementById('inv-type')?.value || '';
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
+      setInvLinePriceTier(normTier, { skipPrice: true });
       if (!opts.skipReprice && type.startsWith('sale') && prevTier !== normTier && invLines.length > 0) {
         invLines.forEach(l => {
           const it = state.items.find(x => x.id === l.item_id);
+          l.price_tier = normTier;
           if (it) {
             const sUnit = l.sale_unit === 'piece' ? 'piece' : 'base';
             const newP = getItemSalePriceForUnit(it, normTier, sUnit, curr);
@@ -3693,7 +3759,7 @@
         }
       }
       onInvItemSelect();
-      if (invPickerOpen) renderInvSmartPickerResults();
+      if (activeItemPickerKey === 'inv') renderItemPickerSheet();
       updateInvoiceHeaderSummary();
       updateInvoiceGrossPartyHint();
       if (!opts.skipSave) saveInvoiceDraft();
@@ -3729,10 +3795,22 @@
             const targetTier = p.price_tier === 'wholesale' ? 'wholesale' : 'retail';
             invLines.forEach(l => {
               const it = state.items.find(x => x.id === l.item_id);
+              const effLineTier = (l.price_tier === 'wholesale' || l.price_tier === 'retail') ? l.price_tier : targetTier;
+              l.price_tier = effLineTier;
               if (it) {
-                const pr = getItemEffectivePrices(it, targetTier);
-                l.unit_price = p.currency === 'SYP' ? pr.syp : pr.usd;
-                delete l.fixed_line_total;
+                const sUnit = l.sale_unit === 'piece' ? 'piece' : 'base';
+                const newP = getItemSalePriceForUnit(it, effLineTier, sUnit, p.currency);
+                if (sUnit === 'piece') {
+                  const sQty = Number(l.sale_qty || 0);
+                  const exactTot = p.currency === 'SYP' ? Math.round(sQty * newP) : Number((sQty * newP).toFixed(4));
+                  l.sale_unit_price = newP;
+                  l.fixed_line_total = exactTot;
+                  l.unit_price = l.qty > 0 ? Number((exactTot / l.qty).toFixed(4)) : newP;
+                } else {
+                  l.unit_price = newP;
+                  l.sale_unit_price = newP;
+                  delete l.fixed_line_total;
+                }
               }
             });
             renderInvoiceLines();
@@ -3872,7 +3950,7 @@
         const type = document.getElementById('inv-type')?.value || 'sale';
         const isSale = type.startsWith('sale');
         const curr = document.getElementById('inv-currency')?.value || 'SYP';
-        const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+        const tier = getActiveInvLinePriceTier();
         const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
         const brId = getActiveBranchId('inv-branch');
         const titleMap = {
@@ -4455,6 +4533,7 @@
       closeInvPickerResults();
       document.getElementById('inv-return-reason-wrap').classList.toggle('hidden', !type.endsWith('return'));
       document.getElementById('inv-price-tier-wrap')?.classList.toggle('hidden', !isSale);
+      setInvLinePriceTier(getInvHeaderPriceTier(), { skipPrice: true });
       document.getElementById('inv-disc-label')?.classList.toggle('hidden', isPurchAny);
       document.getElementById('inv-disc-mode-toggle')?.classList.toggle('hidden', !isPurchAny);
       document.getElementById('inv-purch-exp-wrap')?.classList.toggle('hidden', type !== 'purchase');
@@ -4727,7 +4806,7 @@
 
       if (!opts.skipPrice && item && type.startsWith('sale')) {
         const curr = document.getElementById('inv-currency')?.value || 'SYP';
-        const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+        const tier = getActiveInvLinePriceTier();
         const priceVal = getItemSalePriceForUnit(item, tier, finalUnit, curr);
         document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
         const qty = Number(document.getElementById('inv-item-qty')?.value || 0);
@@ -4760,7 +4839,7 @@
       const brId = getActiveBranchId('inv-branch');
       const type = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-currency').value;
-      const tier = document.getElementById('inv-price-tier')?.value || 'retail';
+      const tier = getActiveInvLinePriceTier();
       const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
       renderInvSelectedItemChip();
       if (!item) {
@@ -4882,6 +4961,8 @@
 
       closeInvPickerResults();
 
+      const lineTier = (line.price_tier === 'wholesale' || line.price_tier === 'retail') ? line.price_tier : getInvHeaderPriceTier();
+      setInvLinePriceTier(lineTier, { skipPrice: true });
       const sel = document.getElementById('inv-item-select');
       if (sel) {
         sel.value = String(line.item_id);
@@ -4893,9 +4974,8 @@
       let editPrice = Number(disp.dispPrice || 0);
       if (isBranchPriceLocked()) {
         const itObj = state.items.find(x => x.id === line.item_id);
-        const tier = document.getElementById('inv-price-tier')?.value || 'retail';
         if (itObj) {
-          const offVal = getItemSalePriceForUnit(itObj, tier, lineSaleUnit, curr);
+          const offVal = getItemSalePriceForUnit(itObj, lineTier, lineSaleUnit, curr);
           if (offVal > 0) editPrice = offVal;
         }
       }
@@ -4929,6 +5009,7 @@
       document.getElementById('inv-item-qty').value = '';
       document.getElementById('inv-item-price').value = '';
       document.getElementById('inv-item-line-total').value = '';
+      setInvLinePriceTier(getInvHeaderPriceTier(), { skipPrice: true });
       onInvItemSelect();
       syncInvEditButtonUI();
       renderInvoiceLines();
@@ -4952,9 +5033,11 @@
     function mergeInvoiceLinesForPost(lines, curr = 'SYP') {
       const merged = [];
       const byKey = new Map();
+      const headerTier = getInvHeaderPriceTier();
       for (const raw of (lines || [])) {
         const itemId = Number(raw.item_id);
         const saleUnit = raw.sale_unit === 'piece' ? 'piece' : 'base';
+        const lineTier = (raw.price_tier === 'wholesale' || raw.price_tier === 'retail') ? raw.price_tier : headerTier;
         const itObj = (state.items || []).find(x => Number(x.id) === itemId);
         const ppu = getItemPiecesPerUnit(itObj);
         const qty = Number(raw.qty || 0);
@@ -4962,7 +5045,7 @@
         const salePrice = saleUnit === 'piece' ? Number(raw.sale_unit_price ?? raw.unit_price ?? 0) : Number(raw.unit_price || 0);
         const unitPrice = Number(raw.unit_price || 0);
         if (!itemId || qty <= 0 || saleQty <= 0) continue;
-        const key = `${itemId}::${saleUnit}::${salePrice}`;
+        const key = `${itemId}::${saleUnit}::${lineTier}::${salePrice}`;
         const existing = byKey.get(key);
         if (!existing) {
           const clone = {
@@ -4972,7 +5055,8 @@
             unit_price: unitPrice,
             sale_unit: saleUnit,
             sale_qty: saleQty,
-            sale_unit_price: salePrice
+            sale_unit_price: salePrice,
+            price_tier: lineTier
           };
           if (raw.fixed_line_total !== undefined && raw.fixed_line_total !== null && Number(raw.fixed_line_total) > 0) {
             clone.fixed_line_total = Number(raw.fixed_line_total);
@@ -5046,11 +5130,11 @@
       const ppu = getItemPiecesPerUnit(item);
       const saleUnit = (invType.startsWith('sale') && ppu > 0 && document.getElementById('inv-sale-unit')?.value === 'piece') ? 'piece' : 'base';
 
+      const lineTier = invType.startsWith('sale') ? getActiveInvLinePriceTier() : 'retail';
       const priceLocked = isBranchPriceLocked();
       let unitPrice = parseFormattedNum(document.getElementById('inv-item-price').value);
       if (item && priceLocked) {
-        const tier = document.getElementById('inv-price-tier')?.value || 'retail';
-        const offVal = getItemSalePriceForUnit(item, tier, saleUnit, curr);
+        const offVal = getItemSalePriceForUnit(item, lineTier, saleUnit, curr);
         if (offVal > 0) unitPrice = offVal;
       }
       const isIntOnly = Boolean(item && isItemIntegerOnly(item, saleUnit));
@@ -5122,7 +5206,8 @@
           fixed_line_total: exactTot,
           sale_unit: 'piece',
           sale_qty: saleQty,
-          sale_unit_price: effSaleUnitPrice
+          sale_unit_price: effSaleUnitPrice,
+          price_tier: lineTier
         };
         if (totalModeTag) newRow.total_mode = totalModeTag;
       } else {
@@ -5133,7 +5218,8 @@
           unit_price: unitPrice,
           sale_unit: 'base',
           sale_qty: qty,
-          sale_unit_price: unitPrice
+          sale_unit_price: unitPrice,
+          price_tier: lineTier
         };
         if (fixedTotal !== null) newRow.fixed_line_total = fixedTotal;
         if (totalModeTag) newRow.total_mode = totalModeTag;
@@ -5147,10 +5233,12 @@
       } else if (invNotebookMode) {
         invLines.push(newRow);
       } else {
+        const headerTier = getInvHeaderPriceTier();
         const existing = invLines.find(l => {
           const lsu = l.sale_unit === 'piece' ? 'piece' : 'base';
+          const lpt = (l.price_tier === 'wholesale' || l.price_tier === 'retail') ? l.price_tier : headerTier;
           const lsp = lsu === 'piece' ? Number(l.sale_unit_price ?? l.unit_price ?? 0) : Number(l.unit_price || 0);
-          return l.item_id === itemId && lsu === saleUnit && lsp === unitPrice;
+          return l.item_id === itemId && lsu === saleUnit && lpt === lineTier && lsp === unitPrice;
         });
         if (existing) {
           if (saleUnit === 'piece') {
@@ -5216,6 +5304,7 @@
       document.getElementById('inv-item-qty').value = '';
       document.getElementById('inv-item-price').value = '';
       document.getElementById('inv-item-line-total').value = '';
+      setInvLinePriceTier(getInvHeaderPriceTier(), { skipPrice: true });
       setInvSaleUnit('base', { skipPrice: true });
       renderInvSelectedItemChip();
       updateInvItemStockHintOnly();
@@ -5250,13 +5339,25 @@
         tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>`;
         mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة بعد</div>`;
       } else {
+        const invTypeCur = document.getElementById('inv-type')?.value || '';
+        const isSaleCur = invTypeCur.startsWith('sale');
+        const headerTierCur = getInvHeaderPriceTier();
+        const getTierPillHtml = (l) => {
+          if (!isSaleCur) return '';
+          const lt = (l.price_tier === 'wholesale' || l.price_tier === 'retail') ? l.price_tier : headerTierCur;
+          if (lt === headerTierCur) return '';
+          return lt === 'wholesale'
+            ? ' <span class="inv-lt-pill is-wh">📦 جملة</span>'
+            : ' <span class="inv-lt-pill is-ret">🛒 مفرق</span>';
+        };
         tbody.innerHTML = invLines.map((l, idx) => {
           const d = getInvLineDisplay(l);
           const qtyDisp = d.isPiece ? `${fmt(d.dispQty, 0)} قطعة` : fmt(d.dispQty, 4);
+          const tierPill = getTierPillHtml(l);
           return `
           <tr style="${idx === invEditLineIdx ? 'background:#fefce8;' : ''}">
             <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${idx + 1}</td>
-            <td class="font-bold">${escapeHtmlText(l.name)}${d.isPiece ? ' <span class="pr-dual-pill">قطعة</span>' : ''}</td>
+            <td class="font-bold">${escapeHtmlText(l.name)}${tierPill}${d.isPiece ? ' <span class="pr-dual-pill">قطعة</span>' : ''}</td>
             <td class="num">${qtyDisp}</td>
             <td class="num">${fmt(d.dispPrice, priceDec)}</td>
             <td class="num font-bold" style="color:#14532d;">${fmt(getInvLineAmount(l), dec)}</td>
@@ -5271,6 +5372,7 @@
         mobileBox.innerHTML = invLines.map((l, idx) => {
           const d = getInvLineDisplay(l);
           const totalHtml = fmtAmtHtml(getInvLineAmount(l), curr, dec);
+          const tierPill = getTierPillHtml(l);
           const qtyPart = d.isPiece
             ? `<span class="num">${fmt(d.dispQty, 0)}</span> قطعة`
             : `<span class="num">${fmt(d.dispQty, 4)}</span>${d.dispUnit && d.dispUnit !== '—' ? ' ' + escapeHtmlText(d.dispUnit) : ''}`;
@@ -5280,7 +5382,7 @@
           return `
           <div class="inv-line-row-card ${idx === invEditLineIdx ? 'is-editing' : ''}">
             <div class="inv-line-row-info">
-              <div class="inv-line-row-title">${idx + 1}. ${escapeHtmlText(l.name)}</div>
+              <div class="inv-line-row-title">${idx + 1}. ${escapeHtmlText(l.name)}${tierPill}</div>
               <div class="inv-line-row-sub">${subHtml}</div>
             </div>
             <div class="inv-line-row-actions">
@@ -5883,6 +5985,7 @@
           return_reason: document.getElementById('inv-return-reason')?.value?.trim() || '',
           notes: document.getElementById('inv-notes')?.value?.trim() || ''
         };
+        const draftHdrTier = invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail';
         activeDetailLines = invLines.map((l, idx) => {
           const d = getInvLineDisplay(l);
           return {
@@ -5892,7 +5995,8 @@
             unit: d.dispUnit,
             qty: d.dispQty,
             unit_price: d.dispPrice,
-            line_total: getInvLineAmount(l)
+            line_total: getInvLineAmount(l),
+            price_tier: invType.startsWith('sale') ? ((l.price_tier === 'wholesale' || l.price_tier === 'retail') ? l.price_tier : draftHdrTier) : 'retail'
           };
         });
         exportActiveInvoicePdf();
@@ -6076,6 +6180,11 @@
         p_notes: document.getElementById('inv-notes').value.trim() || null,
         p_items: linesToPost.map(l => {
           const obj = { item_id: l.item_id, qty: l.qty, unit_price: l.unit_price };
+          if (invType.startsWith('sale')) {
+            obj.price_tier = (l.price_tier === 'wholesale' || l.price_tier === 'retail')
+              ? l.price_tier
+              : (document.getElementById('inv-price-tier')?.value === 'wholesale' ? 'wholesale' : 'retail');
+          }
           if (l.sale_unit === 'piece') {
             obj.sale_unit = 'piece';
             obj.sale_qty = Number(l.sale_qty || 0);
@@ -6285,7 +6394,8 @@
           raw_unit_price: Number(li.unit_price || 0),
           sale_unit: isPiece ? 'piece' : 'base',
           sale_qty: isPiece ? Number(li.sale_qty || 0) : Number(li.qty || 0),
-          sale_unit_price: isPiece ? Number(li.sale_unit_price || 0) : Number(li.unit_price || 0)
+          sale_unit_price: isPiece ? Number(li.sale_unit_price || 0) : Number(li.unit_price || 0),
+          price_tier: (li.price_tier === 'wholesale' || li.price_tier === 'retail') ? li.price_tier : (inv.price_tier || 'retail')
         };
       });
       exportActiveInvoicePdf({ loading: false, skipPush: true });
@@ -6355,7 +6465,8 @@
             fixed_line_total: lineTotal > 0 ? lineTotal : (curr === 'SYP' ? Math.round(saleQty * salePrice) : Number((saleQty * salePrice).toFixed(4))),
             sale_unit: 'piece',
             sale_qty: saleQty,
-            sale_unit_price: salePrice
+            sale_unit_price: salePrice,
+            price_tier: (li.price_tier === 'wholesale' || li.price_tier === 'retail') ? li.price_tier : (inv.price_tier || 'retail')
           };
         }
         const row = {
@@ -6365,7 +6476,8 @@
           unit_price: basePrice,
           sale_unit: 'base',
           sale_qty: baseQty,
-          sale_unit_price: basePrice
+          sale_unit_price: basePrice,
+          price_tier: (li.price_tier === 'wholesale' || li.price_tier === 'retail') ? li.price_tier : (inv.price_tier || 'retail')
         };
         if (lineTotal > 0 && Math.abs((baseQty * basePrice) - lineTotal) > 0.0005) {
           row.fixed_line_total = lineTotal;
@@ -6472,7 +6584,8 @@
             line_total: Number(li.line_total || 0),
             sale_unit: isPiece ? 'piece' : 'base',
             sale_qty: isPiece ? Number(li.sale_qty || 0) : Number(li.qty || 0),
-            sale_unit_price: isPiece ? Number(li.sale_unit_price || 0) : Number(li.unit_price || 0)
+            sale_unit_price: isPiece ? Number(li.sale_unit_price || 0) : Number(li.unit_price || 0),
+            price_tier: (li.price_tier === 'wholesale' || li.price_tier === 'retail') ? li.price_tier : (inv.price_tier || 'retail')
           };
         });
       }
@@ -6599,7 +6712,14 @@
       const typeLabels = { sale: 'فاتورة بيع', sale_return: 'مرتجع بيع', purchase: 'فاتورة شراء', purchase_return: 'مرتجع شراء' };
       const party = inv.party_id ? (state.parties.find(p => p.id === inv.party_id)?.name || `#${inv.party_id}`) : 'نقدي مباشر';
       const partyLbl = inv.invoice_type?.startsWith('sale') ? 'الزبون' : 'المورد';
-      const tierTxt = inv.invoice_type?.startsWith('sale') ? (inv.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : null;
+      const invHdrTier = inv.price_tier === 'wholesale' ? 'wholesale' : 'retail';
+      const isSaleInvPdf = Boolean(inv.invoice_type?.startsWith('sale'));
+      const hasMixedPdfTier = isSaleInvPdf && !isLoading && (activeDetailLines || []).some(r => r.price_tier && r.price_tier !== invHdrTier);
+      const tierTxt = isSaleInvPdf
+        ? (invHdrTier === 'wholesale'
+            ? (hasMixedPdfTier ? 'جملة (مع بنود مفرق)' : 'جملة')
+            : (hasMixedPdfTier ? 'مفرق (مع بنود جملة)' : 'مفرق'))
+        : null;
       const isDraftInv = inv.status === 'draft' || Number(inv.id || 0) === 0;
       const showStatusMeta = isDraftInv || inv.status !== 'posted';
       const stTxt = isDraftInv ? 'مسودة (قبل الترحيل)' : (friendly ? 'ملغاة' : 'ملغاة عكسياً');
@@ -6609,10 +6729,13 @@
         ? `<tr><td colspan="6" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">جاري تحميل بنود الفاتورة...</td></tr>`
         : ((activeDetailLines || []).map(r => {
             const uTxt = r.unit || ((r.item_id ? getUnitName((state.items || []).find(x => Number(x.id) === Number(r.item_id))?.unit_id) : '') || '—');
+            const lineTierNote = (isSaleInvPdf && r.price_tier && r.price_tier !== invHdrTier)
+              ? (r.price_tier === 'wholesale' ? ' (جملة)' : ' (مفرق)')
+              : '';
             return `
         <tr>
           <td class="center num">${r.seq}</td>
-          <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
+          <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}${lineTierNote ? `<span style="font-size:10px;color:#92400e;font-weight:800;">${lineTierNote}</span>` : ''}</td>
           <td>${escapeHtmlText(uTxt)}</td>
           <td class="num">${fmt(r.qty, 4)}</td>
           <td>${fmtValHtml(r.unit_price, priceDec)}</td>

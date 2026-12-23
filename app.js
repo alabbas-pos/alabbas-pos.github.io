@@ -4,8 +4,10 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 126;
-    const APP_VERSION_LABEL = 'v126';
+    const APP_VERSION_NUM = 127;
+    const APP_VERSION_LABEL = 'v127';
+    const FX_MAX_DEV_PCT = 15;
+    const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
       pdf:      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
@@ -5724,7 +5726,7 @@
             : '💱 سعر الصرف الفعلي للفاتورة (ل.س لكل 1$)';
         }
         const devPct = Math.abs(usdRate - officialRate) / officialRate;
-        const isHighDev = devPct > 0.30;
+        const isHighDev = devPct > FX_MAX_DEV_RATIO;
         rateWrap.classList.toggle('warn', isHighDev);
         const netUsdMoved = paidUsd - changeUsd;
         const eqTxt = curr === 'SYP'
@@ -7655,10 +7657,10 @@
           sumEl.classList.remove('hidden');
 
           const role = userProfile?.role || 'branch';
-          if (Math.abs(pctDev) > 30) {
+          if (Math.abs(pctDev) > FX_MAX_DEV_PCT) {
             if (role !== 'admin') {
               warnEl.className = 'v106-fx-warn danger';
-              warnEl.textContent = `⛔ سعر الصرف المنفّذ يبتعد بنسبة ${devStr} (الحد المسموح ±30% عن السعر الرسمي ${fmt(officialRate, 0)})`;
+              warnEl.textContent = `⛔ سعر الصرف المنفّذ يبتعد بنسبة ${devStr} (الحد المسموح ±${FX_MAX_DEV_PCT}% عن السعر الرسمي ${fmt(officialRate, 0)})`;
             } else {
               warnEl.className = 'v106-fx-warn warn';
               warnEl.textContent = `⚠️ تنبيه: سعر الصرف يبتعد بنسبة ${devStr} عن السعر الرسمي — سيُطلب تأكيد قبل الترحيل.`;
@@ -8323,12 +8325,12 @@
 
       if (hasCross && effRate > 0 && Number.isFinite(effRate)) {
         const pctDev = ((effRate - sysRate) / sysRate) * 100;
-        if (Math.abs(pctDev) > 30) {
+        if (Math.abs(pctDev) > FX_MAX_DEV_PCT) {
           warnEl.classList.remove('hidden');
           const role = userProfile?.role || 'branch';
           warnEl.innerHTML = role !== 'admin'
-            ? `⛔ سعر الصرف الفعلي (<span class="num">${fmt(effRate, 2)}</span>) يبتعد بنسبة <span class="num">${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}%</span> عن السعر الرسمي (<span class="num">${fmt(sysRate, 0)}</span>) — الحد المسموح ±30%.`
-            : `⚠️ تنبيه حماية (±30%): سعر الصرف الفعلي (<span class="num">${fmt(effRate, 2)}</span>) يبتعد بنسبة <span class="num">${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}%</span> عن السعر الرسمي (<span class="num">${fmt(sysRate, 0)}</span>) — تأكد من عدم وجود خطأ كتابي قبل الترحيل.`;
+            ? `⛔ سعر الصرف الفعلي (<span class="num">${fmt(effRate, 2)}</span>) يبتعد بنسبة <span class="num">${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}%</span> عن السعر الرسمي (<span class="num">${fmt(sysRate, 0)}</span>) — الحد المسموح ±${FX_MAX_DEV_PCT}%.`
+            : `⚠️ تنبيه حماية (±${FX_MAX_DEV_PCT}%): سعر الصرف الفعلي (<span class="num">${fmt(effRate, 2)}</span>) يبتعد بنسبة <span class="num">${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}%</span> عن السعر الرسمي (<span class="num">${fmt(sysRate, 0)}</span>) — تأكد من عدم وجود خطأ كتابي قبل الترحيل.`;
         } else {
           warnEl.classList.add('hidden');
         }
@@ -8498,9 +8500,9 @@
           }
 
           const pctDev = ((effRate - sysRate) / sysRate) * 100;
-          if (Math.abs(pctDev) > 30) {
+          if (Math.abs(pctDev) > FX_MAX_DEV_PCT) {
             if ((userProfile?.role || 'branch') !== 'admin') {
-              toast(`سعر الصرف الفعلي يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±30%)`, 'error');
+              toast(`سعر الصرف الفعلي يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±${FX_MAX_DEV_PCT}%)`, 'error');
               return;
             }
             const settledStr = partyCurr === 'SYP' ? `${fmt(settledVal, 0)} ل.س` : `$${fmt(settledVal, 3)}`;
@@ -8508,7 +8510,7 @@
               `سعر الصرف المتفق عليه (${fmt(effRate, 2)} ل.س) يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (${fmt(sysRate, 0)} ل.س).
 سيُنزَّل من حساب «${party.name}»: ${settledStr}.
 هل أنت متأكد من صحة الأرقام وترحيل السند؟`,
-              '⚠️ تنبيه حماية فرق الصرف (±30%)',
+              `⚠️ تنبيه حماية فرق الصرف (±${FX_MAX_DEV_PCT}%)`,
               'نعم، رحّل السند'
             );
             if (!ok) return;
@@ -8577,8 +8579,8 @@
         if (!fxRateToSend || fxRateToSend <= 0) { toast('تعذّر احتساب سعر الصرف المنفّذ', 'error'); return; }
         if ((userProfile?.role || 'branch') !== 'admin') {
           const fxPctDev = ((fxRateToSend - officialRate) / officialRate) * 100;
-          if (Math.abs(fxPctDev) > 30) {
-            toast(`سعر الصرف المنفّذ (${fmt(fxRateToSend, 2)}) يبتعد بنسبة ${fxPctDev > 0 ? '+' : ''}${fxPctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±30%)`, 'error');
+          if (Math.abs(fxPctDev) > FX_MAX_DEV_PCT) {
+            toast(`سعر الصرف المنفّذ (${fmt(fxRateToSend, 2)}) يبتعد بنسبة ${fxPctDev > 0 ? '+' : ''}${fxPctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±${FX_MAX_DEV_PCT}%)`, 'error');
             return;
           }
         }
@@ -8634,15 +8636,15 @@
           }
 
           const pctDev = ((effRate - officialRate) / officialRate) * 100;
-          if (Math.abs(pctDev) > 30) {
+          if (Math.abs(pctDev) > FX_MAX_DEV_PCT) {
             if (role !== 'admin') {
-              toast(`سعر الصرف المنفّذ يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±30%)`, 'error');
+              toast(`سعر الصرف المنفّذ يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (الحد المسموح ±${FX_MAX_DEV_PCT}%)`, 'error');
               return;
             }
             const targetDisp = accCurr === 'USD' ? `$${fmt(resolvedTargetAmt, 3)}` : `${fmt(resolvedTargetAmt, 0)} ل.س`;
             const ok = await uiConfirm(
               `سعر الصرف المنفّذ (${fmt(effRate, 2)}) يبتعد بنسبة ${pctDev > 0 ? '+' : ''}${pctDev.toFixed(1)}% عن السعر الرسمي (${fmt(officialRate, 0)}).\nسيُنزَّل على «${acc.name}»: ${targetDisp}.\nهل أنت متأكد من ترحيل السند؟`,
-              '⚠️ تنبيه حماية فرق الصرف (±30%)',
+              `⚠️ تنبيه حماية فرق الصرف (±${FX_MAX_DEV_PCT}%)`,
               'نعم، رحّل السند'
             );
             if (!ok) return;

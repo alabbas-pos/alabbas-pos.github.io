@@ -814,19 +814,33 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
-    // Paginated PostgREST fetcher to prevent silent truncation at Supabase's 1,000-row cap
-    async function fetchAllRows(buildQuery, pageSize = 1000) {
+    // Paginated PostgREST fetcher to prevent silent truncation at Supabase's 1,000-row cap (P2-1 hardened)
+    async function fetchAllRows(buildQuery, pageSize = 1000, maxPages = 50) {
       const all = [];
       let from = 0;
-      for (let page = 0; page < 50; page++) {
+      let hasMore = false;
+      for (let page = 0; page < maxPages; page++) {
         const { data, error } = await buildQuery().range(from, from + pageSize - 1);
-        if (error) return { data: all.length ? all : null, error };
+        if (error) return { data: all.length ? all : null, error, hasMore: false };
         const rows = Array.isArray(data) ? data : [];
         all.push(...rows);
-        if (rows.length < pageSize) break;
+        if (rows.length < pageSize) {
+          hasMore = false;
+          break;
+        }
+        if (page === maxPages - 1) {
+          hasMore = true;
+        }
         from += pageSize;
       }
-      return { data: all, error: null };
+      if (hasMore) {
+        const capCount = all.length;
+        try { console.warn('[POS SMART] fetchAllRows reached pagination ceiling:', capCount); } catch {}
+        if (typeof toast === 'function') {
+          toast(`⚠️ تنبيه: تم تحميل ${fmt(capCount, 0)} سجل وبلغت القائمة الحد الأقصى — قد توجد سجلات إضافية لم تُعرض`, 'warning');
+        }
+      }
+      return { data: all, error: null, hasMore };
     }
 
     function getSyriaDateTimeParts(isoStr) {
@@ -14605,17 +14619,36 @@ ${parts.join(' • ')}
       return `${prefix}_${stamp}.json`;
     }
 
+    function isValidBackupPayload(obj) {
+      return Boolean(
+        obj
+        && typeof obj === 'object'
+        && obj.app === 'POS_SMART_ERP'
+        && obj.tables
+        && typeof obj.tables === 'object'
+        && Array.isArray(obj.tables.settings) && obj.tables.settings.length >= 1
+        && Array.isArray(obj.tables.branches) && obj.tables.branches.length >= 1
+        && Array.isArray(obj.tables.accounts) && obj.tables.accounts.length >= 5
+      );
+    }
+
     async function downloadFullBackupJson(silent = false, prefix = 'POS_SMART_Backup') {
       const btn = document.getElementById('btn-export-backup');
       if (btn && !silent) { btn.disabled = true; btn.textContent = 'جاري تجهيز النسخة الاحتياطية...'; }
       try {
         const { data, error } = await sb.rpc('rpc_export_full_backup');
-        if (error) {
-          if (!silent) toast('فشل أخذ النسخة الاحتياطية: ' + error.message, 'error');
+        if (error || !isValidBackupPayload(data)) {
+          const reason = error?.message || 'بيانات النسخة الاحتياطية المستلمة غير مكتملة أو غير صالحة';
+          if (!silent) toast('فشل أخذ النسخة الاحتياطية: ' + reason, 'error');
           return null;
         }
         const fname = buildBackupFilename(prefix);
-        triggerJsonDownload(data, fname);
+        try {
+          triggerJsonDownload(data, fname);
+        } catch (dlErr) {
+          if (!silent) toast('تعذّر حفظ ملف النسخة الاحتياطية على الجهاز: ' + (dlErr?.message || dlErr), 'error');
+          return null;
+        }
         const c = data.counts || {};
         const statusEl = document.getElementById('backup-last-status');
         if (statusEl && !silent) {
@@ -14624,6 +14657,9 @@ ${parts.join(' • ')}
         }
         if (!silent) toast('تم تحميل النسخة الاحتياطية الكاملة على جهازك بنجاح!', 'success');
         return data;
+      } catch (err) {
+        if (!silent) toast('حدث خطأ في الاتصال أثناء أخذ النسخة الاحتياطية: ' + (err?.message || err), 'error');
+        return null;
       } finally {
         if (btn && !silent) { btn.disabled = false; btn.innerHTML = `${uiIcon('save')} تحميل نسخة احتياطية الآن (JSON)`; }
       }
@@ -14666,9 +14702,14 @@ ${parts.join(' • ')}
     }
 
     async function submitRestoreFullBackup() {
-      if (!pendingRestoreBackupObj) { toast('اختر ملف نسخة احتياطية أولاً', 'error'); return; }
+      if (!isValidBackupPayload(pendingRestoreBackupObj)) {
+        toast('اختر ملف نسخة احتياطية صالحاً لنظام POS SMART ERP أولاً', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-run-restore');
+      if (btn && btn.disabled) return;
       const typed = await uiPromptReason(
-        'سيتم استبدال كافة بيانات النظام الحالية بمحتوى النسخة المختارة (مع حفظ نسخة أمان تلقائية للوضع الحالي أولاً). للتأكيد اكتب كلمة: استعادة',
+        'سيتم استبدال كافة بيانات النظام الحالية بمحتوى النسخة المختارة (مع حفظ نسخة أمان تلقائية للوضع الحالي أولاً؛ وإذا فشل حفظ نسخة الأمان ستتوقف الاستعادة تلقائياً). للتأكيد اكتب كلمة: استعادة',
         'تأكيد استعادة النسخة الاحتياطية',
         'اكتب كلمة: استعادة',
         'تأكيد الاستعادة'
@@ -14679,14 +14720,20 @@ ${parts.join(' • ')}
         return;
       }
 
-      const btn = document.getElementById('btn-run-restore');
       btn.disabled = true;
-      btn.textContent = 'جاري حفظ نسخة أمان ثم الاستعادة...';
+      btn.textContent = 'جاري حفظ نسخة أمان للوضع الحالي...';
       try {
-        // 1) Automatic pre-restore safety backup of current DB state
-        await downloadFullBackupJson(true, 'POS_SMART_PreRestore_Safety');
+        // 1) Mandatory pre-restore safety backup (P1-1: MUST succeed and validate before restore)
+        const safetyBackup = await downloadFullBackupJson(true, 'POS_SMART_PreRestore_Safety');
+        if (!isValidBackupPayload(safetyBackup)) {
+          toast('تم إيقاف الاستعادة لحماية بياناتك — فشل أخذ أو التحقق من نسخة الأمان التلقائية أولاً. تأكد من الاتصال وأعد المحاولة.', 'error');
+          return;
+        }
+        // Short pause to let the browser dispatch the safety JSON download cleanly
+        await new Promise(r => setTimeout(r, 350));
 
         // 2) Execute atomic server-side restore (with full double-entry balance verification on COMMIT)
+        btn.textContent = 'تم حفظ نسخة الأمان ✓ جاري الاستعادة...';
         const { data, error } = await sb.rpc('rpc_restore_full_backup', { p_backup: pendingRestoreBackupObj });
         if (error) {
           toast('فشلت الاستعادة ولم تتأثر بياناتك الحالية: ' + error.message, 'error');
@@ -14700,6 +14747,8 @@ ${parts.join(' • ')}
         }
         toast(msg, 'success');
         await refreshAllData();
+      } catch (err) {
+        toast('حدث خطأ في الاتصال أثناء الاستعادة ولم تتأثر بياناتك: ' + (err?.message || err), 'error');
       } finally {
         btn.disabled = false;
         btn.innerHTML = `${uiIcon('restore')} تنفيذ الاستعادة الكاملة الآن`;

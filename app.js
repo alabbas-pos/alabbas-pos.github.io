@@ -351,6 +351,21 @@
     async function uiConfirm(msg, title = 'تأكيد', okText = 'تأكيد') {
       return openAppDialog({ title, message: msg, requireInput: false, okText, okClass: 'btn-danger' });
     }
+    async function uiPrompt(msg, title = 'إدخال بيانات', okText = 'تأكيد', placeholder = 'اكتب هنا...', okClass = 'btn-danger') {
+      if (msg && typeof msg === 'object') {
+        const req = msg.requireInput === true;
+        return openAppDialog({
+          title: msg.title || 'إدخال بيانات',
+          message: msg.message || msg.text || '',
+          requireInput: req,
+          optionalInput: !req,
+          placeholder: msg.placeholder || 'اكتب هنا...',
+          okText: msg.okText || 'تأكيد',
+          okClass: msg.okClass || 'btn-danger'
+        });
+      }
+      return openAppDialog({ title, message: msg, requireInput: false, optionalInput: true, placeholder, okText, okClass });
+    }
     async function uiPromptReason(msg, title = 'إدخال السبب', placeholder = 'اكتب السبب...', okText = 'تأكيد') {
       return openAppDialog({ title, message: msg, requireInput: true, placeholder, okText, okClass: 'btn-primary' });
     }

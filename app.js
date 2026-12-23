@@ -10275,7 +10275,7 @@
       if (toEl && [...toEl.options].some(o => Number(o.value) === Number(t.to_branch_id))) {
         toEl.value = String(t.to_branch_id);
       }
-      trfLines = (t.transfer_items || []).map(li => ({
+      trfLines = [...(t.transfer_items || [])].sort((a, b) => Number(a.id || 0) - Number(b.id || 0)).map(li => ({
         item_id: Number(li.item_id),
         name: getItemName(li.item_id),
         qty: Number(li.qty || 0),
@@ -11016,7 +11016,7 @@
       const trfResStr = t.resolved_at ? ` • الحسم: ${formatStmtDateTime(t.resolved_at)}` : '';
       document.getElementById('trfd-meta').textContent = `من: ${getBranchName(t.from_branch_id)} ← إلى: ${getBranchName(t.to_branch_id)} • ${trfSentStr}${trfResStr}`;
       document.getElementById('trfd-search').value = '';
-      activeDetailTrfLines = (t.transfer_items || []).map((li, idx) => ({ seq: idx + 1, name: getItemName(li.item_id), qty: Number(li.qty || 0), item_note: String(li.item_note || '').trim() }));
+      activeDetailTrfLines = [...(t.transfer_items || [])].sort((a, b) => Number(a.id || 0) - Number(b.id || 0)).map((li, idx) => ({ seq: idx + 1, name: getItemName(li.item_id), qty: Number(li.qty || 0), item_note: String(li.item_note || '').trim() }));
       document.getElementById('trfd-count').textContent = activeDetailTrfLines.length;
       document.getElementById('trfd-total-qty').textContent = fmt(activeDetailTrfLines.reduce((s, r) => s + r.qty, 0), 4);
       filterTransferDetailLines();
@@ -11158,7 +11158,7 @@
         toast('تعذر العثور على بيانات التحويل المخزني', 'error');
         return;
       }
-      const lines = (t.transfer_items || []).map(li => ({
+      const lines = [...(t.transfer_items || [])].sort((a, b) => Number(a.id || 0) - Number(b.id || 0)).map(li => ({
         item_id: li.item_id,
         name: getItemName(li.item_id),
         qty: Number(li.qty || 0),

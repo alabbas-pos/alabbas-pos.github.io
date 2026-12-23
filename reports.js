@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v128 — MODULE 2: ERP Accounting Reports, Partners & Excel
+// POS SMART ERP v129 — MODULE 2: ERP Accounting Reports, Partners & Excel
 // =========================================================================
     // =========================================================================
     // 5. ERP ACCOUNTING REPORTS (TRIAL BALANCE, INCOME STMT, BALANCE SHEET, GL)
@@ -1316,22 +1316,73 @@
       document.getElementById('opn-side').value = p.party_type === 'supplier' ? 'credit' : 'debit';
     }
     async function submitOpeningBalance() {
+      if (submitLocks.opening) return;
       const brVal = document.getElementById('opn-branch').value;
       const kind = document.getElementById('opn-kind').value;
+      const entryDate = document.getElementById('opn-date').value || getLocalIsoDate(new Date().toISOString());
+      const side = document.getElementById('opn-side').value;
+      const curr = document.getElementById('opn-currency').value;
       const amt = parseFormattedNum(document.getElementById('opn-amount').value);
+      const notes = document.getElementById('opn-notes').value.trim() || 'رصيد افتتاحي أول المدة';
       if (!brVal || amt <= 0) { toast('يرجى تحديد الفرع ومبلغ صحيح', 'error'); return; }
-      const btn = document.getElementById('btn-post-opn'); btn.disabled = true;
+
+      const partyId = kind === 'party' ? Number(document.getElementById('opn-party').value || 0) : null;
+      const accountId = kind === 'account' ? Number(document.getElementById('opn-account').value || 0) : null;
+      if (kind === 'party' && !partyId) { toast('يرجى اختيار الزبون أو المورد أولاً', 'error'); return; }
+      if (kind === 'account' && !accountId) { toast('يرجى اختيار الحساب من الشجرة أولاً', 'error'); return; }
+
+      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const amtDisp = curr === 'SYP'
+        ? `${fmtSypText(amt, 0)} (≈ $${fmt(amt / rate, 3)})`
+        : `$${fmt(amt, 3)} USD`;
+
+      let targetDesc = '';
+      let sideDesc = side === 'debit' ? 'مدين (أصل / لنا)' : 'دائن (التزام / علينا)';
+      if (kind === 'cash') {
+        targetDesc = `صندوق ${curr === 'SYP' ? 'الليرة' : 'الدولار'} — ${getBranchName(Number(brVal))}`;
+        sideDesc = 'مدين (رصيد نقدي موجب بالصندوق)';
+      } else if (kind === 'party') {
+        const pObj = state.parties.find(x => Number(x.id) === partyId);
+        const pTypeAr = pObj?.party_type === 'supplier' ? 'مورد' : 'زبون';
+        targetDesc = `${pTypeAr}: ${pObj ? pObj.name : '#' + partyId}`;
+        if (pObj?.party_type === 'supplier') {
+          sideDesc = side === 'credit' ? 'دائن — له علينا (ذمة للمورد)' : 'مدين — لنا عنده (دفعة مقدّمة)';
+        } else {
+          sideDesc = side === 'debit' ? 'مدين — عليه لنا (ذمة على الزبون)' : 'دائن — له علينا (رصيد مقدّم للزبون)';
+        }
+      } else {
+        const aObj = state.accounts.find(x => Number(x.id) === accountId);
+        targetDesc = aObj ? `[${aObj.code}] ${aObj.name}` : `حساب #${accountId}`;
+      }
+
+      const ok = await openAppDialog({
+        title: 'تأكيد ترحيل قيد الرصيد الافتتاحي',
+        message: `التاريخ: ${entryDate} • الفرع: ${getBranchName(Number(brVal))}
+البند: ${targetDesc}
+المبلغ: ${amtDisp}
+الطبيعة: ${sideDesc}
+المقابل: رأس المال [31000]
+
+هل تريد اعتماد وترحيل هذا الرصيد الافتتاحي؟`,
+        okText: 'نعم، ترحيل الرصيد الافتتاحي',
+        okClass: 'btn-primary'
+      });
+      if (!ok) return;
+
+      const btn = document.getElementById('btn-post-opn');
+      submitLocks.opening = true;
+      btn.disabled = true;
       try {
         const { data, error } = await sb.rpc('rpc_post_opening_balance', {
-          p_entry_date: document.getElementById('opn-date').value,
+          p_entry_date: entryDate,
           p_branch_id: Number(brVal),
           p_target_kind: kind,
-          p_party_id: kind === 'party' ? Number(document.getElementById('opn-party').value) : null,
-          p_account_id: kind === 'account' ? Number(document.getElementById('opn-account').value) : null,
-          p_balance_side: document.getElementById('opn-side').value,
-          p_currency: document.getElementById('opn-currency').value,
+          p_party_id: partyId,
+          p_account_id: accountId,
+          p_balance_side: side,
+          p_currency: curr,
           p_amount: amt,
-          p_notes: document.getElementById('opn-notes').value.trim() || 'رصيد افتتاحي أول المدة'
+          p_notes: notes
         });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
         toast(`تم ترحيل قيد الرصيد الافتتاحي ${data?.doc_no || ''} بنجاح!`, 'success');
@@ -1340,6 +1391,7 @@
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
+        submitLocks.opening = false;
         btn.disabled = false;
       }
     }

@@ -4,8 +4,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 128;
-    const APP_VERSION_LABEL = 'v128';
+    const APP_VERSION_NUM = 129;
+    const APP_VERSION_LABEL = 'v129';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -108,7 +108,8 @@
     let pendingCashTrfReqId = null;
     let pendingStockTrfReqId = null;
     let pendingMfgReqId = null;
-    const submitLocks = { inv: false, vch: false, cashTrf: false, stockTrf: false, mfg: false, badDebt: false };
+    let pendingAdjReqId = null;
+    const submitLocks = { inv: false, vch: false, cashTrf: false, stockTrf: false, mfg: false, badDebt: false, adj: false, opening: false };
     let cachedCancelledAudit = null;
 
     function genClientReqId() {
@@ -192,6 +193,7 @@
     let mfgInputs = [];
     let trfLines = [];
     let adjLines = [];
+    let adjEditLineIdx = null;
 
     // Cached server report responses
     // Shared cross-module state (hoisted to Core Module 1 — v92)
@@ -2764,7 +2766,7 @@
       navGuardNeedsReprime = true;
       const todayIso = getLocalIsoDate(new Date().toISOString());
       const monthStartIso = todayIso.slice(0, 8) + '01';
-      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'mje-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'cb-exp-date-from', 'cb-exp-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
+      ['mfg-date', 'adj-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'mje-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'cb-exp-date-from', 'cb-exp-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
         const el = document.getElementById(id); if (el && !el.value) el.value = todayIso;
       });
       ['rep-ps-date-from', 'im-date-from'].forEach(id => {
@@ -11766,7 +11768,17 @@
     function onAdjItemSelect() {
       const itemId = Number(document.getElementById('adj-item')?.value || 0);
       const item = state.items.find(i => i.id === itemId);
-      document.getElementById('adj-cost').value = item?.avg_cost_usd ? Number(item.avg_cost_usd) : '';
+      const costEl = document.getElementById('adj-cost');
+      if (costEl && adjEditLineIdx === null) {
+        const brIdForCost = Number(document.getElementById('adj-branch')?.value || 0);
+        const brRec = brIdForCost ? stateMaps.stock.get(`${brIdForCost}_${itemId}`) : null;
+        const suggestedCost = Number(brRec?.avg_cost_usd || item?.avg_cost_usd || 0);
+        costEl.value = suggestedCost > 0 ? Number(suggestedCost) : '';
+      }
+      const qtyEl = document.getElementById('adj-qty');
+      if (qtyEl) {
+        applyQtyInputMode(qtyEl, Boolean(item && isItemIntegerOnly(item, 'base')), 'عدد صحيح...', 'أدخل الكمية...');
+      }
       const hintEl = document.getElementById('adj-item-stock-hint');
       if (hintEl) {
         const brId = Number(document.getElementById('adj-branch')?.value || 0);
@@ -11781,75 +11793,277 @@
         }
       }
     }
+    function onAdjTypeChange(skipSave = false) {
+      const adjType = document.getElementById('adj-type')?.value || 'in';
+      const impEl = document.getElementById('adj-impact');
+      if (impEl) {
+        if (adjType === 'in' && impEl.value === 'expense') impEl.value = 'revenue';
+        else if (adjType === 'out' && impEl.value === 'revenue') impEl.value = 'expense';
+      }
+      const costEl = document.getElementById('adj-cost');
+      if (costEl) {
+        costEl.placeholder = adjType === 'out' ? 'تلقائي (متوسط المستودع)' : '0';
+      }
+      renderAdjustmentLines();
+      if (!skipSave) saveAdjustmentDraft();
+    }
+    function syncAdjEditButtonUI() {
+      const btn = document.getElementById('btn-add-adj-line');
+      const cancelBtn = document.getElementById('btn-cancel-adj-edit');
+      const isEditing = adjEditLineIdx !== null && adjEditLineIdx >= 0 && adjEditLineIdx < adjLines.length;
+      if (btn) {
+        btn.innerHTML = isEditing ? `${uiIcon('save')} حفظ السطر (#${adjEditLineIdx + 1})` : '+ إضافة للتسوية';
+        btn.classList.toggle('btn-warning', isEditing);
+        btn.classList.toggle('btn-primary', !isEditing);
+      }
+      if (cancelBtn) cancelBtn.classList.toggle('hidden', !isEditing);
+    }
     function getAdjDraftKey() { return `pos_smart_adj_draft_${currentUser?.id || 'guest'}`; }
-    function saveAdjustmentDraft() { localStorage.setItem(getAdjDraftKey(), JSON.stringify({ adjType: document.getElementById('adj-type')?.value, impact: document.getElementById('adj-impact')?.value, reason: document.getElementById('adj-reason')?.value, lines: adjLines })); }
+    function saveAdjustmentDraft() {
+      pendingAdjReqId = null;
+      localStorage.setItem(getAdjDraftKey(), JSON.stringify({
+        branchId: document.getElementById('adj-branch')?.value || '',
+        docDate: document.getElementById('adj-date')?.value || '',
+        adjType: document.getElementById('adj-type')?.value || 'in',
+        impact: document.getElementById('adj-impact')?.value || 'capital',
+        reason: document.getElementById('adj-reason')?.value || '',
+        lines: adjLines
+      }));
+    }
     function restoreAdjustmentDraft() {
       try {
         const d = JSON.parse(localStorage.getItem(getAdjDraftKey()) || 'null');
-        if (d?.lines) { adjLines = d.lines; if (d.reason) document.getElementById('adj-reason').value = d.reason; renderAdjustmentLines(); }
+        if (!d || typeof d !== 'object') return;
+        const brEl = document.getElementById('adj-branch');
+        if (brEl && d.branchId && [...brEl.options].some(o => o.value === String(d.branchId))) {
+          brEl.value = String(d.branchId);
+        }
+        const dtEl = document.getElementById('adj-date');
+        if (dtEl && d.docDate) dtEl.value = d.docDate;
+        const typeEl = document.getElementById('adj-type');
+        if (typeEl && (d.adjType === 'in' || d.adjType === 'out')) typeEl.value = d.adjType;
+        const impEl = document.getElementById('adj-impact');
+        if (impEl && ['capital', 'expense', 'revenue'].includes(d.impact)) impEl.value = d.impact;
+        const rsnEl = document.getElementById('adj-reason');
+        if (rsnEl && typeof d.reason === 'string') rsnEl.value = d.reason;
+        if (Array.isArray(d.lines)) adjLines = d.lines;
+        adjEditLineIdx = null;
+        pendingAdjReqId = null;
+        syncAdjEditButtonUI();
+        onAdjTypeChange(true);
+        syncSmartItemPicker('adj', true);
       } catch {}
     }
     async function discardAdjustmentDraft() {
-      if (!adjLines.length) { toast('القائمة فارغة', 'info'); return; }
-      if (!(await uiConfirm('حذف كامل التسوية؟'))) return;
-      adjLines = []; document.getElementById('adj-reason').value = ''; document.getElementById('adj-qty').value = ''; document.getElementById('adj-cost').value = ''; clearSmartPickerSelection('adj'); onAdjItemSelect(); localStorage.removeItem(getAdjDraftKey()); renderAdjustmentLines();
+      const hasAny = adjLines.length > 0 || (document.getElementById('adj-reason')?.value || '').trim();
+      if (!hasAny) { toast('القائمة فارغة', 'info'); return; }
+      if (!(await uiConfirm('حذف كامل مسودة التسوية المخزنية؟', 'حذف التسوية', 'حذف'))) return;
+      adjLines = [];
+      adjEditLineIdx = null;
+      pendingAdjReqId = null;
+      document.getElementById('adj-reason').value = '';
+      document.getElementById('adj-qty').value = '';
+      document.getElementById('adj-cost').value = '';
+      const dtEl = document.getElementById('adj-date');
+      if (dtEl) dtEl.value = getLocalIsoDate(new Date().toISOString());
+      clearSmartPickerSelection('adj');
+      onAdjItemSelect();
+      syncAdjEditButtonUI();
+      localStorage.removeItem(getAdjDraftKey());
+      renderAdjustmentLines();
     }
-    function addAdjustmentLine() {
+    function editAdjustmentLine(idx) {
+      const l = adjLines[idx];
+      if (!l) return;
+      adjEditLineIdx = idx;
+      const hid = document.getElementById('adj-item');
+      if (hid) hid.value = String(l.item_id);
+      renderSmartPickerChip('adj');
+      document.getElementById('adj-qty').value = Number(l.qty || 0);
+      document.getElementById('adj-cost').value = l.cost_usd !== undefined && l.cost_usd !== null ? Number(l.cost_usd) : '';
+      onAdjItemSelect();
+      syncAdjEditButtonUI();
+      renderAdjustmentLines();
+      setTimeout(() => { document.getElementById('adj-qty')?.focus(); }, 100);
+    }
+    function cancelEditAdjustmentLine() {
+      adjEditLineIdx = null;
+      document.getElementById('adj-qty').value = '';
+      document.getElementById('adj-cost').value = '';
+      clearSmartPickerSelection('adj');
+      onAdjItemSelect();
+      syncAdjEditButtonUI();
+      renderAdjustmentLines();
+    }
+    async function addAdjustmentLine() {
       const itemId = Number(document.getElementById('adj-item').value);
-      const qty = Number(document.getElementById('adj-qty').value);
+      const rawQty = Number(document.getElementById('adj-qty').value);
       const costUsd = Number(document.getElementById('adj-cost').value || 0);
+      const adjType = document.getElementById('adj-type')?.value || 'in';
       const item = state.items.find(i => i.id === itemId);
-      if (!item || qty <= 0 || costUsd < 0) { toast('اختر مادة من البحث أو التصفح ثم أدخل كمية وتكلفة صحيحة', 'error'); return; }
-      const ex = adjLines.find(x => x.item_id === itemId && x.cost_usd === costUsd);
-      if (ex) ex.qty = Number((ex.qty + qty).toFixed(4)); else adjLines.push({ item_id: itemId, name: item.name, qty, cost_usd: costUsd });
+      if (!item || !Number.isFinite(rawQty) || rawQty <= 0 || !Number.isFinite(costUsd) || costUsd < 0) {
+        toast('اختر مادة من البحث أو التصفح ثم أدخل كمية وتكلفة صحيحة', 'error');
+        return false;
+      }
+      if (isItemIntegerOnly(item, 'base') && !isStrictIntegerQty(rawQty)) {
+        toast(`المادة «${item.name}» قطع صحيحة ولا تقبل الكسور — يرجى إدخال عدد صحيح فقط`, 'error');
+        document.getElementById('adj-qty')?.focus();
+        return false;
+      }
+      const qty = isItemIntegerOnly(item, 'base') ? Math.round(rawQty) : Number(rawQty.toFixed(4));
+      if (adjType === 'in' && costUsd <= 0) {
+        const okZero = await openAppDialog({
+          title: '⚠️ تنبيه: تكلفة الوحدة 0$',
+          message: `تكلفة الوحدة للمادة «${item.name}» تساوي 0$. إدخال كمية بكلفة صفرية يشوّه متوسط التكلفة وقد يُسقط القيد المحاسبي. هل تريد المتابعة بكلفة 0$ أم العودة لتعديل الكلفة؟`,
+          okText: 'متابعة بكلفة 0$',
+          okClass: 'btn-warning'
+        });
+        if (!okZero) {
+          document.getElementById('adj-cost')?.focus();
+          return false;
+        }
+      }
+
+      if (adjEditLineIdx !== null && adjEditLineIdx >= 0 && adjEditLineIdx < adjLines.length) {
+        adjLines[adjEditLineIdx] = { item_id: itemId, name: item.name, qty, cost_usd: costUsd };
+        adjEditLineIdx = null;
+        syncAdjEditButtonUI();
+        toast('تم تحديث السطر في المسودة ✓', 'success');
+      } else {
+        const ex = adjLines.find(x => x.item_id === itemId && x.cost_usd === costUsd);
+        if (ex) ex.qty = Number((ex.qty + qty).toFixed(4));
+        else adjLines.push({ item_id: itemId, name: item.name, qty, cost_usd: costUsd });
+      }
       document.getElementById('adj-qty').value = '';
       document.getElementById('adj-cost').value = '';
       clearSmartPickerSelection('adj');
       onAdjItemSelect();
       renderAdjustmentLines();
       saveAdjustmentDraft();
+      return true;
     }
-    function removeAdjustmentLine(idx) { adjLines.splice(idx, 1); renderAdjustmentLines(); saveAdjustmentDraft(); }
+    function removeAdjustmentLine(idx) {
+      if (adjEditLineIdx === idx) {
+        adjEditLineIdx = null;
+        syncAdjEditButtonUI();
+      } else if (adjEditLineIdx !== null && idx < adjEditLineIdx) {
+        adjEditLineIdx--;
+        syncAdjEditButtonUI();
+      }
+      adjLines.splice(idx, 1);
+      renderAdjustmentLines();
+      saveAdjustmentDraft();
+    }
     function renderAdjustmentLines() {
       const tbody = document.getElementById('adj-lines-body');
       const mobileBox = document.getElementById('adj-lines-mobile-body');
+      const adjType = document.getElementById('adj-type')?.value || 'in';
       const tot = adjLines.reduce((s, l) => s + (l.qty * l.cost_usd), 0);
       document.getElementById('adj-count').textContent = adjLines.length;
       document.getElementById('adj-total-usd').textContent = `$${fmt(tot, 3)}`;
+      const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+      const delSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
       if (!adjLines.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>`;
         mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة بعد</div>`;
       } else {
-        tbody.innerHTML = adjLines.map((l, i) => `<tr><td class="num font-bold" style="text-align:center;">${i + 1}</td><td class="font-bold">${escapeHtmlText(l.name)}</td><td class="num">${fmt(l.qty, 4)}</td><td class="num">$${fmt(l.cost_usd, 4)}</td><td class="num font-bold">$${fmt(l.qty * l.cost_usd, 3)}</td><td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="removeAdjustmentLine(${i})">حذف</button></td></tr>`).join('');
-        mobileBox.innerHTML = adjLines.map((l, i) => `<div class="inv-line-card" style="padding:9px 11px;margin-bottom:6px;"><div class="flex items-center justify-between"><div><strong>${i + 1}. ${escapeHtmlText(l.name)}</strong> — <span class="num">${fmt(l.qty, 3)}</span> × <span class="num">$${fmt(l.cost_usd, 3)}</span></div><button type="button" class="btn-danger btn-sm" style="min-height:32px;padding:4px 10px;" onclick="removeAdjustmentLine(${i})">حذف</button></div></div>`).join('');
+        tbody.innerHTML = adjLines.map((l, i) => {
+          const zWarn = (adjType === 'in' && Number(l.cost_usd || 0) <= 0) ? ' <span class="badge badge-danger" style="font-size:10.5px;">⚠️ 0$</span>' : '';
+          return `<tr style="${i === adjEditLineIdx ? 'background:#fefce8;' : ''}"><td class="num font-bold" style="text-align:center;">${i + 1}</td><td class="font-bold">${escapeHtmlText(l.name)}${zWarn}</td><td class="num">${fmt(l.qty, 4)}</td><td class="num">$${fmt(l.cost_usd, 4)}</td><td class="num font-bold">$${fmt(l.qty * l.cost_usd, 3)}</td><td style="text-align:center;"><div class="flex items-center gap-1" style="justify-content:center;"><button type="button" class="inv-act-ico-btn inv-act-edit" onclick="editAdjustmentLine(${i})" title="تعديل السطر" aria-label="تعديل">${editSvg}</button><button type="button" class="inv-act-ico-btn inv-act-del" onclick="removeAdjustmentLine(${i})" title="حذف السطر" aria-label="حذف">${delSvg}</button></div></td></tr>`;
+        }).join('');
+        mobileBox.innerHTML = adjLines.map((l, i) => {
+          const zWarn = (adjType === 'in' && Number(l.cost_usd || 0) <= 0) ? ' <span class="badge badge-danger" style="font-size:10px;">⚠️ 0$</span>' : '';
+          return `<div class="inv-line-row-card ${i === adjEditLineIdx ? 'is-editing' : ''}" style="margin-bottom:6px;"><div class="inv-line-row-info"><div class="inv-line-row-title">${i + 1}. ${escapeHtmlText(l.name)}${zWarn}</div><div class="inv-line-row-sub"><span class="num">${fmt(l.qty, 4)}</span> × <span class="num">$${fmt(l.cost_usd, 4)}</span></div></div><div class="inv-line-row-actions"><span class="inv-line-row-total num">$${fmt(l.qty * l.cost_usd, 3)}</span><button type="button" class="inv-act-ico-btn inv-act-edit" onclick="editAdjustmentLine(${i})" title="تعديل" aria-label="تعديل">${editSvg}</button><button type="button" class="inv-act-ico-btn inv-act-del" onclick="removeAdjustmentLine(${i})" title="حذف" aria-label="حذف">${delSvg}</button></div></div>`;
+        }).join('');
       }
     }
     async function submitAdjustment() {
+      if (submitLocks.adj) return;
       const branchId = Number(document.getElementById('adj-branch').value);
+      const docDate = (document.getElementById('adj-date')?.value || '').trim() || getLocalIsoDate(new Date().toISOString());
+      const todayIso = getLocalIsoDate(new Date().toISOString());
+      const adjType = document.getElementById('adj-type').value;
+      const impactTarget = document.getElementById('adj-impact').value;
       const reason = document.getElementById('adj-reason').value.trim();
+
       if (!branchId) { toast('يرجى اختيار المستودع أولاً', 'error'); return; }
+      if (docDate > todayIso) { toast(`لا يمكن الترحيل بتاريخ مستقبلي (${docDate}) — تاريخ اليوم (${todayIso})`, 'error'); return; }
       if (!reason) { toast('يرجى إدخال سبب التسوية', 'error'); return; }
-      if (!adjLines.length && Number(document.getElementById('adj-qty').value || 0) > 0) addAdjustmentLine();
+      if (!adjLines.length && Number(document.getElementById('adj-qty').value || 0) > 0) {
+        const added = await addAdjustmentLine();
+        if (!added) return;
+      }
       if (!adjLines.length) { toast('أضف مادة واحدة على الأقل', 'error'); return; }
-      const btn = document.getElementById('btn-post-adj'); btn.disabled = true;
+
+      // فحص مبكر للكسور في المواد الصحيحة
+      for (const l of adjLines) {
+        const itObj = state.items.find(x => Number(x.id) === Number(l.item_id));
+        if (itObj && isItemIntegerOnly(itObj, 'base') && !isStrictIntegerQty(l.qty)) {
+          toast(`المادة «${itObj.name}» قطع صحيحة ولا تقبل كمية كسرية (${l.qty}) — عدّل السطر أولاً`, 'error');
+          return;
+        }
+      }
+
+      const totQty = adjLines.reduce((s, l) => s + Number(l.qty || 0), 0);
+      const totUsd = adjLines.reduce((s, l) => s + (Number(l.qty || 0) * Number(l.cost_usd || 0)), 0);
+      const zeroCostCnt = adjType === 'in' ? adjLines.filter(l => Number(l.cost_usd || 0) <= 0).length : 0;
+      const typeLbl = adjType === 'in' ? 'إدخال / زيادة (+)' : 'إخراج / عجز (-)';
+      const impLabels = { capital: 'رأس المال [31000]', expense: 'مصاريف / فروقات جرد', revenue: 'إيرادات / زيادات جرد' };
+      const zeroWarnLine = zeroCostCnt > 0 ? `
+⚠️ تنبيه: يوجد (${zeroCostCnt}) مادة بتكلفة 0$!` : '';
+      const confirmMsg = `المستودع: ${getBranchName(branchId)} • التاريخ: ${docDate}
+الحركة: ${typeLbl} • المقابل: ${impLabels[impactTarget] || impactTarget}
+عدد المواد: ${fmt(adjLines.length, 0)} • إجمالي الكميات: ${fmt(totQty, 3)} • القيمة: $${fmt(totUsd, 3)}${zeroWarnLine}
+
+هل تريد اعتماد وترحيل هذه التسوية الآن؟`;
+
+      const ok = await openAppDialog({
+        title: 'تأكيد ترحيل التسوية المخزنية',
+        message: confirmMsg,
+        okText: 'نعم، ترحيل الآن',
+        okClass: zeroCostCnt > 0 ? 'btn-warning' : 'btn-primary'
+      });
+      if (!ok) return;
+
+      if (!pendingAdjReqId) pendingAdjReqId = genClientReqId();
+      const btn = document.getElementById('btn-post-adj');
+      submitLocks.adj = true;
+      btn.disabled = true;
+      btn.textContent = 'جاري الترحيل...';
       try {
         const { data, error } = await sb.rpc('rpc_post_stock_adjustment', {
           p_branch_id: branchId,
-          p_adj_type: document.getElementById('adj-type').value,
-          p_impact_target: document.getElementById('adj-impact').value,
+          p_adj_type: adjType,
+          p_impact_target: impactTarget,
           p_reason: reason,
           p_items: adjLines.map(l => ({ item_id: l.item_id, qty: l.qty, cost_usd: l.cost_usd })),
-          p_doc_date: getLocalIsoDate(new Date().toISOString())
+          p_doc_date: docDate,
+          p_client_request_id: pendingAdjReqId
         });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-        toast(`تم ترحيل التسوية ${data?.doc_no || ''} بقيد مزدوج بنجاح!`, 'success');
-        adjLines = []; document.getElementById('adj-reason').value = ''; document.getElementById('adj-qty').value = ''; document.getElementById('adj-cost').value = '';
-        clearSmartPickerSelection('adj'); onAdjItemSelect(); localStorage.removeItem(getAdjDraftKey());
-        renderAdjustmentLines(); await refreshPartialData({ stock: true, adjustments: true });
+        pendingAdjReqId = null;
+        if (data?.idempotent_replay) {
+          toast(`تم استرجاع الترحيل السابق (${data?.doc_no || ''}) — حماية منع التكرار ✓`, 'info');
+        } else {
+          toast(`تم ترحيل التسوية ${data?.doc_no || ''} بقيد مزدوج بنجاح!`, 'success');
+        }
+        adjLines = [];
+        adjEditLineIdx = null;
+        document.getElementById('adj-reason').value = '';
+        document.getElementById('adj-qty').value = '';
+        document.getElementById('adj-cost').value = '';
+        clearSmartPickerSelection('adj');
+        onAdjItemSelect();
+        syncAdjEditButtonUI();
+        localStorage.removeItem(getAdjDraftKey());
+        renderAdjustmentLines();
+        await refreshPartialData({ stock: true, adjustments: true });
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
+        submitLocks.adj = false;
         btn.disabled = false;
+        btn.innerHTML = `${uiIcon('sliders')} ترحيل التسوية المخزنية`;
       }
     }
 

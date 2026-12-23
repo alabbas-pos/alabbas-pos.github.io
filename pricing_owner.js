@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v128 — MODULE 3: Catalog, Pricing Workbench, Owner & Sync
+// POS SMART ERP v129 — MODULE 3: Catalog, Pricing Workbench, Owner & Sync
 // =========================================================================
     // =========================================================================
     // 7. RENDER TABLES & MOBILE TABLE OBSERVER
@@ -1734,8 +1734,11 @@ ${reasons.join(' • ')}
       });
     }
 
-    function previewDraftStockAdjustmentPdf() {
-      if (!adjLines.length && Number(document.getElementById('adj-qty')?.value || 0) > 0) addAdjustmentLine();
+    async function previewDraftStockAdjustmentPdf() {
+      if (!adjLines.length && Number(document.getElementById('adj-qty')?.value || 0) > 0) {
+        const added = await addAdjustmentLine();
+        if (!added) return;
+      }
       if (!adjLines.length) {
         toast('أضف مادة واحدة على الأقل لمعاينة التسوية', 'error');
         return;
@@ -1743,7 +1746,7 @@ ${reasons.join(' • ')}
       const branchId = Number(document.getElementById('adj-branch')?.value || 0);
       const adjObj = {
         doc_no: 'مسودة تسوية',
-        doc_date: getLocalIsoDate(new Date().toISOString()),
+        doc_date: (document.getElementById('adj-date')?.value || '').trim() || getLocalIsoDate(new Date().toISOString()),
         branch_id: branchId,
         adj_type: document.getElementById('adj-type')?.value || 'in',
         impact_target: document.getElementById('adj-impact')?.value || 'capital',

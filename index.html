@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v128 -->
+<!-- POS SMART HTML Version: v129 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles.css?v=128" />
+  <link rel="stylesheet" href="styles.css?v=129" />
 </head>
 <body>
 
@@ -65,7 +65,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v128 ' + errList.join(' || ');
+          lastReport = 'POS SMART v129 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -659,9 +659,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v128" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v129" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v128</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v129</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -2877,14 +2877,18 @@
                 <button type="button" class="btn-danger btn-sm" onclick="discardAdjustmentDraft()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> حذف كامل التسوية</button>
               </div>
             </div>
-            <div class="grid grid-3 mb-2">
+            <div class="grid grid-4 mb-2">
               <div>
-                <label>الفرع</label>
-                <select id="adj-branch" onchange="saveAdjustmentDraft();syncSmartItemPicker('adj', true);"></select>
+                <label>تاريخ التسوية / الجرد</label>
+                <input type="date" id="adj-date" onchange="saveAdjustmentDraft()" />
+              </div>
+              <div>
+                <label>المستودع / الفرع</label>
+                <select id="adj-branch" onchange="saveAdjustmentDraft();syncSmartItemPicker('adj', true);onAdjItemSelect();"></select>
               </div>
               <div>
                 <label>نوع الحركة</label>
-                <select id="adj-type" onchange="saveAdjustmentDraft()">
+                <select id="adj-type" onchange="onAdjTypeChange()">
                   <option value="in">إدخال / زيادة مخزنية (+)</option>
                   <option value="out">إخراج / عجز مخزني (-)</option>
                 </select>
@@ -2925,8 +2929,9 @@
                   <label>تكلفة الوحدة ($ USD)</label>
                   <input type="number" id="adj-cost" step="any" min="0" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addAdjustmentLine();}" style="background:#ffffff;" />
                 </div>
-                <div style="display:flex;align-items:flex-end;">
-                  <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addAdjustmentLine()">+ إضافة للتسوية</button>
+                <div style="display:flex;align-items:flex-end;gap:6px;">
+                  <button type="button" id="btn-add-adj-line" class="btn-primary btn-sm" style="flex:1;min-height:44px;" onclick="addAdjustmentLine()">+ إضافة للتسوية</button>
+                  <button type="button" id="btn-cancel-adj-edit" class="btn-outline btn-sm hidden" style="min-height:44px;padding:0 12px;" onclick="cancelEditAdjustmentLine()">إلغاء</button>
                 </div>
               </div>
             </div>
@@ -2940,7 +2945,7 @@
                     <th>الكمية</th>
                     <th>التكلفة ($)</th>
                     <th>الإجمالي ($)</th>
-                    <th style="width:68px;text-align:center;">حذف</th>
+                    <th style="width:112px;text-align:center;">إجراء</th>
                   </tr>
                 </thead>
                 <tbody id="adj-lines-body">
@@ -5634,10 +5639,10 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v128</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v129</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
-                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v128</button>
+                    <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v129</button>
                   </div>
                 </div>
               </div>
@@ -7326,18 +7331,52 @@
     </nav>
   </div>
 
-  <script src="app.js?v=128"></script>
+  <!-- v129: External Module Load Guard (Detects partial download on weak mobile internet) -->
+  <script>
+    window.__posSmartFailedScripts = [];
+    window.__posSmartScriptErr = function (fileName) {
+      if (window.__posSmartFailedScripts.indexOf(fileName) === -1) {
+        window.__posSmartFailedScripts.push(fileName);
+      }
+    };
+  </script>
+
+  <script src="app.js?v=129" onerror="window.__posSmartScriptErr('app.js')"></script>
 
   <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (External) -->
-  <script src="reports.js?v=128"></script>
+  <script src="reports.js?v=129" onerror="window.__posSmartScriptErr('reports.js')"></script>
 
   <!-- MODULE 3: Catalog Render, Pricing Workbench, Owner Suite & Silent Sync (External) -->
-  <script src="pricing_owner.js?v=128"></script>
+  <script src="pricing_owner.js?v=129" onerror="window.__posSmartScriptErr('pricing_owner.js')"></script>
 
-  <!-- MODULE 4: Guarded AutoBoot (Safe typeof Checks — v92) -->
+  <!-- MODULE 4: Guarded AutoBoot (Safe typeof Checks + Module Integrity Guard — v129) -->
   <script>
     window.addEventListener('DOMContentLoaded', async () => {
       try {
+        var missingMods = (window.__posSmartFailedScripts || []).slice();
+        if (typeof bootApp !== 'function' && missingMods.indexOf('app.js') === -1) missingMods.push('app.js');
+        if (typeof fetchTrialBalance !== 'function' && missingMods.indexOf('reports.js') === -1) missingMods.push('reports.js');
+        if (typeof renderAllTables !== 'function' && missingMods.indexOf('pricing_owner.js') === -1) missingMods.push('pricing_owner.js');
+        if (missingMods.length > 0) {
+          document.documentElement.classList.remove('boot-checking');
+          var overlay = document.getElementById('system-lock-overlay');
+          if (overlay) {
+            var ico = document.getElementById('sys-lock-ico');
+            var ttl = document.getElementById('sys-lock-title');
+            var msg = document.getElementById('sys-lock-msg');
+            var note = document.getElementById('sys-lock-note');
+            var act = document.getElementById('sys-lock-actions');
+            if (ico) ico.textContent = '📡';
+            if (ttl) ttl.textContent = 'لم يكتمل تحميل ملفات التطبيق';
+            if (msg) msg.textContent = 'تقطّع الاتصال أثناء تحميل (' + missingMods.join(' ، ') + '). يرجى إعادة التحميل لضمان عمل كافة الشاشات بشكل سليم.';
+            if (note) note.textContent = '💾 مسوداتك غير المرحّلة محفوظة بأمان على جهازك ولن تضيع.';
+            if (act) {
+              act.innerHTML = '<button type="button" class="btn-primary" style="min-width:190px;" onclick="location.reload()">🔄 إعادة تحميل التطبيق</button>';
+            }
+            overlay.classList.remove('hidden');
+          }
+          return;
+        }
         if (typeof initMobileTableObserver === 'function') initMobileTableObserver();
         if (typeof initSilentBackgroundSync === 'function') initSilentBackgroundSync();
         setTimeout(() => { if (typeof preloadPdfShareLibs === 'function') preloadPdfShareLibs(); }, 4500);

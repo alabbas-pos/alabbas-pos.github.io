@@ -7331,49 +7331,40 @@
     </nav>
   </div>
 
-  <!-- v129: External Module Load Guard (Detects partial download on weak mobile internet) -->
+  <!-- v129: Lightweight ES5 Load Guard for app.js (Detects network cut or partial download) -->
   <script>
-    window.__posSmartFailedScripts = [];
-    window.__posSmartScriptErr = function (fileName) {
-      if (window.__posSmartFailedScripts.indexOf(fileName) === -1) {
-        window.__posSmartFailedScripts.push(fileName);
+    window.__posSmartAppLoadErr = false;
+    window.__posSmartShowAppReloadGuard = function () {
+      document.documentElement.classList.remove('boot-checking');
+      var overlay = document.getElementById('system-lock-overlay');
+      if (overlay) {
+        var ico = document.getElementById('sys-lock-ico');
+        var ttl = document.getElementById('sys-lock-title');
+        var msg = document.getElementById('sys-lock-msg');
+        var note = document.getElementById('sys-lock-note');
+        var act = document.getElementById('sys-lock-actions');
+        if (ico) ico.textContent = '📡';
+        if (ttl) ttl.textContent = 'لم يكتمل تحميل ملفات التطبيق';
+        if (msg) msg.textContent = 'تقطّع الاتصال أثناء تحميل ملف التطبيق الأساسي (app.js). يرجى إعادة التحميل لضمان عمل كافة الشاشات بشكل سليم.';
+        if (note) note.textContent = '💾 مسوداتك غير المرحّلة محفوظة بأمان على جهازك ولن تضيع.';
+        if (act) {
+          act.innerHTML = '<button type="button" class="btn-primary" style="min-width:190px;" onclick="location.reload()">🔄 إعادة تحميل التطبيق</button>';
+        }
+        overlay.classList.remove('hidden');
       }
     };
   </script>
 
-  <script src="app.js?v=129" onerror="window.__posSmartScriptErr('app.js')"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v129) -->
+  <script src="app.js?v=129" onerror="window.__posSmartAppLoadErr = true;"></script>
 
-  <!-- MODULE 2: ERP Accounting Reports, Partners & Excel Exports (External) -->
-  <script src="reports.js?v=129" onerror="window.__posSmartScriptErr('reports.js')"></script>
-
-  <!-- MODULE 3: Catalog Render, Pricing Workbench, Owner Suite & Silent Sync (External) -->
-  <script src="pricing_owner.js?v=129" onerror="window.__posSmartScriptErr('pricing_owner.js')"></script>
-
-  <!-- MODULE 4: Guarded AutoBoot (Safe typeof Checks + Module Integrity Guard — v129) -->
+  <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>
     window.addEventListener('DOMContentLoaded', async () => {
       try {
-        var missingMods = (window.__posSmartFailedScripts || []).slice();
-        if (typeof bootApp !== 'function' && missingMods.indexOf('app.js') === -1) missingMods.push('app.js');
-        if (typeof fetchTrialBalance !== 'function' && missingMods.indexOf('reports.js') === -1) missingMods.push('reports.js');
-        if (typeof renderAllTables !== 'function' && missingMods.indexOf('pricing_owner.js') === -1) missingMods.push('pricing_owner.js');
-        if (missingMods.length > 0) {
-          document.documentElement.classList.remove('boot-checking');
-          var overlay = document.getElementById('system-lock-overlay');
-          if (overlay) {
-            var ico = document.getElementById('sys-lock-ico');
-            var ttl = document.getElementById('sys-lock-title');
-            var msg = document.getElementById('sys-lock-msg');
-            var note = document.getElementById('sys-lock-note');
-            var act = document.getElementById('sys-lock-actions');
-            if (ico) ico.textContent = '📡';
-            if (ttl) ttl.textContent = 'لم يكتمل تحميل ملفات التطبيق';
-            if (msg) msg.textContent = 'تقطّع الاتصال أثناء تحميل (' + missingMods.join(' ، ') + '). يرجى إعادة التحميل لضمان عمل كافة الشاشات بشكل سليم.';
-            if (note) note.textContent = '💾 مسوداتك غير المرحّلة محفوظة بأمان على جهازك ولن تضيع.';
-            if (act) {
-              act.innerHTML = '<button type="button" class="btn-primary" style="min-width:190px;" onclick="location.reload()">🔄 إعادة تحميل التطبيق</button>';
-            }
-            overlay.classList.remove('hidden');
+        if (window.__posSmartAppLoadErr || typeof bootApp !== 'function' || typeof initSilentBackgroundSync !== 'function') {
+          if (typeof window.__posSmartShowAppReloadGuard === 'function') {
+            window.__posSmartShowAppReloadGuard();
           }
           return;
         }

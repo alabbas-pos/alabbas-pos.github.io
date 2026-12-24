@@ -7259,3 +7259,16 @@
       color: #7dd3fc;
       border-color: rgba(56, 189, 248, 0.45);
     }
+
+    /* Smaller decimal digits for effortless reading (preserves thousands separator) */
+    .num-dec {
+      font-size: 0.72em;
+      font-weight: 600;
+      opacity: 0.84;
+      letter-spacing: 0;
+    }
+    #pdf-a4-sheet .num-dec {
+      font-size: 0.74em;
+      font-weight: 600;
+      opacity: 0.82;
+    }

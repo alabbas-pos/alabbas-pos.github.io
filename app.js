@@ -263,13 +263,19 @@
       const n = Number(val || 0);
       return `\u2067\u2066${n < 0 ? '-' : ''}${fmt(Math.abs(n), dec)}\u2069 ل.س\u2069`;
     };
+    const fmtNumHtml = (n, dec = 3) => {
+      const s = fmt(Math.abs(Number(n || 0)), dec);
+      const dot = s.indexOf('.');
+      if (dot === -1) return s;
+      return `${s.slice(0, dot)}<span class="num-dec">${s.slice(dot)}</span>`;
+    };
     const fmtSypHtml = (val, dec = 0) => {
       const n = Number(val || 0);
-      return `<span class="amt-nowrap"><span class="num">${n < 0 ? '-' : ''}${fmt(Math.abs(n), dec)}</span><span class="curr-u">ل.س</span></span>`;
+      return `<span class="amt-nowrap"><span class="num">${n < 0 ? '-' : ''}${fmtNumHtml(n, dec)}</span><span class="curr-u">ل.س</span></span>`;
     };
     const fmtUsdHtml = (val, dec = 3) => {
       const n = Number(val || 0);
-      return `<span class="amt-nowrap num">${n < 0 ? '-' : ''}<span class="curr-u-usd">$</span>${fmt(Math.abs(n), dec)}</span>`;
+      return `<span class="amt-nowrap num">${n < 0 ? '-' : ''}<span class="curr-u-usd">$</span>${fmtNumHtml(n, dec)}</span>`;
     };
     const fmtAmtHtml = (val, curr = 'SYP', dec = null) => {
       const n = Number(val || 0);
@@ -23834,8 +23840,101 @@ ${reasons.join(' • ')}
         });
       });
     }
+    const DEC_STYLE_SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION', 'SVG', 'CODE', 'PRE', 'NOSCRIPT']);
+    const DEC_STYLE_RE = /(^|[^\w.])(-?(?:\d{1,3}(?:,\d{3})+|\d+))(\.\d{1,6})(?![\w.])/g;
+    let isStylingDecimals = false;
+
+    function applyDecimalStylingToRoot(root) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const v = node.nodeValue;
+          if (!v || v.indexOf('.') === -1) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p || DEC_STYLE_SKIP_TAGS.has(p.tagName) || p.classList.contains('num-dec')) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (p.closest && p.closest('svg, .num-dec')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const targets = [];
+      let n;
+      while ((n = walker.nextNode())) targets.push(n);
+      if (!targets.length) return;
+
+      for (const textNode of targets) {
+        const str = textNode.nodeValue;
+        DEC_STYLE_RE.lastIndex = 0;
+        let match;
+        let lastIdx = 0;
+        let frag = null;
+        while ((match = DEC_STYLE_RE.exec(str)) !== null) {
+          if (!frag) frag = document.createDocumentFragment();
+          const fullStart = match.index;
+          const prefix = match[1] || '';
+          const intPart = match[2];
+          const decPart = match[3];
+          const beforeText = str.slice(lastIdx, fullStart) + prefix + intPart;
+          if (beforeText) frag.appendChild(document.createTextNode(beforeText));
+          const span = document.createElement('span');
+          span.className = 'num-dec';
+          span.textContent = decPart;
+          frag.appendChild(span);
+          lastIdx = fullStart + match[0].length;
+        }
+        if (frag && textNode.parentNode) {
+          if (lastIdx < str.length) frag.appendChild(document.createTextNode(str.slice(lastIdx)));
+          textNode.parentNode.replaceChild(frag, textNode);
+        }
+      }
+    }
+
+    function initDecimalStylingObserver() {
+      const pendingRoots = new Set();
+      let rafScheduled = false;
+      const flush = () => {
+        rafScheduled = false;
+        if (!pendingRoots.size) return;
+        isStylingDecimals = true;
+        try {
+          pendingRoots.forEach(r => { if (r && r.isConnected) applyDecimalStylingToRoot(r); });
+        } finally {
+          pendingRoots.clear();
+          isStylingDecimals = false;
+        }
+      };
+      const schedule = (el) => {
+        if (!el || el.nodeType !== 1 || DEC_STYLE_SKIP_TAGS.has(el.tagName)) return;
+        pendingRoots.add(el);
+        if (!rafScheduled) {
+          rafScheduled = true;
+          requestAnimationFrame(flush);
+        }
+      };
+      isStylingDecimals = true;
+      try { applyDecimalStylingToRoot(document.body); } finally { isStylingDecimals = false; }
+      new MutationObserver((muts) => {
+        if (isStylingDecimals) return;
+        for (const m of muts) {
+          if (m.type === 'characterData') {
+            if (m.target?.nodeValue?.includes('.')) schedule(m.target.parentElement);
+          } else if (m.addedNodes && m.addedNodes.length) {
+            for (const node of m.addedNodes) {
+              if (node.nodeType === 1) {
+                if (!node.classList?.contains('num-dec')) schedule(node);
+              } else if (node.nodeType === 3 && node.nodeValue?.includes('.')) {
+                schedule(m.target);
+              }
+            }
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+
     function initMobileTableObserver() {
       applyMobileTableLabels(document);
+      initDecimalStylingObserver();
       new MutationObserver((muts) => {
         const set = new Set();
         muts.forEach(m => { const t = m.target?.closest?.('table'); if (t) set.add(t); });

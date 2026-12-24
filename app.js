@@ -314,9 +314,10 @@
     }
     function getCompanyName() { return getCompanyProfile().name; }
 
-    function openAppDialog({ title = 'تأكيد', message = '', requireInput = false, optionalInput = false, showDate = false, defaultDate = '', minDate = '', dateLabel = 'تاريخ القيد العكسي (افتراضياً اليوم)', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger' }) {
+    function openAppDialog({ title = 'تأكيد', message = '', messageHtml = null, dangerTheme = false, requireInput = false, optionalInput = false, showDate = false, defaultDate = '', minDate = '', dateLabel = 'تاريخ القيد العكسي (افتراضياً اليوم)', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger', cancelText = 'إلغاء', cancelClass = 'btn-outline' }) {
       return new Promise((resolve) => {
         const backdrop = document.getElementById('custom-modal-backdrop');
+        const cardEl = backdrop?.querySelector('.custom-modal-card');
         const titleEl = document.getElementById('cmodal-title');
         const msgEl = document.getElementById('cmodal-msg');
         const inputWrap = document.getElementById('cmodal-input-wrap');
@@ -326,10 +327,17 @@
         const okBtn = document.getElementById('cmodal-ok-btn');
         const cancelBtn = document.getElementById('cmodal-cancel-btn');
 
+        if (cardEl) cardEl.classList.toggle('is-danger-alert', Boolean(dangerTheme));
         titleEl.textContent = title;
-        msgEl.textContent = message;
+        if (messageHtml !== null && messageHtml !== undefined) {
+          msgEl.innerHTML = messageHtml;
+        } else {
+          msgEl.textContent = message;
+        }
         okBtn.textContent = okText;
         okBtn.className = `${okClass} btn-sm`;
+        cancelBtn.textContent = cancelText;
+        cancelBtn.className = `${cancelClass} btn-sm`;
         const showInput = requireInput || optionalInput;
         inputWrap.classList.toggle('hidden', !showInput);
         inputEl.value = '';
@@ -346,6 +354,9 @@
 
         const cleanup = (res) => {
           backdrop.classList.add('hidden');
+          if (cardEl) cardEl.classList.remove('is-danger-alert');
+          cancelBtn.textContent = 'إلغاء';
+          cancelBtn.className = 'btn-outline btn-sm';
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
           resolve(res);
@@ -5368,6 +5379,31 @@
       saveInvoiceDraft();
     }
 
+    function getInvLineBelowCatalogInfo(l, curr = 'SYP', invType = '') {
+      if (invType !== 'sale' || !l) return null;
+      const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
+      if (!itObj) return null;
+      const lineTier = (l.price_tier === 'wholesale' || l.price_tier === 'retail') ? l.price_tier : getInvHeaderPriceTier();
+      const saleUnit = (l.sale_unit === 'piece') ? 'piece' : 'base';
+      const officialPrice = Number(getItemSalePriceForUnit(itObj, lineTier, saleUnit, curr) || 0);
+      if (!(officialPrice > 0)) return null;
+      const d = getInvLineDisplay(l);
+      const enteredPrice = Number(d.dispPrice || 0);
+      const tol = curr === 'SYP' ? 1 : 0.005;
+      if ((enteredPrice + tol) < officialPrice) {
+        return {
+          item_id: itObj.id,
+          name: l.name || itObj.name,
+          enteredPrice,
+          officialPrice,
+          lineTier,
+          saleUnit,
+          dispUnit: d.dispUnit
+        };
+      }
+      return null;
+    }
+
     function renderInvoiceLines() {
       const tbody = document.getElementById('inv-lines-body');
       const mobileBox = document.getElementById('inv-lines-mobile-body');
@@ -5397,12 +5433,17 @@
           const d = getInvLineDisplay(l);
           const qtyDisp = d.isPiece ? `${fmt(d.dispQty, 0)} قطعة` : fmt(d.dispQty, 4);
           const tierPill = getTierPillHtml(l);
+          const belowInfo = getInvLineBelowCatalogInfo(l, curr, invTypeCur);
+          const belowPill = belowInfo
+            ? ` <span class="inv-below-price-pill" title="السعر الرسمي: ${fmt(belowInfo.officialPrice, priceDec)} ${curr}">⚠️ أقل من الرسمي</span>`
+            : '';
+          const rowCls = (belowInfo && idx !== invEditLineIdx) ? 'inv-row-below-price' : '';
           return `
-          <tr style="${idx === invEditLineIdx ? 'background:#fefce8;' : ''}">
+          <tr class="${rowCls}" style="${idx === invEditLineIdx ? 'background:#fefce8;' : ''}">
             <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${idx + 1}</td>
-            <td class="font-bold">${escapeHtmlText(l.name)}${tierPill}${d.isPiece ? ' <span class="pr-dual-pill">قطعة</span>' : ''}</td>
+            <td class="font-bold">${escapeHtmlText(l.name)}${tierPill}${d.isPiece ? ' <span class="pr-dual-pill">قطعة</span>' : ''}${belowPill}</td>
             <td class="num">${qtyDisp}</td>
-            <td class="num">${fmt(d.dispPrice, priceDec)}</td>
+            <td class="num" style="${belowInfo ? 'color:#b91c1c;font-weight:800;' : ''}">${fmt(d.dispPrice, priceDec)}</td>
             <td class="num font-bold" style="color:#14532d;">${fmt(getInvLineAmount(l), dec)}</td>
             <td style="text-align:center;">
               <div class="flex items-center justify-between gap-1" style="justify-content:center;">
@@ -5416,16 +5457,21 @@
           const d = getInvLineDisplay(l);
           const totalHtml = fmtAmtHtml(getInvLineAmount(l), curr, dec);
           const tierPill = getTierPillHtml(l);
+          const belowInfo = getInvLineBelowCatalogInfo(l, curr, invTypeCur);
+          const belowPill = belowInfo
+            ? ` <span class="inv-below-price-pill">⚠️ أقل من الرسمي</span>`
+            : '';
           const qtyPart = d.isPiece
             ? `<span class="num">${fmt(d.dispQty, 0)}</span> قطعة`
             : `<span class="num">${fmt(d.dispQty, 4)}</span>${d.dispUnit && d.dispUnit !== '—' ? ' ' + escapeHtmlText(d.dispUnit) : ''}`;
-          const subHtml = curr === 'SYP'
-            ? `${qtyPart} × <span class="num">${fmt(d.dispPrice, priceDec)}</span> <span class="curr-u">ل.س</span>`
-            : `${qtyPart} × <span class="num">$${fmt(d.dispPrice, priceDec)}</span>`;
+          const priceHtml = curr === 'SYP'
+            ? `<span class="num" style="${belowInfo ? 'color:#b91c1c;font-weight:800;' : ''}">${fmt(d.dispPrice, priceDec)}</span> <span class="curr-u">ل.س</span>`
+            : `<span class="num" style="${belowInfo ? 'color:#b91c1c;font-weight:800;' : ''}">$${fmt(d.dispPrice, priceDec)}</span>`;
+          const subHtml = `${qtyPart} × ${priceHtml}`;
           return `
-          <div class="inv-line-row-card ${idx === invEditLineIdx ? 'is-editing' : ''}">
+          <div class="inv-line-row-card ${idx === invEditLineIdx ? 'is-editing' : (belowInfo ? 'is-below-price' : '')}">
             <div class="inv-line-row-info">
-              <div class="inv-line-row-title">${idx + 1}. ${escapeHtmlText(l.name)}${tierPill}</div>
+              <div class="inv-line-row-title">${idx + 1}. ${escapeHtmlText(l.name)}${tierPill}${belowPill}</div>
               <div class="inv-line-row-sub">${subHtml}</div>
             </div>
             <div class="inv-line-row-actions">
@@ -6078,6 +6124,46 @@
       if (invType.endsWith('return') && !returnReason) { toast('يرجى كتابة سبب المرتجع', 'error'); return; }
       const branchId = getActiveBranchId('inv-branch');
       if (!branchId) { toast('يرجى اختيار الفرع / المستودع أولاً', 'error'); return; }
+
+      // v129.1 Below-Catalog Sale Price Red Warning Guard (Sales Invoices Only)
+      if (invType === 'sale') {
+        const mergedCheckLines = mergeInvoiceLinesForPost(invLines, curr);
+        const belowItems = mergedCheckLines
+          .map(l => getInvLineBelowCatalogInfo(l, curr, invType))
+          .filter(Boolean);
+        if (belowItems.length > 0) {
+          const pDec = curr === 'SYP' ? 0 : 4;
+          const itemsListHtml = belowItems.map(b => {
+            const tierLbl = b.lineTier === 'wholesale' ? 'جملة' : 'مفرق';
+            const unitLbl = b.saleUnit === 'piece' ? 'قطعة' : (b.dispUnit && b.dispUnit !== '—' ? b.dispUnit : '');
+            const tag = [tierLbl, unitLbl].filter(Boolean).join(' • ');
+            return `
+              <div class="below-price-alert-row">
+                <div class="below-price-alert-name">• ${escapeHtmlText(b.name)} <span style="font-size:11px;font-weight:700;opacity:0.85;">(${escapeHtmlText(tag)})</span></div>
+                <div class="below-price-alert-nums">
+                  المدخل: ${fmtAmtHtml(b.enteredPrice, curr, pDec)} &nbsp;|&nbsp; الرسمي في البطاقة: ${fmtAmtHtml(b.officialPrice, curr, pDec)}
+                </div>
+              </div>`;
+          }).join('');
+          const warnHtml = `
+            <div style="font-weight:800;color:#b91c1c;margin-bottom:6px;">
+              توجد (${belowItems.length}) ${belowItems.length === 1 ? 'مادة سعر بيعها' : 'مواد أسعار بيعها'} أقل من السعر الرسمي في البطاقة:
+            </div>
+            <div class="below-price-alert-list">${itemsListHtml}</div>
+            <div style="font-weight:800;margin-top:8px;">هل أنت متأكد من ترحيل فاتورة البيع بهذا السعر؟</div>`;
+          const okBelow = await openAppDialog({
+            title: '⚠️ تنبيه: بيع بأقل من السعر الرسمي',
+            messageHtml: warnHtml,
+            dangerTheme: true,
+            okText: 'نعم، رحّل الفاتورة',
+            okClass: 'btn-danger',
+            cancelText: 'إلغاء ومراجعة السعر',
+            cancelClass: 'btn-primary'
+          });
+          if (!okBelow) return;
+        }
+      }
+
       // v106.1 Smart Payment Guard (Confirmation only upon clicking Submit — no permanent note box)
       {
         const isSaleSide = invType.startsWith('sale');

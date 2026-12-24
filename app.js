@@ -267,7 +267,7 @@
       const s = fmt(Math.abs(Number(n || 0)), dec);
       const dot = s.indexOf('.');
       if (dot === -1) return s;
-      return `${s.slice(0, dot)}<span class="num-dec">${s.slice(dot)}</span>`;
+      return `${s.slice(0, dot + 1)}<span class="num-dec">${s.slice(dot + 1)}</span>`;
     };
     const fmtSypHtml = (val, dec = 0) => {
       const n = Number(val || 0);
@@ -275,7 +275,7 @@
     };
     const fmtUsdHtml = (val, dec = 3) => {
       const n = Number(val || 0);
-      return `<span class="amt-nowrap num">${n < 0 ? '-' : ''}<span class="curr-u-usd">$</span>${fmtNumHtml(n, dec)}</span>`;
+      return `<span class="num amt-usd">${n < 0 ? '-' : ''}<span class="curr-u-usd">$</span>${fmtNumHtml(n, dec)}</span>`;
     };
     const fmtAmtHtml = (val, curr = 'SYP', dec = null) => {
       const n = Number(val || 0);
@@ -5518,7 +5518,7 @@
     function recalcInvoiceTotals(source = '') {
       const curr = document.getElementById('inv-currency').value;
       const invType = document.getElementById('inv-type')?.value || 'sale';
-      const fmtInvText = v => curr === 'SYP' ? fmtSypText(v, 0) : `$${fmt(v, 3)}`;
+      const fmtInvText = v => curr === 'SYP' ? fmtSypText(v, 0) : `\u2066$${fmt(v, 3)}\u2069`;
       const cnt = invLines.length;
       const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
       const isEmpty = (cnt === 0 || subtotal <= 0);
@@ -5894,7 +5894,7 @@
         bodyBadge.textContent = `${cntLabel} • ${fmtInvText(subtotal)}`;
       }
       if (linesHint) {
-        linesHint.textContent = `الإجمالي الفرعي: ${fmtInvText(subtotal)}`;
+        linesHint.innerHTML = `الإجمالي الفرعي: ${fmtAmtHtml(subtotal, curr)}`;
       }
 
       if (footBadge) {
@@ -23841,7 +23841,7 @@ ${reasons.join(' • ')}
       });
     }
     const DEC_STYLE_SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION', 'SVG', 'CODE', 'PRE', 'NOSCRIPT']);
-    const DEC_STYLE_RE = /(^|[^\w.])(-?(?:\d{1,3}(?:,\d{3})+|\d+))(\.\d{1,6})(?![\w.])/g;
+    const DEC_STYLE_RE = /(^|[^\w.])((?:[+-]?\$|\$?[+-]?)(?:\d{1,3}(?:,\d{3})+|\d+))\.(\d{1,6})(?![\w.])/g;
     let isStylingDecimals = false;
 
     function applyDecimalStylingToRoot(root) {
@@ -23851,10 +23851,10 @@ ${reasons.join(' • ')}
           const v = node.nodeValue;
           if (!v || v.indexOf('.') === -1) return NodeFilter.FILTER_REJECT;
           const p = node.parentElement;
-          if (!p || DEC_STYLE_SKIP_TAGS.has(p.tagName) || p.classList.contains('num-dec')) {
+          if (!p || DEC_STYLE_SKIP_TAGS.has(p.tagName) || p.classList.contains('num-dec') || p.classList.contains('num-bidi-iso')) {
             return NodeFilter.FILTER_REJECT;
           }
-          if (p.closest && p.closest('svg, .num-dec')) return NodeFilter.FILTER_REJECT;
+          if (p.closest && p.closest('svg, .num-dec, .num-bidi-iso')) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -23865,6 +23865,8 @@ ${reasons.join(' • ')}
 
       for (const textNode of targets) {
         const str = textNode.nodeValue;
+        const p = textNode.parentElement;
+        const inLtrNum = Boolean(p && p.closest && p.closest('.num'));
         DEC_STYLE_RE.lastIndex = 0;
         let match;
         let lastIdx = 0;
@@ -23873,14 +23875,24 @@ ${reasons.join(' • ')}
           if (!frag) frag = document.createDocumentFragment();
           const fullStart = match.index;
           const prefix = match[1] || '';
-          const intPart = match[2];
-          const decPart = match[3];
-          const beforeText = str.slice(lastIdx, fullStart) + prefix + intPart;
-          if (beforeText) frag.appendChild(document.createTextNode(beforeText));
-          const span = document.createElement('span');
-          span.className = 'num-dec';
-          span.textContent = decPart;
-          frag.appendChild(span);
+          const intWithSign = match[2];
+          const decDigits = match[3];
+          const beforeText = str.slice(lastIdx, fullStart) + prefix;
+          const decSpan = document.createElement('span');
+          decSpan.className = 'num-dec';
+          decSpan.textContent = decDigits;
+
+          if (inLtrNum) {
+            if (beforeText + intWithSign + '.') frag.appendChild(document.createTextNode(beforeText + intWithSign + '.'));
+            frag.appendChild(decSpan);
+          } else {
+            if (beforeText) frag.appendChild(document.createTextNode(beforeText));
+            const wrap = document.createElement('span');
+            wrap.className = 'num-bidi-iso';
+            wrap.appendChild(document.createTextNode(intWithSign + '.'));
+            wrap.appendChild(decSpan);
+            frag.appendChild(wrap);
+          }
           lastIdx = fullStart + match[0].length;
         }
         if (frag && textNode.parentNode) {

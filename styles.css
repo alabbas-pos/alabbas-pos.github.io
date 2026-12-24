@@ -63,9 +63,9 @@
       letter-spacing: 0;
     }
     .curr-u-usd {
-      font-size: 0.76em;
+      font-size: 0.82em;
       font-weight: 700;
-      opacity: 0.82;
+      opacity: 0.92;
       margin-inline-end: 1px;
     }
     .amt-nowrap {
@@ -73,6 +73,15 @@
       align-items: baseline;
       white-space: nowrap;
       gap: 2px;
+      max-width: 100%;
+    }
+    .amt-nowrap.num,
+    .amt-usd {
+      display: inline-block;
+      direction: ltr;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+      gap: 0;
       max-width: 100%;
     }
 
@@ -254,7 +263,7 @@
       text-overflow: ellipsis;
     }
     .hdr-stat-val .curr-u { font-size: 0.68em; opacity: 0.84; }
-    .hdr-stat-val .curr-u-usd { font-size: 0.76em; opacity: 0.86; }
+    .hdr-stat-val .curr-u-usd { font-size: 0.82em; opacity: 0.94; }
 
     /* Home Grid Dashboard (Balanced Zero-Scroll Icon Tiles for Standalone PWA) */
     .home-grid {
@@ -7260,15 +7269,22 @@
       border-color: rgba(56, 189, 248, 0.45);
     }
 
-    /* Smaller decimal digits for effortless reading (preserves thousands separator) */
+    /* Smaller yet crisp, high-contrast decimal digits (keeps full-size dot & thousands comma) */
     .num-dec {
-      font-size: 0.72em;
-      font-weight: 600;
-      opacity: 0.84;
+      font-size: 0.8em;
+      font-size: min(1em, max(10.5px, 0.78em));
+      font-weight: 700;
+      opacity: 1;
       letter-spacing: 0;
     }
+    .num-bidi-iso {
+      direction: ltr;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     #pdf-a4-sheet .num-dec {
-      font-size: 0.74em;
-      font-weight: 600;
-      opacity: 0.82;
+      font-size: 0.8em;
+      font-weight: 700;
+      opacity: 1;
     }

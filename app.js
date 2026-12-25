@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v129.2 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v129.3 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -9,7 +9,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 129;
-    const APP_VERSION_LABEL = 'v129.2';
+    const APP_VERSION_LABEL = 'v129.3';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -57,6 +57,13 @@
     const stateMaps = { branches: new Map(), items: new Map(), parties: new Map(), stock: new Map() };
     const lazyLoaded = { mfg: false, transfers: false, adjustments: false };
     const screenCache = { invoices: new Map(), cashbox: new Map(), expenses: new Map(), partyStmt: new Map() };
+    const invoice51Cache = new Map();
+    let invoice51Revision = 0;
+    function clearInvoice51() {
+      invoice51Revision++;
+      invoice51Cache.clear();
+      cachedPartyStmtInvMap = {};
+    }
     const SCREEN_CACHE_TTL_MS = 60000;
     function cacheScreenResult(cache,key,entry) {
       for (const [k,v] of cache) {
@@ -76,6 +83,7 @@
     }
 
     function invalidateScreenCaches(target = 'all') {
+      if (['all','invoices','partyStmt'].includes(target)) clearInvoice51();
       if (target === 'all' || target === 'invoices') screenCache.invoices.clear();
       if (target === 'all' || target === 'cashbox') { screenCache.cashbox.clear(); screenCache.expenses.clear(); }
       if (target === 'all' || target === 'partyStmt') {
@@ -2645,6 +2653,7 @@
     }
 
     function ensureSupabaseClient() {
+      if(!DEFAULT_SB_URL || !DEFAULT_SB_KEY) return false;
       if (!sb && window.supabase) {
         sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, {
           auth: {
@@ -2695,6 +2704,7 @@
     });
 
     async function logoutUser() {
+      clearInvoice51();
       intentionalLogout = true;
       if (sb) {
         try { await sb.auth.signOut(); } catch {}
@@ -2703,6 +2713,7 @@
     }
 
     async function bootApp(user) {
+      clearInvoice51();
       currentUser = user;
       const { data: prof, error } = await sb.from('user_profiles').select('*').eq('id', user.id).single();
       if (error || !prof || !prof.is_active) {
@@ -6185,13 +6196,16 @@
       const body=JSON.stringify({...payload,p_client_request_id:null});
       const digest=await computeRequestDigest(body);
       let pending=null;
-      try { pending=JSON.parse(localStorage.getItem(key)||'null'); } catch {}
+      pending=JSON.parse(localStorage.getItem(key)||'null');
+      if(pending!==null && (!pending.id || !pending.digest)) throw Error('Invalid pending request');
       if(pending && pending.digest!==digest){
         if(!await openAppDialog({title:'فاتورة سابقة بلا تأكيد',message:'تحقق من سجل الفواتير أولاً. هل راجعت النتيجة وتريد إرسال عملية مختلفة؟',okText:'عملية مختلفة',cancelText:'مراجعة السجل'})) return null;
       }
       const id=pending?.digest===digest ? pending.id : genClientReqId();
       payload.p_client_request_id=id;
-      try { localStorage.setItem(key,JSON.stringify({id,digest})); } catch {}
+      const pinned=JSON.stringify({id,digest});
+      localStorage.setItem(key,pinned);
+      if(localStorage.getItem(key)!==pinned) throw Error('Request identifier was not saved');
       return ()=>{try{if(JSON.parse(localStorage.getItem(key)||'null')?.id===id) localStorage.removeItem(key);}catch{}};
     }
     async function sendInvoiceConfirmed(payload,clearPending) {
@@ -6199,6 +6213,7 @@
       if(error) throw error;
       if(typeof data?.doc_no!=='string'||!data.doc_no.trim()) throw Error('لم يصل رقم الفاتورة');
       clearPending();
+      clearInvoice51();
       return data;
     }
     let confirmingInvoice=false;
@@ -6644,19 +6659,24 @@
       const sum=rows.reduce((n,r)=>n+Math.round(Number(r.line_total)*10000),0);
       if(!rows.length||rows.some(r=>r.line_total==null||String(r.invoice_id)!==String(inv.id))||!Number.isSafeInteger(sum))
         throw Error('تعذر مطابقة بنود الفاتورة مع إجماليها. أعد التحميل.');
-      if(inv.subtotal!=null){
-        const diff=Math.abs(sum-Math.round(Number(inv.subtotal)*10000));
-        if(diff>100){
-          try{console.warn('[POS SMART] Invoice subtotal diff:', inv.doc_no||inv.id, diff/10000);}catch{}
-          if(opts.warnToast && typeof toast==='function'){
-            toast('تنبيه: يوجد فرق طفيف بين مجموع البنود والمجموع الفرعي المحفوظ للفاتورة','warning');
-          }
-        }
-      }
+      if(inv.subtotal==null || !Number.isFinite(Number(inv.subtotal))) throw Error('المجموع الفرعي غير متاح');
+      const diff=Math.abs(sum-Math.round(Number(inv.subtotal)*10000));
+      const tolerance=inv.currency==='SYP'?10000:1;
+      if(diff>tolerance) throw Error('مجموع البنود مختلف عن المجموع الفرعي. راجع الفاتورة قبل مشاركتها.');
       return rows;
     }
     async function fullInvoiceRows(inv){
-      return checkInvoiceRows(inv,await readInvoicePages('invoice_items',INVOICE_ITEMS_SAFE_COLS,'invoice_id',[inv.id]),{warnToast:true});
+      const epoch=invoice51Revision;
+      const key=JSON.stringify([currentUser?.id,userProfile?.branch_id,userProfile?.role,inv.branch_id,inv.id,inv.status,inv.doc_no,inv.subtotal,inv.currency]);
+      const prev=invoice51Cache.get(key);
+      if(prev && Date.now()-prev.ts<15000) return prev.promise;
+      const promise=readInvoicePages('invoice_items',INVOICE_ITEMS_SAFE_COLS,'invoice_id',[inv.id]).then(rows=>{
+        if(epoch!==invoice51Revision) throw Error('تغيرت البيانات. أعد فتح الفاتورة.');
+        return checkInvoiceRows(inv,rows);
+      });
+      cacheScreenResult(invoice51Cache,key,{ts:Date.now(),promise});
+      try {return await promise;}
+      catch(err){ if(invoice51Cache.get(key)?.promise===promise) invoice51Cache.delete(key); throw err; }
     }
     function invoiceAmountNote(r){
       return Math.abs(Number(r.qty)*Number(r.unit_price)-Number(r.line_total))>0.000050001
@@ -6899,6 +6919,7 @@
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
 
+      clearInvoice51();
       closePdfPreview();
       closeInvoiceDetailModal();
       await refreshPartialData({ cash: true, stock: true });
@@ -7766,8 +7787,16 @@
 
       activePdfShareMeta = { reportTitle: reportTitle || 'تقرير', printDate, branchName: hideBranding ? '' : (pdfBranch?.name || ''), hideBranding: Boolean(hideBranding) };
       resetPdfShareState();
-      preloadPdfShareLibs();
-      if (!skipWarmCapture) scheduleWarmPdfImageCapture();
+      if (!skipWarmCapture) {
+        const openToken=activePdfShareToken;
+        const warm=()=>{
+          if(openToken!==activePdfShareToken || pdfShareBusy || document.getElementById('pdf-preview-overlay')?.classList.contains('hidden')) return;
+          preloadPdfShareLibs();
+          if(!navigator.connection?.saveData && (!navigator.deviceMemory || navigator.deviceMemory>2)) scheduleWarmPdfImageCapture();
+        };
+        if(window.requestIdleCallback) window.requestIdleCallback(warm,{timeout:1600});
+        else setTimeout(warm,650);
+      }
 
       pdfPreviewOrigTitle = document.title || 'POS SMART';
       document.title = hideBranding ? (reportTitle || 'كشف حساب') : `${getCompanyName()} - ${reportTitle}`;
@@ -13745,32 +13774,37 @@
     }
 
     async function loadPartyStatementInvoiceDetails(partyId, rows) {
-      if (!partyId || !rows?.length) return;
+      if (!partyId || !Array.isArray(rows) || cachedPartyStmtInvPartyId!==partyId) return false;
+      const revision=invoice51Revision;
+      const activeMap=cachedPartyStmtInvMap;
       const docNos = [...new Set(
         rows
           .filter(r => r.source_type === 'invoice' && r.is_invoice_payment !== true && r.is_customer_freight !== true)
           .map(r => getPartyStmtInvoiceKey(r))
-          .filter(Boolean)
       )];
-      if (!docNos.length) return;
+      if(docNos.some(k=>!k)){
+        toast('تعذر تحديد رقم إحدى الفواتير. راجع الكشف قبل الطباعة.','error');
+        return false;
+      }
+      if (!docNos.length) return true;
       const missing = docNos.filter(dn => !cachedPartyStmtInvMap[dn]);
-      if (!missing.length && cachedPartyStmtInvPartyId === partyId) return;
+      if (!missing.length && cachedPartyStmtInvPartyId === partyId) return true;
 
       try {
         const invs = await readInvoicePages('invoices','id,party_id,doc_no,currency,subtotal,discount_amount,net_total,invoice_type','doc_no',missing,partyId);
-        if (cachedPartyStmtInvPartyId !== partyId) return false;
-        if (!invs.length) return true;
+        if (cachedPartyStmtInvPartyId !== partyId || revision!==invoice51Revision || activeMap!==cachedPartyStmtInvMap) return false;
+        const got=new Set(invs.map(x=>String(x.doc_no||'').toUpperCase()));
+        if(got.size!==invs.length || got.size!==missing.length || missing.some(k=>!got.has(k))) throw Error('Missing invoice');
         if (invs.some(i => String(i.party_id) !== String(partyId))) throw Error('تعذر مطابقة مستندات الحساب');
         const items = await readInvoicePages('invoice_items','id,invoice_id,item_id,qty,unit_price,line_total,sale_unit,sale_qty,sale_unit_price','invoice_id',invs.map(i=>i.id));
-        if (cachedPartyStmtInvPartyId !== partyId) return false;
+        if (cachedPartyStmtInvPartyId !== partyId || revision!==invoice51Revision || activeMap!==cachedPartyStmtInvMap) return false;
         const groups = new Map();
         for (const row of items) {
           if (!groups.has(row.invoice_id)) groups.set(row.invoice_id, []);
           groups.get(row.invoice_id).push(row);
         }
         for (const inv of invs) {
-          try { checkInvoiceRows(inv, groups.get(inv.id) || []); }
-          catch (chkErr) { console.warn('Invoice subtotal check warning:', inv.doc_no, chkErr?.message); }
+          checkInvoiceRows(inv, groups.get(inv.id) || []);
         }
         const byInvId = {};
         (items || []).forEach(li => {
@@ -13785,10 +13819,11 @@
             line_total: Number(li.line_total || 0)
           });
         });
+        const newDetails = {};
         invs.forEach(inv => {
           const key = String(inv.doc_no || '').toUpperCase();
           if (key) {
-            cachedPartyStmtInvMap[key] = {
+            newDetails[key] = {
               id: inv.id,
               doc_no: inv.doc_no,
               currency: inv.currency,
@@ -13798,7 +13833,9 @@
             };
           }
         });
+        Object.assign(cachedPartyStmtInvMap,newDetails);
         cachedPartyStmtInvPartyId = partyId;
+        return true;
       } catch (e) {
         if(cachedPartyStmtInvPartyId===partyId)toast('لم تكتمل تفاصيل الفواتير. أعد تحميل الكشف قبل الطباعة.','error');
         return false;
@@ -14886,16 +14923,13 @@ ${parts.join(' • ')}
     }
 
     function isValidBackupPayload(obj) {
-      return Boolean(
-        obj
-        && typeof obj === 'object'
-        && obj.app === 'POS_SMART_ERP'
-        && obj.tables
-        && typeof obj.tables === 'object'
-        && Array.isArray(obj.tables.settings) && obj.tables.settings.length >= 1
-        && Array.isArray(obj.tables.branches) && obj.tables.branches.length >= 1
-        && Array.isArray(obj.tables.accounts) && obj.tables.accounts.length >= 5
-      );
+      const expected=["accounts", "bad_debt_requests", "branch_stock", "branches", "cashboxes", "categories", "employee_transactions", "employees", "exchange_rate_history", "invoice_items", "invoices", "item_last_input_cost", "item_price_history", "items", "journal_entries", "journal_lines", "manufacturing_inputs", "manufacturing_orders", "parties", "partner_distributions", "partner_share_history", "partners", "price_list_snapshots", "settings", "stock_adjustment_items", "stock_adjustments", "stock_ledger", "stock_request_items", "stock_requests", "transfer_items", "transfers", "units", "vouchers"];
+      const t=obj?.tables;
+      return Boolean(obj?.app==='POS_SMART_ERP' && obj.format_version===2 && t && obj.counts &&
+        Object.keys(t).length===expected.length && expected.every(k=>Array.isArray(t[k]) && t[k].length===obj.counts[k]) &&
+        t.settings.length===1 && t.branches.length>0 && t.accounts.length>=5 && t.items.length>0 &&
+        t.item_last_input_cost.every(r=>Number(r.cost_usd)>0 && t.items.some(i=>i.id===r.item_id && i.unit_id===r.unit_id)) &&
+        new Set(t.item_last_input_cost.map(r=>r.item_id)).size===t.item_last_input_cost.length);
     }
 
     async function downloadFullBackupJson(silent = false, prefix = 'POS_SMART_Backup') {
@@ -14918,10 +14952,10 @@ ${parts.join(' • ')}
         const c = data.counts || {};
         const statusEl = document.getElementById('backup-last-status');
         if (statusEl && !silent) {
-          statusEl.textContent = `✅ تم حفظ النسخة الاحتياطية (${fname}) — القيود: ${fmt(c.journal_entries, 0)} | الفواتير: ${fmt(c.invoices, 0)} | السندات: ${fmt(c.vouchers, 0)} | المواد: ${fmt(c.items, 0)} | الأطراف: ${fmt(c.parties, 0)} | الشركاء: ${fmt(c.partners, 0)}`;
+          statusEl.textContent = `بدأ تنزيل النسخة • آخر تكلفة ${c.item_last_input_cost} (${fname}) — القيود: ${fmt(c.journal_entries, 0)} | الفواتير: ${fmt(c.invoices, 0)} | السندات: ${fmt(c.vouchers, 0)} | المواد: ${fmt(c.items, 0)} | الأطراف: ${fmt(c.parties, 0)} | الشركاء: ${fmt(c.partners, 0)}`;
           statusEl.classList.remove('hidden');
         }
-        if (!silent) toast('تم تحميل النسخة الاحتياطية الكاملة على جهازك بنجاح!', 'success');
+        if (!silent) toast('بدأ تنزيل نسخة بيانات التطبيق. تحقّق من حفظ الملف محلياً.', 'success');
         return data;
       } catch (err) {
         if (!silent) toast('حدث خطأ في الاتصال أثناء أخذ النسخة الاحتياطية: ' + (err?.message || err), 'error');
@@ -14941,12 +14975,14 @@ ${parts.join(' • ')}
     function onBackupFileSelected(e) {
       const file = e.target?.files?.[0];
       if (!file) { clearBackupRestoreSelection(); return; }
+      pendingRestoreBackupObj=null;
       const reader = new FileReader();
       reader.onload = () => {
+        if(e.target.files?.[0]!==file) return;
         try {
           const parsed = JSON.parse(String(reader.result || ''));
-          if (!parsed || parsed.app !== 'POS_SMART_ERP' || !parsed.tables || !Array.isArray(parsed.tables.accounts) || !Array.isArray(parsed.tables.branches)) {
-            toast('هذا الملف ليس نسخة احتياطية صالحة لنظام POS SMART ERP', 'error');
+          if (!isValidBackupPayload(parsed)) {
+            toast('مطلوب ملف الإصدار 2 بجميع الجداول ومرجع التكلفة. احتفظ بملفات الإصدار السابق منفصلة.','error');
             clearBackupRestoreSelection();
             return;
           }
@@ -14954,6 +14990,7 @@ ${parts.join(' • ')}
           const t = parsed.tables;
           const expTime = parsed.exported_at ? formatStmtDateTime(parsed.exported_at) : 'غير محدد';
           document.getElementById('backup-preview-meta').innerHTML = `
+            <div>• إصدار 2 · مراجع آخر تكلفة ${t.item_last_input_cost.length} · تبقى ملفات المستخدمين في الوجهة</div>
             <div>• <strong>الشركة:</strong> ${escapeHtmlText(parsed.company_name || '—')} &nbsp;|&nbsp; <strong>تاريخ النسخة:</strong> <span class="num">${escapeHtmlText(expTime)}</span></div>
             <div>• <strong>الفروع:</strong> <span class="num">${fmt((t.branches || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الحسابات:</strong> <span class="num">${fmt((t.accounts || []).length, 0)}</span> &nbsp;|&nbsp; <strong>المواد:</strong> <span class="num">${fmt((t.items || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الزبائن والموردون:</strong> <span class="num">${fmt((t.parties || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الشركاء:</strong> <span class="num">${fmt((t.partners || []).length, 0)}</span></div>
             <div>• <strong>القيود المحاسبية:</strong> <span class="num">${fmt((t.journal_entries || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الفواتير:</strong> <span class="num">${fmt((t.invoices || []).length, 0)}</span> &nbsp;|&nbsp; <strong>السندات:</strong> <span class="num">${fmt((t.vouchers || []).length, 0)}</span></div>
@@ -14972,6 +15009,7 @@ ${parts.join(' • ')}
         toast('اختر ملف نسخة احتياطية صالحاً لنظام POS SMART ERP أولاً', 'error');
         return;
       }
+      const chosen51=pendingRestoreBackupObj;
       const btn = document.getElementById('btn-run-restore');
       if (btn && btn.disabled) return;
       const typed = await uiPromptReason(
@@ -14999,12 +15037,16 @@ ${parts.join(' • ')}
         await new Promise(r => setTimeout(r, 350));
 
         // 2) Execute atomic server-side restore (with full double-entry balance verification on COMMIT)
-        btn.textContent = 'تم حفظ نسخة الأمان ✓ جاري الاستعادة...';
-        const { data, error } = await sb.rpc('rpc_restore_full_backup', { p_backup: pendingRestoreBackupObj });
+        btn.textContent = 'راجع ملف الأمان قبل المتابعة...';
+        if(chosen51!==pendingRestoreBackupObj) { toast('تغيّر الملف. أعد المراجعة.','error');return; }
+        if(!await openAppDialog({title:'تأكيد حفظ النسخة خارج البرنامج',message:'تأكد من اكتمال التنزيل ووجود نسخة مستقلة مجرّبة. ستُستبدل بيانات الوجهة وتبقى ملفات مستخدميها. هل تتابع؟',okText:'تأكيد الاستعادة',cancelText:'إلغاء'})) return;
+        if(chosen51!==pendingRestoreBackupObj) return;
+        const { data, error } = await sb.rpc('rpc_restore_full_backup', { p_backup: chosen51 });
         if (error) {
-          toast('فشلت الاستعادة ولم تتأثر بياناتك الحالية: ' + error.message, 'error');
+          toast('لم تتأكد الاستعادة. افحص الحالة قبل أي إعادة. ' + error.message, 'error');
           return;
         }
+        clearInvoice51();
         clearBackupRestoreSelection();
         clearLocalPriceListSnapshotCache();
         let msg = `تمت الاستعادة بنجاح! (قيود: ${fmt(data?.journal_entries, 0)} • فواتير: ${fmt(data?.invoices, 0)} • سندات: ${fmt(data?.vouchers, 0)})`;
@@ -15014,7 +15056,7 @@ ${parts.join(' • ')}
         toast(msg, 'success');
         await refreshAllData();
       } catch (err) {
-        toast('حدث خطأ في الاتصال أثناء الاستعادة ولم تتأثر بياناتك: ' + (err?.message || err), 'error');
+        toast('تعذر تأكيد نتيجة الاستعادة. افحص السجل قبل أي إعادة. ' + (err?.message || err), 'error');
       } finally {
         btn.disabled = false;
         btn.innerHTML = `${uiIcon('restore')} تنفيذ الاستعادة الكاملة الآن`;

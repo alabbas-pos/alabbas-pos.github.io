@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v129 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v129.2 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -9,7 +9,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 129;
-    const APP_VERSION_LABEL = 'v129.1';
+    const APP_VERSION_LABEL = 'v129.2';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -58,6 +58,15 @@
     const lazyLoaded = { mfg: false, transfers: false, adjustments: false };
     const screenCache = { invoices: new Map(), cashbox: new Map(), expenses: new Map(), partyStmt: new Map() };
     const SCREEN_CACHE_TTL_MS = 60000;
+    function cacheScreenResult(cache,key,entry) {
+      for (const [k,v] of cache) {
+        if(entry.ts-v.ts>=SCREEN_CACHE_TTL_MS) cache.delete(k);
+      }
+      cache.delete(key);
+      while(cache.size>=12) cache.delete(cache.keys().next().value);
+      cache.set(key,entry);
+    }
+
 
     function rebuildStateMaps() {
       stateMaps.branches = new Map((state.branches || []).map(b => [Number(b.id), b]));
@@ -582,6 +591,7 @@
     const SS_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 
 
+    const alphaCollator=new Intl.Collator('ar',{numeric:true,sensitivity:'base'});
     function arAlphaCompare(a, b) {
       const norm = (s) => String(s || '')
         .trim()
@@ -589,7 +599,7 @@
         .replace(/ة/g, 'ه')
         .replace(/ى/g, 'ي')
         .replace(/[\u064B-\u065F\u0670]/g, '');
-      return norm(a).localeCompare(norm(b), 'ar', { numeric: true, sensitivity: 'base' });
+      return alphaCollator.compare(norm(a),norm(b));
     }
 
     function normalizeSelectSearchText(str) {
@@ -2811,6 +2821,22 @@
       document.documentElement.classList.remove('boot-checking');
       await refreshAllData();
       startSystemStatusWatcher();
+      // v129.2 One-time post-reset cleanup for stale trial drafts & pending130 keys (preserves auth, theme & settings)
+      try {
+        const cleanFlag = 'pos_smart_reset_drafts_cleaned_v129_2';
+        if (localStorage.getItem(cleanFlag) !== '1') {
+          const toRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k) continue;
+            if (k.startsWith('pos_smart_inv_drafts_') || k.startsWith('pos_smart_trf_draft_') || k.startsWith('pos_smart_adj_draft_') || k.includes(':pending130:')) {
+              toRemove.push(k);
+            }
+          }
+          toRemove.forEach(k => localStorage.removeItem(k));
+          localStorage.setItem(cleanFlag, '1');
+        }
+      } catch {}
       restoreInvoiceDraft();
       restoreTransferDraft();
       restoreAdjustmentDraft();
@@ -3908,16 +3934,29 @@
       if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
     }
 
+    function exactStockPieces(qty, factor) {
+      if(!Number.isInteger(factor)||factor<1||factor>10000||!Number.isFinite(qty))return null;
+      const count=Math.round(qty*factor);
+      return Number.isSafeInteger(count)&&Math.round(count*10000/factor)===Math.round(qty*10000)?count:null;
+    }
     function getInvAvailableStock(branchId, itemId) {
-      const raw = getStockQty(branchId, itemId);
-      const type = document.getElementById('inv-type')?.value || '';
-      if (type !== 'sale' && type !== 'purchase_return') return raw;
-      let used = 0;
-      (invLines || []).forEach((l, idx) => {
-        if (idx === invEditLineIdx) return;
-        if (Number(l.item_id) === Number(itemId)) used += Number(l.qty || 0);
+      const raw=getStockQty(branchId,itemId);
+      const type=document.getElementById('inv-type')?.value;
+      if(type!=='sale'&&type!=='purchase_return')return raw;
+      let used=0, pieces=0, pieceQty=0;
+      (invLines||[]).forEach((l,idx)=>{
+        if(idx===invEditLineIdx||Number(l.item_id)!==Number(itemId))return;
+        if(l.sale_unit==='piece'&&Number(l.sale_qty)>0){
+          pieces+=Number(l.sale_qty);pieceQty+=Number(l.qty||0);
+        } else used+=Number(l.qty||0);
       });
-      return Number((raw - used).toFixed(4));
+      if(pieces){
+        const item=stateMaps.items.get(Number(itemId))||state.items.find(i=>Number(i.id)===Number(itemId));
+        const f=getItemPiecesPerUnit(item);
+        const n=exactStockPieces(raw-used,f);
+        if(n!==null)return Math.round((n-pieces)*10000/f)/10000;
+      }
+      return Number((raw-used-pieceQty).toFixed(4));
     }
 
     function updateInvItemStockHintOnly() {
@@ -3936,12 +3975,13 @@
       const unit = getUnitName(item.unit_id);
       const unitSuffix = unit ? ` ${unit}` : '';
       const ppu = getItemPiecesPerUnit(item);
-      const pcsSuffix = (ppu > 0 && avail > 0) ? ` ≈ ${fmt(Math.floor(avail * ppu), 0)} قطعة` : '';
+      const pcs=exactStockPieces(avail,ppu);
+      const pcsSuffix = (ppu>0 && avail>0) ? (pcs===null?' • راجع رصيد القطع':' • '+fmt(pcs,0)+' قطعة') : '';
       if (avail <= 0) {
-        hintEl.textContent = `(نفد: ${fmt(avail, 3)}${unitSuffix})`;
+        hintEl.textContent = `(نفد: ${fmt(avail, 4)}${unitSuffix})`;
         hintEl.style.color = '#b91c1c';
       } else {
-        hintEl.textContent = `(المتوفر: ${fmt(avail, 3)}${unitSuffix}${pcsSuffix})`;
+        hintEl.textContent = `(المتوفر: ${fmt(avail, 4)}${unitSuffix}${pcsSuffix})`;
         hintEl.style.color = '#0f766e';
       }
     }
@@ -3955,12 +3995,7 @@
       if (!s) return '';
       s = s.replace(/[ً-ٰٟـ]/g, '');
       s = s.replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
-      const arDigits = '٠١٢٣٤٥٦٧٨٩';
-      const faDigits = '۰۱۲۳۴۵۶۷۸۹';
-      for (let i = 0; i < 10; i++) {
-        s = s.replace(new RegExp(arDigits[i], 'g'), String(i));
-        s = s.replace(new RegExp(faDigits[i], 'g'), String(i));
-      }
+      s=s.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
       return s.replace(/[-_/.،,()]+/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
@@ -4370,6 +4405,17 @@
       }
     }
 
+    const itemTextCache=new WeakMap();
+    function itemSearchText(item,catName,unitName) {
+      let row=itemTextCache.get(item);
+      if(!row || row.name!==item.name || row.catName!==catName || row.unitName!==unitName){
+        const normName=normalizeSmartSearch(item.name);
+        row={name:item.name,catName,unitName,normName,
+          haystack:[normName,normalizeSmartSearch(catName),normalizeSmartSearch(unitName)].join(' ')};
+        itemTextCache.set(item,row);
+      }
+      return row;
+    }
     function renderItemPickerSheet() {
       if (!activeItemPickerKey) return;
       const key = activeItemPickerKey;
@@ -4418,8 +4464,7 @@
       for (const item of eligible) {
         const catName = getCategoryNameById(item.category_id);
         const unitName = getUnitName(item.unit_id);
-        const normName = normalizeSmartSearch(item.name);
-        const haystack = `${normName} ${normalizeSmartSearch(catName)} ${normalizeSmartSearch(unitName)}`;
+        const {normName,haystack}=itemSearchText(item,catName,unitName);
         if (tokens.length > 0 && !tokens.every(t => haystack.includes(t))) continue;
 
         let rank = 3;
@@ -5131,10 +5176,11 @@
           const hasFixed = (raw.fixed_line_total !== undefined && raw.fixed_line_total !== null)
             || (existing.fixed_line_total !== undefined && existing.fixed_line_total !== null);
           if (isIntBase) {
-            existing.qty = Math.round(existing.qty + qty);
+            const previousAmount = getInvLineAmount(existing);
+              existing.qty = Math.round(existing.qty + qty);
             existing.sale_qty = existing.qty;
             if (hasFixed) {
-              const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(raw);
+              const mergedRaw = previousAmount + getInvLineAmount(raw);
               const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
               existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
               existing.sale_unit_price = existing.unit_price;
@@ -5306,10 +5352,11 @@
           } else {
             const hasFixed = (fixedTotal !== null) || (existing.fixed_line_total !== undefined && existing.fixed_line_total !== null);
             if (isIntOnly) {
+              const previousAmount = getInvLineAmount(existing);
               existing.qty = Math.round(existing.qty + qty);
               existing.sale_qty = existing.qty;
               if (hasFixed) {
-                const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(newRow);
+                const mergedRaw = previousAmount + getInvLineAmount(newRow);
                 const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
                 existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
                 existing.sale_unit_price = existing.unit_price;
@@ -5379,29 +5426,55 @@
       saveInvoiceDraft();
     }
 
-    function getInvLineBelowCatalogInfo(l, curr = 'SYP', invType = '') {
-      if (invType !== 'sale' || !l) return null;
-      const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
-      if (!itObj) return null;
-      const lineTier = (l.price_tier === 'wholesale' || l.price_tier === 'retail') ? l.price_tier : getInvHeaderPriceTier();
-      const saleUnit = (l.sale_unit === 'piece') ? 'piece' : 'base';
-      const officialPrice = Number(getItemSalePriceForUnit(itObj, lineTier, saleUnit, curr) || 0);
-      if (!(officialPrice > 0)) return null;
-      const d = getInvLineDisplay(l);
-      const enteredPrice = Number(d.dispPrice || 0);
-      const tol = curr === 'SYP' ? 1 : 0.005;
-      if ((enteredPrice + tol) < officialPrice) {
-        return {
-          item_id: itObj.id,
-          name: l.name || itObj.name,
-          enteredPrice,
-          officialPrice,
-          lineTier,
-          saleUnit,
-          dispUnit: d.dispUnit
-        };
+    // Server-side sale cost check (executed once on invoice post — zero typing traffic). Never caches or displays branch cost.
+    async function checkSaleCosts(lines, branch, currency, discount) {
+      const {data,error} = await sb.rpc('rpc_sale_cost_check_v1', {
+        p_branch: branch, p_currency: currency, p_discount: discount,
+        p_lines: lines.map(l => ({
+          item_id:l.item_id, sale_unit:l.sale_unit || 'base',
+          qty:l.sale_unit==='piece' ? l.sale_qty : l.qty,
+          amount:getInvLineAmount(l)
+        }))
+      });
+      if(error || !Array.isArray(data) || data.length!==lines.length ||
+        data.some(v=>!['ok','unknown','below'].includes(v))) throw new Error('cost check unavailable');
+      return data;
+    }
+    function costLabel(status) {
+      return status==='below' ? '⚠ بيع بأقل من آخر تكلفة إدخال بعد الحسم' : '';
+    }
+    let lastSaleBelowCostIds = new Set();
+    let lastSaleBelowCostSig = '';
+    function getSaleCostStateSig(type, currency, discount) {
+      return JSON.stringify([
+        type || '',
+        currency || '',
+        Number(discount || 0),
+        (invLines || []).map(l => [l.item_id, l.sale_unit || 'base', l.qty, l.sale_qty, getInvLineAmount(l)])
+      ]);
+    }
+    function paintSaleCostHighlights(belowItemIds, sig = '') {
+      const belowSet = belowItemIds instanceof Set ? new Set(belowItemIds) : new Set();
+      lastSaleBelowCostIds = belowSet;
+      lastSaleBelowCostSig = belowSet.size ? String(sig || '') : '';
+      document.querySelectorAll('[data-sale-cost]').forEach(el => {
+        const idx = Number(el.dataset.saleCost);
+        const line = invLines[idx];
+        const isBelow = Boolean(line && belowSet.has(Number(line.item_id)));
+        el.textContent = isBelow ? costLabel('below') : '';
+        el.hidden = !isBelow;
+        el.style.display = isBelow ? '' : 'none';
+        const row = el.closest('tr,.inv-line-row-card');
+        if (row) row.classList.toggle(row.matches('tr') ? 'inv-row-below-price' : 'is-below-price', isBelow);
+      });
+    }
+    function previewSaleCosts(type, currency, discount) {
+      // Keep last submit red highlights intact until lines, currency, or discount actually change.
+      if (type === 'sale' && lastSaleBelowCostIds.size > 0 && getSaleCostStateSig(type, currency, discount) === lastSaleBelowCostSig) {
+        paintSaleCostHighlights(lastSaleBelowCostIds, lastSaleBelowCostSig);
+        return;
       }
-      return null;
+      paintSaleCostHighlights(null, '');
     }
 
     function renderInvoiceLines() {
@@ -5433,17 +5506,14 @@
           const d = getInvLineDisplay(l);
           const qtyDisp = d.isPiece ? `${fmt(d.dispQty, 0)} قطعة` : fmt(d.dispQty, 4);
           const tierPill = getTierPillHtml(l);
-          const belowInfo = getInvLineBelowCatalogInfo(l, curr, invTypeCur);
-          const belowPill = belowInfo
-            ? ` <span class="inv-below-price-pill" title="السعر الرسمي: ${fmt(belowInfo.officialPrice, priceDec)} ${curr}">⚠️ أقل من الرسمي</span>`
-            : '';
-          const rowCls = (belowInfo && idx !== invEditLineIdx) ? 'inv-row-below-price' : '';
+          const belowPill = ` <span class="inv-below-price-pill" data-sale-cost="${idx}" style="display:none" hidden></span>`;
+          const rowCls = '';
           return `
           <tr class="${rowCls}" style="${idx === invEditLineIdx ? 'background:#fefce8;' : ''}">
             <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${idx + 1}</td>
             <td class="font-bold">${escapeHtmlText(l.name)}${tierPill}${d.isPiece ? ' <span class="pr-dual-pill">قطعة</span>' : ''}${belowPill}</td>
             <td class="num">${qtyDisp}</td>
-            <td class="num" style="${belowInfo ? 'color:#b91c1c;font-weight:800;' : ''}">${fmt(d.dispPrice, priceDec)}</td>
+            <td class="num">${fmt(d.dispPrice, priceDec)}</td>
             <td class="num font-bold" style="color:#14532d;">${fmt(getInvLineAmount(l), dec)}</td>
             <td style="text-align:center;">
               <div class="flex items-center justify-between gap-1" style="justify-content:center;">
@@ -5457,19 +5527,16 @@
           const d = getInvLineDisplay(l);
           const totalHtml = fmtAmtHtml(getInvLineAmount(l), curr, dec);
           const tierPill = getTierPillHtml(l);
-          const belowInfo = getInvLineBelowCatalogInfo(l, curr, invTypeCur);
-          const belowPill = belowInfo
-            ? ` <span class="inv-below-price-pill">⚠️ أقل من الرسمي</span>`
-            : '';
+          const belowPill = ` <span class="inv-below-price-pill" data-sale-cost="${idx}" style="display:none" hidden></span>`;
           const qtyPart = d.isPiece
             ? `<span class="num">${fmt(d.dispQty, 0)}</span> قطعة`
             : `<span class="num">${fmt(d.dispQty, 4)}</span>${d.dispUnit && d.dispUnit !== '—' ? ' ' + escapeHtmlText(d.dispUnit) : ''}`;
           const priceHtml = curr === 'SYP'
-            ? `<span class="num" style="${belowInfo ? 'color:#b91c1c;font-weight:800;' : ''}">${fmt(d.dispPrice, priceDec)}</span> <span class="curr-u">ل.س</span>`
-            : `<span class="num" style="${belowInfo ? 'color:#b91c1c;font-weight:800;' : ''}">$${fmt(d.dispPrice, priceDec)}</span>`;
+            ? `<span class="num">${fmt(d.dispPrice, priceDec)}</span> <span class="curr-u">ل.س</span>`
+            : `<span class="num">$${fmt(d.dispPrice, priceDec)}</span>`;
           const subHtml = `${qtyPart} × ${priceHtml}`;
           return `
-          <div class="inv-line-row-card ${idx === invEditLineIdx ? 'is-editing' : (belowInfo ? 'is-below-price' : '')}">
+          <div class="inv-line-row-card ${idx === invEditLineIdx ? 'is-editing' : ''}">
             <div class="inv-line-row-info">
               <div class="inv-line-row-title">${idx + 1}. ${escapeHtmlText(l.name)}${tierPill}${belowPill}</div>
               <div class="inv-line-row-sub">${subHtml}</div>
@@ -5568,6 +5635,7 @@
       const cnt = invLines.length;
       const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
       const isEmpty = (cnt === 0 || subtotal <= 0);
+      if(isEmpty) previewSaleCosts(null,curr,0);
 
       const discEl = document.getElementById('inv-discount');
       const discHint = document.getElementById('inv-disc-pct-hint');
@@ -5661,6 +5729,7 @@
 
       const discCalc = getInvoiceDiscountCalc(subtotal, curr);
       const discount = discCalc.amount;
+      previewSaleCosts(invType,curr,discount);
       const net = Math.max(0, subtotal - discount);
       document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(subtotal, curr);
       document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(net, curr);
@@ -6095,7 +6164,50 @@
       }
     }
 
-    async function submitInvoice() {
+    // Keep only a digest and request id until the result is known (with non-HTTPS fallback).
+    async function computeRequestDigest(body) {
+      try {
+        if (window.crypto && crypto.subtle && typeof crypto.subtle.digest === 'function' && typeof TextEncoder === 'function') {
+          const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+          return 'sha:' + Array.from(new Uint8Array(bytes)).join('.');
+        }
+      } catch {}
+      let h1 = 0x811c9dc5, h2 = 5381;
+      for (let i = 0; i < body.length; i++) {
+        const c = body.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+        h2 = (((h2 << 5) + h2) ^ c) >>> 0;
+      }
+      return 'fb:' + h1.toString(16) + '.' + h2.toString(16) + '.' + body.length;
+    }
+    async function rememberPost(payload) {
+      const key=getDraftStorageKey()+':pending130:'+payload.p_invoice_type;
+      const body=JSON.stringify({...payload,p_client_request_id:null});
+      const digest=await computeRequestDigest(body);
+      let pending=null;
+      try { pending=JSON.parse(localStorage.getItem(key)||'null'); } catch {}
+      if(pending && pending.digest!==digest){
+        if(!await openAppDialog({title:'فاتورة سابقة بلا تأكيد',message:'تحقق من سجل الفواتير أولاً. هل راجعت النتيجة وتريد إرسال عملية مختلفة؟',okText:'عملية مختلفة',cancelText:'مراجعة السجل'})) return null;
+      }
+      const id=pending?.digest===digest ? pending.id : genClientReqId();
+      payload.p_client_request_id=id;
+      try { localStorage.setItem(key,JSON.stringify({id,digest})); } catch {}
+      return ()=>{try{if(JSON.parse(localStorage.getItem(key)||'null')?.id===id) localStorage.removeItem(key);}catch{}};
+    }
+    async function sendInvoiceConfirmed(payload,clearPending) {
+      const {data,error}=await sb.rpc('rpc_post_invoice',payload);
+      if(error) throw error;
+      if(typeof data?.doc_no!=='string'||!data.doc_no.trim()) throw Error('لم يصل رقم الفاتورة');
+      clearPending();
+      return data;
+    }
+    let confirmingInvoice=false;
+    async function submitInvoice(){
+      if(confirmingInvoice) return;
+      confirmingInvoice=true;
+      try { await submitInvoiceOnce(); } finally {confirmingInvoice=false;}
+    }
+    async function submitInvoiceOnce() {
       if (submitLocks.inv) return;
       if (!invLines.length) { toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error'); return; }
       const invType = document.getElementById('inv-type').value;
@@ -6124,45 +6236,6 @@
       if (invType.endsWith('return') && !returnReason) { toast('يرجى كتابة سبب المرتجع', 'error'); return; }
       const branchId = getActiveBranchId('inv-branch');
       if (!branchId) { toast('يرجى اختيار الفرع / المستودع أولاً', 'error'); return; }
-
-      // v129.1 Below-Catalog Sale Price Red Warning Guard (Sales Invoices Only)
-      if (invType === 'sale') {
-        const mergedCheckLines = mergeInvoiceLinesForPost(invLines, curr);
-        const belowItems = mergedCheckLines
-          .map(l => getInvLineBelowCatalogInfo(l, curr, invType))
-          .filter(Boolean);
-        if (belowItems.length > 0) {
-          const pDec = curr === 'SYP' ? 0 : 4;
-          const itemsListHtml = belowItems.map(b => {
-            const tierLbl = b.lineTier === 'wholesale' ? 'جملة' : 'مفرق';
-            const unitLbl = b.saleUnit === 'piece' ? 'قطعة' : (b.dispUnit && b.dispUnit !== '—' ? b.dispUnit : '');
-            const tag = [tierLbl, unitLbl].filter(Boolean).join(' • ');
-            return `
-              <div class="below-price-alert-row">
-                <div class="below-price-alert-name">• ${escapeHtmlText(b.name)} <span style="font-size:11px;font-weight:700;opacity:0.85;">(${escapeHtmlText(tag)})</span></div>
-                <div class="below-price-alert-nums">
-                  المدخل: ${fmtAmtHtml(b.enteredPrice, curr, pDec)} &nbsp;|&nbsp; الرسمي في البطاقة: ${fmtAmtHtml(b.officialPrice, curr, pDec)}
-                </div>
-              </div>`;
-          }).join('');
-          const warnHtml = `
-            <div style="font-weight:800;color:#b91c1c;margin-bottom:6px;">
-              توجد (${belowItems.length}) ${belowItems.length === 1 ? 'مادة سعر بيعها' : 'مواد أسعار بيعها'} أقل من السعر الرسمي في البطاقة:
-            </div>
-            <div class="below-price-alert-list">${itemsListHtml}</div>
-            <div style="font-weight:800;margin-top:8px;">هل أنت متأكد من ترحيل فاتورة البيع بهذا السعر؟</div>`;
-          const okBelow = await openAppDialog({
-            title: '⚠️ تنبيه: بيع بأقل من السعر الرسمي',
-            messageHtml: warnHtml,
-            dangerTheme: true,
-            okText: 'نعم، رحّل الفاتورة',
-            okClass: 'btn-danger',
-            cancelText: 'إلغاء ومراجعة السعر',
-            cancelClass: 'btn-primary'
-          });
-          if (!okBelow) return;
-        }
-      }
 
       // v106.1 Smart Payment Guard (Confirmation only upon clicking Submit — no permanent note box)
       {
@@ -6291,6 +6364,11 @@
 
       // v90: دمج البنود المتشابهة (نفس المادة ونفس السعر) تلقائياً لحظة الترحيل لإبقاء المخزون وكشف المادة نظيفين
       const linesToPost = mergeInvoiceLinesForPost(invLines, curr);
+      const mergedAmount=linesToPost.reduce((n,l)=>n+getInvLineAmount(l),0);
+      const scale=curr==='SYP'?1:10000;
+      if(!linesToPost.length||Math.round(mergedAmount*scale)!==Math.round(subtotal*scale)){
+        toast('تغير الإجمالي عند دمج البنود. لم يتم الإرسال. راجع الكميات والأسعار.','error');return;
+      }
       const mergedFromCount = invLines.length;
       const mergedToCount = linesToPost.length;
 
@@ -6359,9 +6437,50 @@
       const btn = document.getElementById('btn-post-invoice');
       submitLocks.inv = true;
       btn.disabled = true; btn.textContent = 'جاري الترحيل وتوليد القيد المزدوج...';
+      let confirmedNo='';
       try {
-        const { data, error } = await sb.rpc('rpc_post_invoice', payload);
-        if (error) { toast('خطأ في الترحيل: ' + error.message, 'error'); return; }
+          const snapshot=()=>JSON.stringify([currentUser?.id,invLines,getActiveBranchId('inv-branch'),
+            ...Array.from(document.querySelectorAll('input[id^="inv-"],select[id^="inv-"],textarea[id^="inv-"]'),e=>[e.id,e.value,e.checked])]);
+          const before=snapshot();
+        if(invType==='sale'){
+          let states;
+          try { states=await checkSaleCosts(linesToPost,branchId,curr,discAmt); }
+          catch { states=linesToPost.map(()=> 'failed'); }
+          if(states.some(v=>v==='unknown'||v==='failed')){
+            toast('تعذّر فحص تكلفة بعض المواد. يمكنك إكمال البيع.','warning');
+          }
+          if(states.includes('below')){
+            const belowIds = new Set();
+            const rows=states.map((v,i)=>{
+              if(v!=='below') return '';
+              belowIds.add(Number(linesToPost[i].item_id));
+              return '<div class="below-price-alert-row">'+
+                escapeHtmlText(linesToPost[i].name || String(linesToPost[i].item_id))+' — '+costLabel(v)+'</div>';
+            }).join('');
+            paintSaleCostHighlights(belowIds, getSaleCostStateSig(invType, curr, discAmt));
+            const accepted=await openAppDialog({
+              title:'⚠️ بيع بأقل من آخر تكلفة إدخال',
+              messageHtml:'<div class="below-price-alert-list">'+rows+'</div>هل تريد متابعة الترحيل؟',
+              dangerTheme:true,okText:'متابعة الترحيل',okClass:'btn-danger',
+              cancelText:'مراجعة الفاتورة',cancelClass:'btn-primary'
+            });
+            if(!accepted) return;
+          } else {
+            paintSaleCostHighlights(null);
+          }
+          if(before!==snapshot()){toast('تغيّرت الفاتورة أثناء الفحص. راجعها ثم أعد الترحيل.','error');return;}
+        }
+        let clearPending;
+        try {clearPending=await rememberPost(payload);}
+        catch {toast('تعذر حفظ معرّف المحاولة. تحقق من تخزين المتصفح وHTTPS. لم يتم الإرسال.','error');return;}
+        if(!clearPending) return;
+        if(before!==snapshot()){toast('تغيرت بيانات الفاتورة. لم يتم الإرسال. راجع الفاتورة.','error');return;}
+        const data=await sendInvoiceConfirmed(payload,clearPending);
+        confirmedNo=data.doc_no;
+        if(before!==snapshot()){
+          toast('تم حفظ '+confirmedNo+' قبل تغيّر الشاشة. راجع السجل ولا تعد إرسالها.','warning');
+          return;
+        }
         pendingInvReqId = null;
         const postedDocNo = data?.doc_no || '';
         const mergeNote = (mergedFromCount > mergedToCount) ? ` (دُمج ${mergedFromCount} سطر إلى ${mergedToCount} بند)` : '';
@@ -6385,7 +6504,8 @@
           });
         }
       } catch (err) {
-        toast('حدث خطأ في الاتصال أثناء الترحيل: ' + (err?.message || err), 'error');
+        if(confirmedNo) toast('تم حفظ الفاتورة '+confirmedNo+' وتعذّر تحديث الشاشة. لا تكرر البيع. أعد تحميل الصفحة.','warning');
+        else toast('لم يتأكد الحفظ. تحقق من سجل الفواتير قبل الإعادة. '+(err?.message||err),'error');
       } finally {
         submitLocks.inv = false;
         btn.disabled = false;
@@ -6436,7 +6556,7 @@
         return;
       }
       invoiceHistoryRows = data || [];
-      screenCache.invoices.set(cacheKey, { rows: invoiceHistoryRows, ts: Date.now() });
+      cacheScreenResult(screenCache.invoices, cacheKey, { rows: invoiceHistoryRows, ts: Date.now() });
       if (invoiceHistoryRows.length >= TABLE_RENDER_CAP && !cached) {
         toast(`تم عرض أحدث ${TABLE_RENDER_CAP} فاتورة لتسريع التصفح — ضيّق نطاق التاريخ لعرض فواتير أقدم`, 'info');
       }
@@ -6493,6 +6613,55 @@
       }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد فواتير</td></tr>`;
     }
 
+    async function readInvoicePages(table,cols,field,keys,party=null) {
+      const result=[];
+      if(!Array.isArray(keys)||!keys.length) return result;
+      for(let start=0;start<keys.length;start+=40){
+        const batch=keys.slice(start,start+40);
+        let last=null,expected=null,seen=0;
+        do {
+          let q=sb.from(table).select(cols,{count:'exact'}).in(field,batch);
+          if(party!==null)q=q.eq('party_id',party);
+          if(last!==null) q=q.gt('id',last);
+          const {data,error,count}=await q.order('id').limit(250);
+          if(error) throw error;
+          if(!Array.isArray(data)||!Number.isInteger(count)) throw Error('تعذر التحقق من اكتمال بنود الفاتورة');
+          if(expected===null && count===0) break;
+          if(!data.length||(expected!==null && count!==expected-seen)) throw Error('تعذر التحقق من اكتمال بنود الفاتورة');
+          expected??=count;
+          for(const row of data){
+            if(row.id==null || (last!==null && BigInt(row.id)<=BigInt(last))) throw Error('ترتيب البنود غير صالح');
+            last=row.id;
+            result.push(row);
+          }
+          seen+=data.length;
+          if(seen>expected) throw Error('تغير عدد البنود');
+        }while(seen<expected);
+      }
+      return result;
+    }
+    function checkInvoiceRows(inv,rows,opts={}){
+      const sum=rows.reduce((n,r)=>n+Math.round(Number(r.line_total)*10000),0);
+      if(!rows.length||rows.some(r=>r.line_total==null||String(r.invoice_id)!==String(inv.id))||!Number.isSafeInteger(sum))
+        throw Error('تعذر مطابقة بنود الفاتورة مع إجماليها. أعد التحميل.');
+      if(inv.subtotal!=null){
+        const diff=Math.abs(sum-Math.round(Number(inv.subtotal)*10000));
+        if(diff>100){
+          try{console.warn('[POS SMART] Invoice subtotal diff:', inv.doc_no||inv.id, diff/10000);}catch{}
+          if(opts.warnToast && typeof toast==='function'){
+            toast('تنبيه: يوجد فرق طفيف بين مجموع البنود والمجموع الفرعي المحفوظ للفاتورة','warning');
+          }
+        }
+      }
+      return rows;
+    }
+    async function fullInvoiceRows(inv){
+      return checkInvoiceRows(inv,await readInvoicePages('invoice_items',INVOICE_ITEMS_SAFE_COLS,'invoice_id',[inv.id]),{warnToast:true});
+    }
+    function invoiceAmountNote(r){
+      return Math.abs(Number(r.qty)*Number(r.unit_price)-Number(r.line_total))>0.000050001
+        ? '<small style="display:block">المبلغ المعتمد هو إجمالي السطر وقد يختلف عن حاصل ضرب القيم المعروضة</small>' : '';
+    }
     let activeDetailInvoice = null;
     let activeDetailLines = [];
     async function openInvoiceDetailModal(invoiceId) {
@@ -6502,12 +6671,13 @@
       activeDetailLines = [];
       exportActiveInvoicePdf({ loading: true });
 
-      const { data, error } = await sb.from('invoice_items').select(INVOICE_ITEMS_SAFE_COLS).eq('invoice_id', invoiceId).order('id');
-      if (activeDetailInvoice?.id !== invoiceId) return;
-      if (error) {
-        toast('خطأ في تحميل بنود الفاتورة: ' + error.message, 'error');
+      let data;
+      try{data=await fullInvoiceRows(inv);}
+      catch(e){
+        if(activeDetailInvoice===inv){activeDetailInvoice=null;toast('لم تكتمل الفاتورة. '+e.message,'error');}
         return;
       }
+      if(activeDetailInvoice!==inv) return;
       activeDetailLines = (data || []).map((li, i) => {
         const itObj = (state.items || []).find(x => Number(x.id) === Number(li.item_id));
         const isPiece = li.sale_unit === 'piece' && Number(li.sale_qty || 0) > 0;
@@ -6698,11 +6868,14 @@
         return;
       }
 
+      if(activeDetailInvoice?.id!==inv.id){toast('تغيرت الفاتورة المفتوحة. أعد المحاولة.','error');return;}
       let linesForDraft = Array.isArray(activeDetailLines) && activeDetailLines.length > 0
         ? activeDetailLines.map(x => ({ ...x }))
         : [];
       if (!linesForDraft.length) {
-        const { data: liData } = await sb.from('invoice_items').select(INVOICE_ITEMS_SAFE_COLS).eq('invoice_id', inv.id).order('id');
+        let liData;
+        try{liData=await fullInvoiceRows(inv);}catch(e){toast(e.message,'error');return;}
+        if(activeDetailInvoice?.id!==inv.id)return;
         linesForDraft = (liData || []).map(li => {
           const isPiece = li.sale_unit === 'piece' && Number(li.sale_qty || 0) > 0;
           return {
@@ -8872,7 +9045,7 @@
         });
         if (res.error) { toast('خطأ: ' + res.error.message, 'error'); return; }
         data = res.data;
-        screenCache.cashbox.set(cbKey, { data, ts: Date.now() });
+        cacheScreenResult(screenCache.cashbox, cbKey, { data, ts: Date.now() });
       }
       cachedCashboxStmt = { ...data, branchId: brVal === 'all' ? null : Number(brVal), scopeName: brVal === 'all' ? 'كافة الصناديق' : getBranchName(Number(brVal)), dateFrom, dateTo, dec, unit };
 
@@ -9093,7 +9266,7 @@
           return;
         }
         data = res.data || { count: 0, total_syp: 0, total_usd: 0, by_account: [], rows: [] };
-        screenCache.expenses.set(cacheKey, { data, ts: Date.now() });
+        cacheScreenResult(screenCache.expenses, cacheKey, { data, ts: Date.now() });
       }
 
       const scopeName = brVal === 'all' ? 'كافة الصناديق' : getBranchName(Number(brVal));
@@ -10952,7 +11125,7 @@
 
       const renderStatusBadge = (r) => {
         if (r.status === 'pending') return '<span class="badge badge-info">⏳ بانتظار التجهيز</span>';
-        if (r.status === 'fulfilled') return `<span class="badge badge-success">✅ نُفّذت${r.transfer_doc_no ? ' • ' + escapeHtmlText(r.transfer_doc_no) : ''}</span>`;
+        if (r.status === 'fulfilled') return `<span class="badge badge-success">تم التجهيز • راجع حالة التحويل${r.transfer_doc_no ? ' • ' + escapeHtmlText(r.transfer_doc_no) : ''}</span>`;
         return '<span class="badge badge-danger">❌ ملغاة</span>';
       };
 
@@ -11575,7 +11748,7 @@
       const statusMap = {
         draft: 'مسودة (قبل الإرسال)',
         pending: 'بانتظار التجهيز ⏳',
-        fulfilled: `نُفّذت ✓${reqObj.transfer_doc_no ? ' (' + reqObj.transfer_doc_no + ')' : ''}`,
+        fulfilled: `تم التجهيز • راجع حالة التحويل${reqObj.transfer_doc_no ? ' (' + reqObj.transfer_doc_no + ')' : ''}`,
         cancelled: 'ملغاة / مرفوضة'
       };
       const statusLbl = statusMap[isDraft ? 'draft' : reqObj.status] || (reqObj.status || '—');
@@ -12352,12 +12525,12 @@
       const hWhSyp = document.getElementById('item-wh-syp-usd-hint');
       const hPcs = document.getElementById('item-pieces-hint');
       if (hWhUsd) hWhUsd.innerHTML = (!isRaw && uWh > 0) ? `يعادل بالليرة الآن: <strong>${fmtSypHtml(roundSypByTier(uWh * rate, 'wholesale'), 0)}</strong> (يتغير تلقائياً مع الصرف)` : '';
-      if (hRetSyp) hRetSyp.innerHTML = (!isRaw && sRet > 0) ? `المعادل المرجعي: <strong class="num">$${fmt(sRet / rate, 3)}</strong>${ppu > 0 ? ` • سعر الكيلو مفرق ≈ <strong>${fmtSypHtml(Math.round(sRet * ppu), 0)}</strong>` : ' (ثابت بالليرة — يُراقب بالطبقات الأربع)'}` : '';
+      if (hRetSyp) hRetSyp.innerHTML = (!isRaw && sRet > 0) ? `المعادل المرجعي: <strong class="num">$${fmt(sRet / rate, 3)}</strong>${ppu > 0 ? ` • سعر الوحدة الأساسية مفرق ≈ <strong>${fmtSypHtml(Math.round(sRet * ppu), 0)}</strong>` : ' (ثابت بالليرة — يُراقب بالطبقات الأربع)'}` : '';
       if (hWhSyp) hWhSyp.innerHTML = (!isRaw && sWh > 0) ? `المعادل المرجعي: <strong class="num">$${fmt(sWh / rate, 3)}</strong> (ثابت بالليرة)` : '';
       if (hPcs) {
         hPcs.innerHTML = ppu > 0
-          ? `المخزون والشراء والجملة بـ <strong>كغ</strong> • المفرق بـ <strong>قطعة</strong> (كل قطعة تخصم <span class="num">${fmt(1 / ppu, 4)}</span> كغ)`
-          : 'أدخل عدد القطع في الكيلو الواحد ليتم التحويل تلقائياً في فواتير البيع والتسعير.';
+          ? `المخزون والشراء والجملة بـ <strong>الوحدة الأساسية</strong> • المفرق بـ <strong>قطعة</strong> (كل قطعة تخصم <span class="num">${fmt(1 / ppu, 4)}</span> من الوحدة الأساسية)`
+          : 'أدخل عدد القطع في الوحدة الأساسية ليتم التحويل تلقائياً في فواتير البيع والتسعير.';
       }
 
       const costHint = document.getElementById('item-margin-cost-hint');
@@ -13584,21 +13757,21 @@
       if (!missing.length && cachedPartyStmtInvPartyId === partyId) return;
 
       try {
-        const { data: invs, error: invErr } = await sb
-          .from('invoices')
-          .select('id, doc_no, currency, subtotal, discount_amount, net_total, invoice_type')
-          .eq('party_id', partyId)
-          .in('doc_no', missing);
-        if (invErr || !invs?.length) return;
-
-        const invIds = invs.map(x => x.id);
-        const { data: items, error: itErr } = await sb
-          .from('invoice_items')
-          .select('invoice_id, item_id, qty, unit_price, line_total, sale_unit, sale_qty, sale_unit_price')
-          .in('invoice_id', invIds)
-          .order('id');
-        if (itErr) return;
-
+        const invs = await readInvoicePages('invoices','id,party_id,doc_no,currency,subtotal,discount_amount,net_total,invoice_type','doc_no',missing,partyId);
+        if (cachedPartyStmtInvPartyId !== partyId) return false;
+        if (!invs.length) return true;
+        if (invs.some(i => String(i.party_id) !== String(partyId))) throw Error('تعذر مطابقة مستندات الحساب');
+        const items = await readInvoicePages('invoice_items','id,invoice_id,item_id,qty,unit_price,line_total,sale_unit,sale_qty,sale_unit_price','invoice_id',invs.map(i=>i.id));
+        if (cachedPartyStmtInvPartyId !== partyId) return false;
+        const groups = new Map();
+        for (const row of items) {
+          if (!groups.has(row.invoice_id)) groups.set(row.invoice_id, []);
+          groups.get(row.invoice_id).push(row);
+        }
+        for (const inv of invs) {
+          try { checkInvoiceRows(inv, groups.get(inv.id) || []); }
+          catch (chkErr) { console.warn('Invoice subtotal check warning:', inv.doc_no, chkErr?.message); }
+        }
         const byInvId = {};
         (items || []).forEach(li => {
           if (!byInvId[li.invoice_id]) byInvId[li.invoice_id] = [];
@@ -13627,7 +13800,8 @@
         });
         cachedPartyStmtInvPartyId = partyId;
       } catch (e) {
-        console.warn('loadPartyStatementInvoiceDetails:', e);
+        if(cachedPartyStmtInvPartyId===partyId)toast('لم تكتمل تفاصيل الفواتير. أعد تحميل الكشف قبل الطباعة.','error');
+        return false;
       }
     }
 
@@ -13899,7 +14073,7 @@
         });
         if (res.error) { toast('خطأ: ' + res.error.message, 'error'); return; }
         data = res.data;
-        screenCache.partyStmt.set(psKey, { data, ts: Date.now() });
+        cacheScreenResult(screenCache.partyStmt, psKey, { data, ts: Date.now() });
       }
       cachedPartyStmt = data;
       if (cachedPartyStmtInvPartyId !== partyId) {
@@ -13945,7 +14119,7 @@
 
       if (isDetailed) {
         const partyId = Number(document.getElementById('rep-party-select')?.value || 0);
-        await loadPartyStatementInvoiceDetails(partyId, d.rows || []);
+        if(!partyId||await loadPartyStatementInvoiceDetails(partyId, d.rows || [])===false||cachedPartyStmt!==d||partyId!==Number(document.getElementById('rep-party-select')?.value))return;
       }
 
       const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
@@ -19895,71 +20069,18 @@ ${parts.join(' • ')}
       if (lastPurchaseCostLoading) return;
       lastPurchaseCostLoading = true;
       try {
-        const { data: invs, error: invErr } = await sb
-          .from('invoices')
-          .select('id, invoice_date, currency, exchange_rate, subtotal, discount_amount, purchase_expense_usd_total, expense_alloc_method')
-          .eq('invoice_type', 'purchase')
-          .eq('status', 'posted')
-          .order('invoice_date', { ascending: false })
-          .order('id', { ascending: false })
-          .limit(250);
-        if (invErr || !Array.isArray(invs) || !invs.length) {
-          lastPurchaseCostFetchedAt = Date.now();
-          return;
-        }
-        const invIds = invs.map(x => x.id);
-        const linesByInv = new Map();
-        const chunkSize = 60;
-        for (let i = 0; i < invIds.length; i += chunkSize) {
-          const chunk = invIds.slice(i, i + chunkSize);
-          const { data: rows, error: rErr } = await sb
-            .from('invoice_items')
-            .select('id, invoice_id, item_id, qty, unit_price, line_total')
-            .in('invoice_id', chunk);
-          if (rErr || !Array.isArray(rows)) continue;
-          rows.forEach(li => {
-            const k = Number(li.invoice_id);
-            if (!linesByInv.has(k)) linesByInv.set(k, []);
-            linesByInv.get(k).push(li);
-          });
-        }
-
+        const {data,error}=await sb.rpc('rpc_company_input_cost_v130');
+        if(error || !Array.isArray(data)) throw new Error('cost unavailable');
         lastPurchaseCostMap.clear();
-        for (const inv of invs) {
-          const lines = linesByInv.get(Number(inv.id));
-          if (!lines || !lines.length) continue;
-          const rate = Math.max(1, Number(inv.exchange_rate || state.settings?.exchange_rate || 15000));
-          const subtotal = Number(inv.subtotal || 0);
-          const discAmt = Number(inv.discount_amount || 0);
-          const discFactor = (subtotal > 0 && discAmt > 0 && discAmt < subtotal) ? ((subtotal - discAmt) / subtotal) : 1;
-          const expUsdTotal = Number(inv.purchase_expense_usd_total || 0);
-          const totalQty = lines.reduce((s, l) => s + Math.max(0, Number(l.qty || 0)), 0);
-          const totalLineVal = lines.reduce((s, l) => s + Math.max(0, Number(l.line_total || (Number(l.qty || 0) * Number(l.unit_price || 0)))), 0);
-
-          for (let idx = lines.length - 1; idx >= 0; idx--) {
-            const li = lines[idx];
-            const itemId = Number(li.item_id);
-            if (!itemId || lastPurchaseCostMap.has(itemId)) continue;
-            const qty = Number(li.qty || 0);
-            const rawUnit = Number(li.unit_price || 0);
-            if (rawUnit <= 0) continue;
-            let unitUsd = (inv.currency === 'USD' ? rawUnit : (rawUnit / rate)) * discFactor;
-            if (expUsdTotal > 0 && qty > 0) {
-              if (inv.expense_alloc_method === 'qty' && totalQty > 0) {
-                unitUsd += (expUsdTotal / totalQty);
-              } else if (totalLineVal > 0) {
-                const lineVal = Math.max(0, Number(li.line_total || (qty * rawUnit)));
-                unitUsd += (expUsdTotal * (lineVal / totalLineVal)) / qty;
-              }
-            }
-            if (unitUsd > 0) {
-              lastPurchaseCostMap.set(itemId, { costUsd: unitUsd, date: inv.invoice_date || '' });
-            }
-          }
-        }
-        lastPurchaseCostFetchedAt = Date.now();
-      } catch (e) {
-        console.warn('Last purchase cost fetch skipped:', e);
+        for(const row of data) if(Number(row.cost_usd)>0)
+          lastPurchaseCostMap.set(Number(row.item_id),{costUsd:Number(row.cost_usd),date:row.entry_date,origin:row.origin});
+        lastPurchaseCostFetchedAt=Date.now();
+        return true;
+      } catch {
+        lastPurchaseCostMap.clear();
+        lastPurchaseCostFetchedAt=0;
+        toast('تعذّر تحديث مرجع تكلفة الإدخال','error');
+        return false;
       } finally {
         lastPurchaseCostLoading = false;
         if (!document.getElementById('card-sub-pricing')?.classList.contains('hidden')) {
@@ -20071,7 +20192,7 @@ ${parts.join(' • ')}
       const tierLabel = pickWh ? (isUsdWh ? 'جملة $' : 'جملة') : 'مفرق';
       const chosenActual = pickWh ? marginWhPct : marginRetPct;
       const chosenTarget = pickWh ? targetWh : targetRet;
-      const srcNote = higherSource === 'last' ? ' • آخر شراء' : '';
+      const srcNote = higherSource === 'last' ? ' • آخر إدخال' : '';
       const targetNote = chosenTarget !== null ? ` / هدف ${fmt(chosenTarget, 1)}%` : '';
 
       let badgeHtml = '';
@@ -20170,10 +20291,10 @@ ${parts.join(' • ')}
 
     async function refreshPricingWorkbenchData() {
       await refreshPartialData({ items: true, settings: true });
-      await fetchLastPurchaseCosts(true);
+      if(!await fetchLastPurchaseCosts(true)) return;
       markStalePricingDrafts();
       renderPricingReviewList();
-      toast('تم تحديث الأسعار والمتوسط المرجّح وآخر سعر شراء ✓ (تعديلاتك محفوظة)', 'success');
+      toast('تم تحديث الأسعار والمتوسط المرجّح وآخر تكلفة إدخال ✓ (تعديلاتك محفوظة)', 'success');
     }
 
     function getSessionPricingCounts() {
@@ -20468,7 +20589,7 @@ ${parts.join(' • ')}
                 <div class="pr-cost-val">${avgCostHtml}</div>
               </div>
               <div class="pr-cost-pill ${lastHigher ? 'is-higher' : ''}">
-                <div class="pr-cost-lbl"><span>🧾 آخر شراء</span>${lastDateTag}</div>
+                <div class="pr-cost-lbl"><span>🧾 آخر إدخال</span>${lastDateTag}</div>
                 <div class="pr-cost-val">${lastPurchHtml}</div>
               </div>
             </div>
@@ -20884,10 +21005,7 @@ ${parts.join(' • ')}
     }
 
     async function checkPostPurchasePricingImpact({ lines, prevAvgByItem, currency, subtotal, discountAmt, rate, expUsdTotal, expAlloc, invoiceDate, docNo }) {
-      const discFactor = (subtotal > 0 && discountAmt > 0 && discountAmt < subtotal) ? ((subtotal - discountAmt) / subtotal) : 1;
-      const totalQty = lines.reduce((s, l) => s + Math.max(0, Number(l.qty || 0)), 0);
-      const totalVal = lines.reduce((s, l) => s + Math.max(0, Number(l.qty || 0) * Number(l.unit_price || 0)), 0);
-
+      await fetchLastPurchaseCosts(true);
       const sellableIds = new Set();
       let dangerCount = 0;
       let warnCount = 0;
@@ -20898,14 +21016,7 @@ ${parts.join(' • ')}
         const id = Number(l.item_id);
         const it = state.items.find(x => Number(x.id) === id);
         if (!it || it.item_type === 'raw' || it.is_active === false) return;
-        let unitUsd = (currency === 'USD' ? l.unit_price : (l.unit_price / rate)) * discFactor;
-        if (expUsdTotal > 0 && l.qty > 0) {
-          if (expAlloc === 'qty' && totalQty > 0) unitUsd += (expUsdTotal / totalQty);
-          else if (totalVal > 0) unitUsd += (expUsdTotal * ((l.qty * l.unit_price) / totalVal)) / l.qty;
-        }
-        if (unitUsd > 0) {
-          lastPurchaseCostMap.set(id, { costUsd: unitUsd, date: invoiceDate || getLocalIsoDate(new Date().toISOString()) });
-        }
+        const unitUsd=lastPurchaseCostMap.get(id)?.costUsd || 0;
         sellableIds.add(id);
         if (seen.has(id)) return;
         seen.add(id);

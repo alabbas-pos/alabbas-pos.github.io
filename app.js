@@ -6631,27 +6631,38 @@
     async function readInvoicePages(table,cols,field,keys,party=null) {
       const result=[];
       if(!Array.isArray(keys)||!keys.length) return result;
+      const PAGE_SIZE=250;
       for(let start=0;start<keys.length;start+=40){
         const batch=keys.slice(start,start+40);
         let last=null,expected=null,seen=0;
-        do {
+        while(true){
           let q=sb.from(table).select(cols,{count:'exact'}).in(field,batch);
           if(party!==null)q=q.eq('party_id',party);
           if(last!==null) q=q.gt('id',last);
-          const {data,error,count}=await q.order('id').limit(250);
+          const {data,error,count}=await q.order('id').limit(PAGE_SIZE);
           if(error) throw error;
-          if(!Array.isArray(data)||!Number.isInteger(count)) throw Error('تعذر التحقق من اكتمال بنود الفاتورة');
-          if(expected===null && count===0) break;
-          if(!data.length||(expected!==null && count!==expected-seen)) throw Error('تعذر التحقق من اكتمال بنود الفاتورة');
-          expected??=count;
+          if(!Array.isArray(data)) throw Error('تعذر التحقق من اكتمال بنود الفاتورة');
+          const hasCount=Number.isInteger(count);
+          if(hasCount){
+            if(expected===null && count===0) break;
+            if(!data.length||(expected!==null && count!==expected-seen)) throw Error('تعذر التحقق من اكتمال بنود الفاتورة');
+            expected??=count;
+          } else if(!data.length){
+            break;
+          }
           for(const row of data){
             if(row.id==null || (last!==null && BigInt(row.id)<=BigInt(last))) throw Error('ترتيب البنود غير صالح');
             last=row.id;
             result.push(row);
           }
           seen+=data.length;
-          if(seen>expected) throw Error('تغير عدد البنود');
-        }while(seen<expected);
+          if(hasCount){
+            if(seen>expected) throw Error('تغير عدد البنود');
+            if(seen>=expected) break;
+          } else if(data.length<PAGE_SIZE){
+            break;
+          }
+        }
       }
       return result;
     }

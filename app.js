@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v130 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v131 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 130;
-    const APP_VERSION_LABEL = 'v130';
+    const APP_VERSION_NUM = 131;
+    const APP_VERSION_LABEL = 'v131';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -210,7 +210,6 @@
     let invEditLineIdx = null;
     let invLineInputMode = 'qty';
     let invTotalCalcTarget = 'qty'; // 'qty' | 'price'
-    let invNotebookMode = false;
     let mfgInputs = [];
     let trfLines = [];
     let adjLines = [];
@@ -1261,7 +1260,6 @@
         cfNote: document.getElementById('inv-cf-note')?.value || '',
         returnReason: document.getElementById('inv-return-reason')?.value || '',
         notes: document.getElementById('inv-notes')?.value || '',
-        notebookMode: Boolean(invNotebookMode),
         lines: invLines.map(x => ({ ...x }))
       };
     }
@@ -1269,10 +1267,8 @@
       invEditLineIdx = null;
       invLineInputMode = 'qty';
       invTotalCalcTarget = 'qty';
-      invNotebookMode = false;
       invChangeManualMode = 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
-      if (typeof syncInvNotebookModeUI === 'function') syncInvNotebookModeUI();
       pendingInvReqId = null;
       invLines = [];
       clearInvoiceDraft(typeKey);
@@ -1324,10 +1320,8 @@
       const activeTier = typeKey.startsWith('sale') ? (d.priceTier === 'wholesale' ? 'wholesale' : 'retail') : 'retail';
       const activeCurr = d.currency || 'SYP';
       invEditLineIdx = null;
-      invNotebookMode = Boolean(d.notebookMode);
       invChangeManualMode = (typeKey === 'sale' && ['usd', 'syp'].includes(d.changeMode)) ? d.changeMode : 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
-      if (typeof syncInvNotebookModeUI === 'function') syncInvNotebookModeUI();
       invLines = hasLines ? d.lines.map(x => ({ ...x })) : [];
       document.getElementById('inv-currency').value = activeCurr;
       setInvoicePriceTier(activeTier, { silent: true, skipReprice: true, skipSave: true });
@@ -1371,7 +1365,7 @@
       localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
     }
     function clearInvoiceDraft(typeKey = currentInvTypeKey) {
-      invDraftsByType[typeKey] = { currency: 'SYP', priceTier: 'retail', partyId: '', discount: '', paidSyp: '', paidUsd: '', returnReason: '', notes: '', notebookMode: false, lines: [] };
+      invDraftsByType[typeKey] = { currency: 'SYP', priceTier: 'retail', partyId: '', discount: '', paidSyp: '', paidUsd: '', returnReason: '', notes: '', lines: [] };
       localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
     }
     function restoreInvoiceDraft() {
@@ -5125,114 +5119,6 @@
       renderInvoiceLines();
     }
 
-    function syncInvNotebookModeUI() {
-      const btn = document.getElementById('btn-inv-notebook-mode');
-      if (btn) {
-        btn.classList.toggle('is-active', Boolean(invNotebookMode));
-        btn.textContent = invNotebookMode ? '📓 وضع الدفتر ✓' : '📓 وضع الدفتر';
-      }
-    }
-
-    function toggleInvNotebookMode() {
-      invNotebookMode = !invNotebookMode;
-      syncInvNotebookModeUI();
-      saveInvoiceDraft();
-      toast(invNotebookMode ? '📓 تم تفعيل وضع الدفتر' : 'تم إيقاف وضع الدفتر', 'info');
-    }
-
-    function mergeInvoiceLinesForPost(lines, curr = 'SYP') {
-      const merged = [];
-      const byKey = new Map();
-      const headerTier = getInvHeaderPriceTier();
-      for (const raw of (lines || [])) {
-        const itemId = Number(raw.item_id);
-        const saleUnit = raw.sale_unit === 'piece' ? 'piece' : 'base';
-        const lineTier = (raw.price_tier === 'wholesale' || raw.price_tier === 'retail') ? raw.price_tier : headerTier;
-        const itObj = (state.items || []).find(x => Number(x.id) === itemId);
-        const ppu = getItemPiecesPerUnit(itObj);
-        const qty = Number(raw.qty || 0);
-        const saleQty = saleUnit === 'piece' ? Number(raw.sale_qty ?? qty) : qty;
-        const salePrice = saleUnit === 'piece' ? Number(raw.sale_unit_price ?? raw.unit_price ?? 0) : Number(raw.unit_price || 0);
-        const unitPrice = Number(raw.unit_price || 0);
-        if (!itemId || qty <= 0 || saleQty <= 0) continue;
-        const key = `${itemId}::${saleUnit}::${lineTier}::${salePrice}`;
-        const existing = byKey.get(key);
-        if (!existing) {
-          const clone = {
-            item_id: itemId,
-            name: raw.name,
-            qty,
-            unit_price: unitPrice,
-            sale_unit: saleUnit,
-            sale_qty: saleQty,
-            sale_unit_price: salePrice,
-            price_tier: lineTier
-          };
-          if (raw.fixed_line_total !== undefined && raw.fixed_line_total !== null && Number(raw.fixed_line_total) > 0) {
-            clone.fixed_line_total = Number(raw.fixed_line_total);
-          }
-          if (raw.total_mode) clone.total_mode = raw.total_mode;
-          byKey.set(key, clone);
-          merged.push(clone);
-        } else if (saleUnit === 'piece' && ppu > 0) {
-          existing.sale_qty = Math.round(Number(existing.sale_qty || 0) + saleQty);
-          existing.qty = Number((existing.sale_qty / ppu).toFixed(6));
-          const exactTot = curr === 'SYP'
-            ? Math.round(existing.sale_qty * salePrice)
-            : Number((existing.sale_qty * salePrice).toFixed(4));
-          existing.fixed_line_total = exactTot;
-          existing.unit_price = existing.qty > 0 ? Number((exactTot / existing.qty).toFixed(4)) : salePrice;
-        } else {
-          const isIntBase = Boolean(itObj && isItemIntegerOnly(itObj, 'base'));
-          const hasFixed = (raw.fixed_line_total !== undefined && raw.fixed_line_total !== null)
-            || (existing.fixed_line_total !== undefined && existing.fixed_line_total !== null);
-          if (isIntBase) {
-            const previousAmount = getInvLineAmount(existing);
-              existing.qty = Math.round(existing.qty + qty);
-            existing.sale_qty = existing.qty;
-            if (hasFixed) {
-              const mergedRaw = previousAmount + getInvLineAmount(raw);
-              const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
-              existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
-              existing.sale_unit_price = existing.unit_price;
-              if (Math.abs((existing.qty * existing.unit_price) - mergedTotal) > 0.00005) {
-                existing.fixed_line_total = mergedTotal;
-              } else {
-                delete existing.fixed_line_total;
-              }
-            }
-          } else if (hasFixed && unitPrice > 0) {
-            const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(raw);
-            const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
-            const keepQtyFixed = existing.total_mode === 'price' || raw.total_mode === 'price';
-            if (keepQtyFixed) {
-              existing.qty = Number((existing.qty + qty).toFixed(4));
-              existing.sale_qty = existing.qty;
-              existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
-              existing.sale_unit_price = existing.unit_price;
-              if (Math.abs((existing.qty * existing.unit_price) - mergedTotal) > 0.00005) {
-                existing.fixed_line_total = mergedTotal;
-              } else {
-                delete existing.fixed_line_total;
-              }
-            } else {
-              existing.qty = Number((mergedTotal / unitPrice).toFixed(4));
-              existing.sale_qty = existing.qty;
-              if (Math.abs((existing.qty * unitPrice) - mergedTotal) > 0.00005) {
-                existing.fixed_line_total = mergedTotal;
-              } else {
-                delete existing.fixed_line_total;
-              }
-            }
-          } else {
-            existing.qty = Number((existing.qty + qty).toFixed(4));
-            existing.sale_qty = existing.qty;
-          }
-        }
-      }
-      return merged;
-    }
-
     function addInvoiceLine() {
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const invType = document.getElementById('inv-type')?.value || '';
@@ -5341,73 +5227,9 @@
         invEditLineIdx = null;
         syncInvEditButtonUI();
         toast('تم تعديل السطر بنجاح', 'success');
-      } else if (invNotebookMode) {
-        invLines.push(newRow);
       } else {
-        const headerTier = getInvHeaderPriceTier();
-        const existing = invLines.find(l => {
-          const lsu = l.sale_unit === 'piece' ? 'piece' : 'base';
-          const lpt = (l.price_tier === 'wholesale' || l.price_tier === 'retail') ? l.price_tier : headerTier;
-          const lsp = lsu === 'piece' ? Number(l.sale_unit_price ?? l.unit_price ?? 0) : Number(l.unit_price || 0);
-          return l.item_id === itemId && lsu === saleUnit && lpt === lineTier && lsp === unitPrice;
-        });
-        if (existing) {
-          if (saleUnit === 'piece') {
-            existing.sale_qty = Math.round(Number(existing.sale_qty || 0) + newRow.sale_qty);
-            existing.qty = Number((existing.sale_qty / ppu).toFixed(6));
-            const exactTot = curr === 'SYP'
-              ? Math.round(existing.sale_qty * unitPrice)
-              : Number((existing.sale_qty * unitPrice).toFixed(4));
-            existing.fixed_line_total = exactTot;
-            existing.unit_price = existing.qty > 0 ? Number((exactTot / existing.qty).toFixed(4)) : unitPrice;
-          } else {
-            const hasFixed = (fixedTotal !== null) || (existing.fixed_line_total !== undefined && existing.fixed_line_total !== null);
-            if (isIntOnly) {
-              const previousAmount = getInvLineAmount(existing);
-              existing.qty = Math.round(existing.qty + qty);
-              existing.sale_qty = existing.qty;
-              if (hasFixed) {
-                const mergedRaw = previousAmount + getInvLineAmount(newRow);
-                const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
-                existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
-                existing.sale_unit_price = existing.unit_price;
-                if (Math.abs((existing.qty * existing.unit_price) - mergedTotal) > 0.00005) {
-                  existing.fixed_line_total = mergedTotal;
-                } else {
-                  delete existing.fixed_line_total;
-                }
-              }
-            } else if (hasFixed && unitPrice > 0) {
-              const mergedRaw = getInvLineAmount(existing) + getInvLineAmount(newRow);
-              const mergedTotal = curr === 'SYP' ? Math.round(mergedRaw) : Number(mergedRaw.toFixed(4));
-              const keepQtyFixed = existing.total_mode === 'price' || newRow.total_mode === 'price';
-              if (keepQtyFixed) {
-                existing.qty = Number((existing.qty + qty).toFixed(4));
-                existing.sale_qty = existing.qty;
-                existing.unit_price = existing.qty > 0 ? Number((mergedTotal / existing.qty).toFixed(4)) : unitPrice;
-                existing.sale_unit_price = existing.unit_price;
-                if (Math.abs((existing.qty * existing.unit_price) - mergedTotal) > 0.00005) {
-                  existing.fixed_line_total = mergedTotal;
-                } else {
-                  delete existing.fixed_line_total;
-                }
-              } else {
-                existing.qty = Number((mergedTotal / unitPrice).toFixed(4));
-                existing.sale_qty = existing.qty;
-                if (Math.abs((existing.qty * unitPrice) - mergedTotal) > 0.00005) {
-                  existing.fixed_line_total = mergedTotal;
-                } else {
-                  delete existing.fixed_line_total;
-                }
-              }
-            } else {
-              existing.qty = Number((existing.qty + qty).toFixed(4));
-              existing.sale_qty = existing.qty;
-            }
-          }
-        } else {
-          invLines.push(newRow);
-        }
+        // v131: إضافة كل سطر بشكل مستقل وبنفس تسلسل الإدخال دون دمج المواد المتشابهة
+        invLines.push(newRow);
       }
       invLineInputMode = 'qty';
       invTotalCalcTarget = 'qty';
@@ -5464,14 +5286,14 @@
         (invLines || []).map(l => [l.item_id, l.sale_unit || 'base', l.qty, l.sale_qty, getInvLineAmount(l)])
       ]);
     }
-    function paintSaleCostHighlights(belowItemIds, sig = '') {
-      const belowSet = belowItemIds instanceof Set ? new Set(belowItemIds) : new Set();
+    function paintSaleCostHighlights(belowLineIdxs, sig = '') {
+      const belowSet = belowLineIdxs instanceof Set ? new Set(belowLineIdxs) : new Set();
       lastSaleBelowCostIds = belowSet;
       lastSaleBelowCostSig = belowSet.size ? String(sig || '') : '';
       document.querySelectorAll('[data-sale-cost]').forEach(el => {
         const idx = Number(el.dataset.saleCost);
         const line = invLines[idx];
-        const isBelow = Boolean(line && belowSet.has(Number(line.item_id)));
+        const isBelow = Boolean(line && belowSet.has(idx));
         el.textContent = isBelow ? costLabel('below') : '';
         el.hidden = !isBelow;
         el.style.display = isBelow ? '' : 'none';
@@ -5505,6 +5327,21 @@
         const invTypeCur = document.getElementById('inv-type')?.value || '';
         const isSaleCur = invTypeCur.startsWith('sale');
         const headerTierCur = getInvHeaderPriceTier();
+        const itemOccurTotal = new Map();
+        invLines.forEach(l => {
+          const k = Number(l.item_id);
+          itemOccurTotal.set(k, (itemOccurTotal.get(k) || 0) + 1);
+        });
+        const itemOccurSeenDesktop = new Map();
+        const itemOccurSeenMobile = new Map();
+        const getDupPillHtml = (itemId, seenMap) => {
+          const k = Number(itemId);
+          const tot = itemOccurTotal.get(k) || 0;
+          if (tot <= 1) return '';
+          const occ = (seenMap.get(k) || 0) + 1;
+          seenMap.set(k, occ);
+          return ` <span class="badge badge-info num" style="font-size:10px;padding:1px 6px;" title="هذه المادة مكررة في أكثر من سطر ضمن نفس الفاتورة">مكرّر ${occ}/${tot}</span>`;
+        };
         const getTierPillHtml = (l) => {
           if (!isSaleCur) return '';
           const lt = (l.price_tier === 'wholesale' || l.price_tier === 'retail') ? l.price_tier : headerTierCur;
@@ -5517,12 +5354,13 @@
           const d = getInvLineDisplay(l);
           const qtyDisp = d.isPiece ? `${fmt(d.dispQty, 0)} قطعة` : fmt(d.dispQty, 4);
           const tierPill = getTierPillHtml(l);
+          const dupPill = getDupPillHtml(l.item_id, itemOccurSeenDesktop);
           const belowPill = ` <span class="inv-below-price-pill" data-sale-cost="${idx}" style="display:none" hidden></span>`;
           const rowCls = '';
           return `
           <tr class="${rowCls}" style="${idx === invEditLineIdx ? 'background:#fefce8;' : ''}">
             <td class="num font-bold" style="text-align:center;color:var(--primary-dark);">${idx + 1}</td>
-            <td class="font-bold">${escapeHtmlText(l.name)}${tierPill}${d.isPiece ? ' <span class="pr-dual-pill">قطعة</span>' : ''}${belowPill}</td>
+            <td class="font-bold">${escapeHtmlText(l.name)}${dupPill}${tierPill}${d.isPiece ? ' <span class="pr-dual-pill">قطعة</span>' : ''}${belowPill}</td>
             <td class="num">${qtyDisp}</td>
             <td class="num">${fmt(d.dispPrice, priceDec)}</td>
             <td class="num font-bold" style="color:#14532d;">${fmt(getInvLineAmount(l), dec)}</td>
@@ -5538,6 +5376,7 @@
           const d = getInvLineDisplay(l);
           const totalHtml = fmtAmtHtml(getInvLineAmount(l), curr, dec);
           const tierPill = getTierPillHtml(l);
+          const dupPill = getDupPillHtml(l.item_id, itemOccurSeenMobile);
           const belowPill = ` <span class="inv-below-price-pill" data-sale-cost="${idx}" style="display:none" hidden></span>`;
           const qtyPart = d.isPiece
             ? `<span class="num">${fmt(d.dispQty, 0)}</span> قطعة`
@@ -5549,7 +5388,7 @@
           return `
           <div class="inv-line-row-card ${idx === invEditLineIdx ? 'is-editing' : ''}">
             <div class="inv-line-row-info">
-              <div class="inv-line-row-title">${idx + 1}. ${escapeHtmlText(l.name)}${tierPill}${belowPill}</div>
+              <div class="inv-line-row-title">${idx + 1}. ${escapeHtmlText(l.name)}${dupPill}${tierPill}${belowPill}</div>
               <div class="inv-line-row-sub">${subHtml}</div>
             </div>
             <div class="inv-line-row-actions">
@@ -5561,7 +5400,6 @@
         }).join('');
       }
       if (document.getElementById('inv-type')?.value) filterInvItems(true, true);
-      if (typeof syncInvNotebookModeUI === 'function') syncInvNotebookModeUI();
       recalcInvoiceTotals();
     }
 
@@ -6377,15 +6215,15 @@
       const cfUsdPost = invType === 'sale' ? Math.max(0, parseFormattedNum(document.getElementById('inv-cf-usd')?.value || '')) : 0;
       const cfNotePost = invType === 'sale' ? (document.getElementById('inv-cf-note')?.value?.trim() || null) : null;
 
-      // v90: دمج البنود المتشابهة (نفس المادة ونفس السعر) تلقائياً لحظة الترحيل لإبقاء المخزون وكشف المادة نظيفين
-      const linesToPost = mergeInvoiceLinesForPost(invLines, curr);
-      const mergedAmount=linesToPost.reduce((n,l)=>n+getInvLineAmount(l),0);
-      const scale=curr==='SYP'?1:10000;
-      if(!linesToPost.length||Math.round(mergedAmount*scale)!==Math.round(subtotal*scale)){
-        toast('تغير الإجمالي عند دمج البنود. لم يتم الإرسال. راجع الكميات والأسعار.','error');return;
+      // v131: حفظ البنود بنفس تسلسل إدخالها دون دمج المتشابهات للحفاظ على ترتيب الدفتر عند المعاينة والإلغاء
+      const linesToPost = invLines
+        .filter(l => Number(l.item_id) > 0 && Number(l.qty) > 0)
+        .map(l => ({ ...l }));
+      const postAmount = linesToPost.reduce((n, l) => n + getInvLineAmount(l), 0);
+      const scale = curr === 'SYP' ? 1 : 10000;
+      if (linesToPost.length !== invLines.length || !linesToPost.length || Math.round(postAmount * scale) !== Math.round(subtotal * scale)) {
+        toast('توجد بنود غير صالحة أو اختلاف في إجمالي السطور. لم يتم الإرسال. راجع الكميات والأسعار.', 'error'); return;
       }
-      const mergedFromCount = invLines.length;
-      const mergedToCount = linesToPost.length;
 
       if (!pendingInvReqId) pendingInvReqId = genClientReqId();
       const payload = {
@@ -6465,14 +6303,14 @@
             toast('تعذّر فحص تكلفة بعض المواد. يمكنك إكمال البيع.','warning');
           }
           if(states.includes('below')){
-            const belowIds = new Set();
+            const belowIdxs = new Set();
             const rows=states.map((v,i)=>{
               if(v!=='below') return '';
-              belowIds.add(Number(linesToPost[i].item_id));
-              return '<div class="below-price-alert-row">'+
+              belowIdxs.add(i);
+              return '<div class="below-price-alert-row">#'+(i+1)+' '+
                 escapeHtmlText(linesToPost[i].name || String(linesToPost[i].item_id))+' — '+costLabel(v)+'</div>';
             }).join('');
-            paintSaleCostHighlights(belowIds, getSaleCostStateSig(invType, curr, discAmt));
+            paintSaleCostHighlights(belowIdxs, getSaleCostStateSig(invType, curr, discAmt));
             const accepted=await openAppDialog({
               title:'⚠️ بيع بأقل من آخر تكلفة إدخال',
               messageHtml:'<div class="below-price-alert-list">'+rows+'</div>هل تريد متابعة الترحيل؟',
@@ -6498,8 +6336,7 @@
         }
         pendingInvReqId = null;
         const postedDocNo = data?.doc_no || '';
-        const mergeNote = (mergedFromCount > mergedToCount) ? ` (دُمج ${mergedFromCount} سطر إلى ${mergedToCount} بند)` : '';
-        toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(postedDocNo, 'invoice', '', { invoiceType: invType })}) بنجاح!${mergeNote}` : `تم ترحيل الفاتورة ${postedDocNo} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!${mergeNote}`, 'success');
+        toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(postedDocNo, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${postedDocNo} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
         resetInvoiceFormToDefaults(invType);
         await refreshPartialData({ cash: true, stock: true, items: isPurchasePost });
         if (payload.p_party_id) ensurePartyBalancesFresh(true);
@@ -6639,7 +6476,7 @@
           let q=sb.from(table).select(cols,{count:'exact'}).in(field,batch);
           if(party!==null)q=q.eq('party_id',party);
           if(last!==null) q=q.gt('id',last);
-          const {data,error,count}=await q.order('id').limit(PAGE_SIZE);
+          const {data,error,count}=await q.order('id', { ascending: true }).limit(PAGE_SIZE);
           if(error) throw error;
           if(!Array.isArray(data)) throw Error('تعذر التحقق من اكتمال بنود الفاتورة');
           const hasCount=Number.isInteger(count);
@@ -6713,6 +6550,7 @@
         const itObj = (state.items || []).find(x => Number(x.id) === Number(li.item_id));
         const isPiece = li.sale_unit === 'piece' && Number(li.sale_qty || 0) > 0;
         return {
+          line_id: li.id,
           seq: i + 1,
           item_id: li.item_id,
           name: getItemName(li.item_id),
@@ -6777,7 +6615,11 @@
         if (!okReplace) return false;
       }
 
-      const restoredLines = (rawItems || []).map(li => {
+      const orderedRaw = [...(rawItems || [])];
+      if (orderedRaw.length > 1 && orderedRaw.every(x => x && (x.line_id != null || x.id != null))) {
+        orderedRaw.sort((a, b) => Number(a.line_id ?? a.id) - Number(b.line_id ?? b.id));
+      }
+      const restoredLines = orderedRaw.map(li => {
         const itemId = Number(li.item_id);
         const name = li.name || getItemName(itemId);
         const isPiece = li.sale_unit === 'piece' && Number(li.sale_qty || 0) > 0;
@@ -6847,7 +6689,6 @@
         cfNote: invType === 'sale' ? (inv.customer_freight_note || '') : '',
         returnReason: inv.return_reason || '',
         notes: inv.notes || '',
-        notebookMode: false,
         lines: restoredLines
       };
       localStorage.setItem(getDraftStorageKey(), JSON.stringify(invDraftsByType));
@@ -6910,6 +6751,7 @@
         linesForDraft = (liData || []).map(li => {
           const isPiece = li.sale_unit === 'piece' && Number(li.sale_qty || 0) > 0;
           return {
+            line_id: li.id,
             item_id: li.item_id,
             name: getItemName(li.item_id),
             raw_qty: Number(li.qty || 0),

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v131 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v131.1 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -9,7 +9,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 131;
-    const APP_VERSION_LABEL = 'v131';
+    const APP_VERSION_LABEL = 'v131.1';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -2738,7 +2738,7 @@
       document.querySelectorAll('.branch-only').forEach(el => el.classList.toggle('hidden', !isBranch));
       document.querySelectorAll('.sale-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
       document.querySelectorAll('.purchase-tile').forEach(el => el.classList.toggle('hidden', isBranch || isOwner));
-      document.querySelectorAll('.cb-receipt-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
+      document.querySelectorAll('.cb-receipt-tile').forEach(el => el.classList.toggle('hidden', isOwner));
       document.querySelectorAll('.rep-sales-box').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
       document.querySelectorAll('.non-purch-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
 
@@ -7871,10 +7871,16 @@
         : 'مصاريف أو إيرادات أخرى';
       let opts = [];
       if (vType === 'receipt') {
-        opts = [
-          { value: 'party', label: 'زبون (قبض من حسابه)' },
-          { value: 'account', label: accLabel }
-        ];
+        if (role === 'purchasing') {
+          opts = [
+            { value: 'account', label: 'سلف مؤقتة / حسابات مسموحة (قبض سلفة)' }
+          ];
+        } else {
+          opts = [
+            { value: 'party', label: 'زبون (قبض من حسابه)' },
+            { value: 'account', label: accLabel }
+          ];
+        }
       } else if (vType === 'payment') {
         if (role === 'branch') {
           opts = [
@@ -7884,7 +7890,7 @@
         } else if (role === 'purchasing') {
           opts = [
             { value: 'party', label: 'مورد (سند دفع لمورد)' },
-            { value: 'account', label: accLabel }
+            { value: 'account', label: 'سلف ومصاريف (سداد سلفة / مصاريف طريق)' }
           ];
         } else {
           opts = [

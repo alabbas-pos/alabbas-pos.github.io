@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v143 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v144 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 143;
-    const APP_VERSION_LABEL = 'v143';
+    const APP_VERSION_NUM = 144;
+    const APP_VERSION_LABEL = 'v144';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -8005,6 +8005,8 @@
         if (ips && !ips.classList.contains('hidden')) { closeItemPickerSheet(); return; }
         const ss = document.getElementById('select-sheet-backdrop');
         if (ss && !ss.classList.contains('hidden')) { closeSelectSheet(); return; }
+        const overlay = document.getElementById('pdf-preview-overlay');
+        if (overlay && !overlay.classList.contains('hidden')) { closePdfPreview(); return; }
         const cerM = document.getElementById('central-exp-review-modal');
         if (cerM && !cerM.classList.contains('hidden')) { closeCentralExpenseReviewModal(); return; }
         const bpPicker = document.getElementById('bp-picker-modal');
@@ -8013,8 +8015,6 @@
         if (plCustom && !plCustom.classList.contains('hidden')) { closeCustomPriceListModal(); return; }
         const plOrder = document.getElementById('pl-order-modal');
         if (plOrder && !plOrder.classList.contains('hidden')) { closePriceListOrderModal(); return; }
-        const overlay = document.getElementById('pdf-preview-overlay');
-        if (overlay && !overlay.classList.contains('hidden')) closePdfPreview();
       }
     });
 
@@ -24356,46 +24356,107 @@ ${reasons.join(' • ')}
       renderCustomPriceListScreen();
     }
 
+    function isActiveCustomTemplateDirty(curCfg = null) {
+      if (!plcActiveTemplateId) return false;
+      const tpl = getCustomPriceListTemplates().find(t => t.id === plcActiveTemplateId);
+      if (!tpl) return false;
+      const cur = curCfg || readCurrentCustomPriceListConfigFromUI();
+      if (cur.curr !== tpl.curr || cur.tier !== tpl.tier || String(cur.catId) !== String(tpl.catId)) return true;
+      if (cur.onlyChanged !== tpl.onlyChanged || cur.showArrows !== tpl.showArrows || cur.showFxInPdf !== tpl.showFxInPdf) return true;
+      if ((cur.customTitle || '') !== (tpl.customTitle || '')) return true;
+      const savedIds = Array.isArray(tpl.itemIds) ? tpl.itemIds : [];
+      if (cur.itemIds.length !== savedIds.length) return true;
+      for (let i = 0; i < cur.itemIds.length; i++) {
+        if (Number(cur.itemIds[i]) !== Number(savedIds[i])) return true;
+      }
+      return false;
+    }
+
+    async function onCustomPriceListTemplateSelectChange(val) {
+      const sel = document.getElementById('plc-tpl-select');
+      if (val === '__new__') {
+        startNewCustomPriceListDraft();
+        return;
+      }
+      if (val === '__save_as__') {
+        if (sel) sel.value = plcActiveTemplateId || '__new__';
+        await saveCustomPriceListTemplateAsNew();
+        return;
+      }
+      if (val === '__rename__') {
+        if (sel) sel.value = plcActiveTemplateId || '__new__';
+        await renameActiveCustomPriceListTemplate();
+        return;
+      }
+      if (val === '__delete__') {
+        if (sel) sel.value = plcActiveTemplateId || '__new__';
+        await deleteActiveCustomPriceListTemplate();
+        return;
+      }
+      selectCustomPriceListTemplate(val);
+    }
+
+    async function onCustomPriceListSmartSaveClick() {
+      if (plcActiveTemplateId) {
+        await updateActiveCustomPriceListTemplate();
+      } else {
+        await saveCustomPriceListTemplateAsNew();
+      }
+    }
+
     function syncCustomPriceListHeaderControls() {
       const cur = readCurrentCustomPriceListConfigFromUI();
       const templates = getCustomPriceListTemplates();
       const activeTpl = plcActiveTemplateId ? templates.find(t => t.id === plcActiveTemplateId) : null;
       if (plcActiveTemplateId && !activeTpl) plcActiveTemplateId = null;
 
-      // 1) Templates chips strip (hide strip completely only if 0 templates exist? No, show tiny "+ جديد" + templates when templates exist, otherwise hide strip to keep modal super clean!)
-      const tplBar = document.getElementById('plc-tpl-bar');
-      if (tplBar) {
-        if (!templates.length) {
-          tplBar.innerHTML = '';
-          tplBar.classList.add('hidden');
+      // 1) Single Smart Templates Dropdown
+      const tplSel = document.getElementById('plc-tpl-select');
+      if (tplSel) {
+        const newOptLabel = templates.length ? '📄 نشرة جديدة — اختر قالباً...' : '📄 نشرة جديدة (بدون قالب)';
+        const tplOpts = templates.map(t => {
+          const cntTxt = (t.itemIds || []).length > 0 ? ` (${t.itemIds.length})` : '';
+          return `<option value="${escapeHtmlText(t.id)}">📋 ${escapeHtmlText(t.name)}${cntTxt}</option>`;
+        }).join('');
+        let htmlOpts = '';
+        if (activeTpl) {
+          htmlOpts = `<optgroup label="القوالب المحفوظة">
+            <option value="__new__">➕ نشرة جديدة (بدون قالب)</option>
+            ${tplOpts}
+          </optgroup>
+          <optgroup label="إجراءات القالب الحالي">
+            <option value="__save_as__">📑 حفظ نسخة كقالب جديد...</option>
+            <option value="__rename__">✏️ إعادة تسمية هذا القالب...</option>
+            <option value="__delete__">🗑️ حذف هذا القالب</option>
+          </optgroup>`;
         } else {
-          tplBar.classList.remove('hidden');
-          const newChip = `<button type="button" class="plc-tpl-chip is-new ${!plcActiveTemplateId ? 'is-active' : ''}" onclick="startNewCustomPriceListDraft()">➕ جديدة</button>`;
-          const tplChips = templates.map(t => {
-            const isAct = t.id === plcActiveTemplateId;
-            const badgeCnt = (t.itemIds || []).length > 0 ? ` (${t.itemIds.length})` : '';
-            return `<button type="button" class="plc-tpl-chip ${isAct ? 'is-active' : ''}" onclick="selectCustomPriceListTemplate('${escapeHtmlText(t.id)}')">📋 ${escapeHtmlText(t.name)}${badgeCnt}</button>`;
-          }).join('');
-          tplBar.innerHTML = newChip + tplChips;
+          htmlOpts = `<option value="__new__">${newOptLabel}</option>${tplOpts}`;
         }
+        tplSel.innerHTML = htmlOpts;
+        tplSel.value = activeTpl ? activeTpl.id : '__new__';
       }
 
-      // 2) Active Template Quick Edit Bar (only shown when editing a saved template)
-      const editRow = document.getElementById('plc-tpl-edit-row');
-      const actLbl = document.getElementById('plc-active-tpl-lbl');
-      const saveAsBtn = document.getElementById('btn-plc-save-as');
-      if (editRow) editRow.classList.toggle('hidden', !activeTpl);
-      if (actLbl && activeTpl) actLbl.textContent = `📋 ${activeTpl.name}`;
-      if (saveAsBtn) saveAsBtn.textContent = activeTpl ? '📑 قالب جديد' : '💾 حفظ قالب';
+      // 2) Single Smart Context Save Button (only shown when New OR Dirty)
+      const saveBtn = document.getElementById('btn-plc-smart-save');
+      if (saveBtn) {
+        if (!activeTpl) {
+          saveBtn.textContent = '💾 حفظ قالب';
+          saveBtn.classList.remove('hidden', 'is-dirty');
+        } else if (isActiveCustomTemplateDirty(cur)) {
+          saveBtn.textContent = '💾 حفظ التعديل';
+          saveBtn.classList.remove('hidden');
+          saveBtn.classList.add('is-dirty');
+        } else {
+          saveBtn.classList.add('hidden');
+          saveBtn.classList.remove('is-dirty');
+        }
+      }
 
       // 3) Smart Auto Klishah placeholder & reset button
       const titleInp = document.getElementById('plc-title-input');
       const autoBtn = document.getElementById('btn-plc-title-auto');
       if (titleInp) titleInp.placeholder = computeCustomPriceListAutoTitle(cur);
       if (autoBtn) autoBtn.classList.toggle('hidden', !cur.customTitle);
-
-      // 4) Clear button visibility
-      document.getElementById('btn-plc-clear')?.classList.toggle('hidden', plcDraftIds.length === 0);
     }
 
     function buildCustomPriceListRowsDataset(cfg = null) {
@@ -24535,9 +24596,11 @@ ${reasons.join(' • ')}
 
     function renderCustomPriceListScreen() {
       syncCustomPriceListHeaderControls();
+      const cardEl = document.getElementById('plc-modal-card');
       const listEl = document.getElementById('plc-selected-list');
+      const toolbarEl = document.getElementById('plc-list-toolbar');
+      const autoSumEl = document.getElementById('plc-auto-summary');
       const cntBadge = document.getElementById('plc-count-badge');
-      const listTitleEl = document.getElementById('plc-list-title');
       if (!listEl) return;
 
       const c = readCurrentCustomPriceListConfigFromUI();
@@ -24548,63 +24611,57 @@ ${reasons.join(' • ')}
         ? 'كافة الأصناف'
         : ((state.categories || []).find(x => String(x.id) === String(c.catId))?.name || '');
 
-      if (listTitleEl) {
-        listTitleEl.innerHTML = isManual
-          ? `📋 المختارة والترتيب <span class="text-xs text-muted" style="font-weight:600;">(اضغط الرقم للقفز)</span>`
-          : `📂 ${escapeHtmlText(catName)} <span class="text-xs text-muted" style="font-weight:600;">(اضغط «تصفح» لانتقاء وترتيب مواد محدّدة)</span>`;
+      if (!isManual) {
+        cardEl?.classList.remove('has-manual-items');
+        toolbarEl?.classList.add('hidden');
+        listEl.classList.add('hidden');
+        listEl.innerHTML = '';
+        if (autoSumEl) {
+          autoSumEl.classList.remove('hidden');
+          if (!totalShown) {
+            autoSumEl.innerHTML = c.onlyChanged
+              ? 'لا توجد مواد متغيّرة عن المرجع ضمن الفلتر الحالي ✓'
+              : 'لا توجد مواد مطابقة للفلاتر الحالية';
+          } else {
+            const scopeTxt = c.onlyChanged
+              ? `المواد المتغيّرة في «${escapeHtmlText(catName)}»`
+              : `كامل «${escapeHtmlText(catName)}»`;
+            autoSumEl.innerHTML = `<div>📂 جاهز لتصدير <strong>${scopeTxt}</strong> (<span class="num font-bold">${fmt(totalShown, 0)}</span> مادة)</div><div class="text-xs text-muted" style="margin-top:2px;">أو اضغط «تصفح» أعلاه لانتقاء وترتيب مواد محدّدة فقط</div>`;
+          }
+        }
+        return;
       }
 
+      // Manual mode: show compact reorderable list of picked items
+      cardEl?.classList.add('has-manual-items');
+      autoSumEl?.classList.add('hidden');
+      toolbarEl?.classList.remove('hidden');
+      listEl.classList.remove('hidden');
+
       if (!totalShown) {
-        listEl.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:22px 14px;border:1.5px dashed #b7dcd0;border-radius:12px;line-height:1.8;">
-          ${c.onlyChanged
-            ? 'لا توجد مواد متغيّرة عن المرجع ضمن الفلتر الحالي ✓'
-            : 'لا توجد مواد مطابقة — اضغط <strong>«🔍 انتقاء مواد للنشرة»</strong> أعلاه لاختيار المواد بنفس سلاسة المبيعات.'}
+        listEl.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:18px 12px;border:1.5px dashed #b7dcd0;border-radius:11px;line-height:1.7;">
+          لا توجد مواد متغيّرة ضمن المواد المختارة حالياً — ألغِ «المتغيّرة فقط» لعرضها.
         </div>`;
         return;
       }
 
-      if (isManual) {
-        const totalManual = plcDraftIds.length;
-        const rows = groups[0]?.items || [];
-        listEl.innerHTML = rows.map(r => {
-          const mi = r.manualIdx;
-          return `<div class="plo-pin-row">
-            <button type="button" class="plo-rank-btn num" onclick="jumpCustomPriceListItem(${mi})" title="اضغط لنقل المادة لرقم ترتيب محدد">${mi + 1}</button>
-            <div class="plo-pin-info">
-              <div class="plo-pin-name">${escapeHtmlText(r.name)}</div>
-              <div class="plo-pin-cat">${escapeHtmlText(r.unit_name)} • <span class="num">${formatCustomPriceInlineHtml(r, c)}</span></div>
-            </div>
-            <div class="plo-act-grp">
-              <button type="button" class="plo-mv-btn" ${mi === 0 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${mi}, -1)" title="رفع للأعلى">▲</button>
-              <button type="button" class="plo-mv-btn" ${mi === totalManual - 1 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${mi}, 1)" title="إنزال للأسفل">▼</button>
-              <button type="button" class="plo-mv-btn is-del" onclick="removeCustomPriceListItem(${mi})" title="إزالة">✕</button>
-            </div>
-          </div>`;
-        }).join('');
-        return;
-      }
-
-      // Clean preview of selected category / filter items (auto mode when user hasn't picked specific items)
-      let seq = 0;
-      const flatHtml = [];
-      for (const g of groups) {
-        for (const r of g.items) {
-          seq += 1;
-          if (seq > 100) break;
-          flatHtml.push(`<div class="plc-auto-row">
-            <span class="plc-auto-num num">${seq}</span>
-            <div class="plo-pin-info">
-              <div class="plo-pin-name">${escapeHtmlText(r.name)}</div>
-              <div class="plo-pin-cat">${escapeHtmlText(r.unit_name)} • <span class="num">${formatCustomPriceInlineHtml(r, c)}</span></div>
-            </div>
-          </div>`);
-        }
-        if (seq > 100) break;
-      }
-      if (totalShown > 100) {
-        flatHtml.push(`<div class="text-xs text-muted" style="text-align:center;padding:6px;">يُعرض أول 100 مادة هنا — ستُصدَّر كافة المواد (${fmt(totalShown, 0)}) كاملةً في ملف PDF ✓</div>`);
-      }
-      listEl.innerHTML = flatHtml.join('');
+      const totalManual = plcDraftIds.length;
+      const rows = groups[0]?.items || [];
+      listEl.innerHTML = rows.map(r => {
+        const mi = r.manualIdx;
+        return `<div class="plo-pin-row">
+          <button type="button" class="plo-rank-btn num" onclick="jumpCustomPriceListItem(${mi})" title="اضغط لنقل المادة لرقم ترتيب محدد">${mi + 1}</button>
+          <div class="plo-pin-info">
+            <div class="plo-pin-name">${escapeHtmlText(r.name)}</div>
+            <div class="plo-pin-cat">${escapeHtmlText(r.unit_name)} • <span class="num">${formatCustomPriceInlineHtml(r, c)}</span></div>
+          </div>
+          <div class="plo-act-grp">
+            <button type="button" class="plo-mv-btn" ${mi === 0 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${mi}, -1)" title="رفع للأعلى">▲</button>
+            <button type="button" class="plo-mv-btn" ${mi === totalManual - 1 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${mi}, 1)" title="إنزال للأسفل">▼</button>
+            <button type="button" class="plo-mv-btn is-del" onclick="removeCustomPriceListItem(${mi})" title="إزالة">✕</button>
+          </div>
+        </div>`;
+      }).join('');
     }
 
     function exportCustomPriceListPdf() {
@@ -24677,7 +24734,6 @@ ${reasons.join(' • ')}
         metaItems.push({ label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' });
       }
 
-      closeCustomPriceListModal();
       openStyledPrintPdf({
         reportTitle: finalTitle,
         metaItems,

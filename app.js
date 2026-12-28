@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v134 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v135 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 134;
-    const APP_VERSION_LABEL = 'v134';
+    const APP_VERSION_NUM = 135;
+    const APP_VERSION_LABEL = 'v135';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -3556,6 +3556,7 @@
       document.getElementById('wh-ops-tile-transfer')?.classList.toggle('hidden', !p.allow_stock_transfer);
       document.getElementById('wh-ops-tile-mfg')?.classList.toggle('hidden', !p.allow_manufacturing);
       document.getElementById('parties-tile-add')?.classList.toggle('hidden', !p.allow_customers_mgmt);
+      document.getElementById('btn-parties-list-add')?.classList.toggle('hidden', !p.allow_customers_mgmt);
       document.getElementById('parties-tile-bad-debts')?.classList.toggle('hidden', !p.allow_customers_mgmt);
       document.getElementById('br-home-tile-employees')?.classList.toggle('hidden', !p.allow_employees);
       if (typeof syncBranchPriceLockUI === 'function') syncBranchPriceLockUI();
@@ -3800,6 +3801,7 @@
       setFilter('own-exec-branch', 'كافة الفروع (إجمالي الشركة)', ownBrOpts);
       setMandatory('bd-branch-select', '-- اختر الفرع --', whNoHqOpts);
       setFilter('bd-branch-filter', 'كافة الفروع', whNoHqOpts);
+      setFilter('parties-branch-filter', 'كافة الفروع', whNoHqOpts);
       setFilter('own-aud-branch', 'كافة الفروع', whNoHqOpts);
       setFilter('emp-branch-filter', 'كافة الفروع', brOpts);
       setMandatory('emp-f-branch', '-- اختر الفرع (إلزامي) --', brOpts);
@@ -11899,9 +11901,7 @@
 
     function exportPartiesDirectoryPdf() {
       const isBranch = userProfile?.role === 'branch';
-      const q = (document.getElementById('parties-table-search')?.value || '').trim();
-      const fType = isBranch ? 'customer' : (document.getElementById('parties-table-filter')?.value || 'all');
-      const filtered = (state.parties || []).filter(p => (fType === 'all' || p.party_type === fType) && partyMatchesSearch(p, q));
+      const { rows: filtered, fType, fTier, fCurr, fBal, fBranch, q } = getFilteredPartiesDirectoryRows();
       if (!filtered.length) { toast('لا توجد حسابات مطابقة للتصدير', 'error'); return; }
 
       const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
@@ -11920,29 +11920,35 @@
           ? (Math.abs(balNat) < 0.01 ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)'))
           : (Math.abs(balNat) < 0.01 ? 'خالص' : (p.party_type === 'supplier' ? (balNat > 0 ? 'لنا عنده' : 'له علينا') : (balNat > 0 ? 'لنا عليه' : 'له عندنا')));
         const balStr = `${fmt(Math.abs(balNat), dec)} ${p.currency === 'SYP' ? 'ل.س' : '$'} (${dirLbl})`;
-        const eqStr = p.currency === 'USD'
-          ? (Math.abs(balNat) >= 0.005 ? fmtSypText(Math.round(Math.abs(balNat) * sysRate), 0) : '0 ل.س')
-          : `$${fmt(Math.abs(balUsd), 3)}`;
+        const tierStr = p.party_type === 'customer' ? (p.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : 'مورد';
+        const lastInvStr = b?.last_invoice_date || '—';
         return `
           <tr>
             <td class="center num">${idx + 1}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(p.name)}</td>
-            <td class="num">${escapeHtmlText(p.phone || '—')}</td>
-            <td>${p.party_type === 'customer' ? 'زبون' : 'مورد'}</td>
-            <td>${p.currency === 'SYP' ? 'ل.س' : 'دولار'}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(p.name)}${p.phone ? `<div style="font-size:10px;color:#64748b;font-weight:400;">${escapeHtmlText(p.phone)}</div>` : ''}</td>
+            <td class="center">${tierStr}</td>
+            <td class="center">${p.currency === 'SYP' ? 'ل.س' : 'دولار'}</td>
             <td class="bold">${escapeHtmlText(balStr)}</td>
-            <td class="num">${escapeHtmlText(eqStr)}</td>
+            <td class="center num">${escapeHtmlText(lastInvStr)}</td>
           </tr>`;
       }).join('');
 
-      const scopeTitle = fType === 'customer' ? 'دليل أرصدة الزبائن' : (fType === 'supplier' ? 'دليل أرصدة الموردين' : 'دليل أرصدة الزبائن والموردين');
+      const scopeTitle = fType === 'customer' ? 'كشف أرصدة الزبائن' : (fType === 'supplier' ? 'كشف أرصدة الموردين' : 'كشف أرصدة الزبائن والموردين');
       const totalEqUsd = sumUsd + (sumSyp / sysRate);
+      const filterNotes = [];
+      if (fTier !== 'all') filterNotes.push(fTier === 'wholesale' ? 'جملة فقط' : 'مفرق فقط');
+      if (fCurr !== 'all') filterNotes.push(fCurr === 'SYP' ? 'ليرة فقط' : 'دولار فقط');
+      if (fBal === 'nonzero') filterNotes.push('أصحاب الأرصدة فقط');
+      else if (fBal === 'debt') filterNotes.push('المدينون فقط');
+      else if (fBal === 'zero') filterNotes.push('الخالص فقط');
+      if (fBranch !== 'all') filterNotes.push('فرع: ' + getBranchName(Number(fBranch)));
       openStyledPrintPdf({
         reportTitle: scopeTitle,
-        branchId: isBranch ? userProfile.branch_id : null,
+        branchId: isBranch ? userProfile.branch_id : (fBranch !== 'all' ? Number(fBranch) : null),
         metaItems: [
           { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
           { label: 'سعر الصرف', value: fmtSypText(sysRate, 0) },
+          ...(filterNotes.length ? [{ label: 'التصفية', value: filterNotes.join(' • ') }] : []),
           ...(q ? [{ label: 'بحث', value: q }] : [])
         ],
         summaryBoxes: [
@@ -11951,7 +11957,7 @@
           { label: 'صافي حسابات الدولار', value: `$${fmt(sumUsd, 3)}`, num: true },
           { label: 'الإجمالي المعادل ($)', value: `$${fmt(totalEqUsd, 3)}`, num: true, accent: true }
         ],
-        headers: ['#', 'الاسم', 'الهاتف', 'النوع', 'العملة', 'الرصيد الفعلي', 'المعادل'],
+        headers: ['#', 'الاسم', 'الفئة', 'العملة', 'الرصيد الفعلي', 'تاريخ آخر فاتورة'],
         rowsHtml,
         showSignatures: false
       });
@@ -13432,42 +13438,143 @@
       return partyBalancesInFlight;
     }
 
+    function formatLastInvoiceAgeText(days) {
+      if (days === null || days === undefined || !Number.isFinite(Number(days))) return '';
+      const d = Math.max(0, Math.floor(Number(days)));
+      if (d === 0) return 'اليوم';
+      if (d === 1) return 'أمس';
+      if (d === 2) return 'منذ يومين';
+      if (d <= 10) return `منذ ${d} أيام`;
+      return `منذ ${d} يوماً`;
+    }
+
+    function getFilteredPartiesDirectoryRows() {
+      const isAdmin = userProfile?.role === 'admin';
+      const isBranch = userProfile?.role === 'branch';
+      const isPurch = userProfile?.role === 'purchasing';
+      const q = (document.getElementById('parties-table-search')?.value || '').trim();
+      const fType = isBranch ? 'customer' : (isPurch ? 'supplier' : (document.getElementById('parties-table-filter')?.value || 'all'));
+      const fTier = (isPurch || fType === 'supplier') ? 'all' : (document.getElementById('parties-tier-filter')?.value || 'all');
+      const fCurr = document.getElementById('parties-curr-filter')?.value || 'all';
+      const fBal = document.getElementById('parties-bal-filter')?.value || 'all';
+      const fBranch = isAdmin ? (document.getElementById('parties-branch-filter')?.value || 'all') : 'all';
+      const fSort = document.getElementById('parties-sort-filter')?.value || 'name';
+
+      const rows = (state.parties || []).filter(p => {
+        if (fType !== 'all' && p.party_type !== fType) return false;
+        if (fTier !== 'all') {
+          if (p.party_type !== 'customer') return false;
+          const ptier = p.price_tier === 'wholesale' ? 'wholesale' : 'retail';
+          if (ptier !== fTier) return false;
+        }
+        if (fCurr !== 'all' && p.currency !== fCurr) return false;
+        if (fBranch !== 'all' && String(p.branch_id || '') !== String(fBranch)) return false;
+        if (!partyMatchesSearch(p, q)) return false;
+
+        const b = state.partyBalances.get(Number(p.id));
+        const balNat = Number(b?.balance_native || 0);
+        const tol = p.currency === 'SYP' ? 1 : 0.005;
+        if (fBal === 'nonzero' && Math.abs(balNat) < tol) return false;
+        if (fBal === 'debt' && balNat < tol) return false;
+        if (fBal === 'zero' && Math.abs(balNat) >= tol) return false;
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        const ba = state.partyBalances.get(Number(a.id));
+        const bb = state.partyBalances.get(Number(b.id));
+        if (fSort === 'bal_desc') {
+          const diff = Math.abs(Number(bb?.balance_usd || 0)) - Math.abs(Number(ba?.balance_usd || 0));
+          if (Math.abs(diff) > 0.0001) return diff;
+        } else if (fSort === 'inv_desc') {
+          const da = String(ba?.last_invoice_date || '');
+          const db = String(bb?.last_invoice_date || '');
+          if (da !== db) return db.localeCompare(da);
+        } else if (fSort === 'inv_asc') {
+          const da = String(ba?.last_invoice_date || '9999-99-99');
+          const db = String(bb?.last_invoice_date || '9999-99-99');
+          if (da !== db) return da.localeCompare(db);
+        }
+        return arAlphaCompare(a.name, b.name);
+      });
+
+      return { rows, fType, fTier, fCurr, fBal, fBranch, fSort, q };
+    }
+
     function renderPartiesTable() {
       const isAdmin = userProfile?.role === 'admin';
       const isBranch = userProfile?.role === 'branch';
-      const q = (document.getElementById('parties-table-search')?.value || '').trim();
-      const fType = isBranch ? 'customer' : (document.getElementById('parties-table-filter')?.value || 'all');
+      const isPurch = userProfile?.role === 'purchasing';
       const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
-      const filtered = state.parties.filter(p => (fType === 'all' || p.party_type === fType) && partyMatchesSearch(p, q));
-      document.getElementById('parties-list-body').innerHTML = filtered.map(p => {
+      const { rows: filtered, fType } = getFilteredPartiesDirectoryRows();
+
+      const tierSel = document.getElementById('parties-tier-filter');
+      if (tierSel) tierSel.classList.toggle('hidden', isPurch || fType === 'supplier');
+
+      let sumSyp = 0;
+      let sumUsd = 0;
+      filtered.forEach(p => {
+        const b = state.partyBalances.get(Number(p.id));
+        const balNat = Number(b?.balance_native || 0);
+        if (p.currency === 'SYP') sumSyp += balNat;
+        else sumUsd += balNat;
+      });
+      const sumEqUsd = sumUsd + (sumSyp / sysRate);
+      const cntEl = document.getElementById('pdir-kpi-count');
+      const sypEl = document.getElementById('pdir-kpi-syp');
+      const usdEl = document.getElementById('pdir-kpi-usd');
+      const eqEl = document.getElementById('pdir-kpi-eq');
+      if (cntEl) cntEl.textContent = fmt(filtered.length, 0);
+      if (sypEl) sypEl.innerHTML = `${sumSyp < 0 ? '−' : ''}${fmtSypHtml(Math.abs(Math.round(sumSyp)), 0)}`;
+      if (usdEl) usdEl.textContent = `${sumUsd < 0 ? '-' : ''}$${fmt(Math.abs(sumUsd), 3)}`;
+      if (eqEl) eqEl.textContent = `${sumEqUsd < 0 ? '-' : ''}$${fmt(Math.abs(sumEqUsd), 3)}`;
+
+      const allowCustMgmt = !isBranch || myBranchPerm('allow_customers_mgmt', true);
+
+      document.getElementById('parties-list-body').innerHTML = filtered.map((p, idx) => {
         const b = state.partyBalances.get(Number(p.id));
         const balNat = Number(b?.balance_native || 0);
         const balUsd = Number(b?.balance_usd || 0);
         const dec = p.currency === 'SYP' ? 0 : 3;
-        const usdSypEqLine = (p.currency === 'USD' && Math.abs(balNat) >= 0.005)
-          ? `<div class="text-xs text-muted" style="direction:rtl;font-weight:700;">≈ ${fmtSypHtml(Math.round(Math.abs(balNat) * sysRate), 0)}</div>`
-          : '';
+        const eqSubLine = p.currency === 'USD'
+          ? (Math.abs(balNat) >= 0.005 ? `<div class="text-xs text-muted" style="direction:rtl;font-weight:700;">≈ ${fmtSypHtml(Math.round(Math.abs(balNat) * sysRate), 0)}</div>` : '')
+          : (Math.abs(balUsd) >= 0.005 ? `<div class="text-xs text-muted num">≈ $${fmt(Math.abs(balUsd), 3)}</div>` : '');
         const dirLbl = !isNonAdminFriendlyUI()
           ? (Math.abs(balNat) < 0.01 ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)'))
           : (Math.abs(balNat) < 0.01 ? 'خالص' : (p.party_type === 'supplier' ? (balNat > 0 ? 'لنا عنده' : 'له علينا') : (balNat > 0 ? 'لنا عليه' : 'له عندنا')));
         const scopeBadge = (p.party_type === 'customer' && isAdmin && p.branch_id)
           ? `<span class="badge badge-gray">${escapeHtmlText(getBranchName(p.branch_id))}</span>`
           : '';
-        const tierBadge = p.party_type === 'customer'
-          ? (p.price_tier === 'wholesale' ? '<span class="badge badge-warning">📦 جملة</span>' : '<span class="badge badge-gray">🛒 مفرق</span>')
-          : '';
+        const categoryBadge = p.party_type === 'customer'
+          ? (p.price_tier === 'wholesale' ? '<span class="badge badge-warning">📦 جملة</span>' : '<span class="badge badge-success">🛒 مفرق</span>')
+          : '<span class="badge badge-info">🚚 مورد</span>';
         const phoneHtml = p.phone ? `<div class="td-phone-line">📞 ${escapeHtmlText(p.phone)}</div>` : '';
+
+        const lastInvDate = b?.last_invoice_date || null;
+        const daysAgo = b?.days_since_last_invoice;
+        let lastInvHtml = '<span class="text-xs text-muted">—</span>';
+        if (lastInvDate) {
+          const ageTxt = formatLastInvoiceAgeText(daysAgo);
+          const ageCls = Number(daysAgo) >= 30 ? 'is-old' : (Number(daysAgo) >= 14 ? 'is-stale' : '');
+          lastInvHtml = `<div class="td-stack"><span class="num text-xs font-bold">${escapeHtmlText(lastInvDate)}</span>${ageTxt ? `<span class="v135-inv-age ${ageCls}">${escapeHtmlText(ageTxt)}</span>` : ''}</div>`;
+        }
+
+        const balColor = Math.abs(balNat) < (p.currency === 'SYP' ? 1 : 0.005)
+          ? 'color:var(--muted);'
+          : (balNat > 0 ? 'color:#0f766e;' : 'color:#b91c1c;');
+
         return `
           <tr>
-            <td><div class="td-stack"><div class="font-bold td-stack-inline">${escapeHtmlText(p.name)} ${tierBadge} ${scopeBadge}</div>${phoneHtml}</div></td>
-            <td>${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
-            <td>${p.currency}</td>
-            <td class="num font-bold"><div class="td-stack"><div class="td-stack-inline"><span>${fmt(Math.abs(balNat), dec)} ${p.currency}</span><span class="text-xs text-muted" style="direction:rtl;">(${dirLbl})</span></div>${usdSypEqLine}</div></td>
-            <td class="num">$${fmt(Math.abs(balUsd), 3)}</td>
-            <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openPartyStatementDirect(${p.id})">${uiIcon('book')} كشف</button>${(p.party_type === 'customer' && balNat > (p.currency === 'SYP' ? 1 : 0.01) && (isAdmin || isBranch)) ? `<button type="button" class="btn-outline btn-sm" style="border-color:#fca5a5;color:#b91c1c;" onclick="openBadDebtDirect(${p.id})">${uiIcon('alert')} إعدام</button>` : ''}</div></td>
+            <td class="num text-xs text-muted" style="text-align:center;">${idx + 1}</td>
+            <td><div class="td-stack"><div class="font-bold td-stack-inline">${escapeHtmlText(p.name)} ${scopeBadge}</div>${phoneHtml}</div></td>
+            <td>${categoryBadge}</td>
+            <td class="num text-xs font-bold">${p.currency === 'SYP' ? 'ل.س' : '$ USD'}</td>
+            <td class="num font-bold" style="${balColor}"><div class="td-stack"><div class="td-stack-inline"><span>${fmt(Math.abs(balNat), dec)} ${p.currency === 'SYP' ? 'ل.س' : '$'}</span><span class="text-xs text-muted" style="direction:rtl;">(${dirLbl})</span></div>${eqSubLine}</div></td>
+            <td>${lastInvHtml}</td>
+            <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openPartyStatementDirect(${p.id})">${uiIcon('book')} كشف</button>${(p.party_type === 'customer' && balNat > (p.currency === 'SYP' ? 1 : 0.01) && (isAdmin || (isBranch && allowCustMgmt))) ? `<button type="button" class="btn-outline btn-sm" style="border-color:#fca5a5;color:#b91c1c;" onclick="openBadDebtDirect(${p.id})">${uiIcon('alert')} إعدام</button>` : ''}</div></td>
             <td class="admin-only"><button type="button" class="btn-outline btn-sm" onclick="editParty(${p.id})">${uiIcon('edit')} تعديل</button></td>
           </tr>`;
-      }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد نتائج</td></tr>`;
+      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
       document.querySelectorAll('#parties-list-body .admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
     }
 
@@ -20083,7 +20190,21 @@ ${parts.join(' • ')}
           'إجمالي الحقوق ($)': p.total_equity_usd, 'الحالة': p.is_active ? 'فعال' : 'موقوف'
         })), 'الشركاء', 'حسابات_الشركاء');
       } else if (kind === 'parties') {
-        downloadSheet(state.parties.map(p => { const b = state.partyBalances.get(Number(p.id)); return { 'الاسم': p.name, 'النوع': p.party_type, 'التسعير': p.party_type === 'customer' ? (p.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : '-', 'العملة': p.currency, 'الرصيد': b?.balance_native || 0, 'المعادل ($)': b?.balance_usd || 0 }; }), 'الحسابات', 'الزبائن_والموردون');
+        const { rows: dirRows } = getFilteredPartiesDirectoryRows();
+        downloadSheet(dirRows.map((p, idx) => {
+          const b = state.partyBalances.get(Number(p.id));
+          return {
+            '#': idx + 1,
+            'الاسم': p.name,
+            'الهاتف': p.phone || '',
+            'الفرع': p.branch_id ? getBranchName(p.branch_id) : '',
+            'الفئة': p.party_type === 'customer' ? (p.price_tier === 'wholesale' ? 'جملة' : 'مفرق') : 'مورد',
+            'العملة': p.currency,
+            'الرصيد الفعلي': b?.balance_native || 0,
+            'المعادل ($)': b?.balance_usd || 0,
+            'تاريخ آخر فاتورة': b?.last_invoice_date || ''
+          };
+        }), 'أرصدة_الزبائن', 'كشف_أرصدة_الزبائن_والموردين');
       } else if (kind === 'party_statement' && cachedPartyStmt) {
         const isSuppEx = cachedPartyStmt.party_type === 'supplier';
         downloadSheet(getFilteredPartyStmtRows(cachedPartyStmt).map(r => {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v134 -->
+<!-- POS SMART HTML Version: v135 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -469,6 +469,95 @@
       background: #102521 !important;
       border-color: rgba(251, 191, 36, 0.38) !important;
     }
+
+    /* v135: Parties Directory Summary Strip & Last-Invoice Badges (Light + Dark) */
+    .v135-dir-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 680px) {
+      .v135-dir-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .v135-dir-kpi {
+      background: #f4fbf9;
+      border: 1px solid #cce3dc;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .v135-dir-kpi-lbl {
+      font-size: 11.5px;
+      color: var(--muted, #5c757d);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .v135-dir-kpi-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--secondary, #172f42);
+    }
+    .v135-dir-kpi.is-accent {
+      background: #e6f7f2;
+      border-color: #79cbb8;
+    }
+    .v135-dir-kpi.is-accent .v135-dir-kpi-val {
+      color: #0f766e;
+    }
+    .v135-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 720px) {
+      .v135-filter-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .v135-inv-age {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-top: 2px;
+      background: #eaf5f2;
+      color: #0f766e;
+    }
+    .v135-inv-age.is-stale {
+      background: #fff3cd;
+      color: #92400e;
+    }
+    .v135-inv-age.is-old {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    body.dark-mode .v135-dir-kpi {
+      background: #132c27 !important;
+      border-color: #244f46 !important;
+    }
+    body.dark-mode .v135-dir-kpi-lbl { color: #8fb2aa !important; }
+    body.dark-mode .v135-dir-kpi-val { color: #e8f5f2 !important; }
+    body.dark-mode .v135-dir-kpi.is-accent {
+      background: rgba(20, 184, 166, 0.14) !important;
+      border-color: rgba(45, 212, 191, 0.35) !important;
+    }
+    body.dark-mode .v135-dir-kpi.is-accent .v135-dir-kpi-val { color: #5eead4 !important; }
+    body.dark-mode .v135-inv-age {
+      background: rgba(20, 184, 166, 0.16) !important;
+      color: #5eead4 !important;
+    }
+    body.dark-mode .v135-inv-age.is-stale {
+      background: rgba(245, 158, 11, 0.18) !important;
+      color: #fcd34d !important;
+    }
+    body.dark-mode .v135-inv-age.is-old {
+      background: rgba(239, 68, 68, 0.18) !important;
+      color: #fca5a5 !important;
+    }
   </style>
 </head>
 <body>
@@ -516,7 +605,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v134 ' + errList.join(' || ');
+          lastReport = 'POS SMART v135 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1110,9 +1199,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v134" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v135" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v134</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v135</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -4198,29 +4287,80 @@
               <div class="card-title">
                 <span id="parties-list-heading">دليل الزبائن والموردين (بالأرصدة الفعلية)</span>
                 <div class="flex gap-1 flex-wrap">
-                  <button type="button" class="btn-primary btn-sm" onclick="openAddNewPartyPanel(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة</button>
+                  <button type="button" id="btn-parties-list-add" class="btn-primary btn-sm" onclick="openAddNewPartyPanel(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة</button>
                   <button type="button" class="btn-outline btn-sm" onclick="fetchPartyBalances()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
                   <button type="button" class="btn-secondary btn-sm" onclick="exportPartiesDirectoryPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF</button>
                   <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('parties')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
                 </div>
               </div>
-              <div class="grid grid-2 mb-2">
-                <input type="text" id="parties-table-search" placeholder="🔍 ابحث عن زبون أو مورد بالاسم..." oninput="renderPartiesTable()" />
-                <select id="parties-table-filter" onchange="renderPartiesTable()">
-                  <option value="all">عرض الجميع (زبائن وموردون)</option>
+
+              <!-- v135: Live Summary Strip for Filtered Parties -->
+              <div class="v135-dir-kpi-grid" id="parties-dir-kpi-strip">
+                <div class="v135-dir-kpi">
+                  <div class="v135-dir-kpi-lbl">عدد الحسابات</div>
+                  <div class="v135-dir-kpi-val num" id="pdir-kpi-count">0</div>
+                </div>
+                <div class="v135-dir-kpi">
+                  <div class="v135-dir-kpi-lbl">صافي الليرة (SYP)</div>
+                  <div class="v135-dir-kpi-val num" id="pdir-kpi-syp">0 ل.س</div>
+                </div>
+                <div class="v135-dir-kpi">
+                  <div class="v135-dir-kpi-lbl">صافي الدولار ($)</div>
+                  <div class="v135-dir-kpi-val num" id="pdir-kpi-usd">$0</div>
+                </div>
+                <div class="v135-dir-kpi is-accent">
+                  <div class="v135-dir-kpi-lbl">الإجمالي المعادل ($)</div>
+                  <div class="v135-dir-kpi-val num" id="pdir-kpi-eq">$0</div>
+                </div>
+              </div>
+
+              <!-- v135: Smart Filters (Search + Type + Tier + Currency + Balance + Branch + Sort) -->
+              <div class="mb-2">
+                <input type="text" id="parties-table-search" placeholder="🔍 ابحث بالاسم أو رقم الهاتف..." oninput="renderPartiesTable()" />
+              </div>
+              <div class="v135-filter-grid">
+                <select id="parties-table-filter" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="all">الكل (زبائن وموردون)</option>
                   <option value="customer">الزبائن فقط</option>
                   <option value="supplier">الموردون فقط</option>
                 </select>
+                <select id="parties-tier-filter" class="non-purch-tile" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="all">مفرق + جملة</option>
+                  <option value="retail">🛒 مفرق فقط</option>
+                  <option value="wholesale">📦 جملة فقط</option>
+                </select>
+                <select id="parties-curr-filter" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="all">كل العملات</option>
+                  <option value="SYP">ليرة (SYP)</option>
+                  <option value="USD">دولار (USD)</option>
+                </select>
+                <select id="parties-bal-filter" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="all">جميع الأرصدة</option>
+                  <option value="nonzero">أصحاب الأرصدة فقط</option>
+                  <option value="debt">مدين (لنا عليه) فقط</option>
+                  <option value="zero">خالص (0) فقط</option>
+                </select>
+                <select id="parties-branch-filter" class="admin-only" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="all">كافة الفروع</option>
+                </select>
+                <select id="parties-sort-filter" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="name">ترتيب: الاسم (أ - ي)</option>
+                  <option value="bal_desc">ترتيب: الأعلى رصيداً</option>
+                  <option value="inv_desc">ترتيب: الأحدث فاتورة</option>
+                  <option value="inv_asc">ترتيب: الأقدم فاتورة</option>
+                </select>
               </div>
+
               <div class="table-wrap">
                 <table>
                   <thead>
                     <tr>
+                      <th style="width:42px;text-align:center;">#</th>
                       <th>الاسم</th>
-                      <th>النوع</th>
+                      <th>الفئة</th>
                       <th>العملة</th>
                       <th>الرصيد الفعلي</th>
-                      <th>المعادل ($)</th>
+                      <th>آخر فاتورة</th>
                       <th>كشف</th>
                       <th class="admin-only">تعديل</th>
                     </tr>
@@ -5496,6 +5636,7 @@
           <div class="card-title">
             <span id="party-stmt-card-title">👤 كشف حساب زبون أو مورد</span>
             <div class="flex items-center gap-1 flex-wrap">
+              <button type="button" class="btn-outline btn-sm" onclick="openPartiesSubPanel('parties-list-panel')" title="عرض جدول أرصدة جميع الزبائن وآخر فاتورة">📋 جدول أرصدة الجميع</button>
               <button type="button" class="btn-secondary btn-sm" onclick="exportPartyStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
               <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('party_statement')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير الكشف Excel</button>
             </div>
@@ -6183,7 +6324,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v134</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v135</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -7910,8 +8051,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v134) -->
-  <script src="app.js?v=134" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v135) -->
+  <script src="app.js?v=135" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

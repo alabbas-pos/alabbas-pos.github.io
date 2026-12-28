@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v135 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v136 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 135;
-    const APP_VERSION_LABEL = 'v135';
+    const APP_VERSION_NUM = 136;
+    const APP_VERSION_LABEL = 'v136';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1777,6 +1777,7 @@
       document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId)?.classList.remove('hidden');
       if (panelId === 'set-sub-maint') renderMaintenanceSettingsUI();
+      if (panelId === 'set-sub-controls') renderBranchPermissionsConsole(true);
       if (panelId === 'set-sub-display-name') populateUserDisplayNamePanel();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
@@ -1885,7 +1886,6 @@
       document.getElementById(panelId)?.classList.remove('hidden');
       renderBranchesAndUsersTables();
       if (panelId === 'br-sub-owners') populateOwnerPermissionCheckboxes();
-      if (panelId === 'br-sub-perms') renderBranchPermissionsConsole(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
     }
@@ -2330,6 +2330,11 @@
       const trfModal = document.getElementById('trf-detail-modal');
       if (trfModal && !trfModal.classList.contains('hidden')) {
         closeTransferDetailModal();
+        return;
+      }
+      const bpPickerModal = document.getElementById('bp-picker-modal');
+      if (bpPickerModal && !bpPickerModal.classList.contains('hidden')) {
+        closeBranchPermPicker();
         return;
       }
       const plOrderModal = document.getElementById('pl-order-modal');
@@ -7759,6 +7764,8 @@
         if (ips && !ips.classList.contains('hidden')) { closeItemPickerSheet(); return; }
         const ss = document.getElementById('select-sheet-backdrop');
         if (ss && !ss.classList.contains('hidden')) { closeSelectSheet(); return; }
+        const bpPicker = document.getElementById('bp-picker-modal');
+        if (bpPicker && !bpPicker.classList.contains('hidden')) { closeBranchPermPicker(); return; }
         const plOrder = document.getElementById('pl-order-modal');
         if (plOrder && !plOrder.classList.contains('hidden')) { closePriceListOrderModal(); return; }
         const overlay = document.getElementById('pdf-preview-overlay');
@@ -14716,9 +14723,15 @@ ${parts.join(' • ')}
         company_logo: pendingCompanyLogo || ''
       };
       localStorage.setItem('pos_smart_company_profile', JSON.stringify(payload));
-      const { error } = await sb.from('settings').update(payload).eq('id', 1);
+      const curOp = (state.settings?.owner_permissions && typeof state.settings.owner_permissions === 'object')
+        ? { ...state.settings.owner_permissions }
+        : { ...DEFAULT_OWNER_PERMS };
+      const hideUsdEl = document.getElementById('set-hide-usd-stmt-branding');
+      if (hideUsdEl) curOp.hide_usd_stmt_branding = hideUsdEl.checked !== false;
+      const { error } = await sb.from('settings').update({ ...payload, owner_permissions: curOp }).eq('id', 1);
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم حفظ بطاقة الشركة بنجاح', 'success'); await refreshAllData();
+      if (state.settings) state.settings.owner_permissions = curOp;
+      toast('تم حفظ بطاقة الشركة وإعدادات PDF بنجاح', 'success'); await refreshAllData();
     }
     function toggleAdminPassVisibility() {
       const show = document.getElementById('admin-show-pass')?.checked;
@@ -14954,18 +14967,14 @@ ${parts.join(' • ')}
     }
 
     async function saveGeneralSettings() {
-      const rawMaxDisc = Number(document.getElementById('set-br-max-disc-pct')?.value || 0);
-      if (!Number.isFinite(rawMaxDisc) || rawMaxDisc < 0 || rawMaxDisc >= 100) {
-        toast('أقصى نسبة حسم للفروع يجب أن تكون بين 0 (مفتوح) و 99.99%', 'error');
-        return;
-      }
       const retStep = Math.max(1, Math.round(Number(document.getElementById('set-rounding')?.value || 100)));
       const whStep = Math.max(1, Math.round(Number(document.getElementById('set-wh-rounding')?.value || retStep)));
       const rndModeVal = document.getElementById('set-rounding-mode')?.value || 'nearest';
       const curOp = (state.settings?.owner_permissions && typeof state.settings.owner_permissions === 'object')
         ? { ...state.settings.owner_permissions }
         : { ...DEFAULT_OWNER_PERMS };
-      curOp.hide_usd_stmt_branding = document.getElementById('set-hide-usd-stmt-branding')?.checked !== false;
+      const hideUsdEl = document.getElementById('set-hide-usd-stmt-branding');
+      if (hideUsdEl) curOp.hide_usd_stmt_branding = hideUsdEl.checked !== false;
       const updPayload = {
         rounding_step: retStep,
         wholesale_rounding_step: whStep,
@@ -14973,18 +14982,16 @@ ${parts.join(' • ')}
         lock_date: document.getElementById('set-lock-date').value || null,
         auto_revalue_fx: document.getElementById('set-auto-revalue-fx')?.checked !== false,
         allow_negative_cash: document.getElementById('set-allow-neg-cash')?.checked === true,
-        allow_branch_price_edit: document.getElementById('set-allow-br-price-edit')?.checked === true,
-        branch_max_discount_pct: Number(rawMaxDisc.toFixed(2)),
         owner_permissions: curOp
       };
       const { data: savedRow, error } = await sb.from('settings')
         .update(updPayload)
         .eq('id', 1)
-        .select('rounding_step, wholesale_rounding_step, rounding_mode, lock_date, auto_revalue_fx, allow_negative_cash, allow_branch_price_edit, branch_max_discount_pct, owner_permissions')
+        .select('rounding_step, wholesale_rounding_step, rounding_mode, lock_date, auto_revalue_fx, allow_negative_cash, owner_permissions')
         .single();
       if (error) { toast('خطأ في حفظ الإعدادات: ' + error.message, 'error'); return; }
       if (savedRow && state.settings) Object.assign(state.settings, savedRow);
-      toast('تم حفظ الضوابط الافتراضية بنجاح (الفروع القائمة تحتفظ بسياساتها المستقلة)', 'success');
+      toast('تم حفظ إعدادات النظام والرقابة بنجاح ✓', 'success');
       await refreshAllData();
     }
     async function applyDefaultPolicyToAllBranches() {
@@ -21858,10 +21865,11 @@ ${reasons.join(' • ')}
 
 
     // =========================================================================
-    // v134: PERMISSION-FIRST BRANCH RBAC CONSOLE (All / None / Multi-Branch)
+    // v136: COMPACT PERMISSION-FIRST BRANCH RBAC CONSOLE (Option 1 — Popup Picker)
     // =========================================================================
     let bpActiveTab = 'matrix'; // 'matrix' | 'presets'
     let bpFocusBranchId = null;
+    let bpActivePickerKey = null;
     let bpDraftByBranch = {};    // { [branchId]: { ...13 keys } }
     let bpBaselineByBranch = {}; // { [branchId]: { ...13 keys } }
     let bpVersionByBranch = {};  // { [branchId]: version }
@@ -21872,8 +21880,8 @@ ${reasons.join(' • ')}
         items: [
           { key: 'allow_price_edit', type: 'bool', ico: '✏️', label: 'تعديل سعر البيع يدوياً', sub: 'فتح تعديل سعر الوحدة والقطعة في فواتير البيع والمرتجع' },
           { key: 'allow_discount', type: 'bool', ico: '🏷️', label: 'السماح بمنح حسم على الفاتورة', sub: 'عند الإغلاق يُقفل حقل الحسم كلياً للفرع' },
-          { key: 'max_discount_pct', type: 'number', ico: '💯', label: 'سقف حسم الفاتورة (%)', sub: '0 = بلا سقف إضافي (يُطبّق للفروع المسموح لها بالحسم)' },
-          { key: 'allow_credit_sale', type: 'bool', ico: '🧾', label: 'البيع الآجل (على الذمة)', sub: 'أجور شحن زبائن الجملة تبقى مسموحة حتى عند إغلاق الآجل' },
+          { key: 'max_discount_pct', type: 'number', ico: '💯', label: 'سقف حسم الفاتورة (%)', sub: '0 = بلا سقف إضافي (للفروع المسموح لها بالحسم)' },
+          { key: 'allow_credit_sale', type: 'bool', ico: '🧾', label: 'البيع الآجل (على الذمة)', sub: 'أجور شحن الجملة تبقى مسموحة حتى عند إغلاق الآجل' },
           { key: 'allow_sale_return', type: 'bool', ico: '↩️', label: 'إنشاء فاتورة مرتجع بيع', sub: 'السماح بتسجيل مرتجعات بيع جديدة من نقطة البيع' }
         ]
       },
@@ -21902,10 +21910,20 @@ ${reasons.join(' • ')}
       }
     ];
 
+    function findBranchPermItemMeta(key) {
+      for (const dom of BRANCH_PERM_DOMAINS) {
+        for (const it of dom.items) {
+          if (it.key === key) return it;
+        }
+      }
+      return null;
+    }
+
     function openBranchPermsDirect(branchId) {
       bpFocusBranchId = Number(branchId) || null;
       bpActiveTab = 'matrix';
-      openBranchesSubPanel('br-sub-perms', 'صلاحيات الفروع الموحّدة');
+      openSection('sec-settings', 'الإعدادات', true);
+      openSettingsSubPanel('set-sub-controls', 'صلاحيات الفروع والرقابة');
     }
 
     function switchBranchPermsTab(tab) {
@@ -21983,12 +22001,39 @@ ${reasons.join(' • ')}
       if (botBtn) botBtn.disabled = !hasDirty;
     }
 
+    function resetBranchPermsDraft() {
+      initBranchPermsDraftFromState(true);
+      renderPermissionFirstGrid();
+      if (bpActivePickerKey) renderBranchPermPickerBody();
+      toast('تم التراجع عن التعديلات غير المحفوظة', 'info');
+    }
+
+    function openBranchPermPicker(key) {
+      const meta = findBranchPermItemMeta(key);
+      if (!meta) return;
+      bpActivePickerKey = key;
+      const titleEl = document.getElementById('bp-picker-title');
+      const subEl = document.getElementById('bp-picker-sub');
+      if (titleEl) titleEl.textContent = `${meta.ico} ${meta.label}`;
+      if (subEl) subEl.textContent = meta.sub || '';
+      renderBranchPermPickerBody();
+      document.getElementById('bp-picker-modal')?.classList.remove('hidden');
+      pushNavHistory('bp-picker-modal');
+    }
+
+    function closeBranchPermPicker() {
+      bpActivePickerKey = null;
+      document.getElementById('bp-picker-modal')?.classList.add('hidden');
+      renderPermissionFirstGrid();
+    }
+
     function toggleBranchPermChip(branchId, key) {
       const bid = Number(branchId);
       if (!bpDraftByBranch[bid]) initBranchPermsDraftFromState(true);
       if (!bpDraftByBranch[bid]) return;
       bpDraftByBranch[bid][key] = !Boolean(bpDraftByBranch[bid][key]);
       renderPermissionFirstGrid();
+      if (bpActivePickerKey === key) renderBranchPermPickerBody();
     }
 
     function setPermForAllBranches(key, value) {
@@ -21999,6 +22044,7 @@ ${reasons.join(' • ')}
         bpDraftByBranch[bid][key] = Boolean(value);
       });
       renderPermissionFirstGrid();
+      if (bpActivePickerKey === key) renderBranchPermPickerBody();
     }
 
     function onBranchDiscDraftInput(branchId, rawVal) {
@@ -22007,10 +22053,10 @@ ${reasons.join(' • ')}
       const s = String(rawVal ?? '').trim();
       const num = s === '' ? 0 : Number(s);
       bpDraftByBranch[bid].max_discount_pct = Number.isFinite(num) ? num : -1;
-      const cell = document.getElementById(`bp-disc-cell-${bid}`);
-      if (cell) {
+      const row = document.getElementById(`bp-picker-num-row-${bid}`);
+      if (row) {
         const baseVal = Number(bpBaselineByBranch[bid]?.max_discount_pct || 0);
-        cell.classList.toggle('is-dirty', Math.abs((Number.isFinite(num) ? num : 0) - baseVal) > 0.001);
+        row.classList.toggle('is-dirty', Math.abs((Number.isFinite(num) ? num : 0) - baseVal) > 0.001);
       }
       updateBranchPermsSaveBar();
     }
@@ -22031,13 +22077,73 @@ ${reasons.join(' • ')}
         bpDraftByBranch[bid].max_discount_pct = rounded;
       });
       renderPermissionFirstGrid();
-      toast(`تم ضبط سقف الحسم (${rounded > 0 ? rounded + '%' : 'مفتوح'}) لكافة الفروع في المسودة — اضغط حفظ للاعتماد`, 'info');
+      if (bpActivePickerKey === 'max_discount_pct') renderBranchPermPickerBody();
+      toast(`تم ضبط سقف الحسم (${rounded > 0 ? rounded + '%' : 'مفتوح'}) لكافة الفروع في المسودة`, 'info');
     }
 
-    function resetBranchPermsDraft() {
-      initBranchPermsDraftFromState(true);
-      renderPermissionFirstGrid();
-      toast('تم التراجع عن التعديلات غير المحفوظة', 'info');
+    function renderBranchPermPickerBody() {
+      const key = bpActivePickerKey;
+      const meta = findBranchPermItemMeta(key);
+      const qbar = document.getElementById('bp-picker-quickbar');
+      const body = document.getElementById('bp-picker-body');
+      if (!meta || !qbar || !body) return;
+
+      const posBranches = (state.branches || []).filter(b => b.branch_type === 'branch');
+      if (!posBranches.length) {
+        qbar.innerHTML = '';
+        body.innerHTML = '<div class="text-xs text-muted" style="text-align:center;">لا توجد فروع مسجّلة</div>';
+        return;
+      }
+
+      if (meta.type === 'number') {
+        qbar.innerHTML = `
+          <span class="text-xs text-muted font-bold">توحيد النسبة للجميع:</span>
+          <div class="v134-quick-grp">
+            <input type="number" id="bp-unify-disc-val" min="0" max="99.99" step="0.5" dir="ltr" placeholder="0" style="width:74px;min-height:32px;padding:3px 8px;font-size:13px;text-align:center;" />
+            <button type="button" class="v134-mini-btn" style="min-height:32px;" onclick="unifyMaxDiscountForAll()">توحيد للكل</button>
+          </div>`;
+        body.innerHTML = posBranches.map(b => {
+          const bid = Number(b.id);
+          const draft = bpDraftByBranch[bid] || getBranchPermissions(b);
+          const base = bpBaselineByBranch[bid] || getBranchPermissions(b);
+          const blocked = draft.allow_discount === false;
+          const curVal = Number(draft.max_discount_pct ?? 0);
+          const isDirty = Math.abs(curVal - Number(base.max_discount_pct ?? 0)) > 0.001;
+          return `
+            <div id="bp-picker-num-row-${bid}" class="v136-picker-num-row ${blocked ? 'is-blocked' : ''} ${isDirty ? 'is-dirty' : ''}">
+              <div>
+                <div class="font-bold" style="font-size:13.5px;">${escapeHtmlText(b.name)}</div>
+                <div class="text-xs text-muted">${blocked ? 'الحسم مغلق لهذا الفرع' : (curVal > 0 ? `السقف: ${fmt(curVal, 1)}%` : 'بلا سقف إضافي (مفتوح)')}</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <input type="number" min="0" max="99.99" step="0.5" dir="ltr" value="${Number.isFinite(curVal) ? curVal : ''}" ${blocked ? 'disabled' : ''} placeholder="0" style="width:86px;min-height:36px;padding:4px 8px;text-align:center;font-weight:700;" oninput="onBranchDiscDraftInput(${bid}, this.value)" />
+                <span class="text-xs font-bold text-muted">%</span>
+              </div>
+            </div>`;
+        }).join('');
+        return;
+      }
+
+      const onCnt = posBranches.filter(b => Boolean((bpDraftByBranch[Number(b.id)] || getBranchPermissions(b))[key])).length;
+      qbar.innerHTML = `
+        <span class="v134-perm-cnt num">المفعّل: ${onCnt} من ${posBranches.length}</span>
+        <div class="v134-quick-grp">
+          <button type="button" class="v134-mini-btn" onclick="setPermForAllBranches('${key}', true)">✓ الكل</button>
+          <button type="button" class="v134-mini-btn is-none" onclick="setPermForAllBranches('${key}', false)">✕ لا أحد</button>
+        </div>`;
+
+      body.innerHTML = posBranches.map(b => {
+        const bid = Number(b.id);
+        const draft = bpDraftByBranch[bid] || getBranchPermissions(b);
+        const base = bpBaselineByBranch[bid] || getBranchPermissions(b);
+        const isOn = Boolean(draft[key]);
+        const isDirty = isOn !== Boolean(base[key]);
+        return `
+          <button type="button" class="v136-picker-row ${isOn ? 'is-on' : 'is-off'} ${isDirty ? 'is-dirty' : ''}" onclick="toggleBranchPermChip(${bid}, '${key}')">
+            <span>${escapeHtmlText(b.name)}</span>
+            <span class="v136-picker-chk">${isOn ? '✓' : '✕'}</span>
+          </button>`;
+      }).join('');
     }
 
     function renderPermissionFirstGrid() {
@@ -22050,74 +22156,77 @@ ${reasons.join(' • ')}
         return;
       }
 
+      const totalBr = posBranches.length;
       root.innerHTML = BRANCH_PERM_DOMAINS.map(dom => {
         const rowsHtml = dom.items.map(item => {
+          let pillText = '';
+          let pillCls = 'is-partial';
+          let rowDirty = false;
+
           if (item.type === 'number') {
-            const cellsHtml = posBranches.map(b => {
+            const vals = [];
+            let allowedCnt = 0;
+            posBranches.forEach(b => {
               const bid = Number(b.id);
               const draft = bpDraftByBranch[bid] || getBranchPermissions(b);
               const base = bpBaselineByBranch[bid] || getBranchPermissions(b);
-              const blocked = draft.allow_discount === false;
-              const curVal = Number(draft.max_discount_pct ?? 0);
-              const isDirty = Math.abs(curVal - Number(base.max_discount_pct ?? 0)) > 0.001;
-              return `
-                <div id="bp-disc-cell-${bid}" class="v134-disc-cell ${blocked ? 'is-blocked' : ''} ${isDirty ? 'is-dirty' : ''}">
-                  <div class="v134-disc-cell-hdr">
-                    <span>${escapeHtmlText(b.name)}</span>
-                    <span class="text-xs text-muted">${blocked ? 'مغلق' : (curVal > 0 ? fmt(curVal, 1) + '%' : 'مفتوح')}</span>
-                  </div>
-                  <input type="number" min="0" max="99.99" step="0.5" dir="ltr" value="${Number.isFinite(curVal) ? curVal : ''}" ${blocked ? 'disabled' : ''} placeholder="0" oninput="onBranchDiscDraftInput(${bid}, this.value)" />
-                </div>`;
-            }).join('');
-
-            return `
-              <div class="v134-perm-row">
-                <div class="v134-perm-top">
-                  <div>
-                    <div class="v134-perm-title">${item.ico} ${escapeHtmlText(item.label)}</div>
-                    <div class="v134-perm-sub">${escapeHtmlText(item.sub)}</div>
-                  </div>
-                  <div class="v134-quick-grp">
-                    <input type="number" id="bp-unify-disc-val" min="0" max="99.99" step="0.5" dir="ltr" placeholder="0" style="width:66px;min-height:28px;padding:2px 6px;font-size:12px;text-align:center;" title="نسبة التوحيد للكل" />
-                    <button type="button" class="v134-mini-btn" onclick="unifyMaxDiscountForAll()">توحيد للكل</button>
-                  </div>
-                </div>
-                <div class="v134-disc-grid">${cellsHtml}</div>
-              </div>`;
+              const dVal = Number(draft.max_discount_pct ?? 0);
+              const bVal = Number(base.max_discount_pct ?? 0);
+              if (Math.abs(dVal - bVal) > 0.001) rowDirty = true;
+              if (draft.allow_discount !== false) {
+                allowedCnt += 1;
+                vals.push(Number(dVal.toFixed(2)));
+              }
+            });
+            if (allowedCnt === 0) {
+              pillText = 'الحسم مغلق';
+              pillCls = 'is-none';
+            } else {
+              const uniq = Array.from(new Set(vals));
+              if (uniq.length === 1) {
+                if (uniq[0] <= 0) {
+                  pillText = allowedCnt === totalBr ? 'مفتوح للكل' : `مفتوح (${allowedCnt}/${totalBr})`;
+                  pillCls = 'is-all';
+                } else {
+                  pillText = allowedCnt === totalBr ? `≤ ${fmt(uniq[0], 1)}% للكل` : `≤ ${fmt(uniq[0], 1)}% (${allowedCnt}/${totalBr})`;
+                  pillCls = 'is-partial';
+                }
+              } else {
+                pillText = 'مخصص للفروع';
+                pillCls = 'is-partial';
+              }
+            }
+          } else {
+            let onCnt = 0;
+            posBranches.forEach(b => {
+              const bid = Number(b.id);
+              const draft = bpDraftByBranch[bid] || getBranchPermissions(b);
+              const base = bpBaselineByBranch[bid] || getBranchPermissions(b);
+              if (Boolean(draft[item.key])) onCnt += 1;
+              if (Boolean(draft[item.key]) !== Boolean(base[item.key])) rowDirty = true;
+            });
+            if (onCnt === totalBr) {
+              pillText = `✓ الكل (${totalBr}/${totalBr})`;
+              pillCls = 'is-all';
+            } else if (onCnt === 0) {
+              pillText = `✕ لا أحد (0/${totalBr})`;
+              pillCls = 'is-none';
+            } else {
+              pillText = `● ${onCnt} من ${totalBr}`;
+              pillCls = 'is-partial';
+            }
           }
 
-          let onCnt = 0;
-          const chipsHtml = posBranches.map(b => {
-            const bid = Number(b.id);
-            const draft = bpDraftByBranch[bid] || getBranchPermissions(b);
-            const base = bpBaselineByBranch[bid] || getBranchPermissions(b);
-            const isOn = Boolean(draft[item.key]);
-            if (isOn) onCnt += 1;
-            const isDirty = isOn !== Boolean(base[item.key]);
-            const isFocus = bpFocusBranchId && Number(bpFocusBranchId) === bid;
-            return `
-              <button type="button" class="v134-br-chip ${isOn ? 'is-on' : 'is-off'} ${isDirty ? 'is-dirty' : ''} ${isFocus ? 'is-focus' : ''}" onclick="toggleBranchPermChip(${bid}, '${item.key}')">
-                <span>${escapeHtmlText(b.name)}</span>
-                <span class="chip-ico">${isOn ? '✓' : '✕'}</span>
-              </button>`;
-          }).join('');
-
           return `
-            <div class="v134-perm-row">
-              <div class="v134-perm-top">
-                <div>
-                  <div class="v134-perm-title">
-                    <span>${item.ico} ${escapeHtmlText(item.label)}</span>
-                    <span class="v134-perm-cnt num">${onCnt}/${posBranches.length}</span>
-                  </div>
-                  <div class="v134-perm-sub">${escapeHtmlText(item.sub)}</div>
-                </div>
-                <div class="v134-quick-grp">
-                  <button type="button" class="v134-mini-btn" onclick="setPermForAllBranches('${item.key}', true)">الكل</button>
-                  <button type="button" class="v134-mini-btn is-none" onclick="setPermForAllBranches('${item.key}', false)">لا أحد</button>
-                </div>
+            <div class="v136-perm-line" onclick="openBranchPermPicker('${item.key}')">
+              <div class="v136-perm-info">
+                <div class="v136-perm-name">${item.ico} ${escapeHtmlText(item.label)}</div>
+                <div class="v136-perm-desc">${escapeHtmlText(item.sub)}</div>
               </div>
-              <div class="v134-chips-grid">${chipsHtml}</div>
+              <button type="button" class="v136-perm-trigger ${pillCls} ${rowDirty ? 'is-dirty' : ''}" onclick="event.stopPropagation();openBranchPermPicker('${item.key}')">
+                <span>${pillText}</span>
+                <span style="font-size:10px;opacity:0.8;">▾</span>
+              </button>
             </div>`;
         }).join('');
 
@@ -22219,16 +22328,15 @@ ${reasons.join(' • ')}
       const scopeTxt = targetVal === 'all' ? `كافة الفروع (${posBranches.length})` : posBranches[0].name;
       switchBranchPermsTab('matrix');
       renderPermissionFirstGrid();
-      toast(`تم تحميل قالب «${names[presetKey] || presetKey}» على ${scopeTxt} — راجع التغييرات ثم اضغط «حفظ التعديلات»`, 'info');
+      toast(`تم تحميل قالب «${names[presetKey] || presetKey}» على ${scopeTxt} — راجع التغييرات ثم اضغط «حفظ»`, 'info');
     }
 
     async function saveBranchPermissions() {
-      const { deltas, totalKeys } = getBranchPermDeltas();
+      const { deltas } = getBranchPermDeltas();
       if (!deltas.length) {
         toast('لا توجد تعديلات غير محفوظة', 'info');
         return;
       }
-      // Validate all discount numbers first
       for (const item of deltas) {
         if (Object.prototype.hasOwnProperty.call(item.diff, 'max_discount_pct')) {
           const val = Number(item.diff.max_discount_pct);
@@ -22481,7 +22589,8 @@ ${reasons.join(' • ')}
       if (forceAll || (isPanelVisible('sec-cards') && isPanelVisible('card-sub-items-list'))) renderCardsItemsCatalog();
       if (forceAll || (isPanelVisible('sec-cards') && (isPanelVisible('card-sub-categories') || isPanelVisible('card-sub-units')))) renderCategoriesAndUnitsTables();
       if (forceAll || (isPanelVisible('sec-parties') && isPanelVisible('parties-list-panel'))) renderPartiesTable();
-      if (forceAll || isPanelVisible('sec-branches')) { renderBranchesAndUsersTables(); if (isPanelVisible('br-sub-perms')) renderBranchPermissionsConsole(); }
+      if (forceAll || isPanelVisible('sec-branches')) renderBranchesAndUsersTables();
+      if (isPanelVisible('sec-settings') && isPanelVisible('set-sub-controls')) renderBranchPermissionsConsole(false);
       if (forceAll || (isPanelVisible('sec-warehouse') && isPanelVisible('wh-adjust'))) renderStockAdjustmentsTable();
       if (forceAll || (isPanelVisible('sec-reports') && isPanelVisible('rep-panel-accounts'))) renderAccountsTreeTable();
     }

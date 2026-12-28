@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v135 -->
+<!-- POS SMART HTML Version: v136 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -558,6 +558,203 @@
       background: rgba(239, 68, 68, 0.18) !important;
       color: #fca5a5 !important;
     }
+
+    /* v136: Compact Permission-Row + Popup Multi-Select Picker (Light + Dark) */
+    .v136-perm-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 1px dashed #d8ebe5;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.14s ease;
+    }
+    .v136-perm-line:last-child { border-bottom: none; }
+    .v136-perm-line:hover { background: rgba(15, 118, 110, 0.04); }
+    .v136-perm-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .v136-perm-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--secondary, #172f42);
+      line-height: 1.4;
+    }
+    .v136-perm-desc {
+      font-size: 11.5px;
+      color: var(--muted, #5c757d);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .v136-perm-trigger {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      min-height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid #b7dcd0;
+      background: #eaf7f3;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .v136-perm-trigger.is-all {
+      background: #e6f7f2;
+      border-color: #0f766e;
+      color: #0b4f4a;
+    }
+    .v136-perm-trigger.is-none {
+      background: #fef2f2;
+      border-color: #f3c4c4;
+      color: #b91c1c;
+    }
+    .v136-perm-trigger.is-partial {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    .v136-perm-trigger.is-dirty {
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+    .v136-picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .v136-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #cfe3dd;
+      background: #f7faf9;
+      color: var(--secondary, #172f42);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      text-align: right;
+      transition: all 0.14s ease;
+    }
+    .v136-picker-row.is-on {
+      background: #e6f7f2;
+      border-color: #0f766e;
+      color: #0b4f4a;
+    }
+    .v136-picker-row.is-off {
+      background: #fdf4f4;
+      border-color: #f3c8c8;
+      color: #991b1b;
+    }
+    .v136-picker-row.is-dirty {
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+    .v136-picker-chk {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .v136-picker-row.is-on .v136-picker-chk { background: #0f766e; color: #fff; }
+    .v136-picker-row.is-off .v136-picker-chk { background: #dc2626; color: #fff; }
+    .v136-picker-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #cfe3dd;
+      background: #f7faf9;
+    }
+    .v136-picker-num-row.is-blocked {
+      opacity: 0.58;
+      background: #faf5f5;
+      border-color: #f0cfcf;
+    }
+    .v136-picker-num-row.is-dirty {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1.5px #f59e0b;
+    }
+    .v136-gen-guard-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    body.dark-mode .v136-perm-line { border-bottom-color: #1c3f38 !important; }
+    body.dark-mode .v136-perm-line:hover { background: rgba(45, 212, 191, 0.06) !important; }
+    body.dark-mode .v136-perm-name { color: #e8f5f2 !important; }
+    body.dark-mode .v136-perm-desc { color: #8fb2aa !important; }
+    body.dark-mode .v136-perm-trigger.is-all {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: #14b8a6 !important;
+      color: #a7f3d0 !important;
+    }
+    body.dark-mode .v136-perm-trigger.is-none {
+      background: rgba(239, 68, 68, 0.14) !important;
+      border-color: rgba(248, 113, 113, 0.45) !important;
+      color: #fecaca !important;
+    }
+    body.dark-mode .v136-perm-trigger.is-partial {
+      background: rgba(56, 189, 248, 0.14) !important;
+      border-color: rgba(56, 189, 248, 0.45) !important;
+      color: #bae6fd !important;
+    }
+    body.dark-mode .v136-perm-trigger.is-dirty {
+      box-shadow: 0 0 0 2px #fbbf24 !important;
+    }
+    body.dark-mode #bp-picker-modal .custom-modal-card {
+      background: #0f2420 !important;
+      border: 1.5px solid #24574d !important;
+      color: #e8f5f2 !important;
+    }
+    body.dark-mode #bp-picker-hdr { border-bottom-color: #1f473f !important; }
+    body.dark-mode .v136-picker-row {
+      background: #132c27 !important;
+      border-color: #244f46 !important;
+      color: #d6ebe5 !important;
+    }
+    body.dark-mode .v136-picker-row.is-on {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: #14b8a6 !important;
+      color: #d1fae5 !important;
+    }
+    body.dark-mode .v136-picker-row.is-on .v136-picker-chk { background: #0d9488 !important; }
+    body.dark-mode .v136-picker-row.is-off {
+      background: rgba(239, 68, 68, 0.12) !important;
+      border-color: rgba(248, 113, 113, 0.4) !important;
+      color: #fecaca !important;
+    }
+    body.dark-mode .v136-picker-row.is-off .v136-picker-chk { background: #b91c1c !important; }
+    body.dark-mode .v136-picker-num-row {
+      background: #132c27 !important;
+      border-color: #244f46 !important;
+      color: #e8f5f2 !important;
+    }
+    body.dark-mode .v136-picker-num-row.is-blocked {
+      background: rgba(239, 68, 68, 0.08) !important;
+      border-color: rgba(248, 113, 113, 0.3) !important;
+    }
   </style>
 </head>
 <body>
@@ -605,7 +802,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v135 ' + errList.join(' || ');
+          lastReport = 'POS SMART v136 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -908,6 +1105,22 @@
     </div>
   </div>
 
+  <!-- v136: Branch Permission Multi-Select Picker Modal (Option 1 — Permission-First) -->
+  <div id="bp-picker-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeBranchPermPicker()">
+    <div class="custom-modal-card" style="max-width:440px;max-height:88vh;display:flex;flex-direction:column;padding:15px;">
+      <div id="bp-picker-hdr" class="flex items-center justify-between gap-2" style="border-bottom:1px solid #d5ebe4;padding-bottom:9px;margin-bottom:8px;">
+        <div>
+          <div id="bp-picker-title" class="custom-modal-title" style="margin:0;font-size:15px;">🛡️ اختيار الفروع</div>
+          <div id="bp-picker-sub" class="text-xs text-muted" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn-outline btn-sm" onclick="closeBranchPermPicker()">✕</button>
+      </div>
+      <div id="bp-picker-quickbar" class="flex items-center justify-between gap-2 flex-wrap mb-1"></div>
+      <div id="bp-picker-body" class="v136-picker-list" style="overflow-y:auto;"></div>
+      <button type="button" class="btn-primary" style="width:100%;" onclick="closeBranchPermPicker()">✓ تم</button>
+    </div>
+  </div>
+
   <!-- Custom Price List Pinned Order Modal (v120) -->
   <div id="pl-order-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closePriceListOrderModal()">
     <div class="custom-modal-card" style="max-width:560px;max-height:90vh;display:flex;flex-direction:column;padding:15px;">
@@ -1199,9 +1412,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v135" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v136" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v135</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v136</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -3850,14 +4063,6 @@
             <div class="tile-sub">رقابة عمال الفروع • أجور • سلف • كشوفات</div>
           </button>
 
-          <button type="button" class="tile-btn tile-span-full" onclick="openBranchesSubPanel('br-sub-perms', 'صلاحيات الفروع الموحّدة (RBAC)')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M24 6L39 12V24C39 33.5 32.5 39.8 24 42C15.5 39.8 9 33.5 9 24V12L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M18 24L22.5 28.5L31 19.5" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">🛡️ صلاحيات الفروع الموحّدة</div>
-            <div class="tile-sub">مصفوفة 13 ضابطاً لكل فرع • قوالب جاهزة • منع/سقف الحسم • سجل تدقيق فوري</div>
-          </button>
         </div>
 
         <!-- Step B: Dedicated Sub-Panel View -->
@@ -4113,66 +4318,6 @@
             </div>
           </div>
 
-          <!-- Sub-panel 4: لوحة صلاحيات الفروع الموحّدة — الصلاحية أولاً (v134 Permission-First RBAC) -->
-          <div id="br-sub-perms" class="br-sub-panel hidden">
-            <!-- Mode Tabs -->
-            <div class="v134-tabs">
-              <button type="button" id="bp-tab-matrix" class="v134-tab-btn is-active" onclick="switchBranchPermsTab('matrix')">🛡️ حسب الصلاحية (تعديل مباشر)</button>
-              <button type="button" id="bp-tab-presets" class="v134-tab-btn" onclick="switchBranchPermsTab('presets')">⚡ القوالب وسجل التدقيق</button>
-            </div>
-
-            <!-- TAB 1: Permission-First Direct Control -->
-            <div id="bp-view-matrix">
-              <div id="bp-savebar" class="v134-savebar">
-                <div id="bp-savebar-status" class="v134-savebar-status">✓ كافة الصلاحيات متطابقة مع السيرفر</div>
-                <div class="flex gap-1 flex-wrap">
-                  <button type="button" id="btn-bp-reset-draft" class="btn-outline btn-sm hidden" onclick="resetBranchPermsDraft()">↺ تراجع</button>
-                  <button type="button" id="btn-save-branch-perms" class="btn-primary btn-sm" onclick="saveBranchPermissions()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ التعديلات</button>
-                </div>
-              </div>
-
-              <div id="bp-permission-first-root"></div>
-
-              <button type="button" id="btn-save-branch-perms-bottom" class="btn-primary mt-1" style="width:100%;" onclick="saveBranchPermissions()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ جميع التعديلات وتطبيقها فوراً</button>
-            </div>
-
-            <!-- TAB 2: Presets & Audit Log -->
-            <div id="bp-view-presets" class="hidden">
-              <div class="v134-domain-card">
-                <div class="v134-domain-hdr">
-                  <span>⚡ تطبيق قالب صلاحيات جاهز (Role Presets)</span>
-                </div>
-                <div class="text-xs text-muted mb-2">اختر فرعاً محدداً (أو جميع الفروع الفعّالة) ثم اضغط القالب المطلوب لتحميله إلى شاشة التعديل والمراجعة قبل الحفظ.</div>
-                <div class="mb-2">
-                  <label for="bp-preset-branch">الفرع المستهدف</label>
-                  <select id="bp-preset-branch"></select>
-                </div>
-                <div class="grid grid-3" style="gap:8px;">
-                  <button type="button" class="btn-outline" onclick="applyBranchPermPreset('standard_pos')">
-                    🔒 نقطة بيع قياسية
-                  </button>
-                  <button type="button" class="btn-secondary" onclick="applyBranchPermPreset('main_warehouse')">
-                    🏭 مستودع رئيسي
-                  </button>
-                  <button type="button" class="btn-warning" onclick="applyBranchPermPreset('extended_branch')">
-                    ⭐ صلاحيات موسّعة
-                  </button>
-                </div>
-              </div>
-
-              <div class="v134-domain-card">
-                <div class="v134-domain-hdr">
-                  <span>📜 سجل تدقيق تعديلات الصلاحيات</span>
-                  <span id="bp-audit-count" class="v134-perm-cnt num">0</span>
-                </div>
-                <div class="mb-2">
-                  <label for="bp-audit-branch-filter">تصفية السجل حسب الفرع</label>
-                  <select id="bp-audit-branch-filter" onchange="renderBranchPermsAuditLog()"></select>
-                </div>
-                <div id="bp-audit-list" class="text-xs text-muted">لا توجد تعديلات مسجّلة بعد.</div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -6060,14 +6205,13 @@
             <div class="tile-sub">الصرف • التقريب • الإقفال</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-controls', 'ضوابط الرقابة والفروع')">
-            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="10" y="21" width="28" height="20" rx="5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/>
-      <path d="M16 21V15C16 10.6 19.6 7 24 7C28.4 7 32 10.6 32 15V21" stroke="var(--ico-main)" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="24" cy="31" r="3" fill="var(--ico-accent)"/>
+          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-controls', 'صلاحيات الفروع والرقابة')">
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 6L39 12V24C39 33.5 32.5 39.8 24 42C15.5 39.8 9 33.5 9 24V12L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M18 24L22.5 28.5L31 19.5" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
-            <div class="tile-title">ضوابط الرقابة والفروع</div>
-            <div class="tile-sub">السعر • سقف الحسم • الصندوق</div>
+            <div class="tile-title">صلاحيات الفروع والرقابة</div>
+            <div class="tile-sub">13 ضابطاً • القوالب • الصندوق السالب</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-company', 'بطاقة الشركة وPDF')">
@@ -6227,37 +6371,69 @@
             </div>
           </div>
 
-          <!-- Sub-panel 2: ضوابط الرقابة والفروع -->
+          <!-- Sub-panel 2: صلاحيات الفروع والرقابة (v136 Option-1 Compact Picker RBAC) -->
           <div id="set-sub-controls" class="set-sub-panel admin-only hidden">
-            <div class="card" style="border:1.5px solid #fcd34d;background:#fffdf7;">
-              <div class="card-title">
-                <span>🔒 ضوابط الرقابة الافتراضية</span>
-                <button type="button" class="btn-outline btn-sm" onclick="openSection('sec-branches','إدارة الفروع والمستخدمين',true);openBranchesSubPanel('br-sub-perms','صلاحيات الفروع الموحّدة (RBAC)');">🛡️ صلاحيات كل فرع</button>
-              </div>
-              <div class="mb-2" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1px solid #c5e3d9;display:flex;flex-direction:column;gap:10px;">
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="set-allow-neg-cash" style="width:18px;height:18px;min-height:auto;" />
-                  <span>السماح برصيد صندوق سالب</span>
-                </label>
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="set-hide-usd-stmt-branding" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>إخفاء بيانات الشركة والفرع في كشف حساب وفواتير بيع الدولار ($ PDF)</span>
-                </label>
-              </div>
-              <div class="v134-warn-box mb-2">
-                <div class="v134-warn-txt text-xs font-bold mb-2">⚙️ الافتراضي للفروع الجديدة (لا يغيّر الفروع القائمة تلقائياً — عدّل كل فرع من «صلاحيات كل فرع» أو اضغط «تطبيق على الفروع الحالية»):</div>
-                <label class="flex items-center gap-2 mb-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="set-allow-br-price-edit" style="width:18px;height:18px;min-height:auto;" />
-                  <span>تعديل سعر البيع يدوياً (افتراضي للفروع الجديدة)</span>
-                </label>
-                <div class="mt-2">
-                  <label class="v134-warn-txt">سقف نسبة الحسم الافتراضي (%) — 0 = بلا سقف إضافي</label>
-                  <input type="number" id="set-br-max-disc-pct" min="0" max="99.99" step="0.5" dir="ltr" placeholder="0" style="min-height:40px;" />
+            <!-- Mode Tabs -->
+            <div class="v134-tabs">
+              <button type="button" id="bp-tab-matrix" class="v134-tab-btn is-active" onclick="switchBranchPermsTab('matrix')">🛡️ صلاحيات الفروع (13)</button>
+              <button type="button" id="bp-tab-presets" class="v134-tab-btn" onclick="switchBranchPermsTab('presets')">⚡ القوالب وسجل التدقيق</button>
+            </div>
+
+            <!-- TAB 1: Compact Permission-First List (Popup Picker — Zero Repeated Branch Names) -->
+            <div id="bp-view-matrix">
+              <div id="bp-savebar" class="v134-savebar">
+                <div id="bp-savebar-status" class="v134-savebar-status">✓ كافة الصلاحيات متطابقة مع السيرفر</div>
+                <div class="flex gap-1 flex-wrap">
+                  <button type="button" id="btn-bp-reset-draft" class="btn-outline btn-sm hidden" onclick="resetBranchPermsDraft()">↺ تراجع</button>
+                  <button type="button" id="btn-save-branch-perms" class="btn-primary btn-sm" onclick="saveBranchPermissions()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ</button>
                 </div>
               </div>
-              <div class="flex gap-2 flex-wrap">
-                <button type="button" class="btn-secondary" style="flex:1;min-width:160px;" onclick="saveGeneralSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ الضوابط</button>
-                <button type="button" class="btn-warning" style="flex:1;min-width:160px;" onclick="applyDefaultPolicyToAllBranches()">📢 تطبيق السعر والحسم على الفروع الحالية</button>
+
+              <div id="bp-permission-first-root"></div>
+
+              <button type="button" id="btn-save-branch-perms-bottom" class="btn-primary mt-1 mb-3" style="width:100%;" onclick="saveBranchPermissions()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ جميع التعديلات وتطبيقها فوراً</button>
+
+              <!-- Compact System-Wide Cashbox Control -->
+              <div class="v134-domain-card" style="margin-bottom:0;">
+                <div class="v134-domain-hdr"><span>🔒 ضابط عام للنظام</span></div>
+                <div class="v136-gen-guard-row">
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13.5px;">
+                    <input type="checkbox" id="set-allow-neg-cash" style="width:18px;height:18px;min-height:auto;" />
+                    <span>السماح برصيد صندوق سالب (لكافة الصناديق)</span>
+                  </label>
+                  <button type="button" class="btn-secondary btn-sm" onclick="saveGeneralSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: Presets & Audit Log -->
+            <div id="bp-view-presets" class="hidden">
+              <div class="v134-domain-card">
+                <div class="v134-domain-hdr">
+                  <span>⚡ تطبيق قالب صلاحيات جاهز (Role Presets)</span>
+                </div>
+                <div class="text-xs text-muted mb-2">اختر فرعاً محدداً (أو جميع الفروع الفعّالة) ثم اضغط القالب المطلوب لتحميله إلى المسودة والمراجعة قبل الحفظ.</div>
+                <div class="mb-2">
+                  <label for="bp-preset-branch">الفرع المستهدف</label>
+                  <select id="bp-preset-branch"></select>
+                </div>
+                <div class="grid grid-3" style="gap:8px;">
+                  <button type="button" class="btn-outline" onclick="applyBranchPermPreset('standard_pos')">🔒 نقطة بيع قياسية</button>
+                  <button type="button" class="btn-secondary" onclick="applyBranchPermPreset('main_warehouse')">🏭 مستودع رئيسي</button>
+                  <button type="button" class="btn-warning" onclick="applyBranchPermPreset('extended_branch')">⭐ صلاحيات موسّعة</button>
+                </div>
+              </div>
+
+              <div class="v134-domain-card">
+                <div class="v134-domain-hdr">
+                  <span>📜 سجل تدقيق تعديلات الصلاحيات</span>
+                  <span id="bp-audit-count" class="v134-perm-cnt num">0</span>
+                </div>
+                <div class="mb-2">
+                  <label for="bp-audit-branch-filter">تصفية السجل حسب الفرع</label>
+                  <select id="bp-audit-branch-filter" onchange="renderBranchPermsAuditLog()"></select>
+                </div>
+                <div id="bp-audit-list" class="text-xs text-muted">لا توجد تعديلات مسجّلة بعد.</div>
               </div>
             </div>
           </div>
@@ -6304,6 +6480,12 @@
                   <button type="button" id="btn-remove-company-logo" class="btn-outline btn-sm hidden" onclick="removeCompanyLogo()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> إزالة الشعار</button>
                 </div>
               </div>
+              <div class="v134-surface mb-2">
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="set-hide-usd-stmt-branding" checked style="width:18px;height:18px;min-height:auto;" />
+                  <span>إخفاء بيانات الشركة والفرع في كشف حساب وفواتير بيع الدولار ($ PDF)</span>
+                </label>
+              </div>
               <button type="button" id="btn-save-company-profile" class="btn-primary" style="width:100%;" onclick="saveCompanyProfile()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ بطاقة الشركة</button>
             </div>
           </div>
@@ -6324,7 +6506,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v135</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v136</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -8051,8 +8233,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v135) -->
-  <script src="app.js?v=135" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v136) -->
+  <script src="app.js?v=136" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v138 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v139 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 138;
-    const APP_VERSION_LABEL = 'v138';
+    const APP_VERSION_NUM = 139;
+    const APP_VERSION_LABEL = 'v139';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -12262,12 +12262,12 @@
         const lastInvStr = b?.last_invoice_date || '—';
         return `
           <tr>
-            <td class="center num">${idx + 1}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(p.name)}${p.phone ? `<div style="font-size:10px;color:#64748b;font-weight:400;">${escapeHtmlText(p.phone)}</div>` : ''}</td>
-            <td class="center">${tierStr}</td>
-            <td class="center">${p.currency === 'SYP' ? 'ل.س' : 'دولار'}</td>
-            <td class="bold">${escapeHtmlText(balStr)}</td>
-            <td class="center num">${escapeHtmlText(lastInvStr)}</td>
+            <td class="center num" style="white-space:nowrap;">${idx + 1}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(p.name)}</td>
+            <td class="center" style="white-space:nowrap;">${tierStr}</td>
+            <td class="center" style="white-space:nowrap;">${p.currency === 'SYP' ? 'ل.س' : 'دولار'}</td>
+            <td class="bold" style="white-space:nowrap;">${escapeHtmlText(balStr)}</td>
+            <td class="center num" style="white-space:nowrap;">${escapeHtmlText(lastInvStr)}</td>
           </tr>`;
       }).join('');
 

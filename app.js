@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v141 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v142 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 141;
-    const APP_VERSION_LABEL = 'v141';
+    const APP_VERSION_NUM = 142;
+    const APP_VERSION_LABEL = 'v142';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -2356,11 +2356,6 @@
         closeBranchPermPicker();
         return;
       }
-      const plCustomModal = document.getElementById('pl-custom-modal');
-      if (plCustomModal && !plCustomModal.classList.contains('hidden')) {
-        closeCustomPriceListModal();
-        return;
-      }
       const plOrderModal = document.getElementById('pl-order-modal');
       if (plOrderModal && !plOrderModal.classList.contains('hidden')) {
         closePriceListOrderModal();
@@ -3397,6 +3392,7 @@
           if (!document.getElementById('own-panel-exec')?.classList.contains('hidden')) fetchOwnerFinancialCockpit();
           else if (!document.getElementById('own-panel-wholesale')?.classList.contains('hidden')) renderWholesalePriceList();
           else if (!document.getElementById('own-panel-branch-prices')?.classList.contains('hidden')) renderBranchPriceList();
+          else if (!document.getElementById('own-panel-custom-prices')?.classList.contains('hidden')) renderCustomPriceListScreen();
           else if (!document.getElementById('own-panel-price-audit')?.classList.contains('hidden') && !document.getElementById('aud-detail-wrap')?.classList.contains('hidden')) refreshActiveAuditPanel();
           else if (ownLiqOpen) fetchOwnerDistAndBranches();
         }
@@ -3880,6 +3876,7 @@
       setFilter('own-wh-cat', 'كافة الأصناف', catOptsHtml);
       setFilter('own-bp-cat', 'كافة الأصناف', catOptsHtml);
       setFilter('own-mu-cat', 'كافة الأصناف', catOptsHtml);
+      setFilter('plc-cat-select', 'كافة الأصناف', catOptsHtml);
       if (isAdmin) populateOwnerPermissionCheckboxes();
 
       // Parent account selector for adding new accounts in Chart of Accounts
@@ -7944,8 +7941,6 @@
         if (cerM && !cerM.classList.contains('hidden')) { closeCentralExpenseReviewModal(); return; }
         const bpPicker = document.getElementById('bp-picker-modal');
         if (bpPicker && !bpPicker.classList.contains('hidden')) { closeBranchPermPicker(); return; }
-        const plCustom = document.getElementById('pl-custom-modal');
-        if (plCustom && !plCustom.classList.contains('hidden')) { closeCustomPriceListModal(); return; }
         const plOrder = document.getElementById('pl-order-modal');
         if (plOrder && !plOrder.classList.contains('hidden')) { closePriceListOrderModal(); return; }
         const overlay = document.getElementById('pdf-preview-overlay');
@@ -23212,7 +23207,7 @@ ${reasons.join(' • ')}
       const isOwner = userProfile?.role === 'owner';
       const isAdmin = userProfile?.role === 'admin';
       const isPurch = userProfile?.role === 'purchasing';
-      const isPriceListPanel = (panelId === 'own-panel-wholesale' || panelId === 'own-panel-branch-prices' || panelId === 'own-panel-major-units');
+      const isPriceListPanel = (panelId === 'own-panel-wholesale' || panelId === 'own-panel-branch-prices' || panelId === 'own-panel-major-units' || panelId === 'own-panel-custom-prices');
       if (isPriceListPanel && !isAdmin && !isPurch) return;
       if (!isPriceListPanel && !isOwner && !isAdmin) return;
       if (isOwner) {
@@ -23263,6 +23258,7 @@ ${reasons.join(' • ')}
       else if (panelId === 'own-panel-wholesale') renderWholesalePriceList();
       else if (panelId === 'own-panel-branch-prices') renderBranchPriceList();
       else if (panelId === 'own-panel-major-units') renderMajorUnitPriceList();
+      else if (panelId === 'own-panel-custom-prices') initAndRenderCustomPriceListScreen();
       else if (panelId === 'own-panel-price-audit') backToAuditHubMenu(true);
       else if (panelId === 'own-panel-liquidity') fetchOwnerDistAndBranches();
 
@@ -23914,13 +23910,18 @@ ${reasons.join(' • ')}
             cleanIds.push(id);
           }
         }
-        const payload = { item_ids: cleanIds };
+        const existingSnap = state.priceListSnapshots?.pinned_order?.snapshot || {};
+        const payload = {
+          ...existingSnap,
+          item_ids: cleanIds
+        };
         const synced = await persistPriceListSnapshot('pinned_order', payload, true);
         syncPriceListPinnedUI();
         closePriceListOrderModal();
         if (!document.getElementById('own-panel-wholesale')?.classList.contains('hidden')) renderWholesalePriceList();
         if (!document.getElementById('own-panel-branch-prices')?.classList.contains('hidden')) renderBranchPriceList();
         if (!document.getElementById('own-panel-major-units')?.classList.contains('hidden')) renderMajorUnitPriceList();
+        if (!document.getElementById('own-panel-custom-prices')?.classList.contains('hidden')) renderCustomPriceListScreen();
         if (synced) {
           toast(cleanIds.length
             ? `تم حفظ ترتيب (${cleanIds.length}) مادة وتعميمه سحابياً على جميع نشرات الأسعار ✓`
@@ -23935,230 +23936,398 @@ ${reasons.join(' • ')}
 
 
     // =========================================================================
-    // v140: CUSTOM CUSTOMER / WHOLESALE PRICE LIST BUILDER (Independent from Branch Lists)
+    // v142: FULL-SCREEN CUSTOM PRICE LIST STUDIO & CLOUD TEMPLATES
+    //   • Filters: Currency (SYP / USD / BOTH) • Tier (Wholesale / Retail / Both) • Category
+    //   • Modes: Auto (all items in category) OR Manual (Sales-style multi-picker + reorder)
+    //   • Baseline Arrows (▲ green / ▼ red) + Only-Changed + Hide-Zero + Optional FX Header
+    //   • Smart Auto-Generated PDF Title (الكليشة الذكية) with manual override + Auto reset
+    //   • Cloud-Synced Templates inside price_list_snapshots['pinned_order'].custom_templates
     // =========================================================================
     const PLC_PRESETS_KEY = 'pos_smart_custom_price_lists_v140';
     let plcDraftIds = [];
+    let plcActiveTemplateId = null;
+    let plcMode = 'auto'; // 'auto' | 'manual'
+    let plcCustomTitleManual = '';
+    let plcTemplatesMigratedOnce = false;
 
-    function readCustomPriceListPresets() {
+    function getDefaultCustomPriceListConfig() {
+      return {
+        mode: 'auto',
+        curr: 'SYP',
+        tier: 'wholesale',
+        catId: 'all',
+        onlyChanged: false,
+        showArrows: true,
+        hideZero: false,
+        showFxInPdf: false,
+        customTitle: '',
+        itemIds: []
+      };
+    }
+
+    function normalizeCustomTemplateObj(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const name = String(raw.name || '').trim();
+      if (!name) return null;
+      const idsRaw = Array.isArray(raw.itemIds) ? raw.itemIds : (Array.isArray(raw.ids) ? raw.ids : []);
+      const seen = new Set();
+      const cleanIds = [];
+      for (const v of idsRaw) {
+        const id = Number(v);
+        if (Number.isFinite(id) && id > 0 && !seen.has(id)) {
+          seen.add(id);
+          cleanIds.push(id);
+        }
+      }
+      const modeVal = raw.mode === 'manual' ? 'manual' : (raw.mode === 'auto' ? 'auto' : (cleanIds.length > 0 ? 'manual' : 'auto'));
+      return {
+        id: String(raw.id || ('tpl_' + Math.random().toString(36).slice(2, 10))),
+        name,
+        mode: modeVal,
+        curr: ['SYP', 'USD', 'BOTH'].includes(raw.curr) ? raw.curr : 'SYP',
+        tier: ['wholesale', 'retail', 'both'].includes(raw.tier) ? raw.tier : 'wholesale',
+        catId: raw.catId != null && String(raw.catId) !== '' ? String(raw.catId) : 'all',
+        onlyChanged: raw.onlyChanged === true,
+        showArrows: raw.showArrows !== false,
+        hideZero: raw.hideZero === true,
+        showFxInPdf: raw.showFxInPdf === true,
+        customTitle: String(raw.customTitle ?? raw.title ?? '').trim(),
+        itemIds: cleanIds,
+        updatedAt: raw.updatedAt || new Date().toISOString()
+      };
+    }
+
+    function getCustomPriceListTemplates() {
+      const cloudArr = state.priceListSnapshots?.pinned_order?.snapshot?.custom_templates;
+      if (Array.isArray(cloudArr)) {
+        const out = cloudArr.map(normalizeCustomTemplateObj).filter(Boolean);
+        if (out.length > 0 || plcTemplatesMigratedOnce) return out;
+      }
+      // Fallback / one-time read from localStorage (v140/v141)
       try {
         const raw = localStorage.getItem(PLC_PRESETS_KEY);
         const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
+        if (Array.isArray(arr) && arr.length > 0) {
+          return arr.map(normalizeCustomTemplateObj).filter(Boolean);
+        }
+      } catch (_) {}
+      return [];
     }
 
-    function writeCustomPriceListPresets(arr) {
+    async function persistCustomPriceListTemplates(templatesArr, silent = false) {
+      const cleanList = (templatesArr || []).map(normalizeCustomTemplateObj).filter(Boolean).slice(0, 30);
+      plcTemplatesMigratedOnce = true;
       try {
-        localStorage.setItem(PLC_PRESETS_KEY, JSON.stringify((arr || []).slice(0, 20)));
+        localStorage.setItem(PLC_PRESETS_KEY, JSON.stringify(cleanList));
       } catch (_) {}
+      const existingSnap = state.priceListSnapshots?.pinned_order?.snapshot || {};
+      const payload = {
+        ...existingSnap,
+        item_ids: Array.isArray(existingSnap.item_ids) ? existingSnap.item_ids : getPriceListPinnedIds(),
+        custom_templates: cleanList
+      };
+      return await persistPriceListSnapshot('pinned_order', payload, silent);
+    }
+
+    function readCurrentCustomPriceListConfigFromUI() {
+      return {
+        mode: plcMode === 'manual' ? 'manual' : 'auto',
+        curr: document.getElementById('plc-curr-select')?.value || 'SYP',
+        tier: document.getElementById('plc-tier-select')?.value || 'wholesale',
+        catId: document.getElementById('plc-cat-select')?.value || 'all',
+        onlyChanged: document.getElementById('plc-only-changed')?.checked === true,
+        showArrows: document.getElementById('plc-show-arrows')?.checked !== false,
+        hideZero: document.getElementById('plc-hide-zero')?.checked === true,
+        showFxInPdf: document.getElementById('plc-show-fx')?.checked === true,
+        customTitle: (document.getElementById('plc-title-input')?.value || '').trim(),
+        itemIds: plcDraftIds.slice()
+      };
+    }
+
+    function applyCustomPriceListConfigToUI(cfg) {
+      const c = { ...getDefaultCustomPriceListConfig(), ...(cfg || {}) };
+      plcMode = c.mode === 'manual' ? 'manual' : 'auto';
+      const activeSet = new Set((state.items || []).filter(it => it.is_active && it.item_type !== 'raw').map(it => Number(it.id)));
+      plcDraftIds = (c.itemIds || []).map(Number).filter(id => activeSet.size === 0 || activeSet.has(id));
+      plcCustomTitleManual = String(c.customTitle || '').trim();
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+      setVal('plc-curr-select', ['SYP', 'USD', 'BOTH'].includes(c.curr) ? c.curr : 'SYP');
+      setVal('plc-tier-select', ['wholesale', 'retail', 'both'].includes(c.tier) ? c.tier : 'wholesale');
+      const catSel = document.getElementById('plc-cat-select');
+      if (catSel) {
+        const targetCat = String(c.catId || 'all');
+        catSel.value = [...catSel.options].some(o => o.value === targetCat) ? targetCat : 'all';
+      }
+      setChk('plc-only-changed', c.onlyChanged);
+      setChk('plc-show-arrows', c.showArrows !== false);
+      setChk('plc-hide-zero', c.hideZero);
+      setChk('plc-show-fx', c.showFxInPdf);
+      setVal('plc-title-input', plcCustomTitleManual);
+      const searchEl = document.getElementById('plc-auto-search');
+      if (searchEl) searchEl.value = '';
+    }
+
+    function isActiveCustomTemplateDirty() {
+      if (!plcActiveTemplateId) return false;
+      const tpl = getCustomPriceListTemplates().find(t => t.id === plcActiveTemplateId);
+      if (!tpl) return false;
+      const cur = readCurrentCustomPriceListConfigFromUI();
+      if (cur.mode !== tpl.mode || cur.curr !== tpl.curr || cur.tier !== tpl.tier || String(cur.catId) !== String(tpl.catId)) return true;
+      if (cur.onlyChanged !== tpl.onlyChanged || cur.showArrows !== tpl.showArrows || cur.hideZero !== tpl.hideZero || cur.showFxInPdf !== tpl.showFxInPdf) return true;
+      if (cur.customTitle !== (tpl.customTitle || '')) return true;
+      if (cur.mode === 'manual') {
+        if (cur.itemIds.length !== (tpl.itemIds || []).length) return true;
+        for (let i = 0; i < cur.itemIds.length; i++) {
+          if (Number(cur.itemIds[i]) !== Number(tpl.itemIds[i])) return true;
+        }
+      }
+      return false;
+    }
+
+    function computeCustomPriceListAutoTitle(cfg = null) {
+      const c = cfg || readCurrentCustomPriceListConfigFromUI();
+      const currSuffix = c.curr === 'USD' ? '($)' : (c.curr === 'BOTH' ? '(ل.س / $)' : '(ل.س)');
+      const catName = c.catId !== 'all'
+        ? (state.categories || []).find(x => String(x.id) === String(c.catId))?.name || ''
+        : '';
+      const activeTpl = plcActiveTemplateId ? getCustomPriceListTemplates().find(t => t.id === plcActiveTemplateId) : null;
+
+      let base = '';
+      if (c.onlyChanged) {
+        if (c.tier === 'wholesale') base = 'نشرة تعديلات أسعار الجملة';
+        else if (c.tier === 'retail') base = 'نشرة تعديلات أسعار المفرق';
+        else base = 'نشرة تعديلات الأسعار — جملة ومفرق';
+      } else {
+        if (c.tier === 'wholesale') base = 'نشرة أسعار الجملة';
+        else if (c.tier === 'retail') base = 'نشرة أسعار المفرق';
+        else base = 'نشرة أسعار الجملة والمفرق';
+      }
+
+      if (c.mode === 'manual') {
+        if (activeTpl && activeTpl.name) base += ` — ${activeTpl.name}`;
+        else base += ' المختارة';
+      } else if (catName) {
+        base += ` — ${catName}`;
+      } else if (!c.onlyChanged) {
+        base += ' المعتمدة';
+      }
+
+      return `${base} ${currSuffix}`;
+    }
+
+    function getEffectiveCustomPriceListTitle(cfg = null) {
+      const c = cfg || readCurrentCustomPriceListConfigFromUI();
+      return c.customTitle ? c.customTitle : computeCustomPriceListAutoTitle(c);
     }
 
     function openCustomPriceListModal() {
       if (!['admin', 'purchasing'].includes(userProfile?.role)) return;
-      renderCustomPriceListPresetsBar();
-      renderCustomPriceListModal();
-      document.getElementById('pl-custom-modal')?.classList.remove('hidden');
-      pushNavHistory('pl-custom-modal');
+      openOwnerReport('own-panel-custom-prices', 'نشرة الأسعار المخصّصة والقوالب');
     }
 
     function closeCustomPriceListModal() {
-      document.getElementById('pl-custom-modal')?.classList.add('hidden');
+      // Kept for backward compatibility; custom price list is now a full screen panel
     }
 
-    function renderCustomPriceListPresetsBar() {
-      const bar = document.getElementById('plc-presets-bar');
-      if (!bar) return;
-      const presets = readCustomPriceListPresets();
-      if (!presets.length) {
-        bar.innerHTML = '';
-        bar.classList.add('hidden');
-        return;
+    function initAndRenderCustomPriceListScreen() {
+      const catSel = document.getElementById('plc-cat-select');
+      if (catSel && catSel.options.length <= 1) {
+        const sortedCats = [...(state.categories || [])].sort((a, b) => arAlphaCompare(a.name, b.name));
+        catSel.innerHTML = `<option value="all">كافة الأصناف</option>` +
+          sortedCats.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
       }
-      bar.classList.remove('hidden');
-      bar.innerHTML = `<span class="text-xs font-bold text-muted">قوالب محفوظة:</span>` + presets.map((pr, idx) => `
-        <span class="plc-preset-chip" onclick="loadCustomPriceListPreset(${idx})" title="تحميل هذا القالب">
-          <span>📋 ${escapeHtmlText(pr.name)} (<span class="num">${(pr.ids || []).length}</span>)</span>
-          <button type="button" class="plc-preset-del" onclick="event.stopPropagation();deleteCustomPriceListPreset(${idx})" title="حذف القالب">✕</button>
-        </span>`).join('');
+      renderCustomPriceListScreen();
     }
 
-    async function saveCustomPriceListPreset() {
-      if (!plcDraftIds.length) {
-        toast('اختر مادة واحدة على الأقل قبل حفظ القالب', 'info');
+    function startNewCustomPriceListDraft() {
+      plcActiveTemplateId = null;
+      applyCustomPriceListConfigToUI(getDefaultCustomPriceListConfig());
+      renderCustomPriceListScreen();
+      toast('تم فتح نشرة جديدة — اضبط الفلاتر أو انتقِ المواد ثم احفظها كقالب عند الرغبة', 'info');
+    }
+
+    function selectCustomPriceListTemplate(tplId) {
+      const tpl = getCustomPriceListTemplates().find(t => t.id === tplId);
+      if (!tpl) return;
+      plcActiveTemplateId = tpl.id;
+      applyCustomPriceListConfigToUI(tpl);
+      renderCustomPriceListScreen();
+    }
+
+    async function saveCustomPriceListTemplateAsNew() {
+      const cur = readCurrentCustomPriceListConfigFromUI();
+      if (cur.mode === 'manual' && !cur.itemIds.length) {
+        toast('اختر مادة واحدة على الأقل قبل حفظ القالب في وضع الانتقاء المخصّص', 'info');
         return;
       }
-      const curTitle = (document.getElementById('plc-title-input')?.value || '').trim();
+      const suggested = cur.customTitle || computeCustomPriceListAutoTitle(cur);
       const name = await openAppDialog({
-        title: 'حفظ قالب نشرة مخصّصة',
-        message: 'أدخل اسماً قصيراً لهذا القالب لاستدعائه لاحقاً (لا يؤثر على نشرات الفروع):',
+        title: 'حفظ كقالب سحابي جديد',
+        message: 'أدخل اسماً قصيراً وواضحاً لهذا القالب (سيُحفظ سحابياً على جميع أجهزتك):',
         requireInput: true,
-        placeholder: curTitle || 'مثال: نشرة أبو أحمد / نشرة الدواجن',
-        okText: 'حفظ القالب',
+        placeholder: suggested.slice(0, 40),
+        okText: '💾 حفظ القالب',
         okClass: 'btn-primary'
       });
       if (!name) return;
       const cleanName = String(name).trim();
       if (cleanName.length < 2) { toast('اسم القالب قصير جداً', 'error'); return; }
-      const presets = readCustomPriceListPresets().filter(p => String(p.name || '').trim() !== cleanName);
-      presets.unshift({
+
+      const templates = getCustomPriceListTemplates();
+      const newTpl = normalizeCustomTemplateObj({
+        ...cur,
+        id: 'tpl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
         name: cleanName,
-        title: curTitle || cleanName,
-        tier: document.getElementById('plc-tier-select')?.value || 'wholesale',
-        curr: document.getElementById('plc-curr-select')?.value || 'SYP',
-        ids: plcDraftIds.slice()
+        updatedAt: new Date().toISOString()
       });
-      writeCustomPriceListPresets(presets);
-      renderCustomPriceListPresetsBar();
-      toast(`تم حفظ القالب «${cleanName}» بنجاح ✓`, 'success');
+      templates.unshift(newTpl);
+      const synced = await persistCustomPriceListTemplates(templates, true);
+      plcActiveTemplateId = newTpl.id;
+      renderCustomPriceListScreen();
+      toast(synced ? `تم حفظ القالب «${cleanName}» ومزامنته سحابياً ✓` : `تم حفظ القالب «${cleanName}» محلياً ✓`, 'success');
     }
 
-    function loadCustomPriceListPreset(idx) {
-      const presets = readCustomPriceListPresets();
-      const pr = presets[idx];
-      if (!pr) return;
-      const activeSet = new Set((state.items || []).filter(it => it.is_active && it.item_type !== 'raw').map(it => Number(it.id)));
-      plcDraftIds = (pr.ids || []).map(Number).filter(id => activeSet.has(id));
-      const titleEl = document.getElementById('plc-title-input');
-      const tierEl = document.getElementById('plc-tier-select');
-      const currEl = document.getElementById('plc-curr-select');
-      if (titleEl) titleEl.value = pr.title || pr.name || '';
-      if (tierEl && ['wholesale', 'retail', 'both'].includes(pr.tier)) tierEl.value = pr.tier;
-      if (currEl && ['SYP', 'USD', 'BOTH'].includes(pr.curr)) currEl.value = pr.curr;
-      renderCustomPriceListModal();
-      toast(`تم تحميل القالب «${pr.name}» (${plcDraftIds.length} مادة) ✓`, 'info');
-    }
-
-    function deleteCustomPriceListPreset(idx) {
-      const presets = readCustomPriceListPresets();
-      if (idx < 0 || idx >= presets.length) return;
-      const removed = presets.splice(idx, 1);
-      writeCustomPriceListPresets(presets);
-      renderCustomPriceListPresetsBar();
-      if (removed[0]) toast(`تم حذف القالب «${removed[0].name}»`, 'info');
-    }
-
-    function renderCustomPriceListCandidates() {
-      const box = document.getElementById('plc-add-list');
-      if (!box) return;
-      const q = normalizeSelectSearchText(document.getElementById('plc-search')?.value || '');
-      const catVal = document.getElementById('plc-cat-filter')?.value || 'all';
-      const tier = document.getElementById('plc-tier-select')?.value || 'wholesale';
-      const curr = document.getElementById('plc-curr-select')?.value || 'SYP';
-      const catMap = new Map((state.categories || []).map(c => [Number(c.id), c.name]));
-      const selSet = new Set(plcDraftIds.map(Number));
-
-      const candidates = (state.items || [])
-        .filter(it => {
-          if (!it.is_active || it.item_type === 'raw') return false;
-          if (selSet.has(Number(it.id))) return false;
-          if (catVal !== 'all' && String(it.category_id) !== String(catVal)) return false;
-          if (q) {
-            const catName = catMap.get(Number(it.category_id)) || '';
-            if (!normalizeSelectSearchText(`${it.name} ${catName}`).includes(q)) return false;
-          }
-          return true;
-        })
-        .sort((a, b) => arAlphaCompare(a.name, b.name));
-
-      if (!candidates.length) {
-        box.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:10px;">${q ? 'لا توجد مواد مطابقة للبحث' : 'تمت إضافة جميع مواد هذا التصنيف ✓'}</div>`;
+    async function updateActiveCustomPriceListTemplate() {
+      if (!plcActiveTemplateId) {
+        await saveCustomPriceListTemplateAsNew();
         return;
       }
-
-      const cap = 40;
-      box.innerHTML = candidates.slice(0, cap).map(it => {
-        const catName = catMap.get(Number(it.category_id)) || 'عام';
-        const p = getItemEffectivePrices(it, tier === 'retail' ? 'retail' : 'wholesale');
-        const pTxt = curr === 'USD'
-          ? `$${fmt(Number(p.usd || 0), 3)}`
-          : `${fmt(Math.round(Number(p.syp || 0)), 0)} ل.س`;
-        return `<div class="plo-add-row" onclick="addItemToCustomPriceList(${Number(it.id)})">
-          <div style="min-width:0;flex:1;">
-            <div class="font-bold text-xs" style="color:var(--secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlText(it.name)}</div>
-            <div style="font-size:11px;color:var(--muted);">${escapeHtmlText(catName)} • <span class="num">${pTxt}</span></div>
-          </div>
-          <span class="badge badge-success" style="font-size:11px;flex-shrink:0;">+ إضافة</span>
-        </div>`;
-      }).join('') + (candidates.length > cap ? `<div class="text-xs text-muted" style="text-align:center;padding:5px;">يُعرض أول ${cap} مادة — اكتب في البحث للتضييق</div>` : '');
-    }
-
-    function renderCustomPriceListModal() {
-      const listEl = document.getElementById('plc-selected-list');
-      const cntBadge = document.getElementById('plc-count-badge');
-      const clrBtn = document.getElementById('btn-plc-clear');
-      const tier = document.getElementById('plc-tier-select')?.value || 'wholesale';
-      const curr = document.getElementById('plc-curr-select')?.value || 'SYP';
-      if (cntBadge) cntBadge.textContent = `${fmt(plcDraftIds.length, 0)} مادة`;
-      if (clrBtn) clrBtn.classList.toggle('hidden', plcDraftIds.length === 0);
-
-      renderCustomPriceListCandidates();
-      if (!listEl) return;
-
-      if (!plcDraftIds.length) {
-        listEl.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:24px 14px;border:1.5px dashed #b7dcd0;border-radius:12px;line-height:1.8;">
-          لم تُختر أي مادة بعد.<br />اضغط زر <strong>«🔍 انتقاء مواد للنشرة أو البحث»</strong> أعلاه لاختيار المواد بنفس طريقة المبيعات، ثم رتّبها هنا وصدّرها مباشرةً.
-        </div>`;
+      const templates = getCustomPriceListTemplates();
+      const idx = templates.findIndex(t => t.id === plcActiveTemplateId);
+      if (idx < 0) {
+        await saveCustomPriceListTemplateAsNew();
         return;
       }
+      const cur = readCurrentCustomPriceListConfigFromUI();
+      if (cur.mode === 'manual' && !cur.itemIds.length) {
+        toast('اختر مادة واحدة على الأقل قبل حفظ تعديلات هذا القالب', 'info');
+        return;
+      }
+      templates[idx] = normalizeCustomTemplateObj({
+        ...cur,
+        id: templates[idx].id,
+        name: templates[idx].name,
+        updatedAt: new Date().toISOString()
+      });
+      const synced = await persistCustomPriceListTemplates(templates, true);
+      renderCustomPriceListScreen();
+      toast(synced ? `تم تحديث القالب «${templates[idx].name}» سحابياً ✓` : `تم تحديث القالب «${templates[idx].name}» محلياً ✓`, 'success');
+    }
 
-      const itemMap = new Map((state.items || []).map(it => [Number(it.id), it]));
-      const unitMap = new Map((state.units || []).map(u => [Number(u.id), u.name]));
-      const total = plcDraftIds.length;
+    async function renameActiveCustomPriceListTemplate() {
+      if (!plcActiveTemplateId) return;
+      const templates = getCustomPriceListTemplates();
+      const idx = templates.findIndex(t => t.id === plcActiveTemplateId);
+      if (idx < 0) return;
+      const oldName = templates[idx].name;
+      const newName = await openAppDialog({
+        title: 'إعادة تسمية القالب',
+        message: `أدخل الاسم الجديد للقالب «${oldName}»:`,
+        requireInput: true,
+        placeholder: oldName,
+        okText: 'حفظ الاسم',
+        okClass: 'btn-primary'
+      });
+      if (!newName) return;
+      const cleanName = String(newName).trim();
+      if (cleanName.length < 2) { toast('الاسم قصير جداً', 'error'); return; }
+      templates[idx].name = cleanName;
+      templates[idx].updatedAt = new Date().toISOString();
+      await persistCustomPriceListTemplates(templates, true);
+      renderCustomPriceListScreen();
+      toast(`تم تغيير اسم القالب إلى «${cleanName}» ✓`, 'success');
+    }
 
-      listEl.innerHTML = plcDraftIds.map((id, idx) => {
-        const it = itemMap.get(Number(id));
-        if (!it) return '';
-        const unitName = unitMap.get(Number(it.unit_id)) || '—';
-        const pWh = getItemEffectivePrices(it, 'wholesale');
-        const pRet = getItemEffectivePrices(it, 'retail');
-        let pricePreview = '';
-        if (tier === 'both') {
-          pricePreview = curr === 'USD'
-            ? `جملة: $${fmt(pWh.usd, 3)} • مفرق: $${fmt(pRet.usd, 3)}`
-            : `جملة: ${fmt(Math.round(pWh.syp), 0)} • مفرق: ${fmt(Math.round(pRet.syp), 0)} ل.س`;
-        } else {
-          const p = tier === 'retail' ? pRet : pWh;
-          pricePreview = curr === 'USD'
-            ? `$${fmt(p.usd, 3)}`
-            : (curr === 'BOTH' ? `${fmt(Math.round(p.syp), 0)} ل.س | $${fmt(p.usd, 3)}` : `${fmt(Math.round(p.syp), 0)} ل.س`);
-        }
-        return `<div class="plo-pin-row">
-          <button type="button" class="plo-rank-btn num" onclick="jumpCustomPriceListItem(${idx})" title="اضغط لنقل المادة لرقم ترتيب محدد">${idx + 1}</button>
-          <div class="plo-pin-info">
-            <div class="plo-pin-name">${escapeHtmlText(it.name)}</div>
-            <div class="plo-pin-cat">${escapeHtmlText(unitName)} • <span class="num">${pricePreview}</span></div>
-          </div>
-          <div class="plo-act-grp">
-            <button type="button" class="plo-mv-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${idx}, -1)" title="رفع للأعلى">▲</button>
-            <button type="button" class="plo-mv-btn" ${idx === total - 1 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${idx}, 1)" title="إنزال للأسفل">▼</button>
-            <button type="button" class="plo-mv-btn is-del" onclick="removeCustomPriceListItem(${idx})" title="إزالة">✕</button>
-          </div>
-        </div>`;
-      }).join('');
+    async function deleteActiveCustomPriceListTemplate() {
+      if (!plcActiveTemplateId) return;
+      const templates = getCustomPriceListTemplates();
+      const tpl = templates.find(t => t.id === plcActiveTemplateId);
+      if (!tpl) return;
+      const ok = await uiConfirm(`هل تريد حذف القالب «${tpl.name}» نهائياً؟`, 'حذف قالب النشرة', '🗑️ حذف');
+      if (!ok) return;
+      const next = templates.filter(t => t.id !== plcActiveTemplateId);
+      await persistCustomPriceListTemplates(next, true);
+      plcActiveTemplateId = null;
+      renderCustomPriceListScreen();
+      toast(`تم حذف القالب «${tpl.name}» ✓`, 'info');
+    }
+
+    function setCustomPriceListMode(nextMode) {
+      plcMode = nextMode === 'manual' ? 'manual' : 'auto';
+      renderCustomPriceListScreen();
+    }
+
+    function onCustomPriceListFilterChange() {
+      renderCustomPriceListScreen();
+    }
+
+    function onCustomPriceListTitleInput() {
+      plcCustomTitleManual = (document.getElementById('plc-title-input')?.value || '').trim();
+      syncCustomPriceListHeaderControls();
+    }
+
+    function resetCustomPriceListTitleAuto() {
+      plcCustomTitleManual = '';
+      const inp = document.getElementById('plc-title-input');
+      if (inp) inp.value = '';
+      syncCustomPriceListHeaderControls();
     }
 
     function toggleItemInCustomPriceList(itemId) {
       const id = Number(itemId);
       if (!Number.isFinite(id) || id <= 0) return;
       const idx = plcDraftIds.indexOf(id);
-      if (idx >= 0) {
-        plcDraftIds.splice(idx, 1);
-      } else {
-        plcDraftIds.push(id);
-      }
-      renderCustomPriceListModal();
+      if (idx >= 0) plcDraftIds.splice(idx, 1);
+      else plcDraftIds.push(id);
+      plcMode = 'manual';
+      renderCustomPriceListScreen();
     }
 
     function addItemToCustomPriceList(itemId) {
       const id = Number(itemId);
       if (!Number.isFinite(id) || id <= 0 || plcDraftIds.includes(id)) return;
       plcDraftIds.push(id);
-      renderCustomPriceListModal();
-      const listEl = document.getElementById('plc-selected-list');
-      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      plcMode = 'manual';
+      renderCustomPriceListScreen();
+    }
+
+    function addSelectedCategoryToCustomPriceList() {
+      const catId = document.getElementById('plc-cat-select')?.value || 'all';
+      const existing = new Set(plcDraftIds.map(Number));
+      const toAdd = (state.items || [])
+        .filter(it => it.is_active && it.item_type !== 'raw' && (catId === 'all' || String(it.category_id) === String(catId)) && !existing.has(Number(it.id)))
+        .sort((a, b) => arAlphaCompare(a.name, b.name));
+      if (!toAdd.length) {
+        toast('جميع مواد هذا الصنف مضافة بالفعل ✓', 'info');
+        return;
+      }
+      toAdd.forEach(it => plcDraftIds.push(Number(it.id)));
+      plcMode = 'manual';
+      renderCustomPriceListScreen();
+      toast(`تمت إضافة (${fmt(toAdd.length, 0)}) مادة إلى القائمة المخصّصة ✓`, 'success');
+    }
+
+    function addPinnedItemsToCustomPriceList() {
+      const pinned = getPriceListPinnedIds();
+      if (!pinned.length) {
+        toast('لا توجد مواد مثبّتة في الترتيب العام حالياً', 'info');
+        return;
+      }
+      const existing = new Set(plcDraftIds.map(Number));
+      let added = 0;
+      pinned.forEach(id => {
+        if (!existing.has(Number(id))) {
+          plcDraftIds.push(Number(id));
+          existing.add(Number(id));
+          added++;
+        }
+      });
+      plcMode = 'manual';
+      renderCustomPriceListScreen();
+      toast(added > 0 ? `تم استيراد (${fmt(added, 0)}) مادة من المثبّتة ✓` : 'جميع المواد المثبّتة موجودة بالفعل ✓', 'info');
     }
 
     function moveCustomPriceListItem(idx, delta) {
@@ -24167,7 +24336,7 @@ ${reasons.join(' • ')}
       const tmp = plcDraftIds[idx];
       plcDraftIds[idx] = plcDraftIds[target];
       plcDraftIds[target] = tmp;
-      renderCustomPriceListModal();
+      renderCustomPriceListScreen();
     }
 
     async function jumpCustomPriceListItem(idx) {
@@ -24190,99 +24359,396 @@ ${reasons.join(' • ')}
       }
       const [item] = plcDraftIds.splice(idx, 1);
       plcDraftIds.splice(pos - 1, 0, item);
-      renderCustomPriceListModal();
+      renderCustomPriceListScreen();
     }
 
     function removeCustomPriceListItem(idx) {
       if (idx < 0 || idx >= plcDraftIds.length) return;
       plcDraftIds.splice(idx, 1);
-      renderCustomPriceListModal();
+      renderCustomPriceListScreen();
     }
 
     function clearCustomPriceListDraft() {
       if (!plcDraftIds.length) return;
       plcDraftIds = [];
-      renderCustomPriceListModal();
+      renderCustomPriceListScreen();
+    }
+
+    function syncCustomPriceListHeaderControls() {
+      const cur = readCurrentCustomPriceListConfigFromUI();
+      const templates = getCustomPriceListTemplates();
+      const activeTpl = plcActiveTemplateId ? templates.find(t => t.id === plcActiveTemplateId) : null;
+      if (plcActiveTemplateId && !activeTpl) plcActiveTemplateId = null;
+
+      // 1) Templates chips strip
+      const tplBar = document.getElementById('plc-tpl-bar');
+      if (tplBar) {
+        const newChip = `<button type="button" class="plc-tpl-chip is-new ${!plcActiveTemplateId ? 'is-active' : ''}" onclick="startNewCustomPriceListDraft()">➕ نشرة جديدة</button>`;
+        const tplChips = templates.map(t => {
+          const isAct = t.id === plcActiveTemplateId;
+          const badgeCnt = t.mode === 'manual' ? ` (${(t.itemIds || []).length})` : '';
+          return `<button type="button" class="plc-tpl-chip ${isAct ? 'is-active' : ''}" onclick="selectCustomPriceListTemplate('${escapeHtmlText(t.id)}')">📋 ${escapeHtmlText(t.name)}${badgeCnt}</button>`;
+        }).join('');
+        tplBar.innerHTML = newChip + tplChips;
+      }
+
+      // 2) Active template action buttons & dirty state
+      const lblEl = document.getElementById('plc-active-tpl-lbl');
+      const dirtyEl = document.getElementById('plc-dirty-badge');
+      const btnUpd = document.getElementById('btn-plc-update-tpl');
+      const btnSaveAs = document.getElementById('btn-plc-save-as');
+      const btnRen = document.getElementById('btn-plc-rename-tpl');
+      const btnDel = document.getElementById('btn-plc-del-tpl');
+      const dirty = isActiveCustomTemplateDirty();
+
+      if (lblEl) {
+        lblEl.textContent = activeTpl ? `📋 القالب النشط: ${activeTpl.name}` : '📄 نشرة جديدة (غير محفوظة)';
+      }
+      if (dirtyEl) dirtyEl.classList.toggle('hidden', !dirty);
+      if (btnUpd) btnUpd.classList.toggle('hidden', !activeTpl);
+      if (btnRen) btnRen.classList.toggle('hidden', !activeTpl);
+      if (btnDel) btnDel.classList.toggle('hidden', !activeTpl);
+      if (btnSaveAs) btnSaveAs.textContent = activeTpl ? '📑 نسخة جديدة' : '💾 حفظ كقالب';
+
+      // 3) Mode UI toggles
+      document.getElementById('btn-plc-mode-auto')?.classList.toggle('is-active', cur.mode === 'auto');
+      document.getElementById('btn-plc-mode-manual')?.classList.toggle('is-active', cur.mode === 'manual');
+      document.getElementById('plc-auto-search-wrap')?.classList.toggle('hidden', cur.mode !== 'auto');
+      document.getElementById('plc-manual-tools-wrap')?.classList.toggle('hidden', cur.mode !== 'manual');
+      document.getElementById('btn-plc-clear')?.classList.toggle('hidden', plcDraftIds.length === 0);
+
+      // 4) Smart Klishah live preview
+      const liveEl = document.getElementById('plc-klishah-live');
+      const autoBtn = document.getElementById('btn-plc-title-auto');
+      if (liveEl) liveEl.textContent = getEffectiveCustomPriceListTitle(cur);
+      if (autoBtn) autoBtn.classList.toggle('hidden', !cur.customTitle);
+    }
+
+    function buildCustomPriceListRowsDataset(cfg = null) {
+      const c = cfg || readCurrentCustomPriceListConfigFromUI();
+      const catMap = new Map((state.categories || []).map(x => [Number(x.id), x.name]));
+      const unitMap = new Map((state.units || []).map(x => [Number(x.id), x.name]));
+      const itemMap = new Map((state.items || []).map(x => [Number(x.id), x]));
+      const baselineType = c.tier === 'wholesale' ? 'wholesale' : 'branch';
+
+      const buildItemRow = (it, manualIdx = null) => {
+        const pRet = getItemEffectivePrices(it, 'retail');
+        const pWh = getItemEffectivePrices(it, 'wholesale');
+        const retSyp = Math.round(Number(pRet.syp || 0));
+        const whSyp = Math.round(Number(pWh.syp || 0));
+        const retUsd = Number(pRet.usd || 0);
+        const whUsd = Number(pWh.usd || 0);
+
+        if (c.hideZero) {
+          if (c.tier === 'wholesale' && whSyp <= 0 && whUsd <= 0) return null;
+          if (c.tier === 'retail' && retSyp <= 0 && retUsd <= 0) return null;
+          if (c.tier === 'both' && whSyp <= 0 && retSyp <= 0 && whUsd <= 0 && retUsd <= 0) return null;
+        }
+
+        const base = getPriceListBaselineEntry(baselineType, it.id);
+        const retDir = base ? comparePriceDirection(retSyp, base.ret) : 'same';
+        const whDir = base ? comparePriceDirection(whSyp, base.wh) : 'same';
+
+        const isUp = c.tier === 'wholesale'
+          ? (whDir === 'up')
+          : (c.tier === 'retail' ? (retDir === 'up') : (whDir === 'up' || retDir === 'up'));
+        const isDown = c.tier === 'wholesale'
+          ? (whDir === 'down')
+          : (c.tier === 'retail' ? (retDir === 'down') : (whDir === 'down' || retDir === 'down'));
+
+        const ppu = getItemPiecesPerUnit(it);
+        const baseU = unitMap.get(Number(it.unit_id)) || '—';
+        return {
+          id: Number(it.id),
+          name: it.name,
+          category_name: catMap.get(Number(it.category_id)) || 'أصناف عامة',
+          unit_name: ppu > 0 ? `${baseU} / قطعة` : baseU,
+          pieces_per_unit: ppu,
+          ret_syp: retSyp,
+          wh_syp: whSyp,
+          ret_usd: retUsd,
+          wh_usd: whUsd,
+          retDir,
+          whDir,
+          isUp,
+          isDown,
+          manualIdx
+        };
+      };
+
+      let upCount = 0;
+      let downCount = 0;
+      let totalShown = 0;
+      const groups = [];
+
+      if (c.mode === 'manual') {
+        const items = [];
+        plcDraftIds.forEach((id, mIdx) => {
+          const it = itemMap.get(Number(id));
+          if (!it || !it.is_active || it.item_type === 'raw') return;
+          const row = buildItemRow(it, mIdx);
+          if (!row) return;
+          if (row.isUp) upCount++;
+          if (row.isDown) downCount++;
+          if (c.onlyChanged && !row.isUp && !row.isDown) return;
+          items.push(row);
+        });
+        totalShown = items.length;
+        if (items.length > 0) {
+          groups.push({ category: 'المواد المختارة', items, isFlatManual: true });
+        }
+      } else {
+        const q = document.getElementById('plc-auto-search')?.value || '';
+        const tierZeroCheck = c.tier === 'wholesale' ? 'wholesale' : 'both';
+        const raw = getGroupedSellableItems(c.catId, q, false, tierZeroCheck, false);
+        for (const g of raw.groups) {
+          const items = [];
+          for (const gr of g.items) {
+            const it = itemMap.get(Number(gr.id));
+            if (!it) continue;
+            const row = buildItemRow(it, null);
+            if (!row) continue;
+            if (row.isUp) upCount++;
+            if (row.isDown) downCount++;
+            if (c.onlyChanged && !row.isUp && !row.isDown) continue;
+            items.push(row);
+          }
+          if (items.length > 0) {
+            totalShown += items.length;
+            groups.push({ category: g.category, items, isPinnedGroup: Boolean(g.isPinnedGroup), isFlatManual: false });
+          }
+        }
+      }
+
+      return { totalShown, upCount, downCount, groups };
+    }
+
+    function renderCustomPriceAppCell(sypVal, usdVal, dir, curr, showArrows, defaultColor = 'var(--primary-dark)') {
+      const effDir = showArrows ? dir : 'same';
+      const fmtOneApp = (valHtml, d) => {
+        if (d === 'up') return `<span class="pl-price-badge pl-price-up">${valHtml} <span class="pl-arrow-up" aria-label="أعلى">▲</span></span>`;
+        if (d === 'down') return `<span class="pl-price-badge pl-price-down">${valHtml} <span class="pl-arrow-down" aria-label="أدنى">▼</span></span>`;
+        return `<span class="font-bold" style="color:${defaultColor};">${valHtml}</span>`;
+      };
+      if (curr === 'USD') {
+        if (Number(usdVal || 0) <= 0) return `<span class="text-muted">—</span>`;
+        return fmtOneApp(`<span class="num">$${fmt(Number(usdVal), 3)}</span>`, effDir);
+      }
+      if (curr === 'SYP') {
+        const v = Math.round(Number(sypVal || 0));
+        if (v <= 0) return `<span class="text-muted">—</span>`;
+        return fmtOneApp(fmtSypHtml(v, 0), effDir);
+      }
+      // BOTH (SYP + USD)
+      const vSyp = Math.round(Number(sypVal || 0));
+      const vUsd = Number(usdVal || 0);
+      if (vSyp <= 0 && vUsd <= 0) return `<span class="text-muted">—</span>`;
+      const mainH = vSyp > 0 ? fmtOneApp(fmtSypHtml(vSyp, 0), effDir) : `<span class="text-muted">—</span>`;
+      const subH = vUsd > 0 ? `<span class="pl-usd-sub num">$${fmt(vUsd, 3)}</span>` : '';
+      return `<div class="td-stack">${mainH}${subH}</div>`;
+    }
+
+    function renderCustomPricePdfTd(sypVal, usdVal, dir, curr, showArrows, showSypUnit = true) {
+      const effDir = showArrows ? dir : 'same';
+      const tdCls = effDir === 'up' ? 'pl-td-up' : (effDir === 'down' ? 'pl-td-down' : 'bold');
+      const arrHtml = effDir === 'up' ? '<span class="pl-arr-up">▲</span>' : (effDir === 'down' ? '<span class="pl-arr-down">▼</span>' : '');
+      const colorStyle = effDir === 'same' ? 'color:#0f2926;' : '';
+
+      if (curr === 'USD') {
+        const v = Number(usdVal || 0);
+        if (v <= 0) return `<td class="num" style="color:#64748b;">—</td>`;
+        return `<td class="${tdCls}" style="direction:rtl;white-space:nowrap;${colorStyle}"><span class="pl-pdf-main"><span class="num">$${fmt(v, 3)}</span>${arrHtml}</span></td>`;
+      }
+      if (curr === 'SYP') {
+        const v = Math.round(Number(sypVal || 0));
+        if (v <= 0) return `<td class="num" style="color:#64748b;">—</td>`;
+        const unitStr = showSypUnit ? ' ل.س' : '';
+        return `<td class="${tdCls}" style="direction:rtl;white-space:nowrap;${colorStyle}"><span class="pl-pdf-main"><span class="num">${fmt(v, 0)}</span>${unitStr}${arrHtml}</span></td>`;
+      }
+      // BOTH (SYP main + USD sub)
+      const vSyp = Math.round(Number(sypVal || 0));
+      const vUsd = Number(usdVal || 0);
+      if (vSyp <= 0 && vUsd <= 0) return `<td class="num" style="color:#64748b;">—</td>`;
+      const unitStr = showSypUnit ? ' ل.س' : '';
+      const subHtml = vUsd > 0 ? `<span class="pl-pdf-usd-sub"><span class="num">$${fmt(vUsd, 3)}</span></span>` : '';
+      return `<td class="${tdCls}" style="direction:rtl;white-space:nowrap;${colorStyle}"><span class="pl-pdf-main"><span class="num">${fmt(vSyp, 0)}</span>${unitStr}${arrHtml}</span>${subHtml}</td>`;
+    }
+
+    function updateCustomPriceListSnapBarUI(upCount, downCount) {
+      const infoEl = document.getElementById('own-plc-snap-info');
+      if (!infoEl) return;
+      const ordered = getUnifiedPriceListSnapshotOrder();
+      const snapRow = ordered[0] || state.priceListSnapshots?.branch || state.priceListSnapshots?.wholesale;
+      const hasSnap = Boolean(snapRow?.snapshot && Object.keys(snapRow.snapshot).length > 0);
+      const dateStr = snapRow?.saved_at ? formatDocDateTime(getLocalIsoDate(snapRow.saved_at), snapRow.saved_at, { html: false }) : '';
+      const parts = [];
+      if (hasSnap) {
+        parts.push(`<span class="text-xs font-bold" style="color:var(--secondary);">📌 مرجع المقارنة: <span class="num">${escapeHtmlText(dateStr || 'محفوظ')}</span></span>`);
+        if (upCount > 0) parts.push(`<span class="badge badge-success">▲ ارتفع: ${fmt(upCount, 0)}</span>`);
+        if (downCount > 0) parts.push(`<span class="badge badge-danger">▼ انخفض: ${fmt(downCount, 0)}</span>`);
+        if (upCount === 0 && downCount === 0) parts.push(`<span class="badge badge-gray">لا توجد تغييرات عن المرجع</span>`);
+      } else {
+        parts.push(`<span class="text-xs font-bold text-muted">📌 لا يوجد مرجع محفوظ بعد — اضغط «اعتماد مرجع موحّد» لتفعيل تتبّع الأسهم</span>`);
+      }
+      infoEl.innerHTML = parts.join('');
+    }
+
+    function renderCustomPriceListScreen() {
+      syncCustomPriceListHeaderControls();
+      const thead = document.getElementById('plc-table-head');
+      const tbody = document.getElementById('plc-table-body');
+      if (!thead || !tbody) return;
+
+      const c = readCurrentCustomPriceListConfigFromUI();
+      const { totalShown, upCount, downCount, groups } = buildCustomPriceListRowsDataset(c);
+      updateCustomPriceListSnapBarUI(upCount, downCount);
+      const badge = document.getElementById('plc-count-badge');
+      if (badge) badge.textContent = `${fmt(totalShown, 0)} مادة`;
+
+      const isManual = c.mode === 'manual';
+      const currLbl = c.curr === 'USD' ? '$' : (c.curr === 'BOTH' ? 'ل.س / $' : 'ل.س');
+      const headCols = [
+        `<th style="width:${isManual ? '118px' : '46px'};text-align:center;">${isManual ? 'الترتيب' : '#'}</th>`,
+        `<th>المادة</th>`,
+        `<th>الوحدة</th>`
+      ];
+      if (c.tier === 'both') {
+        headCols.push(`<th>سعر الجملة (${currLbl})</th>`, `<th>سعر المفرق (${currLbl})</th>`);
+      } else if (c.tier === 'retail') {
+        headCols.push(`<th>سعر المفرق (${currLbl})</th>`);
+      } else {
+        headCols.push(`<th>سعر الجملة (${currLbl})</th>`);
+      }
+      const colSpan = headCols.length;
+      thead.innerHTML = `<tr>${headCols.join('')}</tr>`;
+
+      if (!totalShown) {
+        const emptyMsg = isManual && plcDraftIds.length === 0
+          ? 'لم تُختر أي مادة بعد — اضغط <strong>«🔍 انتقاء مواد للنشرة»</strong> أعلاه لاختيار المواد بنفس طريقة المبيعات ثم رتّبها هنا.'
+          : (c.onlyChanged ? 'لا توجد مواد متغيّرة عن المرجع ضمن الفلتر الحالي ✓' : 'لا توجد مواد مطابقة للفلاتر الحالية');
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-muted" style="text-align:center;padding:22px 12px;line-height:1.7;">${emptyMsg}</td></tr>`;
+        return;
+      }
+
+      let seq = 0;
+      const totalManual = plcDraftIds.length;
+      const htmlRows = [];
+      for (const g of groups) {
+        if (!g.isFlatManual && (c.catId === 'all' || g.isPinnedGroup)) {
+          const rowCls = g.isPinnedGroup ? 'pl-cat-row is-pinned-grp' : 'pl-cat-row';
+          const rowPrefix = g.isPinnedGroup ? '' : '📂 ';
+          htmlRows.push(`<tr class="${rowCls}"><td colspan="${colSpan}">${rowPrefix}${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
+        }
+        for (const r of g.items) {
+          seq += 1;
+          let firstTd = `<td class="num font-bold" style="text-align:center;">${seq}</td>`;
+          if (isManual && r.manualIdx !== null) {
+            const mi = r.manualIdx;
+            firstTd = `<td style="text-align:center;">
+              <div class="plc-ord-cell">
+                <button type="button" class="plc-ord-btn is-rank num" onclick="jumpCustomPriceListItem(${mi})" title="اضغط للقفز لرقم ترتيب محدد">${mi + 1}</button>
+                <button type="button" class="plc-ord-btn" ${mi === 0 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${mi}, -1)" title="رفع">▲</button>
+                <button type="button" class="plc-ord-btn" ${mi === totalManual - 1 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${mi}, 1)" title="إنزال">▼</button>
+                <button type="button" class="plc-ord-btn is-del" onclick="removeCustomPriceListItem(${mi})" title="إزالة">✕</button>
+              </div>
+            </td>`;
+          }
+
+          let priceTds = '';
+          if (c.tier === 'both') {
+            priceTds = `<td>${renderCustomPriceAppCell(r.wh_syp, r.wh_usd, r.whDir, c.curr, c.showArrows, '#b45309')}${r.pieces_per_unit > 0 ? '<div class="pl-usd-sub">للكيلو</div>' : ''}</td>`
+              + `<td>${renderCustomPriceAppCell(r.ret_syp, r.ret_usd, r.retDir, c.curr, c.showArrows, 'var(--primary-dark)')}${r.pieces_per_unit > 0 ? '<div class="pl-usd-sub">للقطعة</div>' : ''}</td>`;
+          } else if (c.tier === 'retail') {
+            priceTds = `<td>${renderCustomPriceAppCell(r.ret_syp, r.ret_usd, r.retDir, c.curr, c.showArrows, 'var(--primary-dark)')}</td>`;
+          } else {
+            priceTds = `<td>${renderCustomPriceAppCell(r.wh_syp, r.wh_usd, r.whDir, c.curr, c.showArrows, 'var(--primary-dark)')}</td>`;
+          }
+
+          htmlRows.push(`
+            <tr>
+              ${firstTd}
+              <td class="font-bold">${escapeHtmlText(r.name)}</td>
+              <td>${escapeHtmlText(r.unit_name)}</td>
+              ${priceTds}
+            </tr>`);
+        }
+      }
+      tbody.innerHTML = htmlRows.join('');
     }
 
     function exportCustomPriceListPdf() {
-      if (!plcDraftIds.length) {
-        toast('اختر مادة واحدة على الأقل لإنشاء النشرة المخصّصة', 'error');
-        return;
-      }
-      const customTitle = (document.getElementById('plc-title-input')?.value || '').trim();
-      const tier = document.getElementById('plc-tier-select')?.value || 'wholesale';
-      const curr = document.getElementById('plc-curr-select')?.value || 'SYP';
-      const itemMap = new Map((state.items || []).map(it => [Number(it.id), it]));
-      const unitMap = new Map((state.units || []).map(u => [Number(u.id), u.name]));
-      const selectedItems = plcDraftIds.map(id => itemMap.get(Number(id))).filter(Boolean);
-      if (!selectedItems.length) {
-        toast('لا توجد مواد فعّالة في القائمة المختارة', 'error');
+      const c = readCurrentCustomPriceListConfigFromUI();
+      const { totalShown, upCount, downCount, groups } = buildCustomPriceListRowsDataset(c);
+      if (!totalShown) {
+        toast('لا توجد مواد في النشرة الحالية للتصدير', 'error');
         return;
       }
 
+      const rate = getPricingExchangeRate();
+      const currLbl = c.curr === 'USD' ? '$' : (c.curr === 'BOTH' ? 'ل.س / $' : 'ل.س');
       const headers = ['#', 'المادة', 'الوحدة'];
-      if (tier === 'both') {
-        if (curr === 'USD') {
-          headers.push('سعر الجملة ($)', 'سعر المفرق ($)');
-        } else if (curr === 'BOTH') {
-          headers.push('الجملة (ل.س / $)', 'المفرق (ل.س / $)');
-        } else {
-          headers.push('سعر الجملة (ل.س)', 'سعر المفرق (ل.س)');
-        }
+      if (c.tier === 'both') {
+        headers.push(`سعر الجملة (${currLbl})`, `سعر المفرق (${currLbl})`);
+      } else if (c.tier === 'retail') {
+        headers.push(`سعر المفرق (${currLbl})`);
       } else {
-        const tierWord = tier === 'retail' ? 'المفرق' : 'الجملة';
-        if (curr === 'USD') headers.push(`سعر ${tierWord} ($)`);
-        else if (curr === 'BOTH') headers.push(`سعر ${tierWord} (ل.س)`, `سعر ${tierWord} ($)`);
-        else headers.push(`سعر ${tierWord} (ل.س)`);
+        headers.push(`سعر الجملة (${currLbl})`);
       }
+      const colSpan = headers.length;
+      const showGroupRows = c.mode === 'auto' && (c.catId === 'all' || groups.length > 1);
 
-      const rowsHtml = selectedItems.map((it, idx) => {
-        const ppu = getItemPiecesPerUnit(it);
-        const baseU = unitMap.get(Number(it.unit_id)) || '—';
-        const unitTxt = ppu > 0 ? `${baseU} / قطعة` : baseU;
-        const pWh = getItemEffectivePrices(it, 'wholesale');
-        const pRet = getItemEffectivePrices(it, 'retail');
-        const fmtSypTd = (v) => `<td class="bold" style="direction:rtl;white-space:nowrap;color:#0f2926;"><span class="num">${fmt(Math.round(Number(v || 0)), 0)}</span> ل.س</td>`;
-        const fmtUsdTd = (v) => `<td class="bold num" style="white-space:nowrap;color:#0f2926;">$${fmt(Number(v || 0), 3)}</td>`;
-
-        let priceCols = '';
-        if (tier === 'both') {
-          if (curr === 'USD') {
-            priceCols = fmtUsdTd(pWh.usd) + fmtUsdTd(pRet.usd);
-          } else if (curr === 'BOTH') {
-            priceCols = `<td class="bold" style="white-space:nowrap;"><span class="num">${fmt(Math.round(pWh.syp), 0)}</span> ل.س <span style="color:#4b6b66;font-size:10.5px;">($${fmt(pWh.usd, 3)})</span></td>`
-              + `<td class="bold" style="white-space:nowrap;"><span class="num">${fmt(Math.round(pRet.syp), 0)}</span> ل.س <span style="color:#4b6b66;font-size:10.5px;">($${fmt(pRet.usd, 3)})</span></td>`;
+      let seq = 0;
+      const rowsHtml = groups.map(g => {
+        const bgStyle = g.isPinnedGroup ? 'background:#fef3c7;color:#92400e;' : 'background:#e6f4ef;color:#115e59;';
+        const grpHdr = showGroupRows
+          ? `<tr class="pdf-t-sec"><td colspan="${colSpan}" style="text-align:right;${bgStyle}font-weight:800;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`
+          : '';
+        const itemRows = g.items.map(r => {
+          seq += 1;
+          const dualNote = (c.tier === 'both' && r.pieces_per_unit > 0)
+            ? ' <span style="font-size:10px;color:#075985;font-weight:700;">(جملة: كغ • مفرق: قطعة)</span>'
+            : '';
+          let priceTds = '';
+          if (c.tier === 'both') {
+            priceTds = renderCustomPricePdfTd(r.wh_syp, r.wh_usd, r.whDir, c.curr, c.showArrows, c.curr === 'SYP')
+              + renderCustomPricePdfTd(r.ret_syp, r.ret_usd, r.retDir, c.curr, c.showArrows, c.curr === 'SYP');
+          } else if (c.tier === 'retail') {
+            priceTds = renderCustomPricePdfTd(r.ret_syp, r.ret_usd, r.retDir, c.curr, c.showArrows, true);
           } else {
-            priceCols = fmtSypTd(pWh.syp) + fmtSypTd(pRet.syp);
+            priceTds = renderCustomPricePdfTd(r.wh_syp, r.wh_usd, r.whDir, c.curr, c.showArrows, true);
           }
-        } else {
-          const p = tier === 'retail' ? pRet : pWh;
-          if (curr === 'USD') priceCols = fmtUsdTd(p.usd);
-          else if (curr === 'BOTH') priceCols = fmtSypTd(p.syp) + fmtUsdTd(p.usd);
-          else priceCols = fmtSypTd(p.syp);
-        }
-
-        return `<tr>
-          <td class="center num" style="white-space:nowrap;">${idx + 1}</td>
-          <td class="bold" style="text-align:right;">${escapeHtmlText(it.name)}</td>
-          <td style="white-space:nowrap;">${escapeHtmlText(unitTxt)}</td>
-          ${priceCols}
-        </tr>`;
+          return `<tr>
+            <td class="center num" style="white-space:nowrap;">${seq}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}${dualNote}</td>
+            <td style="white-space:nowrap;">${escapeHtmlText(r.unit_name)}</td>
+            ${priceTds}
+          </tr>`;
+        }).join('');
+        return grpHdr + itemRows;
       }).join('');
 
-      const defaultTitle = tier === 'retail'
-        ? 'نشرة أسعار المفرق المختارة'
-        : (tier === 'both' ? 'نشرة الأسعار المختارة (جملة ومفرق)' : 'نشرة أسعار الجملة المختارة');
-      const finalTitle = customTitle || defaultTitle;
+      const finalTitle = getEffectiveCustomPriceListTitle(c);
+      const catName = c.catId === 'all'
+        ? 'كافة الأصناف'
+        : ((state.categories || []).find(x => String(x.id) === String(c.catId))?.name || '');
 
-      closeCustomPriceListModal();
+      const metaItems = [
+        { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) }
+      ];
+      if (c.showFxInPdf) {
+        metaItems.push({ label: hasSeparatePricingRate() ? 'سعر صرف التسعير' : 'سعر الصرف', value: `${fmt(rate, 0)} ل.س` });
+      }
+      if (c.mode === 'auto') {
+        metaItems.push({ label: 'النطاق', value: catName });
+      }
+      metaItems.push({ label: 'عدد المواد', value: `${fmt(totalShown, 0)} مادة` });
+      if (c.showArrows && (upCount > 0 || downCount > 0)) {
+        metaItems.push({ label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' });
+      }
+
       openStyledPrintPdf({
         reportTitle: finalTitle,
-        metaItems: [
-          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
-          { label: 'عدد المواد', value: `${fmt(selectedItems.length, 0)} مادة` }
-        ],
+        metaItems,
         summaryBoxes: [],
         headers,
         rowsHtml,
@@ -24529,8 +24995,10 @@ ${reasons.join(' • ')}
       if (!ok) return;
       const btnWh = document.getElementById('btn-wh-approve-snap');
       const btnBp = document.getElementById('btn-bp-approve-snap');
+      const btnPlc = document.getElementById('btn-plc-approve-snap');
       if (btnWh) btnWh.disabled = true;
       if (btnBp) btnBp.disabled = true;
+      if (btnPlc) btnPlc.disabled = true;
       try {
         const snapBranch = buildCurrentPriceListSnapshotObj('branch');
         const snapWh = buildCurrentPriceListSnapshotObj('wholesale');
@@ -24541,9 +25009,11 @@ ${reasons.join(' • ')}
         if (s1 && s2) toast('تم اعتماد المرجع الموحّد لنشرة الجملة ونشرة نقاط البيع بنجاح ✓', 'success');
         renderWholesalePriceList();
         renderBranchPriceList();
+        if (typeof renderCustomPriceListScreen === 'function') renderCustomPriceListScreen();
       } finally {
         if (btnWh) btnWh.disabled = false;
         if (btnBp) btnBp.disabled = false;
+        if (btnPlc) btnPlc.disabled = false;
       }
     }
 

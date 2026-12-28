@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v141 -->
+<!-- POS SMART HTML Version: v142 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1173,6 +1173,201 @@
       border-color: rgba(248, 113, 113, 0.42) !important;
       color: #fca5a5 !important;
     }
+
+    /* v142: Full-Screen Custom Price List Studio & Cloud Templates (Light + Dark) */
+    .plc-tpl-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 6px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .plc-tpl-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #b7dcd0;
+      background: #f2faf7;
+      color: #0f5250;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .plc-tpl-chip:hover { background: #dff2eb; }
+    .plc-tpl-chip.is-active {
+      background: var(--primary, #0f766e);
+      border-color: var(--primary, #0f766e);
+      color: #ffffff;
+    }
+    .plc-tpl-chip.is-new {
+      border-style: dashed;
+      background: #ffffff;
+    }
+    .plc-tpl-chip.is-new.is-active {
+      border-style: solid;
+      background: var(--primary, #0f766e);
+      color: #ffffff;
+    }
+    .plc-tpl-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: #f4fbf8;
+      border: 1px solid #cce5dc;
+      margin-bottom: 10px;
+    }
+    .plc-mode-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 11px;
+      background: #e9f5f0;
+      border: 1px solid #c6e2d8;
+      margin-bottom: 10px;
+    }
+    .plc-mode-btn {
+      min-height: 36px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #1e4d47;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .plc-mode-btn.is-active {
+      background: #ffffff;
+      color: var(--primary-dark, #0f5250);
+      box-shadow: 0 1px 4px rgba(15, 82, 80, 0.14);
+    }
+    .plc-klishah-box {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: #f7fbfa;
+      border: 1px solid #cfe4dd;
+      margin-bottom: 10px;
+    }
+    .plc-klishah-preview {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark, #0f5250);
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+    .plc-klishah-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .plc-klishah-row input {
+      flex: 1;
+      min-height: 36px !important;
+      padding: 5px 10px !important;
+      font-size: 12.5px !important;
+    }
+    .plc-ord-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .plc-ord-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid #c5dfd6;
+      background: #f4fbf8;
+      color: #0f5250;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .plc-ord-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .plc-ord-btn.is-rank {
+      min-width: 26px;
+      width: auto;
+      padding: 0 6px;
+      background: #e6f4ef;
+      border-color: #9ed0c1;
+    }
+    .plc-ord-btn.is-del {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .plc-filters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 600px) {
+      .plc-filters-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .plc-filters-grid > .plc-cat-col {
+        grid-column: 1 / -1;
+      }
+    }
+    body.dark-mode .plc-tpl-chip {
+      background: #132c27 !important;
+      border-color: #24574d !important;
+      color: #ccfbf1 !important;
+    }
+    body.dark-mode .plc-tpl-chip.is-active {
+      background: #14b8a6 !important;
+      border-color: #14b8a6 !important;
+      color: #06211d !important;
+    }
+    body.dark-mode .plc-tpl-actions,
+    body.dark-mode .plc-klishah-box {
+      background: #112924 !important;
+      border-color: #224d44 !important;
+    }
+    body.dark-mode .plc-mode-seg {
+      background: #0d211d !important;
+      border-color: #1f473f !important;
+    }
+    body.dark-mode .plc-mode-btn { color: #8fb2aa !important; }
+    body.dark-mode .plc-mode-btn.is-active {
+      background: #193b34 !important;
+      color: #e8f5f2 !important;
+    }
+    body.dark-mode .plc-klishah-preview { color: #5eead4 !important; }
+    body.dark-mode .plc-ord-btn {
+      background: #132c27 !important;
+      border-color: #24574d !important;
+      color: #99f6e4 !important;
+    }
+    body.dark-mode .plc-ord-btn.is-rank {
+      background: #193b34 !important;
+      border-color: #2b6b5d !important;
+      color: #e8f5f2 !important;
+    }
+    body.dark-mode .plc-ord-btn.is-del {
+      background: rgba(239, 68, 68, 0.16) !important;
+      border-color: rgba(248, 113, 113, 0.45) !important;
+      color: #fca5a5 !important;
+    }
   </style>
 </head>
 <body>
@@ -1220,7 +1415,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v141 ' + errList.join(' || ');
+          lastReport = 'POS SMART v142 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1607,65 +1802,7 @@
   </div>
 
 
-  <!-- v141: Clean Mobile-First Custom Customer / Wholesale Price List Modal (Sales-Style Picker) -->
-  <div id="pl-custom-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeCustomPriceListModal()">
-    <div class="custom-modal-card plc-card">
-      <div id="plc-modal-hdr" class="plc-hdr">
-        <div class="plc-hdr-main">
-          <div class="plc-hdr-title">🎯 نشرة أسعار مخصّصة</div>
-          <span class="badge badge-info num" id="plc-count-badge" style="flex-shrink:0;">0 مادة</span>
-        </div>
-        <button type="button" class="select-sheet-close" onclick="closeCustomPriceListModal()" aria-label="إغلاق" title="إغلاق"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      </div>
-
-      <div class="plc-settings-box">
-        <div>
-          <input type="text" id="plc-title-input" placeholder="عنوان النشرة (اختياري) — مثال: نشرة جملة أبو أحمد" />
-        </div>
-        <div class="plc-two-col">
-          <div>
-            <label for="plc-tier-select" class="plc-field-lbl">مستوى السعر</label>
-            <select id="plc-tier-select" onchange="renderCustomPriceListModal()">
-              <option value="wholesale">جملة فقط</option>
-              <option value="retail">مفرق فقط</option>
-              <option value="both">جملة + مفرق</option>
-            </select>
-          </div>
-          <div>
-            <label for="plc-curr-select" class="plc-field-lbl">عملة العرض</label>
-            <select id="plc-curr-select" onchange="renderCustomPriceListModal()">
-              <option value="SYP">ليرة سورية (ل.س)</option>
-              <option value="USD">دولار أمريكي ($)</option>
-              <option value="BOTH">ل.س + دولار ($)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div id="plc-presets-bar" class="plc-presets-strip hidden"></div>
-
-      <div class="plc-picker-wrap">
-        <button type="button" id="plc-picker-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('plc')">
-          <span class="item-pick-trigger-left"><span>🔍 انتقاء مواد للنشرة أو البحث...</span></span>
-          <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
-        </button>
-      </div>
-
-      <div class="plc-list-toolbar">
-        <div class="plc-list-title">📋 الترتيب <span class="text-xs text-muted" style="font-weight:600;">(اضغط الرقم للقفز)</span></div>
-        <div class="plc-list-acts">
-          <button type="button" id="btn-plc-save-preset" class="plc-mini-btn" onclick="saveCustomPriceListPreset()">💾 قالب</button>
-          <button type="button" id="btn-plc-clear" class="plc-mini-btn is-danger hidden" onclick="clearCustomPriceListDraft()">🗑️ تفريغ</button>
-        </div>
-      </div>
-
-      <div id="plc-selected-list" class="plo-pinned-list"></div>
-
-      <div id="plc-modal-ftr" class="plc-ftr">
-        <button type="button" id="btn-plc-export" class="btn-primary" onclick="exportCustomPriceListPdf()">📄 معاينة وتصدير PDF / واتساب</button>
-      </div>
-    </div>
-  </div>
+  <!-- v142: Custom Price List Studio moved to dedicated full panel #own-panel-custom-prices -->
 
   <!-- Redirect Stock Request Modal (Main Warehouse -> Another Branch) -->
   <div id="req-redirect-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeRedirectStockRequestModal()">
@@ -1923,9 +2060,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v141" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v142" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v141</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v142</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -2586,13 +2723,13 @@
             <div class="tile-sub">طن • علبة • طرد — بالدولار مع تعديل للعرض PDF</div>
           </button>
 
-          <button type="button" class="tile-btn admin-or-purch" onclick="openCustomPriceListModal()">
+          <button type="button" class="tile-btn admin-or-purch" onclick="openOwnerReport('own-panel-custom-prices', 'نشرة الأسعار المخصّصة والقوالب')">
             <div class="tile-icon ti-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="9" y="7" width="30" height="34" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
       <path d="M16 17L19 20L25 14M28 17H33M16 27L19 30L25 24M28 27H33" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
-            <div class="tile-title">نشرة مخصّصة لزبون</div>
-            <div class="tile-sub">انتقاء مواد محدّدة وترتيبها • قوالب محفوظة PDF</div>
+            <div class="tile-title">نشرة مخصّصة وقوالب</div>
+            <div class="tile-sub">عملة • جملة/مفرق • صنف • المتغيّرة ▲▼ • قوالب سحابية</div>
           </button>
         </div>
 
@@ -7060,7 +7197,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v141</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v142</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -7604,6 +7741,138 @@
                   </tr>
                 </thead>
                 <tbody id="own-mu-list-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Panel 3C: Unified Custom Price List Studio & Cloud Templates (v142) -->
+        <div id="own-panel-custom-prices" class="own-sub-panel hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>🎯 نشرة الأسعار المخصّصة والقوالب</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" class="btn-primary btn-sm" onclick="exportCustomPriceListPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF للواتساب</button>
+              </div>
+            </div>
+
+            <!-- Cloud-Synced Templates Strip -->
+            <div id="plc-tpl-bar" class="plc-tpl-bar"></div>
+
+            <!-- Active Template Management Actions -->
+            <div class="plc-tpl-actions">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold" id="plc-active-tpl-lbl" style="color:var(--secondary);">📄 نشرة جديدة (غير محفوظة)</span>
+                <span class="badge badge-warning hidden" id="plc-dirty-badge" style="font-size:10.5px;">تعديلات غير محفوظة</span>
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" id="btn-plc-update-tpl" class="plc-mini-btn hidden" onclick="updateActiveCustomPriceListTemplate()">💾 حفظ التعديل</button>
+                <button type="button" id="btn-plc-save-as" class="plc-mini-btn" onclick="saveCustomPriceListTemplateAsNew()">📑 حفظ كقالب</button>
+                <button type="button" id="btn-plc-rename-tpl" class="plc-mini-btn hidden" onclick="renameActiveCustomPriceListTemplate()">✏️ تسمية</button>
+                <button type="button" id="btn-plc-del-tpl" class="plc-mini-btn is-danger hidden" onclick="deleteActiveCustomPriceListTemplate()">🗑️ حذف</button>
+              </div>
+            </div>
+
+            <!-- Unified Baseline Reference Bar -->
+            <div class="pl-snap-bar" id="own-plc-snap-bar">
+              <div class="flex items-center gap-2 flex-wrap" id="own-plc-snap-info">
+                <span class="text-xs font-bold text-muted">📌 المرجع: جاري التحميل...</span>
+              </div>
+              <button type="button" id="btn-plc-approve-snap" class="btn-outline btn-sm admin-or-purch" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="approvePriceListBaseline('branch')">📌 اعتماد مرجع موحّد</button>
+            </div>
+
+            <!-- Top 3 Core Filters: Currency • Price Tier • Category -->
+            <div class="plc-filters-grid">
+              <div>
+                <label for="plc-curr-select" class="plc-field-lbl">العملة</label>
+                <select id="plc-curr-select" onchange="onCustomPriceListFilterChange()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="SYP">ليرة سورية (ل.س)</option>
+                  <option value="USD">دولار أمريكي ($)</option>
+                  <option value="BOTH">ل.س + دولار معاً</option>
+                </select>
+              </div>
+              <div>
+                <label for="plc-tier-select" class="plc-field-lbl">المستوى السعري</label>
+                <select id="plc-tier-select" onchange="onCustomPriceListFilterChange()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="wholesale">جملة فقط</option>
+                  <option value="retail">مفرق فقط</option>
+                  <option value="both">جملة + مفرق معاً</option>
+                </select>
+              </div>
+              <div class="plc-cat-col">
+                <label for="plc-cat-select" class="plc-field-lbl">الصنف</label>
+                <select id="plc-cat-select" onchange="onCustomPriceListFilterChange()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                  <option value="all">كافة الأصناف</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Selection Mode Switcher: Auto by Category vs Manual Sales-Style Picker -->
+            <div class="plc-mode-seg" role="tablist">
+              <button type="button" id="btn-plc-mode-auto" class="plc-mode-btn is-active" onclick="setCustomPriceListMode('auto')">📂 كافة مواد الصنف المختار</button>
+              <button type="button" id="btn-plc-mode-manual" class="plc-mode-btn" onclick="setCustomPriceListMode('manual')">🎯 انتقاء مواد محدّدة وترتيبها</button>
+            </div>
+
+            <!-- Auto Mode Search Box -->
+            <div id="plc-auto-search-wrap" class="mb-2">
+              <input type="text" id="plc-auto-search" placeholder="🔍 بحث سريع داخل النشرة..." oninput="renderCustomPriceListScreen()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+            </div>
+
+            <!-- Manual Mode Picker & Bulk Add Tools -->
+            <div id="plc-manual-tools-wrap" class="hidden mb-2">
+              <div class="mb-2">
+                <button type="button" id="plc-picker-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('plc')">
+                  <span class="item-pick-trigger-left"><span>🔍 انتقاء مواد للنشرة أو البحث (مثل المبيعات)...</span></span>
+                  <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" id="btn-plc-add-cat" class="plc-mini-btn" onclick="addSelectedCategoryToCustomPriceList()">+ إضافة كامل الصنف المختار</button>
+                  <button type="button" id="btn-plc-add-pinned" class="plc-mini-btn" onclick="addPinnedItemsToCustomPriceList()">📌 استيراد المثبّتة</button>
+                </div>
+                <button type="button" id="btn-plc-clear" class="plc-mini-btn is-danger hidden" onclick="clearCustomPriceListDraft()">🗑️ تفريغ المختارة</button>
+              </div>
+            </div>
+
+            <!-- Smart Checkboxes Row -->
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div class="flex items-center gap-3 flex-wrap">
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="plc-only-changed" onchange="onCustomPriceListFilterChange()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>عرض المتغيّرة فقط (<span style="color:#15803d;font-weight:800;">▲</span> <span style="color:#b91c1c;font-weight:800;">▼</span>)</span>
+                </label>
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="plc-show-arrows" checked onchange="onCustomPriceListFilterChange()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>إظهار الأسهم (<span style="color:#15803d;font-weight:800;">▲</span> <span style="color:#b91c1c;font-weight:800;">▼</span>)</span>
+                </label>
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="plc-hide-zero" onchange="onCustomPriceListFilterChange()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>إخفاء سعر صفر</span>
+                </label>
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                  <input type="checkbox" id="plc-show-fx" onchange="onCustomPriceListFilterChange()" style="width:18px;height:18px;min-height:auto;" />
+                  <span>إظهار سعر الصرف في PDF</span>
+                </label>
+              </div>
+              <span class="badge badge-info num" id="plc-count-badge">0 مادة</span>
+            </div>
+
+            <!-- Smart Auto-Generated Header Title (الكليشة الذكية) -->
+            <div class="plc-klishah-box">
+              <div class="plc-klishah-preview">📄 كليشة النشرة في PDF: <span id="plc-klishah-live">—</span></div>
+              <div class="plc-klishah-row">
+                <input type="text" id="plc-title-input" placeholder="اتركه فارغاً لتوليد الكليشة تلقائياً وفق الفلترة — أو اكتب عنواناً خاصاً..." oninput="onCustomPriceListTitleInput()" />
+                <button type="button" id="btn-plc-title-auto" class="plc-mini-btn hidden" onclick="resetCustomPriceListTitleAuto()">↺ تلقائي</button>
+              </div>
+            </div>
+
+            <!-- Live Preview & Reordering Table -->
+            <div class="table-wrap">
+              <table>
+                <thead id="plc-table-head"></thead>
+                <tbody id="plc-table-body"></tbody>
               </table>
             </div>
           </div>
@@ -8788,8 +9057,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v141) -->
-  <script src="app.js?v=141" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v142) -->
+  <script src="app.js?v=142" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v145 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v146 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 145;
-    const APP_VERSION_LABEL = 'v145';
+    const APP_VERSION_NUM = 146;
+    const APP_VERSION_LABEL = 'v146';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -627,29 +627,59 @@
     // Theme controller defined early in pure ES5 above Login Screen (v95) — sync icons now that DOM is parsed
     if (typeof applyDarkModeUI === 'function') applyDarkModeUI(document.body.classList.contains('dark-mode'));
 
-    function updateConnBadge(isOnline) {
+    let lastSyncClockLabel = '';
+    function formatSyncClockNow() {
+      try {
+        return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function updateConnBadge(status) {
       const dot = document.getElementById('conn-dot');
       const badge = document.getElementById('conn-status-badge');
       if (!dot) return;
-      dot.className = isOnline ? 'dot-online' : 'dot-offline';
-      const lbl = isOnline ? `متصل — ${APP_VERSION_LABEL}` : `غير متصل — ${APP_VERSION_LABEL}`;
+      const mode = status === true ? 'online' : (status === false ? 'offline' : String(status || 'online'));
+      if (mode === 'online') {
+        lastSyncClockLabel = formatSyncClockNow();
+        dot.className = 'dot-online';
+      } else if (mode === 'syncing') {
+        dot.className = 'dot-syncing';
+      } else if (mode === 'stale') {
+        dot.className = 'dot-stale';
+      } else {
+        dot.className = 'dot-offline';
+      }
+      const timePart = lastSyncClockLabel ? ` • آخر تحديث ${lastSyncClockLabel}` : '';
+      const lbl = mode === 'online'
+        ? `متصل${timePart} — ${APP_VERSION_LABEL}`
+        : (mode === 'syncing'
+            ? `جارٍ التحديث... — ${APP_VERSION_LABEL}`
+            : (mode === 'stale'
+                ? `تعذر التحديث التلقائي (اضغط ↻)${timePart} — ${APP_VERSION_LABEL}`
+                : `غير متصل — المسودات محفوظة محلياً — ${APP_VERSION_LABEL}`));
       if (badge) {
         badge.title = lbl;
         badge.setAttribute('aria-label', lbl);
       }
     }
     window.addEventListener('online', async () => {
-      updateConnBadge(true);
-      toast('عاد الاتصال بالإنترنت', 'success');
+      updateConnBadge('syncing');
+      toast('عاد الاتصال بالإنترنت — جارٍ التحقق من التحديثات...', 'info');
       try {
         if (sb?.auth && typeof sb.auth.startAutoRefresh === 'function') sb.auth.startAutoRefresh();
         if (userProfile && !sessionExpiredLocked) {
           await ensureFreshSession(false);
-          runSilentBackgroundSync(0);
+          await runSilentBackgroundSync(0);
+        } else {
+          updateConnBadge('online');
         }
-      } catch {}
+      } catch {
+        updateConnBadge('stale');
+      }
     });
-    window.addEventListener('offline', () => { updateConnBadge(false); toast('انقطع الاتصال — المسودات محفوظة محلياً', 'info'); });
+    window.addEventListener('offline', () => { updateConnBadge('offline'); toast('انقطع الاتصال — المسودات محفوظة محلياً', 'info'); });
 
     // =========================================================================
     // UNIFIED MINT SELECT BOTTOM SHEET CONTROLLER (v41)
@@ -3103,12 +3133,38 @@
     }
 
     // Smart Partial Refresh for slow internet: fetches ONLY what changed (1-3 tiny queries instead of 14!)
-    async function refreshPartialData(scopes = {}) {
-      if (!sb || !userProfile) return;
+    function isUserEditingUnsavedForm() {
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
+        if (!ae.readOnly && !ae.disabled) return true;
+      }
+      const invOpen = !document.getElementById('sec-invoices')?.classList.contains('hidden')
+        && !document.getElementById('inv-editor-wrap')?.classList.contains('hidden');
+      if (invOpen && Array.isArray(invLines) && invLines.length > 0) return true;
+      const trfOpen = !document.getElementById('wh-transfer')?.classList.contains('hidden');
+      if (trfOpen && Array.isArray(trfLines) && trfLines.length > 0) return true;
+      const adjOpen = !document.getElementById('wh-adjust')?.classList.contains('hidden');
+      if (adjOpen && Array.isArray(adjLines) && adjLines.length > 0) return true;
+      const mfgOpen = !document.getElementById('wh-mfg')?.classList.contains('hidden');
+      if (mfgOpen && Array.isArray(mfgInputs) && mfgInputs.length > 0) return true;
+      const itemFormOpen = !document.getElementById('card-sub-items')?.classList.contains('hidden')
+        && Boolean(document.getElementById('item-edit-id')?.value || (document.getElementById('item-name')?.value || '').trim());
+      if (itemFormOpen) return true;
+      const partyFormOpen = !document.getElementById('parties-add-panel')?.classList.contains('hidden')
+        && Boolean(document.getElementById('party-edit-id')?.value || (document.getElementById('party-name')?.value || '').trim());
+      if (partyFormOpen) return true;
+      return false;
+    }
+
+    async function refreshPartialData(scopes = {}, opts = {}) {
+      if (!sb || !userProfile) return false;
+      const isSilent = opts.silent === true;
+      const preserveDraft = opts.preserveDraft === true;
       try {
         const isAdmin = userProfile.role === 'admin';
         const isOwner = userProfile.role === 'owner';
         const isPurch = userProfile.role === 'purchasing';
+        const canSeePlSnaps = isAdmin || isPurch || isOwner;
         const tasks = [];
         const keys = [];
         const addQ = (key, q) => { keys.push(key); tasks.push(q); };
@@ -3126,51 +3182,71 @@
         if (scopes.transfers && !isOwner) addQ('transfers', sb.from('transfers').select(TRANSFERS_SAFE_COLS).order('id', { ascending: false }).limit(40));
         if (scopes.adjustments && isAdmin) addQ('stockAdjustments', sb.from('stock_adjustments').select('*').order('id', { ascending: false }).limit(60));
         if (scopes.profiles && isAdmin) addQ('profiles', sb.from('user_profiles').select('*'));
+        if (scopes.priceLists && canSeePlSnaps) addQ('priceListSnapshots', sb.from('price_list_snapshots').select('list_type, snapshot, exchange_rate, saved_at'));
         if ((isAdmin || isPurch) && (scopes.items || scopes.stock || scopes.mfg)) {
           addQ('costOverlay', sb.rpc('rpc_get_cost_overlay'));
         }
 
-        if (!tasks.length) return;
+        if (!tasks.length) return true;
         const results = await Promise.all(tasks);
         let costOverlayData = null;
+        let plSnapRes = null;
+        let anyError = false;
         results.forEach((res, idx) => {
           const k = keys[idx];
-          if (k === 'settings') { if (res.data) state.settings = res.data; }
+          if (k === 'settings') { if (res.data) state.settings = res.data; else if (res.error) anyError = true; }
           else if (k === 'costOverlay') { if (!res.error && res.data) costOverlayData = res.data; }
+          else if (k === 'priceListSnapshots') { if (!res.error) plSnapRes = res; else anyError = true; }
           else if (!res.error) state[k] = res.data || [];
-          else console.warn('Partial refresh failed for', k, res.error?.message || res.error);
+          else { anyError = true; console.warn('Partial refresh failed for', k, res.error?.message || res.error); }
         });
         if (costOverlayData) applyCostOverlay(costOverlayData);
+        if (plSnapRes && typeof applyLoadedPriceListSnapshots === 'function') applyLoadedPriceListSnapshots(plSnapRes);
         rebuildStateMaps();
         invalidateScreenCaches('all'); lastPurchaseCostFetchedAt = 0;
 
-        updateConnBadge(true);
+        updateConnBadge(anyError ? 'stale' : 'online');
         if (scopes.cash || scopes.settings) updateHeaderCashBalances();
-        if (scopes.branches || scopes.categories || scopes.units || scopes.items || scopes.parties || scopes.accounts || scopes.settings) {
+        if (!preserveDraft && (scopes.branches || scopes.categories || scopes.units || scopes.items || scopes.parties || scopes.accounts || scopes.settings)) {
           renderHeaderAndSelectors();
         }
-        if (scopes.stock) {
+        if (scopes.stock || scopes.items) {
           updateLowStockAlertBadges();
-          if (document.getElementById('inv-type')?.value) filterInvItems(true);
-          filterTrfItems(true);
+          if (document.getElementById('inv-type')?.value) {
+            if (preserveDraft) {
+              if (typeof updateInvItemStockHintOnly === 'function') updateInvItemStockHintOnly();
+            } else {
+              filterInvItems(true, true);
+            }
+          }
+          if (!preserveDraft) filterTrfItems(true);
           if (!document.getElementById('wh-inventory')?.classList.contains('hidden')) renderItemsTable();
           if (!document.getElementById('wh-branch-items')?.classList.contains('hidden')) renderBranchMinItemsTable();
           if (!document.getElementById('wh-low-stock')?.classList.contains('hidden')) fetchLowStockReport();
-          recalcMfgCost();
+          if (!preserveDraft) recalcMfgCost();
         }
-        if (scopes.mfg || scopes.transfers || scopes.adjustments || scopes.items || scopes.categories || scopes.units || scopes.parties || scopes.branches || scopes.profiles || scopes.cash) {
+        if (!preserveDraft && (scopes.mfg || scopes.transfers || scopes.adjustments || scopes.items || scopes.categories || scopes.units || scopes.parties || scopes.branches || scopes.profiles || scopes.cash)) {
           renderAllTables();
         }
-        if (scopes.parties && !document.getElementById('cb-vouchers')?.classList.contains('hidden')) {
+        if (!preserveDraft && scopes.parties && !document.getElementById('cb-vouchers')?.classList.contains('hidden')) {
           filterVchParties();
         }
         if (scopes.accounts && !document.getElementById('rep-panel-accounts')?.classList.contains('hidden')) {
           renderAccountsTreeTable();
         }
+        // Live-refresh open Price Lists if items or snapshots changed
+        if ((scopes.items || scopes.priceLists) && !document.getElementById('sec-owner')?.classList.contains('hidden')) {
+          if (!document.getElementById('own-panel-wholesale')?.classList.contains('hidden')) renderWholesalePriceList();
+          else if (!document.getElementById('own-panel-branch-prices')?.classList.contains('hidden')) renderBranchPriceList();
+          else if (!document.getElementById('own-panel-major-units')?.classList.contains('hidden')) renderMajorUnitPriceList();
+          else if (!document.getElementById('own-panel-custom-prices')?.classList.contains('hidden')) renderCustomPriceListScreen();
+        }
+        return !anyError;
       } catch (err) {
-        updateConnBadge(false);
-        toast('تعذر تحديث الأرصدة من السيرفر — تحقق من الإنترنت', 'error');
+        updateConnBadge(navigator.onLine ? 'stale' : 'offline');
+        if (!isSilent) toast('تعذر تحديث الأرصدة من السيرفر — تحقق من الإنترنت', 'error');
         console.error(err);
+        return false;
       }
     }
 
@@ -3343,7 +3419,9 @@
         rebuildStateMaps();
         invalidateScreenCaches('all');
         lastDataSyncAt = Date.now();
-        updateConnBadge(true);
+        lastSyncStamps = null;
+        updateConnBadge('online');
+        if (syncStampsRpcAvailable) checkAndApplyDomainSyncStamps().catch(() => {});
         applySystemLockState({
           role: userProfile.role,
           is_active: userProfile.is_active !== false,
@@ -6862,11 +6940,16 @@
     }
 
     async function readInvoicePages(table,cols,field,keys,party=null) {
-      const result=[];
-      if(!Array.isArray(keys)||!keys.length) return result;
+      if(!Array.isArray(keys)||!keys.length) return [];
       const PAGE_SIZE=250;
-      for(let start=0;start<keys.length;start+=40){
-        const batch=keys.slice(start,start+40);
+      const BATCH_SIZE=40;
+      const MAX_CONCURRENCY=3;
+      const batches=[];
+      for(let start=0;start<keys.length;start+=BATCH_SIZE){
+        batches.push(keys.slice(start,start+BATCH_SIZE));
+      }
+      const fetchOneBatch=async (batch)=>{
+        const batchRows=[];
         let last=null,expected=null,seen=0;
         while(true){
           let q=sb.from(table).select(cols,{count:'exact'}).in(field,batch);
@@ -6886,7 +6969,7 @@
           for(const row of data){
             if(row.id==null || (last!==null && BigInt(row.id)<=BigInt(last))) throw Error('ترتيب البنود غير صالح');
             last=row.id;
-            result.push(row);
+            batchRows.push(row);
           }
           seen+=data.length;
           if(hasCount){
@@ -6896,6 +6979,24 @@
             break;
           }
         }
+        return batchRows;
+      };
+      if(batches.length===1) return await fetchOneBatch(batches[0]);
+      const orderedOut=new Array(batches.length);
+      let nextIdx=0;
+      const worker=async ()=>{
+        while(nextIdx<batches.length){
+          const myIdx=nextIdx++;
+          orderedOut[myIdx]=await fetchOneBatch(batches[myIdx]);
+        }
+      };
+      const workers=[];
+      const wCount=Math.min(MAX_CONCURRENCY,batches.length);
+      for(let w=0;w<wCount;w++) workers.push(worker());
+      await Promise.all(workers);
+      const result=[];
+      for(const part of orderedOut){
+        if(Array.isArray(part)) for(const r of part) result.push(r);
       }
       return result;
     }
@@ -7584,25 +7685,42 @@
       applyPdfPreviewActionLock();
     }
 
-    function loadScriptWithFallback(urls, checkReady) {
+    function loadScriptWithFallback(urls, checkReady, timeoutMs = 8000) {
       return new Promise((resolve) => {
         if (checkReady()) { resolve(true); return; }
         let idx = 0;
+        let done = false;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          resolve(ok);
+        };
         const tryNext = () => {
-          if (checkReady()) { resolve(true); return; }
-          if (idx >= urls.length) { resolve(false); return; }
+          if (done) return;
+          if (checkReady()) { finish(true); return; }
+          if (idx >= urls.length) { finish(false); return; }
           const sc = document.createElement('script');
+          let settled = false;
+          let timer = null;
+          const cleanupAndNext = () => {
+            if (settled) return;
+            settled = true;
+            if (timer) { clearTimeout(timer); timer = null; }
+            try { sc.remove(); } catch {}
+            tryNext();
+          };
           sc.src = urls[idx++];
           sc.async = true;
           sc.crossOrigin = 'anonymous';
           sc.onload = () => {
-            if (checkReady()) resolve(true);
+            if (settled) return;
+            settled = true;
+            if (timer) { clearTimeout(timer); timer = null; }
+            if (checkReady()) finish(true);
             else tryNext();
           };
-          sc.onerror = () => {
-            try { sc.remove(); } catch {}
-            tryNext();
-          };
+          sc.onerror = cleanupAndNext;
+          timer = setTimeout(cleanupAndNext, timeoutMs);
           document.head.appendChild(sc);
         };
         tryNext();
@@ -14619,14 +14737,26 @@
       const missing = docNos.filter(dn => !cachedPartyStmtInvMap[dn]);
       if (!missing.length && cachedPartyStmtInvPartyId === partyId) return true;
 
+      const stageEl = document.getElementById('rep-ps-stage-banner');
+      const setStage = (msg) => {
+        if (!stageEl) return;
+        if (!msg) { stageEl.classList.add('hidden'); stageEl.textContent = ''; }
+        else { stageEl.textContent = msg; stageEl.classList.remove('hidden'); }
+      };
       try {
+        setStage(`⏳ جاري تحميل رؤوس الفواتير (${fmt(missing.length, 0)} فاتورة)...`);
+        const tHdr = performance.now();
         const invs = await readInvoicePages('invoices','id,party_id,doc_no,currency,subtotal,discount_amount,net_total,invoice_type','doc_no',missing,partyId);
-        if (cachedPartyStmtInvPartyId !== partyId || revision!==invoice51Revision || activeMap!==cachedPartyStmtInvMap) return false;
+        recordExportPerfMetric('party_stmt_inv_headers', performance.now() - tHdr, { count: missing.length });
+        if (cachedPartyStmtInvPartyId !== partyId || revision!==invoice51Revision || activeMap!==cachedPartyStmtInvMap) { setStage(''); return false; }
         const got=new Set(invs.map(x=>String(x.doc_no||'').toUpperCase()));
         if(got.size!==invs.length || got.size!==missing.length || missing.some(k=>!got.has(k))) throw Error('Missing invoice');
         if (invs.some(i => String(i.party_id) !== String(partyId))) throw Error('تعذر مطابقة مستندات الحساب');
+        setStage(`⏳ جاري جلب ومطابقة بنود الفواتير (${fmt(invs.length, 0)} فاتورة)...`);
+        const tIt = performance.now();
         const items = await readInvoicePages('invoice_items','id,invoice_id,item_id,qty,unit_price,line_total,sale_unit,sale_qty,sale_unit_price','invoice_id',invs.map(i=>i.id));
-        if (cachedPartyStmtInvPartyId !== partyId || revision!==invoice51Revision || activeMap!==cachedPartyStmtInvMap) return false;
+        recordExportPerfMetric('party_stmt_inv_items', performance.now() - tIt, { invoices: invs.length, items: items.length });
+        if (cachedPartyStmtInvPartyId !== partyId || revision!==invoice51Revision || activeMap!==cachedPartyStmtInvMap) { setStage(''); return false; }
         const groups = new Map();
         for (const row of items) {
           if (!groups.has(row.invoice_id)) groups.set(row.invoice_id, []);
@@ -14664,8 +14794,10 @@
         });
         Object.assign(cachedPartyStmtInvMap,newDetails);
         cachedPartyStmtInvPartyId = partyId;
+        setStage('');
         return true;
       } catch (e) {
+        setStage('');
         if(cachedPartyStmtInvPartyId===partyId)toast('لم تكتمل تفاصيل الفواتير. أعد تحميل الكشف قبل الطباعة.','error');
         return false;
       }
@@ -14908,7 +15040,14 @@
       });
     }
 
+    function refreshOpenPartyStatementNow() {
+      document.getElementById('rep-ps-stale-banner')?.classList.add('hidden');
+      invalidateScreenCaches('partyStmt');
+      fetchPartyStatement();
+    }
+
     async function fetchPartyStatement() {
+      document.getElementById('rep-ps-stale-banner')?.classList.add('hidden');
       const partyId = Number(document.getElementById('rep-party-select')?.value || 0);
       const tbody = document.getElementById('rep-party-body');
       const feedEl = document.getElementById('rep-party-mobile-feed');
@@ -14934,9 +15073,11 @@
           if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">${loadMsg}</td></tr>`;
           if (feedEl) feedEl.innerHTML = `<div class="stmt-feed-empty">${loadMsg}</div>`;
         }
+        const tPsRpc = performance.now();
         const res = await sb.rpc('rpc_get_party_statement', {
           p_party_id: partyId, p_date_from: dateFrom, p_date_to: dateTo, p_branch_id: null
         });
+        recordExportPerfMetric('party_stmt_rpc', performance.now() - tPsRpc, { rows: Array.isArray(res?.data?.rows) ? res.data.rows.length : 0 });
         if (res.error) { toast('خطأ: ' + res.error.message, 'error'); return; }
         data = res.data;
         cacheScreenResult(screenCache.partyStmt, psKey, { data, ts: Date.now() });
@@ -26462,13 +26603,19 @@ ${reasons.join(' • ')}
     }
 
     function canRunSilentSync() {
-      if (silentSyncInProgress || !sb || !userProfile) return false;
+      if (silentSyncInProgress || !sb || !userProfile || sessionExpiredLocked) return false;
       if (!navigator.onLine || document.visibilityState !== 'visible') return false;
       const app = document.getElementById('app-screen');
-      const home = document.getElementById('home-dashboard');
       if (!app || app.classList.contains('hidden')) return false;
-      if (!home || home.classList.contains('hidden')) return false;
-      const blockers = ['item-picker-sheet-backdrop', 'select-sheet-backdrop', 'custom-modal-backdrop', 'inv-detail-modal', 'trf-detail-modal', 'system-lock-overlay'];
+      const blockers = [
+        'item-picker-sheet-backdrop',
+        'select-sheet-backdrop',
+        'custom-modal-backdrop',
+        'pdf-preview-overlay',
+        'inv-detail-modal',
+        'trf-detail-modal',
+        'system-lock-overlay'
+      ];
       for (const id of blockers) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) return false;
@@ -26476,10 +26623,83 @@ ${reasons.join(' • ')}
       return true;
     }
 
-    async function runSilentBackgroundSync(minGapMs = 45000) {
+    let lastSyncStamps = null;
+    let syncStampsRpcAvailable = true;
+
+    async function checkAndApplyDomainSyncStamps() {
+      if (!syncStampsRpcAvailable || !sb || !userProfile) return true;
+      const { data: st, error: stErr } = await sb.rpc('rpc_get_sync_stamps');
+      if (stErr) {
+        const msg = String(stErr.message || stErr.code || '');
+        if (stErr.code === 'PGRST202' || msg.includes('rpc_get_sync_stamps') || msg.includes('42883')) {
+          syncStampsRpcAvailable = false;
+          return true;
+        }
+        return false;
+      }
+      if (!st || typeof st !== 'object') return true;
+
+      if (!lastSyncStamps) {
+        lastSyncStamps = st;
+        return true;
+      }
+
+      const prev = lastSyncStamps;
+      const changedScopes = {};
+      let invOrVchChanged = false;
+
+      if (st.items && st.items !== prev.items) changedScopes.items = true;
+      if (st.stock && st.stock !== prev.stock) changedScopes.stock = true;
+      if (st.categories_units && st.categories_units !== prev.categories_units) {
+        changedScopes.categories = true;
+        changedScopes.units = true;
+      }
+      if (st.parties != null && st.parties !== prev.parties) changedScopes.parties = true;
+      if (st.cashboxes != null && st.cashboxes !== prev.cashboxes) changedScopes.cash = true;
+      if (st.transfers != null && st.transfers !== prev.transfers) changedScopes.transfers = true;
+      if (st.mfg != null && st.mfg !== prev.mfg) changedScopes.mfg = true;
+      if (st.price_lists != null && st.price_lists !== prev.price_lists) changedScopes.priceLists = true;
+      if ((st.invoices != null && st.invoices !== prev.invoices) || (st.vouchers != null && st.vouchers !== prev.vouchers)) {
+        invOrVchChanged = true;
+      }
+
+      lastSyncStamps = st;
+
+      const hasScopeChanges = Object.keys(changedScopes).length > 0;
+      const preserveDraft = isUserEditingUnsavedForm();
+
+      if (hasScopeChanges) {
+        const okPartial = await refreshPartialData(changedScopes, { silent: true, preserveDraft });
+        if (!okPartial) return false;
+        if (preserveDraft && (changedScopes.items || changedScopes.stock)) {
+          toast('🔄 تم تحديث بيانات المواد/المخزون تلقائياً من جهاز آخر — مسودتك محفوظة', 'info');
+        }
+      }
+
+      if (invOrVchChanged) {
+        invalidateScreenCaches('all');
+        // Refresh Invoice History if currently visible
+        const invHistOpen = !document.getElementById('sec-invoices')?.classList.contains('hidden')
+          && !document.getElementById('inv-history-wrap')?.classList.contains('hidden');
+        if (invHistOpen && typeof fetchInvoicesHistory === 'function') {
+          fetchInvoicesHistory(true).catch(() => {});
+        }
+        // Notify open Party Statement without disrupting date range or scroll position
+        const psOpen = !document.getElementById('sec-parties')?.classList.contains('hidden')
+          && !document.getElementById('parties-statement-panel')?.classList.contains('hidden')
+          && Boolean(cachedPartyStmt);
+        if (psOpen) {
+          document.getElementById('rep-ps-stale-banner')?.classList.remove('hidden');
+        }
+      }
+      return true;
+    }
+
+    async function runSilentBackgroundSync(minGapMs = 20000) {
       if (!canRunSilentSync()) return;
       if ((Date.now() - lastDataSyncAt) < minGapMs) return;
       silentSyncInProgress = true;
+      updateConnBadge('syncing');
       try {
         const { data: hb, error: hbErr } = await sb.rpc('rpc_get_heartbeat');
         if (!hbErr && hb) {
@@ -26504,8 +26724,8 @@ ${reasons.join(' • ')}
                 renderHeaderAndSelectors();
                 updateLowStockAlertBadges();
               } else {
-                await refreshPartialData({ stock: true });
-                renderHeaderAndSelectors();
+                await refreshPartialData({ stock: true }, { silent: true, preserveDraft: isUserEditingUnsavedForm() });
+                if (!isUserEditingUnsavedForm()) renderHeaderAndSelectors();
               }
             }
             if (typeof recalcInvoiceTotals === 'function' && document.getElementById('inv-type')?.value) {
@@ -26542,12 +26762,15 @@ ${reasons.join(' • ')}
             if (typeof syncBranchPriceLockUI === 'function') syncBranchPriceLockUI();
           }
           applySystemLockState(hb);
+
+          const stampsOk = await checkAndApplyDomainSyncStamps();
           lastDataSyncAt = Date.now();
-          updateConnBadge(true);
+          updateConnBadge(stampsOk ? 'online' : 'stale');
         } else {
-          await refreshAllData(true);
+          updateConnBadge('stale');
         }
       } catch (e) {
+        updateConnBadge(navigator.onLine ? 'stale' : 'offline');
         console.warn('Silent heartbeat skipped:', e);
       } finally {
         silentSyncInProgress = false;
@@ -26555,7 +26778,13 @@ ${reasons.join(' • ')}
     }
 
     function initSilentBackgroundSync() {
-      setInterval(() => runSilentBackgroundSync(45000), 60000);
+      // Prime baseline sync stamps shortly after boot so first external change is detected cleanly
+      setTimeout(() => {
+        if (navigator.onLine && userProfile && !lastSyncStamps) {
+          checkAndApplyDomainSyncStamps().catch(() => {});
+        }
+      }, 3500);
+      setInterval(() => runSilentBackgroundSync(20000), 25000);
       document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'visible') {
           try {
@@ -26564,7 +26793,7 @@ ${reasons.join(' • ')}
               await ensureFreshSession(false);
             }
           } catch {}
-          runSilentBackgroundSync(30000);
+          runSilentBackgroundSync(10000);
         }
       });
     }

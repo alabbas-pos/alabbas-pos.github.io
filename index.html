@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v140 -->
+<!-- POS SMART HTML Version: v141 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -952,6 +952,227 @@
       color: #ccfbf1 !important;
     }
     body.dark-mode .plc-preset-del { color: #fca5a5 !important; }
+
+    /* v141: Clean Mobile-First Custom Price List Modal + Multi-Select Item Picker Sheet */
+    #item-picker-sheet-backdrop {
+      z-index: 10110 !important;
+    }
+    .ips-multi-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-top: 1px solid #d5ebe4;
+      background: #f4fbf8;
+    }
+    .ips-multi-footer .btn-primary {
+      flex: 1;
+      min-height: 42px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .ips-pick-tag-added {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      white-space: nowrap;
+    }
+    .ips-pick-tag-add {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #eef8f5;
+      color: #0f766e;
+      border: 1px solid #b7dcd0;
+      white-space: nowrap;
+    }
+    #pl-custom-modal .plc-card {
+      width: 100%;
+      max-width: 560px;
+      height: 92dvh;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 13px 14px;
+      overflow: hidden;
+    }
+    .plc-hdr {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #d5ebe4;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+    }
+    .plc-hdr-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .plc-hdr-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--secondary, #172f42);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .plc-settings-box {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .plc-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .plc-field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted, #5c757d);
+      margin-bottom: 3px;
+    }
+    .plc-two-col select,
+    .plc-settings-box input[type="text"] {
+      min-height: 38px !important;
+      padding: 6px 10px !important;
+      font-size: 13px !important;
+    }
+    .plc-presets-strip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .plc-presets-strip .plc-preset-chip {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .plc-picker-wrap {
+      flex-shrink: 0;
+      margin-bottom: 10px;
+    }
+    .plc-list-toolbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      padding: 0 2px;
+    }
+    .plc-list-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--secondary, #172f42);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .plc-list-acts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .plc-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #b7dcd0;
+      background: #eef8f5;
+      color: #0f5250;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 30px;
+    }
+    .plc-mini-btn:hover { background: #d9efe7; }
+    .plc-mini-btn.is-danger {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .plc-mini-btn.is-danger:hover { background: #fee2e2; }
+    #plc-selected-list {
+      flex: 1 1 auto;
+      min-height: 120px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-left: 2px;
+    }
+    .plc-ftr {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #d5ebe4;
+      padding-top: 10px;
+      margin-top: 9px;
+    }
+    .plc-ftr .btn-primary {
+      flex: 1;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    body.dark-mode .ips-multi-footer {
+      background: #0f2420 !important;
+      border-top-color: #1f473f !important;
+    }
+    body.dark-mode .ips-pick-tag-added {
+      background: rgba(34, 197, 94, 0.18) !important;
+      color: #86efac !important;
+      border-color: rgba(74, 222, 128, 0.45) !important;
+    }
+    body.dark-mode .ips-pick-tag-add {
+      background: #132c27 !important;
+      color: #5eead4 !important;
+      border-color: #24574d !important;
+    }
+    body.dark-mode .plc-hdr,
+    body.dark-mode .plc-ftr { border-color: #1f473f !important; }
+    body.dark-mode .plc-hdr-title,
+    body.dark-mode .plc-list-title { color: #e8f5f2 !important; }
+    body.dark-mode .plc-field-lbl { color: #8fb2aa !important; }
+    body.dark-mode .plc-mini-btn {
+      background: #132c27 !important;
+      border-color: #24574d !important;
+      color: #99f6e4 !important;
+    }
+    body.dark-mode .plc-mini-btn.is-danger {
+      background: rgba(239, 68, 68, 0.14) !important;
+      border-color: rgba(248, 113, 113, 0.42) !important;
+      color: #fca5a5 !important;
+    }
   </style>
 </head>
 <body>
@@ -999,7 +1220,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v140 ' + errList.join(' || ');
+          lastReport = 'POS SMART v141 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1197,6 +1418,10 @@
         <div id="ips-cats" class="inv-cat-strip ips-cats-wrap"></div>
       </div>
       <div id="ips-list" class="ips-list" role="listbox" ontouchstart="onItemPickerListTouchStart(event)" ontouchmove="onItemPickerListTouchMove(event)"></div>
+      <div id="ips-multi-footer" class="ips-multi-footer hidden">
+        <span class="badge badge-info num" id="ips-multi-count">0 مادة</span>
+        <button type="button" id="btn-ips-multi-done" class="btn-primary" onclick="closeItemPickerSheet()">✓ تم — عرض وترتيب النشرة</button>
+      </div>
     </div>
   </div>
 
@@ -1382,65 +1607,62 @@
   </div>
 
 
-  <!-- v140: Custom Customer / Wholesale Price List Builder Modal (Independent from Branch Lists) -->
+  <!-- v141: Clean Mobile-First Custom Customer / Wholesale Price List Modal (Sales-Style Picker) -->
   <div id="pl-custom-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeCustomPriceListModal()">
-    <div class="custom-modal-card" style="max-width:580px;max-height:92vh;display:flex;flex-direction:column;padding:15px;">
-      <div id="plc-modal-hdr" class="flex items-center justify-between gap-2" style="border-bottom:1px solid #d5ebe4;padding-bottom:9px;margin-bottom:9px;">
-        <div class="flex items-center gap-2 flex-wrap">
-          <div class="custom-modal-title" style="margin:0;font-size:15px;">🎯 نشرة أسعار مخصّصة لزبون</div>
-          <span class="badge badge-info num" id="plc-count-badge">0 مادة</span>
+    <div class="custom-modal-card plc-card">
+      <div id="plc-modal-hdr" class="plc-hdr">
+        <div class="plc-hdr-main">
+          <div class="plc-hdr-title">🎯 نشرة أسعار مخصّصة</div>
+          <span class="badge badge-info num" id="plc-count-badge" style="flex-shrink:0;">0 مادة</span>
         </div>
-        <button type="button" class="btn-outline btn-sm" onclick="closeCustomPriceListModal()">✕ إغلاق</button>
+        <button type="button" class="select-sheet-close" onclick="closeCustomPriceListModal()" aria-label="إغلاق" title="إغلاق"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
 
-      <div class="grid grid-3 mb-2" style="gap:7px;">
+      <div class="plc-settings-box">
         <div>
-          <label style="font-size:11.5px;">عنوان النشرة (اختياري)</label>
-          <input type="text" id="plc-title-input" placeholder="مثال: نشرة جملة — أبو أحمد" style="min-height:36px;padding:5px 9px;font-size:12.5px;" />
+          <input type="text" id="plc-title-input" placeholder="عنوان النشرة (اختياري) — مثال: نشرة جملة أبو أحمد" />
         </div>
-        <div>
-          <label style="font-size:11.5px;">مستوى السعر</label>
-          <select id="plc-tier-select" onchange="renderCustomPriceListModal()" style="min-height:36px;padding:5px 9px;font-size:12.5px;">
-            <option value="wholesale">جملة فقط</option>
-            <option value="retail">مفرق فقط</option>
-            <option value="both">جملة + مفرق</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:11.5px;">عملة العرض</label>
-          <select id="plc-curr-select" onchange="renderCustomPriceListModal()" style="min-height:36px;padding:5px 9px;font-size:12.5px;">
-            <option value="SYP">ليرة سورية (ل.س)</option>
-            <option value="USD">دولار أمريكي ($)</option>
-            <option value="BOTH">ل.س + دولار ($)</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="plc-presets-bar" class="flex items-center gap-1 flex-wrap mb-2 hidden"></div>
-
-      <div id="plc-search-box" style="background:#eef8f5;border:1px solid #c5e3d9;border-radius:11px;padding:8px 10px;margin-bottom:9px;">
-        <div class="grid grid-2" style="gap:7px;">
-          <input type="text" id="plc-search" placeholder="🔍 ابحث لانتقاء مواد للنشرة الخاصة..." oninput="renderCustomPriceListCandidates()" style="min-height:36px;padding:5px 9px;font-size:12.5px;" />
-          <select id="plc-cat-filter" onchange="renderCustomPriceListCandidates()" style="min-height:36px;padding:5px 9px;font-size:12.5px;">
-            <option value="all">كافة الأصناف</option>
-          </select>
-        </div>
-        <div id="plc-add-list" class="plo-add-list" style="max-height:135px;"></div>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 mb-1">
-        <span class="font-bold text-xs" style="color:var(--secondary);">📋 المواد المنتقاة وترتيبها (اضغط الرقم للقفز أو استخدم ⬆️ ⬇️)</span>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btn-plc-save-preset" class="v106-mini-link" onclick="saveCustomPriceListPreset()">💾 حفظ كقالب</button>
-          <button type="button" id="btn-plc-clear" class="v106-mini-link" style="color:#b91c1c !important;" onclick="clearCustomPriceListDraft()">🗑️ تفريغ</button>
+        <div class="plc-two-col">
+          <div>
+            <label for="plc-tier-select" class="plc-field-lbl">مستوى السعر</label>
+            <select id="plc-tier-select" onchange="renderCustomPriceListModal()">
+              <option value="wholesale">جملة فقط</option>
+              <option value="retail">مفرق فقط</option>
+              <option value="both">جملة + مفرق</option>
+            </select>
+          </div>
+          <div>
+            <label for="plc-curr-select" class="plc-field-lbl">عملة العرض</label>
+            <select id="plc-curr-select" onchange="renderCustomPriceListModal()">
+              <option value="SYP">ليرة سورية (ل.س)</option>
+              <option value="USD">دولار أمريكي ($)</option>
+              <option value="BOTH">ل.س + دولار ($)</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <div id="plc-selected-list" class="plo-pinned-list" style="flex:1;min-height:100px;"></div>
+      <div id="plc-presets-bar" class="plc-presets-strip hidden"></div>
 
-      <div id="plc-modal-ftr" class="custom-modal-actions" style="border-top:1px solid #d5ebe4;padding-top:10px;margin-top:9px;flex-wrap:wrap;">
-        <button type="button" class="btn-outline btn-sm" onclick="closeCustomPriceListModal()">إغلاق</button>
-        <button type="button" id="btn-plc-export" class="btn-primary btn-sm" style="flex:1;" onclick="exportCustomPriceListPdf()">📄 معاينة وتصدير PDF / واتساب</button>
+      <div class="plc-picker-wrap">
+        <button type="button" id="plc-picker-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('plc')">
+          <span class="item-pick-trigger-left"><span>🔍 انتقاء مواد للنشرة أو البحث...</span></span>
+          <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
+        </button>
+      </div>
+
+      <div class="plc-list-toolbar">
+        <div class="plc-list-title">📋 الترتيب <span class="text-xs text-muted" style="font-weight:600;">(اضغط الرقم للقفز)</span></div>
+        <div class="plc-list-acts">
+          <button type="button" id="btn-plc-save-preset" class="plc-mini-btn" onclick="saveCustomPriceListPreset()">💾 قالب</button>
+          <button type="button" id="btn-plc-clear" class="plc-mini-btn is-danger hidden" onclick="clearCustomPriceListDraft()">🗑️ تفريغ</button>
+        </div>
+      </div>
+
+      <div id="plc-selected-list" class="plo-pinned-list"></div>
+
+      <div id="plc-modal-ftr" class="plc-ftr">
+        <button type="button" id="btn-plc-export" class="btn-primary" onclick="exportCustomPriceListPdf()">📄 معاينة وتصدير PDF / واتساب</button>
       </div>
     </div>
   </div>
@@ -1701,9 +1923,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v140" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v141" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v140</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v141</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6838,7 +7060,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v140</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v141</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -8566,8 +8788,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v140) -->
-  <script src="app.js?v=140" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v141) -->
+  <script src="app.js?v=141" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

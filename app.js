@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v140 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v141 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 140;
-    const APP_VERSION_LABEL = 'v140';
+    const APP_VERSION_NUM = 141;
+    const APP_VERSION_LABEL = 'v141';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -4284,7 +4284,8 @@
       adj:    { catId: 'all', open: false, filtered: [] },
       mfgIn:  { catId: 'all', open: false, filtered: [] },
       mfgOut: { catId: 'all', open: false, filtered: [] },
-      im:     { catId: 'all', open: false, filtered: [] }
+      im:     { catId: 'all', open: false, filtered: [] },
+      plc:    { catId: 'all', open: false, filtered: [] }
     };
     let activeItemPickerKey = null;
 
@@ -4515,6 +4516,30 @@
       const whVal = canViewAllStock()
         ? (document.getElementById('im-warehouse')?.value || 'all')
         : String(userProfile?.branch_id || '');
+      if (key === 'plc') {
+        const tier = document.getElementById('plc-tier-select')?.value || 'wholesale';
+        const curr = document.getElementById('plc-curr-select')?.value || 'SYP';
+        return {
+          title: 'انتقاء مواد للنشرة المخصّصة',
+          multiSelect: true,
+          hiddenId: null,
+          getItems: () => (state.items || []).filter(i => i.is_active && i.item_type !== 'raw'),
+          isSelected: (item) => plcDraftIds.includes(Number(item.id)),
+          getSelectedCount: () => plcDraftIds.length,
+          getRightHtml: (item) => {
+            const isAdded = plcDraftIds.includes(Number(item.id));
+            const p = getItemEffectivePrices(item, tier === 'retail' ? 'retail' : 'wholesale');
+            const priceHtml = curr === 'USD'
+              ? `<span class="num">$${fmt(Number(p.usd || 0), 3)}</span>`
+              : fmtSypHtml(Math.round(Number(p.syp || 0)), 0);
+            const tagHtml = isAdded
+              ? `<span class="ips-pick-tag-added">✓ مضاف</span>`
+              : `<span class="ips-pick-tag-add">+ إضافة</span>`;
+            return `<div class="inv-pick-price">${priceHtml}</div>${tagHtml}`;
+          },
+          onToggle: (itemId) => toggleItemInCustomPriceList(itemId)
+        };
+      }
       const getImStock = (itemId) => {
         if (!whVal || whVal === 'all') {
           return (state.branchStock || []).filter(s => Number(s.item_id) === Number(itemId)).reduce((sum, s) => sum + Number(s.qty || 0), 0);
@@ -4573,8 +4598,11 @@
       if (searchEl) searchEl.value = '';
       if (clearBtn) clearBtn.classList.add('hidden');
 
+      const multiFtr = document.getElementById('ips-multi-footer');
+      if (multiFtr) multiFtr.classList.toggle('hidden', cfg.multiSelect !== true);
       renderItemPickerSheet();
       backdrop.classList.remove('hidden');
+      if (cfg.multiSelect === true) pushNavHistory('item-picker-sheet');
 
       // تمرير داخلي على القائمة فقط بدون scrollIntoView لمنع ارتداد الكيبورد والشاشة على أندرويد (v124)
       requestAnimationFrame(() => {
@@ -4602,6 +4630,7 @@
         searchEl.value = '';
       }
       document.getElementById('ips-search-clear')?.classList.add('hidden');
+      document.getElementById('ips-multi-footer')?.classList.add('hidden');
       if (activeItemPickerKey && SMART_PICKER_STATE[activeItemPickerKey]) {
         SMART_PICKER_STATE[activeItemPickerKey].open = false;
       }
@@ -4713,7 +4742,12 @@
         }
       }
 
-      const curSelId = Number(document.getElementById(cfg.hiddenId)?.value || 0);
+      const curSelId = cfg.hiddenId ? Number(document.getElementById(cfg.hiddenId)?.value || 0) : 0;
+      if (cfg.multiSelect === true) {
+        const multiCntEl = document.getElementById('ips-multi-count');
+        const selCnt = typeof cfg.getSelectedCount === 'function' ? cfg.getSelectedCount() : 0;
+        if (multiCntEl) multiCntEl.textContent = `${fmt(selCnt, 0)} مادة مختارة`;
+      }
       const rawQ = (document.getElementById('ips-search')?.value || '').trim();
       const normQ = normalizeSmartSearch(rawQ);
       const tokens = normQ ? normQ.split(' ').filter(Boolean) : [];
@@ -4751,7 +4785,7 @@
 
       const renderCap = 120;
       const rowsHtml = scored.slice(0, renderCap).map(({ item, catName, unitName }) => {
-        const isSel = curSelId === Number(item.id);
+        const isSel = typeof cfg.isSelected === 'function' ? Boolean(cfg.isSelected(item)) : (curSelId === Number(item.id));
         const subTxt = [catName, unitName].filter(Boolean).map(escapeHtmlText).join(' • ');
         return `
           <div class="inv-pick-row ${isSel ? 'is-selected' : ''}" role="option" aria-selected="${isSel ? 'true' : 'false'}" onclick="selectItemPickerSheetRow(${item.id})">
@@ -4774,6 +4808,15 @@
     function selectItemPickerSheetRow(itemId) {
       const key = activeItemPickerKey;
       if (!key) return;
+      const cfg = getSmartPickerConfig(key);
+      if (cfg && cfg.multiSelect === true && typeof cfg.onToggle === 'function') {
+        const listEl = document.getElementById('ips-list');
+        const prevScroll = listEl ? listEl.scrollTop : 0;
+        cfg.onToggle(itemId);
+        renderItemPickerSheet();
+        if (listEl) listEl.scrollTop = prevScroll;
+        return;
+      }
       closeItemPickerSheet();
       if (key === 'inv') selectInvSmartItem(itemId);
       else selectSmartPickerItem(key, itemId);
@@ -23915,14 +23958,6 @@ ${reasons.join(' • ')}
 
     function openCustomPriceListModal() {
       if (!['admin', 'purchasing'].includes(userProfile?.role)) return;
-      const catSel = document.getElementById('plc-cat-filter');
-      if (catSel) {
-        const sortedCats = [...(state.categories || [])].sort((a, b) => arAlphaCompare(a.name, b.name));
-        catSel.innerHTML = `<option value="all">كافة الأصناف</option>` +
-          sortedCats.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
-      }
-      const searchEl = document.getElementById('plc-search');
-      if (searchEl) searchEl.value = '';
       renderCustomPriceListPresetsBar();
       renderCustomPriceListModal();
       document.getElementById('pl-custom-modal')?.classList.remove('hidden');
@@ -24063,8 +24098,8 @@ ${reasons.join(' • ')}
       if (!listEl) return;
 
       if (!plcDraftIds.length) {
-        listEl.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:18px 12px;border:1.5px dashed #b7dcd0;border-radius:10px;line-height:1.7;">
-          لم تُضف أي مادة بعد.<br />انتقِ المواد المطلوبة من البحث أعلاه لإنشاء نشرة خاصة لزبونك بالترتيب الذي تريده دون التأثير على نشرات الفروع.
+        listEl.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:24px 14px;border:1.5px dashed #b7dcd0;border-radius:12px;line-height:1.8;">
+          لم تُختر أي مادة بعد.<br />اضغط زر <strong>«🔍 انتقاء مواد للنشرة أو البحث»</strong> أعلاه لاختيار المواد بنفس طريقة المبيعات، ثم رتّبها هنا وصدّرها مباشرةً.
         </div>`;
         return;
       }
@@ -24103,6 +24138,18 @@ ${reasons.join(' • ')}
           </div>
         </div>`;
       }).join('');
+    }
+
+    function toggleItemInCustomPriceList(itemId) {
+      const id = Number(itemId);
+      if (!Number.isFinite(id) || id <= 0) return;
+      const idx = plcDraftIds.indexOf(id);
+      if (idx >= 0) {
+        plcDraftIds.splice(idx, 1);
+      } else {
+        plcDraftIds.push(id);
+      }
+      renderCustomPriceListModal();
     }
 
     function addItemToCustomPriceList(itemId) {

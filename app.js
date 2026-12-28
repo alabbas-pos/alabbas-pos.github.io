@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v133 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v133.1 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -9,7 +9,7 @@
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
     const APP_VERSION_NUM = 133;
-    const APP_VERSION_LABEL = 'v133';
+    const APP_VERSION_LABEL = 'v133.1';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -3430,6 +3430,7 @@
     }
     const DEFAULT_BRANCH_PERMS = {
       allow_price_edit: false,
+      allow_discount: true,
       max_discount_pct: 0,
       allow_credit_sale: true,
       allow_sale_return: true,
@@ -3442,9 +3443,25 @@
       allow_customers_mgmt: true,
       allow_employees: true
     };
+    const BRANCH_PERM_LABELS = {
+      allow_price_edit: 'تعديل سعر البيع',
+      allow_discount: 'السماح بالحسم',
+      max_discount_pct: 'سقف الحسم %',
+      allow_credit_sale: 'البيع الآجل',
+      allow_sale_return: 'مرتجع البيع',
+      allow_fx_exchange: 'سند تصريف عملة',
+      allow_expenses: 'سند مصروف تشغيلي',
+      allow_same_day_cancel: 'إلغاء فواتير وسندات اليوم',
+      can_view_all_stock: 'رؤية مخزون الفروع',
+      allow_stock_transfer: 'إرسال تحويل مخزني',
+      allow_manufacturing: 'إنشاء سند تصنيع',
+      allow_customers_mgmt: 'إضافة زبون / إعدام دين',
+      allow_employees: 'بطاقات وحركات العاملين'
+    };
     const BRANCH_PERM_PRESETS = {
       standard_pos: {
         allow_price_edit: false,
+        allow_discount: true,
         max_discount_pct: 2,
         allow_credit_sale: true,
         allow_sale_return: false,
@@ -3459,6 +3476,7 @@
       },
       main_warehouse: {
         allow_price_edit: false,
+        allow_discount: true,
         max_discount_pct: 5,
         allow_credit_sale: true,
         allow_sale_return: true,
@@ -3473,6 +3491,7 @@
       },
       extended_branch: {
         allow_price_edit: true,
+        allow_discount: true,
         max_discount_pct: 0,
         allow_credit_sale: true,
         allow_sale_return: true,
@@ -3496,6 +3515,7 @@
       const raw = (br && br.branch_permissions && typeof br.branch_permissions === 'object') ? br.branch_permissions : {};
       return {
         allow_price_edit: typeof raw.allow_price_edit === 'boolean' ? raw.allow_price_edit : fallbackPrice,
+        allow_discount: raw.allow_discount !== false,
         max_discount_pct: (raw.max_discount_pct !== undefined && raw.max_discount_pct !== null && raw.max_discount_pct !== '')
           ? Math.min(99.99, Math.max(0, Number(raw.max_discount_pct) || 0))
           : fallbackDisc,
@@ -3769,12 +3789,12 @@
       if (isMainWhFirstInit) stockMonitorDefaultedForUid = userProfile.id;
       setMandatory('req-from-branch', '-- اختر الفرع الطالب --', whNoHqOpts);
       const reqToList = isAdmin ? warehousesNoHq : warehousesNoHq.filter(b => Number(b.id) !== Number(userProfile?.branch_id));
-      const reqToOpts = reqToList.map(b => `<option value="${b.id}">${b.can_view_all_stock ? '🏭 ' : ''}${escapeHtmlText(b.name)}${b.can_view_all_stock ? ' (المستودع الرئيسي)' : ''}</option>`).join('');
+      const primaryWhId = getDefaultMainWarehouseId(isAdmin ? null : userProfile?.branch_id);
+      const reqToOpts = reqToList.map(b => `<option value="${b.id}">${Number(b.id) === Number(primaryWhId) ? '🏭 ' : ''}${escapeHtmlText(b.name)}${Number(b.id) === Number(primaryWhId) ? ' (المستودع الرئيسي)' : ''}</option>`).join('');
       setMandatory('req-to-branch', '-- اختر المستودع المستهدف --', reqToOpts);
       const reqToEl = document.getElementById('req-to-branch');
-      if (reqToEl && !reqToEl.value) {
-        const mainWh = reqToList.find(b => b.can_view_all_stock === true);
-        if (mainWh) reqToEl.value = String(mainWh.id);
+      if (reqToEl && !reqToEl.value && primaryWhId && reqToList.some(b => Number(b.id) === Number(primaryWhId))) {
+        reqToEl.value = String(primaryWhId);
       }
       const ownBrOpts = activeBrNoHq.map(b => `<option value="${b.id}">${b.branch_type === 'purchasing' ? '🛒 ' : ''}${escapeHtmlText(b.name)}</option>`).join('');
       setFilter('own-exec-branch', 'كافة الفروع (إجمالي الشركة)', ownBrOpts);
@@ -4860,6 +4880,13 @@
       return myBranchPerm('allow_price_edit', state.settings?.allow_branch_price_edit === true) !== true;
     }
 
+    function isBranchDiscountBlocked(invType = null) {
+      const t = invType || (document.getElementById('inv-type')?.value || '');
+      if (userProfile?.role !== 'branch') return false;
+      if (t !== 'sale' && t !== 'sale_return') return false;
+      return myBranchPerm('allow_discount', true) !== true;
+    }
+
     function getBranchMaxDiscountPct(invType = null) {
       const t = invType || (document.getElementById('inv-type')?.value || '');
       if (userProfile?.role !== 'branch') return 0;
@@ -4868,16 +4895,20 @@
     }
 
     function getBranchDiscountCeilingCheck(subtotal, discount, curr, invType = null) {
+      const blocked = isBranchDiscountBlocked(invType);
+      if (blocked) {
+        return { blocked: true, maxPct: 0, exceeded: discount > 0, effPct: subtotal > 0 ? Number(((discount / subtotal) * 100).toFixed(2)) : 0, maxAmt: 0 };
+      }
       const maxPct = getBranchMaxDiscountPct(invType);
       if (maxPct <= 0 || subtotal <= 0 || discount <= 0) {
-        return { maxPct, exceeded: false, effPct: 0, maxAmt: 0 };
+        return { blocked: false, maxPct, exceeded: false, effPct: 0, maxAmt: 0 };
       }
       const effPct = Number(((discount / subtotal) * 100).toFixed(2));
       const maxAmt = curr === 'SYP'
         ? Math.round((subtotal * maxPct) / 100)
         : Number(((subtotal * maxPct) / 100).toFixed(4));
       const tol = curr === 'SYP' ? 1 : 0.001;
-      return { maxPct, exceeded: discount > (maxAmt + tol), effPct, maxAmt };
+      return { blocked: false, maxPct, exceeded: discount > (maxAmt + tol), effPct, maxAmt };
     }
 
     function syncBranchPriceLockUI() {
@@ -4895,6 +4926,18 @@
         }
       }
       if (lockBadge) lockBadge.classList.toggle('hidden', !locked);
+      const discBlocked = isBranchDiscountBlocked();
+      const discEl = document.getElementById('inv-discount');
+      if (discEl) {
+        discEl.readOnly = discBlocked;
+        discEl.classList.toggle('inv-price-locked', discBlocked);
+        if (discBlocked) {
+          if (parseFormattedNum(discEl.value) > 0) discEl.value = '0';
+          discEl.title = 'منح الحسم غير مفعّل لهذا الفرع';
+        } else {
+          discEl.removeAttribute('title');
+        }
+      }
       if (typeof syncInvLineTotalUI === 'function') syncInvLineTotalUI();
     }
     function onInvoiceBranchChange() { filterInvItems(true); updateInvoiceHeaderSummary(); }
@@ -5791,8 +5834,12 @@
             : `حسم ${fmt(discCalc.pct, 2)}% = ${fmtInvText(discount)}`;
           discHint.style.color = discCalc.invalidPct ? '#b91c1c' : '#b45309';
           discHint.classList.remove('hidden');
+        } else if (brDiscChk.blocked && discount > 0) {
+          discHint.textContent = '⛔ صلاحية منح الحسم غير مفعّلة لهذا الفرع — يرجى تصفير الحسم';
+          discHint.style.color = '#b91c1c';
+          discHint.classList.remove('hidden');
         } else if (brDiscChk.exceeded) {
-          discHint.textContent = `⚠️ الحسم (${fmt(brDiscChk.effPct, 2)}%) يتجاوز السقف المسموح للفروع (${fmt(brDiscChk.maxPct, 2)}% = ${fmtInvText(brDiscChk.maxAmt)})`;
+          discHint.textContent = `⚠️ الحسم (${fmt(brDiscChk.effPct, 2)}%) يتجاوز السقف المسموح للفرع (${fmt(brDiscChk.maxPct, 2)}% = ${fmtInvText(brDiscChk.maxAmt)})`;
           discHint.style.color = '#b91c1c';
           discHint.classList.remove('hidden');
         } else if (brDiscChk.maxPct > 0 && discount > 0) {
@@ -6271,9 +6318,13 @@
       const discAmt = discCalc.amount;
       if (discAmt >= subtotal) { toast('قيمة الحسم يجب أن تكون أقل من المجموع الفرعي', 'error'); return; }
       const brDiscChk = getBranchDiscountCeilingCheck(subtotal, discAmt, curr, invType);
+      if (brDiscChk.blocked && discAmt > 0) {
+        toast('صلاحية منح الحسم على الفاتورة غير مفعّلة لهذا الفرع — راجع الإدارة', 'error');
+        return;
+      }
       if (brDiscChk.exceeded) {
         const maxDisp = curr === 'SYP' ? fmtSypText(brDiscChk.maxAmt, 0) : `$${fmt(brDiscChk.maxAmt, 3)}`;
-        toast(`قيمة الحسم (${fmt(brDiscChk.effPct, 2)}%) تتجاوز الحد الأقصى المسموح للفروع (${fmt(brDiscChk.maxPct, 2)}% = ${maxDisp})`, 'error');
+        toast(`قيمة الحسم (${fmt(brDiscChk.effPct, 2)}%) تتجاوز الحد الأقصى المسموح للفرع (${fmt(brDiscChk.maxPct, 2)}% = ${maxDisp})`, 'error');
         return;
       }
       const overBar = document.getElementById('inv-overpay-bar');
@@ -6351,6 +6402,10 @@
           const cfPartyObj = (state.parties || []).find(x => Number(x.id) === Number(partyIdVal));
           if (cfPartyObj && cfPartyObj.currency && cfPartyObj.currency !== curr) {
             toast(`عملة الفاتورة (${curr}) لا تطابق عملة حساب الزبون «${cfPartyObj.name}» (${cfPartyObj.currency}) — وحّد العملة أولاً`, 'error');
+            return;
+          }
+          if (userProfile?.role === 'branch' && !myBranchPerm('allow_credit_sale', true) && (cfPartyObj?.price_tier || 'retail') !== 'wholesale') {
+            toast('صلاحية البيع الآجل غير مفعّلة لهذا الفرع — تقييد أجور الشحن على الذمة مسموح لزبائن الجملة فقط', 'error');
             return;
           }
         }
@@ -10872,8 +10927,8 @@
 
     function getDefaultMainWarehouseId(excludeBranchId = null) {
       const warehouses = (state.branches || []).filter(b => b.is_active && b.is_warehouse && b.branch_type === 'branch' && Number(b.id) !== Number(excludeBranchId));
-      const mainWh = warehouses.find(b => b.can_view_all_stock === true);
-      if (mainWh) return Number(mainWh.id);
+      const primaryByCode = warehouses.find(b => String(b.code || '').toUpperCase() === 'BR-2');
+      if (primaryByCode) return Number(primaryByCode.id);
       return warehouses.length ? Number(warehouses[0].id) : null;
     }
 
@@ -12619,11 +12674,14 @@
         }
         const monCb = document.getElementById('edit-branch-can-view-all-stock');
         const newCanViewAll = monCb ? (monCb.checked === true) : false;
-        if (curBranch && curBranch.branch_type === 'branch' && (curBranch.can_view_all_stock === true) !== newCanViewAll) {
-          const { error: monErr } = await sb.rpc('rpc_admin_set_branch_stock_monitor', {
-            p_branch_id: branchId, p_can_view_all_stock: newCanViewAll
+        const curCanViewAll = curBranch ? (getBranchPermissions(curBranch).can_view_all_stock === true) : false;
+        if (curBranch && curBranch.branch_type === 'branch' && curCanViewAll !== newCanViewAll) {
+          const { error: monErr } = await sb.rpc('rpc_admin_update_branch_permissions', {
+            p_branch_id: branchId,
+            p_permissions: { can_view_all_stock: newCanViewAll },
+            p_expected_version: Number(curBranch.branch_permissions_version || 1)
           });
-          if (monErr) { toast('تم حفظ البيانات لكن تعذر تحديث صلاحية المستودع الرئيسي: ' + monErr.message, 'error'); await refreshAllData(); return; }
+          if (monErr) { toast('تم حفظ البيانات لكن تعذر تحديث صلاحية رؤية المخزون: ' + monErr.message, 'error'); await refreshAllData(); return; }
         }
         if (prof && (prof.is_active !== false) !== newActive) {
           const { error: actErr } = await sb.rpc('rpc_admin_set_user_active', {
@@ -14834,9 +14892,48 @@ ${parts.join(' • ')}
         .single();
       if (error) { toast('خطأ في حفظ الإعدادات: ' + error.message, 'error'); return; }
       if (savedRow && state.settings) Object.assign(state.settings, savedRow);
-      toast('تم حفظ إعدادات النظام والرقابة بنجاح', 'success');
+      toast('تم حفظ الضوابط الافتراضية بنجاح (الفروع القائمة تحتفظ بسياساتها المستقلة)', 'success');
       await refreshAllData();
     }
+    async function applyDefaultPolicyToAllBranches() {
+      if (userProfile?.role !== 'admin') return;
+      const allowEdit = document.getElementById('set-allow-br-price-edit')?.checked === true;
+      const rawMaxDisc = Number(document.getElementById('set-br-max-disc-pct')?.value || 0);
+      if (!Number.isFinite(rawMaxDisc) || rawMaxDisc < 0 || rawMaxDisc >= 100) {
+        toast('سقف نسبة الحسم يجب أن يكون بين 0 (مفتوح) و 99.99%', 'error');
+        return;
+      }
+      const discRounded = Number(rawMaxDisc.toFixed(2));
+      const posBranches = (state.branches || []).filter(b => b.branch_type === 'branch' && b.is_active !== false);
+      if (!posBranches.length) {
+        toast('لا توجد فروع فعّالة للتطبيق عليها', 'info');
+        return;
+      }
+      const summaryLines = posBranches.map(b => {
+        const cur = getBranchPermissions(b);
+        const curPriceTxt = cur.allow_price_edit ? 'مسموح' : 'مقفل';
+        const curDiscTxt = !cur.allow_discount ? 'ممنوع' : (cur.max_discount_pct > 0 ? `${cur.max_discount_pct}%` : 'مفتوح');
+        return `• ${b.name}: السعر (${curPriceTxt} ← ${allowEdit ? 'مسموح' : 'مقفل'}) | الحسم (${curDiscTxt} ← ${discRounded > 0 ? discRounded + '%' : 'مفتوح'})`;
+      }).join('\n');
+
+      const ok = await uiConfirm(
+        `سيتم تطبيق سياسة تعديل السعر (${allowEdit ? 'مسموح' : 'مقفل'}) وسقف الحسم (${discRounded > 0 ? discRounded + '%' : 'مفتوح'}) على الفروع الفعّالة (${posBranches.length}):\n\n${summaryLines}\n\nهل تريد المتابعة؟`,
+        '📢 تطبيق السياسة على الفروع الحالية',
+        'نعم، طبّق على الفروع'
+      );
+      if (!ok) return;
+
+      const { data, error } = await sb.rpc('rpc_admin_apply_branch_policy_bulk', {
+        p_branch_ids: posBranches.map(b => Number(b.id)),
+        p_allow_price_edit: allowEdit,
+        p_allow_discount: true,
+        p_max_discount_pct: discRounded
+      });
+      if (error) { toast('خطأ في التطبيق الجماعي: ' + error.message, 'error'); return; }
+      toast(`تم تطبيق السياسة بنجاح على (${data?.applied_count || posBranches.length}) فروع ✓`, 'success');
+      await refreshAllData();
+    }
+
 
     // =========================================================================
     // MAINTENANCE MODE, FORCE VERSION UPDATE & USER LOCK GUARD
@@ -21655,10 +21752,52 @@ ${reasons.join(' • ')}
 
 
     let activeBranchPermsId = null;
+    let branchPermsEditorBaseline = null;
+    let branchPermsEditorVersion = null;
 
     function openBranchPermsDirect(branchId) {
       activeBranchPermsId = Number(branchId);
       openBranchesSubPanel('br-sub-perms', 'صلاحيات الفروع الموحّدة (RBAC)');
+    }
+
+    function syncBranchPermDiscountInputState() {
+      const allowDisc = document.getElementById('bperm-allow_discount')?.checked === true;
+      const inp = document.getElementById('bperm-max_discount_pct');
+      const wrap = document.getElementById('bp-max-disc-wrap');
+      if (inp) inp.disabled = !allowDisc;
+      if (wrap) wrap.style.opacity = allowDisc ? '1' : '0.45';
+    }
+
+    function formatPermAuditVal(key, val) {
+      if (key === 'max_discount_pct') {
+        const n = Number(val || 0);
+        return n > 0 ? `${fmt(n, 2)}%` : 'مفتوح';
+      }
+      return val === true ? 'مسموح' : 'ممنوع';
+    }
+
+    function renderBranchPermsAuditLog(br) {
+      const listEl = document.getElementById('bp-audit-list');
+      const cntEl = document.getElementById('bp-audit-count');
+      if (!listEl) return;
+      const logs = Array.isArray(br?.branch_permissions_audit) ? br.branch_permissions_audit : [];
+      if (cntEl) cntEl.textContent = fmt(logs.length, 0);
+      if (!logs.length) {
+        listEl.innerHTML = '<div class="text-muted">لا توجد تعديلات مسجّلة على صلاحيات هذا الفرع بعد.</div>';
+        return;
+      }
+      listEl.innerHTML = logs.slice(0, 10).map(entry => {
+        const dtStr = entry.at ? formatDocDateTime(String(entry.at).slice(0, 10), entry.at) : '—';
+        const ch = entry.changes && typeof entry.changes === 'object' ? Object.entries(entry.changes) : [];
+        const chHtml = ch.map(([k, v]) => {
+          const lbl = BRANCH_PERM_LABELS[k] || k;
+          return `<span class="badge badge-info" style="margin:2px;">${escapeHtmlText(lbl)}: ${escapeHtmlText(formatPermAuditVal(k, v?.old))} ← ${escapeHtmlText(formatPermAuditVal(k, v?.new))}</span>`;
+        }).join(' ');
+        return `<div style="border-bottom:1px solid #e6f0ed;padding:6px 0;">
+          <div style="color:#0f766e;font-weight:700;">#${entry.version || '—'} • ${escapeHtmlText(entry.by_name || 'المحاسب الرئيسي')} • <span class="num text-muted">${escapeHtmlText(dtStr)}</span></div>
+          <div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px;">${chHtml || '—'}</div>
+        </div>`;
+      }).join('');
     }
 
     function renderBranchPermissionsConsole() {
@@ -21682,12 +21821,16 @@ ${reasons.join(' • ')}
         tbody.innerHTML = posBranches.map(b => {
           const p = getBranchPermissions(b);
           const isSel = Number(b.id) === Number(activeBranchPermsId);
-          const discTxt = Number(p.max_discount_pct || 0) > 0 ? `${fmt(p.max_discount_pct, 1)}%` : 'مفتوح';
+          const discCell = !p.allow_discount
+            ? '<span class="badge badge-danger">ممنوع</span>'
+            : (Number(p.max_discount_pct || 0) > 0
+                ? `<span class="badge badge-warning num">≤ ${fmt(p.max_discount_pct, 1)}%</span>`
+                : '<span class="badge badge-success">مفتوح</span>');
           return `
             <tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="cursor:pointer;${isSel ? 'background:#e6f7f2;outline:2px solid var(--primary);' : ''}" onclick="loadBranchPermsEditor(${b.id})">
               <td class="font-bold">${renderBranchBadge(b.id, b.name)}</td>
               <td style="text-align:center;">${yn(p.allow_price_edit)}</td>
-              <td class="num text-xs font-bold" style="text-align:center;color:${Number(p.max_discount_pct || 0) > 0 ? '#92400e' : '#0f766e'};">${discTxt}</td>
+              <td style="text-align:center;">${discCell}</td>
               <td style="text-align:center;">${yn(p.allow_credit_sale)}</td>
               <td style="text-align:center;">${yn(p.allow_sale_return)}</td>
               <td style="text-align:center;">${yn(p.allow_fx_exchange)}</td>
@@ -21716,12 +21859,16 @@ ${reasons.join(' • ')}
       activeBranchPermsId = Number(br.id);
       const sel = document.getElementById('bp-branch-select');
       if (sel) sel.value = String(br.id);
+      const ver = Number(br.branch_permissions_version || 1);
       const badge = document.getElementById('bp-active-badge');
-      if (badge) badge.textContent = `🏪 ${br.name}`;
+      if (badge) badge.textContent = `🏪 ${br.name} • v${ver}`;
 
       const p = getBranchPermissions(br);
+      branchPermsEditorBaseline = { ...p };
+      branchPermsEditorVersion = ver;
+
       const boolKeys = [
-        'allow_price_edit', 'allow_credit_sale', 'allow_sale_return',
+        'allow_price_edit', 'allow_discount', 'allow_credit_sale', 'allow_sale_return',
         'allow_fx_exchange', 'allow_expenses', 'allow_same_day_cancel',
         'can_view_all_stock', 'allow_stock_transfer', 'allow_manufacturing',
         'allow_customers_mgmt', 'allow_employees'
@@ -21732,6 +21879,8 @@ ${reasons.join(' • ')}
       });
       const discEl = document.getElementById('bperm-max_discount_pct');
       if (discEl) discEl.value = Number(p.max_discount_pct || 0);
+      syncBranchPermDiscountInputState();
+      renderBranchPermsAuditLog(br);
       if (rerenderMatrix) renderBranchPermissionsConsole();
     }
 
@@ -21744,20 +21893,23 @@ ${reasons.join(' • ')}
         if (el.type === 'checkbox') el.checked = Boolean(v);
         else el.value = v;
       });
+      syncBranchPermDiscountInputState();
       const names = { standard_pos: 'نقطة بيع قياسية', main_warehouse: 'مستودع رئيسي', extended_branch: 'صلاحيات موسّعة' };
-      toast(`تم تطبيق قالب «${names[presetKey] || presetKey}» — اضغط «حفظ صلاحيات الفرع» للاعتماد`, 'info');
+      toast(`تم تطبيق قالب «${names[presetKey] || presetKey}» — اضغط «حفظ التغييرات» للاعتماد`, 'info');
     }
 
     async function saveBranchPermissions() {
       const branchId = Number(document.getElementById('bp-branch-select')?.value || activeBranchPermsId || 0);
       if (!branchId) { toast('اختر الفرع أولاً', 'error'); return; }
-      const rawDisc = Number(document.getElementById('bperm-max_discount_pct')?.value || 0);
+      const discInpStr = String(document.getElementById('bperm-max_discount_pct')?.value ?? '').trim();
+      const rawDisc = discInpStr === '' ? 0 : Number(discInpStr);
       if (!Number.isFinite(rawDisc) || rawDisc < 0 || rawDisc >= 100) {
-        toast('سقف نسبة الحسم يجب أن يكون بين 0 و 99.99%', 'error');
+        toast('سقف نسبة الحسم غير صالح — المسموح بين 0 (بلا سقف) و 99.99%', 'error');
         return;
       }
-      const payload = {
+      const currentForm = {
         allow_price_edit: document.getElementById('bperm-allow_price_edit')?.checked === true,
+        allow_discount: document.getElementById('bperm-allow_discount')?.checked === true,
         max_discount_pct: Number(rawDisc.toFixed(2)),
         allow_credit_sale: document.getElementById('bperm-allow_credit_sale')?.checked === true,
         allow_sale_return: document.getElementById('bperm-allow_sale_return')?.checked === true,
@@ -21770,20 +21922,48 @@ ${reasons.join(' • ')}
         allow_customers_mgmt: document.getElementById('bperm-allow_customers_mgmt')?.checked === true,
         allow_employees: document.getElementById('bperm-allow_employees')?.checked === true
       };
+
+      // Send ONLY changed keys (Delta Save) to prevent silent overwrite of concurrent edits on other keys
+      const base = branchPermsEditorBaseline || getBranchPermissions(branchId);
+      const delta = {};
+      Object.keys(currentForm).forEach(k => {
+        if (k === 'max_discount_pct') {
+          if (Math.abs(Number(currentForm[k]) - Number(base[k] || 0)) > 0.001) delta[k] = currentForm[k];
+        } else if (currentForm[k] !== base[k]) {
+          delta[k] = currentForm[k];
+        }
+      });
+
+      if (!Object.keys(delta).length) {
+        toast('لم يتم إجراء أي تغيير على صلاحيات هذا الفرع', 'info');
+        return;
+      }
+
       const btn = document.getElementById('btn-save-branch-perms');
       if (btn) btn.disabled = true;
       try {
         const { data, error } = await sb.rpc('rpc_admin_update_branch_permissions', {
           p_branch_id: branchId,
-          p_permissions: payload
+          p_permissions: delta,
+          p_expected_version: branchPermsEditorVersion
         });
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-        const br = (state.branches || []).find(b => Number(b.id) === branchId);
-        if (br) {
-          br.branch_permissions = data?.branch_permissions || payload;
-          br.can_view_all_stock = payload.can_view_all_stock;
+        if (error) {
+          toast('تعذّر الحفظ: ' + error.message, 'error');
+          if (String(error.message || '').includes('جلسة أخرى')) {
+            await refreshAllData(true);
+            renderBranchPermissionsConsole();
+          }
+          return;
         }
-        toast(`تم حفظ صلاحيات «${data?.branch_name || br?.name || 'الفرع'}» بنجاح وتطبيقها فوراً ✓`, 'success');
+        const br = (state.branches || []).find(b => Number(b.id) === branchId);
+        if (br && data) {
+          br.branch_permissions = data.branch_permissions || { ...base, ...delta };
+          br.can_view_all_stock = br.branch_permissions.can_view_all_stock === true;
+          if (data.branch_permissions_version) br.branch_permissions_version = data.branch_permissions_version;
+          if (Array.isArray(data.branch_permissions_audit)) br.branch_permissions_audit = data.branch_permissions_audit;
+        }
+        const chCnt = Object.keys(delta).length;
+        toast(`تم حفظ (${chCnt}) تعديل لصلاحيات «${data?.branch_name || br?.name || 'الفرع'}» وتطبيقها فوراً ✓`, 'success');
         renderBranchesAndUsersTables();
         renderBranchPermissionsConsole();
       } catch (err) {
@@ -24626,11 +24806,28 @@ ${reasons.join(' • ')}
           if (typeof updateHeaderRateDisplay === 'function') updateHeaderRateDisplay();
           if (hb.branch_permissions && userProfile?.role === 'branch') {
             const myBr = (state.branches || []).find(b => Number(b.id) === Number(userProfile.branch_id));
+            const prevCanViewAll = myBr ? (getBranchPermissions(myBr).can_view_all_stock === true) : false;
+            const nextCanViewAll = hb.branch_permissions.can_view_all_stock === true;
             if (myBr) {
               myBr.branch_permissions = hb.branch_permissions;
-              myBr.can_view_all_stock = hb.branch_permissions.can_view_all_stock === true;
+              myBr.can_view_all_stock = nextCanViewAll;
             }
             applyBranchPermissionsUI();
+            if (prevCanViewAll !== nextCanViewAll) {
+              invalidateScreenCaches('all');
+              if (!nextCanViewAll) {
+                state.branchStock = (state.branchStock || []).filter(s => Number(s.branch_id) === Number(userProfile.branch_id));
+                rebuildStateMaps();
+                renderHeaderAndSelectors();
+                updateLowStockAlertBadges();
+              } else {
+                await refreshPartialData({ stock: true });
+                renderHeaderAndSelectors();
+              }
+            }
+            if (typeof recalcInvoiceTotals === 'function' && document.getElementById('inv-type')?.value) {
+              recalcInvoiceTotals();
+            }
           }
           if (hb.rounding_step) state.settings.rounding_step = hb.rounding_step;
           if (hb.wholesale_rounding_step) state.settings.wholesale_rounding_step = hb.wholesale_rounding_step;

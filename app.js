@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v131.1 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v132 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 131;
-    const APP_VERSION_LABEL = 'v131.1';
+    const APP_VERSION_NUM = 132;
+    const APP_VERSION_LABEL = 'v132';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -187,7 +187,7 @@
     let pendingCompanyLogo = '';
 
     let state = {
-      settings: { exchange_rate: 15000, rounding_step: 100, wholesale_rounding_step: 100, rounding_mode: 'nearest', lock_date: null, allow_negative_cash: false, auto_revalue_fx: false },
+      settings: { exchange_rate: 15000, pricing_exchange_rate: null, rounding_step: 100, wholesale_rounding_step: 100, rounding_mode: 'nearest', lock_date: null, allow_negative_cash: false, auto_revalue_fx: false },
       branches: [],
       profiles: [],
       cashboxes: [],
@@ -299,6 +299,57 @@
       if (curr === 'SYP') return fmtSypHtml(n, d);
       return fmtUsdHtml(n, d);
     };
+    function getAccountingExchangeRate() {
+      return Math.max(1, Number(state.settings?.exchange_rate || 15000));
+    }
+    function getPricingExchangeRate() {
+      const p = Number(state.settings?.pricing_exchange_rate || 0);
+      return p > 0 ? Math.max(1, p) : getAccountingExchangeRate();
+    }
+    function hasSeparatePricingRate() {
+      const p = Number(state.settings?.pricing_exchange_rate || 0);
+      return p > 0 && Math.abs(p - getAccountingExchangeRate()) > 0.001;
+    }
+    function updateHeaderRateDisplay() {
+      const accRate = getAccountingExchangeRate();
+      const prRate = getPricingExchangeRate();
+      const rateEl = document.getElementById('hdr-rate');
+      if (rateEl) rateEl.textContent = `${fmt(accRate, 0)}`;
+      const subEl = document.getElementById('hdr-pricing-rate-sub');
+      if (subEl) {
+        if (hasSeparatePricingRate()) {
+          subEl.textContent = `تسعير: ${fmt(prRate, 0)}`;
+          subEl.classList.remove('hidden');
+        } else {
+          subEl.textContent = '';
+          subEl.classList.add('hidden');
+        }
+      }
+    }
+    function syncPricingRateSettingsUI() {
+      const accRate = getAccountingExchangeRate();
+      const customPr = Number(state.settings?.pricing_exchange_rate || 0);
+      const inp = document.getElementById('set-pricing-rate');
+      const hint = document.getElementById('set-pricing-rate-hint');
+      const resetBtn = document.getElementById('btn-reset-pricing-rate');
+      if (inp) {
+        inp.value = customPr > 0 ? customPr : '';
+        inp.placeholder = `تلقائي (${fmt(accRate, 0)} ل.س)`;
+      }
+      if (hint) {
+        if (customPr > 0 && Math.abs(customPr - accRate) > 0.001) {
+          const diff = customPr - accRate;
+          const pct = (diff / accRate) * 100;
+          hint.innerHTML = `<span style="color:#b45309;font-weight:700;">🏷️ منفصل للبيع والنشرات (${diff >= 0 ? '+' : ''}${fmt(diff, 0)} ل.س / ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)</span>`;
+        } else if (customPr > 0) {
+          hint.innerHTML = `<span style="color:#0f766e;font-weight:700;">🏷️ مثبّت عند ${fmt(customPr, 0)} ل.س (يساوي المحاسبي حالياً)</span>`;
+        } else {
+          hint.textContent = `🔗 مرتبط تلقائياً بالسعر المحاسبي (${fmt(accRate, 0)} ل.س)`;
+        }
+      }
+      if (resetBtn) resetBtn.classList.toggle('hidden', !(customPr > 0));
+    }
+
     const fmtMoney = (usdVal, curr = 'USD', rate = null) => {
       const r = Math.max(1, Number(rate || state.settings?.exchange_rate || 15000));
       const v = Number(usdVal || 0);
@@ -2738,7 +2789,7 @@
       document.querySelectorAll('.branch-only').forEach(el => el.classList.toggle('hidden', !isBranch));
       document.querySelectorAll('.sale-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
       document.querySelectorAll('.purchase-tile').forEach(el => el.classList.toggle('hidden', isBranch || isOwner));
-      document.querySelectorAll('.cb-receipt-tile').forEach(el => el.classList.toggle('hidden', isOwner));
+      document.querySelectorAll('.cb-receipt-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
       document.querySelectorAll('.rep-sales-box').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
       document.querySelectorAll('.non-purch-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
 
@@ -2992,7 +3043,7 @@
         document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(sumSyp, 0);
         document.getElementById('hdr-cash-usd').innerHTML = fmtUsdHtml(sumUsd, 3);
       }
-      document.getElementById('hdr-rate').textContent = `${fmt(state.settings.exchange_rate, 0)}`;
+      updateHeaderRateDisplay();
     }
 
     // Smart Partial Refresh for slow internet: fetches ONLY what changed (1-3 tiny queries instead of 14!)
@@ -3139,7 +3190,7 @@
         const canSeePlSnaps = isAdmin || isPurch || isOwner;
         const [bootRes, polRes, myPwdRes, allPwdRes, brPhoneRes, plSnapRes] = await Promise.all([
           sb.rpc('rpc_get_boot_payload', { p_include_logo: needLogo }),
-          sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct, wholesale_rounding_step, rounding_mode').eq('id', 1).single(),
+          sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct, wholesale_rounding_step, rounding_mode, pricing_exchange_rate').eq('id', 1).single(),
           currentUser?.id ? sb.from('user_profiles').select('must_change_password').eq('id', currentUser.id).single() : Promise.resolve({ data: null }),
           isAdmin ? sb.from('user_profiles').select('id, must_change_password') : Promise.resolve({ data: null }),
           sb.from('branches').select('id, phone'),
@@ -3156,6 +3207,9 @@
             state.settings.branch_max_discount_pct = Number(polRes.data.branch_max_discount_pct || 0);
             if (polRes.data.wholesale_rounding_step) state.settings.wholesale_rounding_step = polRes.data.wholesale_rounding_step;
             if (polRes.data.rounding_mode) state.settings.rounding_mode = polRes.data.rounding_mode;
+            if (Object.prototype.hasOwnProperty.call(polRes.data, 'pricing_exchange_rate')) {
+              state.settings.pricing_exchange_rate = polRes.data.pricing_exchange_rate;
+            }
           }
           if (!needLogo && !state.settings.company_logo && prevLogo) state.settings.company_logo = prevLogo;
           if (bootData.profile) userProfile = bootData.profile;
@@ -3486,7 +3540,7 @@
       const sumUsd = cbs.filter(c => c.currency === 'USD').reduce((a, b) => a + Number(b.balance || 0), 0);
       document.getElementById('hdr-cash-syp').innerHTML = fmtSypHtml(sumSyp, 0);
       document.getElementById('hdr-cash-usd').innerHTML = fmtUsdHtml(sumUsd, 3);
-      document.getElementById('hdr-rate').textContent = `${fmt(state.settings.exchange_rate, 0)}`;
+      updateHeaderRateDisplay();
 
       const fmtBranchOpt = (b) => b.branch_type === 'hq' ? `🏛️ ${b.name} (الخزينة المركزية)` : b.name;
       const warehousesAll = state.branches.filter(b => b.is_warehouse && b.is_active);
@@ -3668,6 +3722,7 @@
       pendingCompanyLogo = comp.logo || '';
       updateCompanyLogoPreview();
       document.getElementById('set-rate').value = state.settings.exchange_rate || 15000;
+      syncPricingRateSettingsUI();
       document.getElementById('set-rounding').value = state.settings.rounding_step || 100;
       const whRndEl = document.getElementById('set-wh-rounding');
       if (whRndEl) whRndEl.value = state.settings.wholesale_rounding_step || state.settings.rounding_step || 100;
@@ -4833,7 +4888,7 @@
     }
 
     function getItemSalePriceForUnit(item, tier = 'retail', saleUnit = 'base', curr = 'SYP') {
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       const p = getItemEffectivePrices(item, tier);
       const ppu = getItemPiecesPerUnit(item);
       const sUnit = (ppu > 0 && saleUnit === 'piece') ? 'piece' : 'base';
@@ -4919,7 +4974,7 @@
     }
 
     function getItemEffectivePrices(item, tier = 'retail') {
-      const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       if (!item || item.item_type === 'raw') return { usd: 0, syp: 0 };
       const isWh = tier === 'wholesale';
       // 1) Dynamic Wholesale: auto-updates with FX rate & wholesale rounding when price_currency = 'USD'
@@ -7871,16 +7926,10 @@
         : 'مصاريف أو إيرادات أخرى';
       let opts = [];
       if (vType === 'receipt') {
-        if (role === 'purchasing') {
-          opts = [
-            { value: 'account', label: 'سلف مؤقتة / حسابات مسموحة (قبض سلفة)' }
-          ];
-        } else {
-          opts = [
-            { value: 'party', label: 'زبون (قبض من حسابه)' },
-            { value: 'account', label: accLabel }
-          ];
-        }
+        opts = [
+          { value: 'party', label: 'زبون (قبض من حسابه)' },
+          { value: 'account', label: accLabel }
+        ];
       } else if (vType === 'payment') {
         if (role === 'branch') {
           opts = [
@@ -7890,7 +7939,7 @@
         } else if (role === 'purchasing') {
           opts = [
             { value: 'party', label: 'مورد (سند دفع لمورد)' },
-            { value: 'account', label: 'سلف ومصاريف (سداد سلفة / مصاريف طريق)' }
+            { value: 'account', label: accLabel }
           ];
         } else {
           opts = [
@@ -12399,7 +12448,7 @@
     }
 
     function updateItemCardUsdHints() {
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       const isRaw = document.getElementById('item-type')?.value === 'raw';
       const pCurr = document.getElementById('item-price-curr')?.value || 'USD';
       const uWh = Number(document.getElementById('item-wholesale-price')?.value || 0);
@@ -12466,7 +12515,7 @@
       }
     }
     function onItemCardPriceInput(which) {
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       if (which === 'wh_usd') {
         const u = Math.max(0, Number(document.getElementById('item-wholesale-price')?.value || 0));
         document.getElementById('item-wholesale-price-syp').value = u > 0 ? roundSypByTier(u * rate, 'wholesale') : '';
@@ -12480,7 +12529,7 @@
       updateItemCardUsdHints();
     }
     function onItemPriceCurrChange(convertIfNeeded = false) {
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       const pCurr = document.getElementById('item-price-curr')?.value || 'USD';
       const isUsd = pCurr === 'USD';
       document.getElementById('item-wholesale-usd-wrap')?.classList.toggle('hidden', !isUsd);
@@ -12513,7 +12562,7 @@
     async function saveItem() {
       const editId = document.getElementById('item-edit-id').value;
       const isRaw = document.getElementById('item-type').value === 'raw';
-      const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       const pCurr = isRaw ? 'USD' : (document.getElementById('item-price-curr')?.value === 'SYP' ? 'SYP' : 'USD');
 
       let retUsd = 0, whUsd = 0, retSyp = 0, whSyp = 0;
@@ -14161,22 +14210,69 @@
     // Settings
     async function updateRate() {
       const r = Number(document.getElementById('set-rate').value); if (!r || r <= 0) return;
-      const oldRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
-      if (Math.abs(r - oldRate) > 0.01) {
+      const oldRate = getAccountingExchangeRate();
+      const pricingLinked = !(Number(state.settings?.pricing_exchange_rate || 0) > 0);
+      if (pricingLinked && Math.abs(r - oldRate) > 0.01) {
         try { await ensurePriceListBaselinesBeforeEdit([]); } catch {}
       }
       const { data, error } = await sb.rpc('rpc_update_exchange_rate', { p_new_rate: r });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       const rv = data?.revaluation;
+      const sepNote = !pricingLinked ? ` • نشرات الأسعار بقيت ثابتة على صرف التسعير (${fmt(getPricingExchangeRate(), 0)})` : '';
       if (rv?.posted) {
         const diff = Number(rv.net_diff_usd || 0);
-        toast(`تم اعتماد الصرف ${fmt(r, 0)} وإعادة تقييم الليرة تلقائياً (${rv.doc_no} — صافي الفرق: ${diff >= 0 ? '+' : '-'}$${fmt(Math.abs(diff), 3)})`, 'success');
+        toast(`تم اعتماد الصرف المحاسبي ${fmt(r, 0)} وإعادة تقييم الليرة تلقائياً (${rv.doc_no} — صافي الفرق: ${diff >= 0 ? '+' : '-'}$${fmt(Math.abs(diff), 3)})${sepNote}`, 'success');
       } else {
-        toast(`تم اعتماد سعر الصرف الجديد (${fmt(r, 0)} ل.س)`, 'success');
+        toast(`تم اعتماد سعر الصرف المحاسبي الجديد (${fmt(r, 0)} ل.س)${sepNote}`, 'success');
       }
       await refreshAllData();
-      if (Math.abs(r - oldRate) > 0.01 && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing')) {
+      if (pricingLinked && Math.abs(r - oldRate) > 0.01 && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing')) {
         await checkPostRatePricingImpact(r);
+      }
+    }
+
+    async function updatePricingRate() {
+      const rawStr = (document.getElementById('set-pricing-rate')?.value || '').trim();
+      if (!rawStr) {
+        await resetPricingRateToAccounting();
+        return;
+      }
+      const r = Number(rawStr);
+      if (!Number.isFinite(r) || r <= 0) {
+        toast('يرجى إدخال سعر صرف تسعير صالح أكبر من الصفر', 'error');
+        return;
+      }
+      const oldEff = getPricingExchangeRate();
+      if (Math.abs(r - oldEff) > 0.01) {
+        try { await ensurePriceListBaselinesBeforeEdit([]); } catch {}
+      }
+      const { data, error } = await sb.rpc('rpc_update_pricing_exchange_rate', { p_new_rate: r });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      const eff = Number(data?.effective_pricing_rate || r);
+      toast(`تم اعتماد سعر صرف التسعير المستقل (${fmt(eff, 0)} ل.س) للبيع والنشرات دون المساس بالمحاسبة`, 'success');
+      await refreshAllData();
+      if (Math.abs(eff - oldEff) > 0.01 && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing')) {
+        await checkPostRatePricingImpact(eff);
+      }
+    }
+
+    async function resetPricingRateToAccounting() {
+      const oldEff = getPricingExchangeRate();
+      const accRate = getAccountingExchangeRate();
+      if (!(Number(state.settings?.pricing_exchange_rate || 0) > 0)) {
+        toast(`سعر صرف التسعير مرتبط تلقائياً بالسعر المحاسبي (${fmt(accRate, 0)} ل.س)`, 'info');
+        syncPricingRateSettingsUI();
+        return;
+      }
+      if (Math.abs(accRate - oldEff) > 0.01) {
+        try { await ensurePriceListBaselinesBeforeEdit([]); } catch {}
+      }
+      const { error } = await sb.rpc('rpc_update_pricing_exchange_rate', { p_new_rate: null });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast(`تمت إعادة ربط سعر صرف التسعير بالسعر المحاسبي (${fmt(accRate, 0)} ل.س)`, 'success');
+      await refreshAllData();
+      if (Math.abs(accRate - oldEff) > 0.01 && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing')) {
+        await checkPostRatePricingImpact(accRate);
       }
     }
 
@@ -19937,7 +20033,7 @@ ${parts.join(' • ')}
     }
 
     function getCurrentPricingRate() {
-      return Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      return getPricingExchangeRate();
     }
 
     function getSellableItemsForPricing() {
@@ -20296,7 +20392,7 @@ ${parts.join(' • ')}
       setTxt('pr-cnt-high', fmt(highCnt, 0));
       setTxt('pr-cnt-mod', fmt(modCnt, 0));
       setTxt('pr-kpi-total', fmt(visible.length, 0));
-      setTxt('pr-kpi-rate', `${fmt(evalRate, 0)} ل.س`);
+      setTxt('pr-kpi-rate', hasSeparatePricingRate() ? `${fmt(evalRate, 0)} ل.س (تسعير • محاسبي: ${fmt(getAccountingExchangeRate(), 0)})` : `${fmt(evalRate, 0)} ل.س`);
 
       const modeMap = { nearest: 'للأقرب', up: 'جبر للأعلى ⬆️', down: 'حذف للأدنى ⬇️' };
       const whStep = Number(state.settings?.wholesale_rounding_step || state.settings?.rounding_step || 100);
@@ -20923,7 +21019,7 @@ ${parts.join(' • ')}
         seen.add(id);
 
         const cur = getItemCurrentSypPair(it);
-        const m = evaluatePricingMarginStatus(it, cur.retSyp, cur.whSyp, rate);
+        const m = evaluatePricingMarginStatus(it, cur.retSyp, cur.whSyp, getPricingExchangeRate());
         if (m.level === 'danger') dangerCount++;
         else if (m.level === 'warn') warnCount++;
         const prevAvg = Number(prevAvgByItem.get(id) || 0);
@@ -21022,7 +21118,7 @@ ${reasons.join(' • ')}
           showSignatures: false
         });
       } else {
-        const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+        const rate = getPricingExchangeRate();
         const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة المعتمد', 'سعر المفرق المعتمد (ل.س)'];
         let seq = 0;
         const rowsHtml = groups.map(g => {
@@ -21049,7 +21145,7 @@ ${reasons.join(' • ')}
           reportTitle: 'نشرة تعديل أسعار البيع المعتمدة لنقاط البيع',
           metaItems: [
             { label: 'التاريخ', value: todayStr },
-            { label: 'سعر الصرف', value: `${fmt(rate, 0)} ل.س` },
+            { label: hasSeparatePricingRate() ? 'سعر صرف التسعير' : 'سعر الصرف', value: `${fmt(rate, 0)} ل.س` },
             { label: 'عدد المواد المعدّلة', value: `${fmt(rows.length, 0)} مادة` },
             { label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' }
           ],
@@ -21121,7 +21217,7 @@ ${reasons.join(' • ')}
         { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
         { label: 'الصنف', value: catName },
         { label: 'الترتيب', value: sortLabels[sortVal] || sortLabels.name_asc },
-        { label: 'سعر الصرف', value: `${fmt(state.settings.exchange_rate, 0)} ل.س` },
+        { label: hasSeparatePricingRate() ? 'سعر صرف التسعير' : 'سعر الصرف', value: `${fmt(getPricingExchangeRate(), 0)} ل.س` },
         ...(q ? [{ label: 'كلمة البحث', value: q }] : [])
       ];
 
@@ -22417,7 +22513,7 @@ ${reasons.join(' • ')}
     }
 
     async function persistPriceListSnapshot(listType, snapshotObj, silent = false) {
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       const savedAt = new Date().toISOString();
       const localRow = { list_type: listType, snapshot: snapshotObj, exchange_rate: rate, saved_at: savedAt };
       state.priceListSnapshots = { ...(state.priceListSnapshots || {}), [listType]: localRow };
@@ -22700,7 +22796,7 @@ ${reasons.join(' • ')}
       const badge = document.getElementById('own-bp-count-badge');
       if (badge) badge.textContent = `${fmt(totalShown, 0)} مادة`;
 
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       let seq = 0;
       const htmlRows = [];
       for (const g of groups) {
@@ -22733,7 +22829,7 @@ ${reasons.join(' • ')}
       const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'branch', onlyChanged);
       if (!totalShown) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
       const catName = catVal === 'all' ? (onlyPinned ? 'المواد المثبّتة (الأكثر حركة)' : 'كافة الأصناف') : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
 
       const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة المعتمد', 'سعر المفرق المعتمد (ل.س)'];
       let seq = 0;
@@ -22756,7 +22852,7 @@ ${reasons.join(' • ')}
 
       const metaItems = [
         { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
-        { label: 'سعر الصرف', value: `${fmt(rate, 0)} ل.س` },
+        { label: hasSeparatePricingRate() ? 'سعر صرف التسعير' : 'سعر الصرف', value: `${fmt(rate, 0)} ل.س` },
         { label: 'النطاق', value: catName },
         { label: 'عدد المواد', value: `${fmt(totalShown, 0)} مادة` }
       ];
@@ -22812,7 +22908,7 @@ ${reasons.join(' • ')}
     function getMajorUnitAutoUsd(it, tier = 'wholesale', roundMode = 'none') {
       const factor = Number(it.major_unit_factor || 0);
       if (factor <= 0) return 0;
-      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const rate = getPricingExchangeRate();
       let smallUsd = 0;
       if (tier === 'wholesale') {
         if (it.price_currency !== 'SYP' && Number(it.wholesale_price_usd || 0) > 0) {
@@ -24076,6 +24172,7 @@ ${reasons.join(' • ')}
         if (!hbErr && hb) {
           userProfile.is_active = hb.is_active !== false;
           if (hb.exchange_rate) state.settings.exchange_rate = hb.exchange_rate;
+          if (Object.prototype.hasOwnProperty.call(hb, 'pricing_exchange_rate')) state.settings.pricing_exchange_rate = hb.pricing_exchange_rate;
           if (hb.rounding_step) state.settings.rounding_step = hb.rounding_step;
           if (hb.wholesale_rounding_step) state.settings.wholesale_rounding_step = hb.wholesale_rounding_step;
           if (hb.rounding_mode) state.settings.rounding_mode = hb.rounding_mode;

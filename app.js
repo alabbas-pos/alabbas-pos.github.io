@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v136 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v137 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 136;
-    const APP_VERSION_LABEL = 'v136';
+    const APP_VERSION_NUM = 137;
+    const APP_VERSION_LABEL = 'v137';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1677,6 +1677,7 @@
       onVoucherTypeChange();
       renderVoucherQuickNotes();
       const expBrReset = document.getElementById('vch-expense-branch'); if (expBrReset) expBrReset.value = '';
+      const reqCenReset = document.getElementById('vch-request-central'); if (reqCenReset) reqCenReset.checked = false;
       syncVoucherAccFxUI({ source: 'open' });
       syncVoucherExpenseBranchUI();
       openCashboxSubPanel('cb-vouchers', titleText);
@@ -1689,7 +1690,7 @@
       document.querySelectorAll('#sec-cashbox .sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId).classList.remove('hidden');
       if (panelId === 'cb-statement') fetchCashboxStatement();
-      else if (panelId === 'cb-expenses') { populateCashboxExpensesAccountFilter(); fetchCashboxExpensesStatement(); }
+      else if (panelId === 'cb-expenses') { populateCashboxExpensesAccountFilter(); fetchCashboxExpensesStatement(); fetchCentralExpenseRequests(); }
       else if (panelId === 'cb-transfers') { renderTransfersTables(); ensureLazyLoaded('transfers'); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
@@ -2330,6 +2331,11 @@
       const trfModal = document.getElementById('trf-detail-modal');
       if (trfModal && !trfModal.classList.contains('hidden')) {
         closeTransferDetailModal();
+        return;
+      }
+      const cerModal = document.getElementById('central-exp-review-modal');
+      if (cerModal && !cerModal.classList.contains('hidden')) {
+        closeCentralExpenseReviewModal();
         return;
       }
       const bpPickerModal = document.getElementById('bp-picker-modal');
@@ -3441,6 +3447,7 @@
       allow_sale_return: true,
       allow_fx_exchange: true,
       allow_expenses: true,
+      allow_central_expense_request: false,
       allow_same_day_cancel: true,
       can_view_all_stock: false,
       allow_stock_transfer: true,
@@ -3456,6 +3463,7 @@
       allow_sale_return: 'مرتجع البيع',
       allow_fx_exchange: 'سند تصريف عملة',
       allow_expenses: 'سند مصروف تشغيلي',
+      allow_central_expense_request: 'طلب مصروف مركزي (للإدارة)',
       allow_same_day_cancel: 'إلغاء فواتير وسندات اليوم',
       can_view_all_stock: 'رؤية مخزون الفروع',
       allow_stock_transfer: 'إرسال تحويل مخزني',
@@ -3472,6 +3480,7 @@
         allow_sale_return: false,
         allow_fx_exchange: false,
         allow_expenses: true,
+        allow_central_expense_request: false,
         allow_same_day_cancel: false,
         can_view_all_stock: false,
         allow_stock_transfer: false,
@@ -3487,6 +3496,7 @@
         allow_sale_return: true,
         allow_fx_exchange: true,
         allow_expenses: true,
+        allow_central_expense_request: true,
         allow_same_day_cancel: true,
         can_view_all_stock: true,
         allow_stock_transfer: true,
@@ -3502,6 +3512,7 @@
         allow_sale_return: true,
         allow_fx_exchange: true,
         allow_expenses: true,
+        allow_central_expense_request: true,
         allow_same_day_cancel: true,
         can_view_all_stock: false,
         allow_stock_transfer: true,
@@ -3528,6 +3539,7 @@
         allow_sale_return: raw.allow_sale_return !== false,
         allow_fx_exchange: raw.allow_fx_exchange !== false,
         allow_expenses: raw.allow_expenses !== false,
+        allow_central_expense_request: raw.allow_central_expense_request === true,
         allow_same_day_cancel: raw.allow_same_day_cancel !== false,
         can_view_all_stock: typeof raw.can_view_all_stock === 'boolean' ? raw.can_view_all_stock : (br?.can_view_all_stock === true),
         allow_stock_transfer: raw.allow_stock_transfer !== false,
@@ -3565,6 +3577,7 @@
       document.getElementById('parties-tile-bad-debts')?.classList.toggle('hidden', !p.allow_customers_mgmt);
       document.getElementById('br-home-tile-employees')?.classList.toggle('hidden', !p.allow_employees);
       if (typeof syncBranchPriceLockUI === 'function') syncBranchPriceLockUI();
+      if (typeof syncVoucherExpenseBranchUI === 'function') syncVoucherExpenseBranchUI();
     }
 
     function canViewAllStock() {
@@ -7764,6 +7777,8 @@
         if (ips && !ips.classList.contains('hidden')) { closeItemPickerSheet(); return; }
         const ss = document.getElementById('select-sheet-backdrop');
         if (ss && !ss.classList.contains('hidden')) { closeSelectSheet(); return; }
+        const cerM = document.getElementById('central-exp-review-modal');
+        if (cerM && !cerM.classList.contains('hidden')) { closeCentralExpenseReviewModal(); return; }
         const bpPicker = document.getElementById('bp-picker-modal');
         if (bpPicker && !bpPicker.classList.contains('hidden')) { closeBranchPermPicker(); return; }
         const plOrder = document.getElementById('pl-order-modal');
@@ -7978,27 +7993,39 @@
     function syncVoucherExpenseBranchUI() {
       const wrap = document.getElementById('vch-exp-branch-wrap');
       const sel = document.getElementById('vch-expense-branch');
-      if (!wrap || !sel) return;
+      const reqWrap = document.getElementById('vch-central-req-wrap');
+      const reqCb = document.getElementById('vch-request-central');
       const role = userProfile?.role || 'branch';
       const vType = document.getElementById('vch-type')?.value || 'receipt';
       const mode = document.getElementById('vch-mode')?.value || 'party';
       const acc = getSelectedVchAccountObj();
-      const show = (role === 'admin' || role === 'purchasing')
-        && vType === 'payment'
-        && mode === 'account'
-        && acc
-        && Number(acc.group_no) === 5;
-      wrap.classList.toggle('hidden', !show);
-      if (!show) return;
+      const isExpenseAcc = vType === 'payment' && mode === 'account' && acc && Number(acc.group_no) === 5;
+
+      // 1) Branch: controlled by independent permission #14 (allow_central_expense_request) + allow_expenses
+      const showBranchReq = role === 'branch' && isExpenseAcc
+        && myBranchPerm('allow_expenses', true)
+        && myBranchPerm('allow_central_expense_request', false);
+      if (reqWrap) reqWrap.classList.toggle('hidden', !showBranchReq);
+      if (!showBranchReq && reqCb) reqCb.checked = false;
+
+      // 2) Admin ONLY: show direct cost-center selector (Purchasing expenses are automatically shared)
+      if (!wrap || !sel) return;
+      const showAdminAlloc = role === 'admin' && isExpenseAcc;
+      wrap.classList.toggle('hidden', !showAdminAlloc);
+      if (!showAdminAlloc) return;
 
       const payBrId = Number(getActiveBranchId('vch-branch') || userProfile?.branch_id || 0);
       const payBr = (state.branches || []).find(b => Number(b.id) === payBrId);
+      const hqBr = (state.branches || []).find(b => b.is_active !== false && b.branch_type === 'hq');
       const prev = sel.value;
       const posBranches = (state.branches || []).filter(b => b.is_active !== false && b.branch_type === 'branch');
       const defLbl = (payBr && payBr.branch_type === 'branch')
         ? `🏪 ${payBr.name} (نفس الصندوق الدافع)`
         : '🌐 مصروف عام / مشترك (يتوزّع على الفروع بالتقارير)';
       let htmlOpts = `<option value="">${escapeHtmlText(defLbl)}</option>`;
+      if (payBr && payBr.branch_type === 'branch' && hqBr) {
+        htmlOpts += `<option value="${hqBr.id}">🌐 الإدارة المركزية / عام مشترك (يتوزّع على الفروع)</option>`;
+      }
       posBranches.forEach(b => {
         if (payBr && payBr.branch_type === 'branch' && Number(b.id) === payBrId) return;
         htmlOpts += `<option value="${b.id}">🏪 فرع ${escapeHtmlText(b.name)} (تحميل مباشر على الفرع)</option>`;
@@ -8016,9 +8043,14 @@
       const targetId = Number(sel.value || 0);
       const payBrId = Number(getActiveBranchId('vch-branch') || userProfile?.branch_id || 0);
       const payBr = (state.branches || []).find(b => Number(b.id) === payBrId);
+      const targetBr = targetId > 0 ? (state.branches || []).find(b => Number(b.id) === targetId) : null;
       if (targetId > 0 && targetId !== payBrId) {
-        const targetName = getBranchName(targetId);
-        hint.innerHTML = `<span class="v134-surface-lbl">⇄ سيخرج النقد من «${escapeHtmlText(payBr?.name || 'الصندوق')}» ويُحمَّل المصروف مباشرةً على أرباح «${escapeHtmlText(targetName)}» عبر جاري بين الفروع.</span>`;
+        if (targetBr && targetBr.branch_type === 'hq') {
+          hint.innerHTML = `<span class="v134-surface-lbl">🌐 سيخرج النقد من «${escapeHtmlText(payBr?.name || 'الفرع')}» ويُحمَّل المصروف على الإدارة المركزية ليتوزّع على جميع الفروع بالتقارير (دون لمس صندوق الإدارة).</span>`;
+        } else {
+          const targetName = targetBr?.name || getBranchName(targetId);
+          hint.innerHTML = `<span class="v134-surface-lbl">⇄ سيخرج النقد من «${escapeHtmlText(payBr?.name || 'الصندوق')}» ويُحمَّل المصروف مباشرةً على أرباح «${escapeHtmlText(targetName)}» عبر جاري بين الفروع.</span>`;
+        }
       } else if (payBr && payBr.branch_type !== 'branch') {
         hint.textContent = '🌐 سيُسجَّل كمصروف عام مشترك ويظهر توزيعه الإحصائي العادل على الفروع في قائمة الدخل وملخص المالك.';
       } else {
@@ -9155,9 +9187,12 @@
       submitLocks.vch = true;
       btn.disabled = true;
       try {
-        const expBrSelVal = (!isFx && rpcType === 'expense' && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing'))
+        const expBrSelVal = (!isFx && rpcType === 'expense' && userProfile?.role === 'admin')
           ? Number(document.getElementById('vch-expense-branch')?.value || 0)
           : 0;
+        const reqCentralVal = (!isFx && rpcType === 'expense' && userProfile?.role === 'branch' && myBranchPerm('allow_central_expense_request', false))
+          ? (document.getElementById('vch-request-central')?.checked === true)
+          : false;
         const { data, error } = await sb.rpc('rpc_post_voucher', {
           p_branch_id: branchId,
           p_voucher_type: rpcType,
@@ -9171,11 +9206,16 @@
           p_notes: cleanVchNotes,
           p_voucher_date: getLocalIsoDate(new Date().toISOString()),
           p_client_request_id: pendingVchReqId,
-          p_expense_branch_id: expBrSelVal > 0 ? expBrSelVal : null
+          p_expense_branch_id: expBrSelVal > 0 ? expBrSelVal : null,
+          p_request_central: reqCentralVal
         });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
         pendingVchReqId = null;
-        toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`, 'success');
+        const reqCbDone = document.getElementById('vch-request-central'); if (reqCbDone) reqCbDone.checked = false;
+        const vchSuccessMsg = data?.central_req_status === 'pending'
+          ? `تم تسجيل المصروف (${formatFriendlyDocNo(data?.doc_no)}) وإرسال طلب اعتماده كمركزي للمحاسب الرئيسي ✓`
+          : (isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`);
+        toast(vchSuccessMsg, 'success');
         vchFxAnchor = 'amount';
         vchFxUserSetAmount = false;
         vchFxUserSetTarget = false;
@@ -9210,7 +9250,7 @@
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast(isNonAdminFriendlyUI() ? 'تم إلغاء السند وإعادة المبلغ بنجاح' : 'تم إلغاء السند بالقيد العكسي بنجاح', 'success');
       await refreshPartialData({ cash: true });
-      if (!document.getElementById('cb-expenses')?.classList.contains('hidden')) fetchCashboxExpensesStatement(true);
+      if (!document.getElementById('cb-expenses')?.classList.contains('hidden')) { fetchCashboxExpensesStatement(true); fetchCentralExpenseRequests(false); }
       if (!document.getElementById('cb-statement')?.classList.contains('hidden')) fetchCashboxStatement();
     }
 
@@ -9607,10 +9647,14 @@
               <td class="${showBranchCol ? '' : 'hidden'}">${renderBranchBadge(r.branch_id, r.branch_name)}</td>
               <td>
                 <span class="badge badge-danger">${escapeHtmlText(accDisp)}</span>
-                ${(r.expense_branch_id && Number(r.expense_branch_id) !== Number(r.branch_id))
-                  ? `<div class="mt-1"><span class="badge badge-info">🏷️ على: ${escapeHtmlText(r.expense_branch_name || '')}</span></div>`
-                  : ((r.expense_branch_type === 'purchasing' || r.expense_branch_type === 'hq')
-                      ? `<div class="mt-1"><span class="badge badge-warning">🌐 عام / مشترك</span></div>` : '')}
+                ${r.central_req_status === 'pending'
+                  ? `<div class="mt-1"><span class="badge badge-warning">⏳ طلب مركزي معلّق</span></div>`
+                  : (r.central_req_status === 'rejected'
+                      ? `<div class="mt-1"><span class="badge badge-danger">✕ رُفض المركزي (على الفرع)</span></div>`
+                      : ((r.expense_branch_id && Number(r.expense_branch_id) !== Number(r.branch_id))
+                          ? `<div class="mt-1"><span class="badge badge-info">${r.expense_branch_type === 'hq' ? '🌐 معتمد مركزي (HQ)' : '🏷️ على: ' + escapeHtmlText(r.expense_branch_name || '')}</span></div>`
+                          : ((r.expense_branch_type === 'purchasing' || r.expense_branch_type === 'hq')
+                              ? `<div class="mt-1"><span class="badge badge-warning">🌐 عام / مشترك</span></div>` : '')))}
               </td>
               <td class="text-xs">${escapeHtmlText(r.notes || '-')}</td>
               <td class="font-bold" style="color:#b91c1c;">${amtHtml}</td>
@@ -9635,10 +9679,14 @@
                     <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
                     <span class="badge badge-danger">${escapeHtmlText(accDisp)}</span>
                     ${showBranchCol && r.branch_name ? renderBranchBadge(r.branch_id, r.branch_name) : ''}
-                    ${(r.expense_branch_id && Number(r.expense_branch_id) !== Number(r.branch_id))
-                      ? `<span class="badge badge-info">🏷️ على: ${escapeHtmlText(r.expense_branch_name || '')}</span>`
-                      : ((r.expense_branch_type === 'purchasing' || r.expense_branch_type === 'hq')
-                          ? `<span class="badge badge-warning">🌐 عام / مشترك</span>` : '')}
+                    ${r.central_req_status === 'pending'
+                      ? `<span class="badge badge-warning">⏳ طلب مركزي معلّق</span>`
+                      : (r.central_req_status === 'rejected'
+                          ? `<span class="badge badge-danger">✕ رُفض المركزي</span>`
+                          : ((r.expense_branch_id && Number(r.expense_branch_id) !== Number(r.branch_id))
+                              ? `<span class="badge badge-info">${r.expense_branch_type === 'hq' ? '🌐 معتمد مركزي (HQ)' : '🏷️ على: ' + escapeHtmlText(r.expense_branch_name || '')}</span>`
+                              : ((r.expense_branch_type === 'purchasing' || r.expense_branch_type === 'hq')
+                                  ? `<span class="badge badge-warning">🌐 عام / مشترك</span>` : '')))}
                   </div>
                 </div>
                 <div class="stmt-tx-amt-col">
@@ -9656,6 +9704,252 @@
             </div>`;
         }
       });
+    }
+
+
+    // =========================================================================
+    // v137: CENTRAL EXPENSE REQUESTS WORKFLOW (Admin Review + Branch Status)
+    // =========================================================================
+    let cachedCentralExpReqs = [];
+    let activeCentralExpReqFilter = 'pending';
+    let activeCerReviewRow = null;
+
+    function openCentralExpenseRequestsPanel() {
+      openSection('sec-cashbox', userProfile?.role === 'admin' ? 'الخزينة والسندات' : 'الصندوق والسندات', true);
+      activeCentralExpReqFilter = userProfile?.role === 'admin' ? 'pending' : 'all';
+      openCashboxSubPanel('cb-expenses', 'كشف المصاريف');
+    }
+
+    function setCentralExpReqFilter(st) {
+      activeCentralExpReqFilter = ['pending', 'approved', 'rejected', 'all'].includes(st) ? st : 'pending';
+      document.querySelectorAll('#cb-central-req-filters .stmt-seg-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.cerSt === activeCentralExpReqFilter);
+      });
+      renderCentralExpenseRequestsCard();
+    }
+
+    async function fetchCentralExpenseRequests(showToast = false) {
+      const card = document.getElementById('cb-central-req-card');
+      const role = userProfile?.role;
+      if (!card || !['admin', 'branch'].includes(role)) {
+        if (card) card.classList.add('hidden');
+        return;
+      }
+      if (role === 'branch' && activeCentralExpReqFilter === 'pending') {
+        activeCentralExpReqFilter = 'all';
+      }
+      document.querySelectorAll('#cb-central-req-filters .stmt-seg-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.cerSt === activeCentralExpReqFilter);
+      });
+      const listEl = document.getElementById('cb-central-req-list');
+      if (listEl && !cachedCentralExpReqs.length) {
+        listEl.innerHTML = '<div class="text-xs text-muted" style="text-align:center;padding:8px;">جاري تحميل الطلبات...</div>';
+      }
+      try {
+        const { data, error } = await sb.rpc('rpc_list_central_expense_requests', {
+          p_status: 'all',
+          p_branch_id: null
+        });
+        if (error) {
+          if (showToast) toast('خطأ في تحميل الطلبات: ' + error.message, 'error');
+          return;
+        }
+        cachedCentralExpReqs = Array.isArray(data?.rows) ? data.rows : [];
+        if (role === 'admin') {
+          applyActionAlerts({ in_central_expenses: Number(data?.pending_count || 0) });
+        } else if (role === 'branch') {
+          applyActionAlerts({ rej_central_expenses: Number(data?.rejected_unacked_count || 0) });
+        }
+        renderCentralExpenseRequestsCard();
+        if (showToast) toast('تم تحديث طلبات المصاريف المركزية ✓', 'success');
+      } catch (err) {
+        if (showToast) toast('تعذر الاتصال: ' + (err?.message || err), 'error');
+      }
+    }
+
+    function renderCentralExpenseRequestsCard() {
+      const card = document.getElementById('cb-central-req-card');
+      const listEl = document.getElementById('cb-central-req-list');
+      const pill = document.getElementById('cb-central-req-pending-pill');
+      const titleEl = document.getElementById('cb-central-req-title');
+      if (!card || !listEl) return;
+
+      const role = userProfile?.role;
+      const isAdmin = role === 'admin';
+      const allRows = cachedCentralExpReqs || [];
+      const pendCnt = allRows.filter(r => r.central_req_status === 'pending').length;
+      const rejUnackedCnt = allRows.filter(r => r.central_req_status === 'rejected' && !r.central_ack_at).length;
+
+      if (allRows.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+
+      if (titleEl) {
+        titleEl.textContent = isAdmin
+          ? '🌐 طلبات المصاريف المركزية من الفروع'
+          : '🌐 طلبات المصاريف المركزية المرفوعة من فرعك';
+      }
+      if (pill) {
+        const showPill = isAdmin ? pendCnt > 0 : (pendCnt > 0 || rejUnackedCnt > 0);
+        pill.classList.toggle('hidden', !showPill);
+        if (showPill) {
+          pill.className = (!isAdmin && rejUnackedCnt > 0) ? 'badge badge-danger num' : 'badge badge-warning num';
+          pill.textContent = isAdmin
+            ? `${fmt(pendCnt, 0)} بانتظار الاعتماد`
+            : (rejUnackedCnt > 0 ? `${fmt(rejUnackedCnt, 0)} مرفوض بانتظار الاطلاع` : `${fmt(pendCnt, 0)} بانتظار المحاسب`);
+        }
+      }
+
+      const filtered = activeCentralExpReqFilter === 'all'
+        ? allRows
+        : allRows.filter(r => r.central_req_status === activeCentralExpReqFilter);
+
+      if (!filtered.length) {
+        const emptyMap = {
+          pending: 'لا توجد طلبات مصاريف مركزية بانتظار الاعتماد حالياً ✓',
+          approved: 'لا توجد طلبات معتمدة بعد',
+          rejected: 'لا توجد طلبات مرفوضة',
+          all: 'لا توجد طلبات مسجّلة'
+        };
+        listEl.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:10px 4px;">${emptyMap[activeCentralExpReqFilter] || 'لا توجد طلبات'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.slice(0, 30).map(r => {
+        const st = r.central_req_status;
+        const cardCls = st === 'pending' ? 'is-pending' : (st === 'rejected' ? 'is-rejected' : '');
+        const amtStr = r.currency === 'SYP' ? `${fmt(r.amount, 0)} ل.س` : `$${fmt(r.amount, 3)}`;
+        const stBadge = st === 'pending'
+          ? '<span class="badge badge-warning">⏳ بانتظار الاعتماد</span>'
+          : (st === 'approved'
+              ? `<span class="badge badge-success">✓ معتمد (${r.expense_branch_type === 'hq' ? 'مركزي HQ' : escapeHtmlText(r.expense_branch_name || '')})</span>`
+              : '<span class="badge badge-danger">✕ مرفوض (أُبقي على الفرع)</span>');
+        const revNoteHtml = r.central_req_notes
+          ? `<div class="v137-req-revnote"><strong>${st === 'rejected' ? 'سبب الرفض:' : 'ملاحظة المحاسب:'}</strong> ${escapeHtmlText(r.central_req_notes)}${r.reviewed_by_name ? ` <span class="text-muted">(${escapeHtmlText(r.reviewed_by_name)})</span>` : ''}</div>`
+          : '';
+        let actionHtml = '';
+        if (isAdmin && st === 'pending') {
+          actionHtml = `<div class="flex gap-1 flex-wrap"><button type="button" class="btn-primary btn-sm" onclick="openCentralExpenseReviewModal(${r.voucher_id})">⚙️ معالجة الطلب (اعتماد / رفض)</button></div>`;
+        } else if (!isAdmin && st === 'rejected' && !r.central_ack_at) {
+          actionHtml = `<div class="flex gap-1 flex-wrap"><button type="button" class="btn-warning btn-sm" onclick="ackCentralExpenseRejected(${r.voucher_id})">✓ تم الاطلاع (إخفاء التنبيه)</button></div>`;
+        }
+        return `
+          <div class="v137-req-card ${cardCls}">
+            <div class="v137-req-top">
+              <div class="flex items-center gap-1 flex-wrap">
+                ${renderBranchBadge(r.branch_id, r.branch_name)}
+                <span class="num text-xs font-bold">${escapeHtmlText(r.doc_no || '')}</span>
+                ${stBadge}
+              </div>
+              <div class="v137-req-amt num">${amtStr}</div>
+            </div>
+            <div class="v137-req-meta">
+              <span class="badge badge-danger">${escapeHtmlText(isAdmin ? `[${r.account_code}] ${r.account_name}` : r.account_name)}</span>
+              <span class="num">${formatDocDateTime(r.voucher_date, r.created_at)}</span>
+              ${r.requested_by_name ? `<span>• ${escapeHtmlText(r.requested_by_name)}</span>` : ''}
+            </div>
+            <div class="v137-req-note">${escapeHtmlText(r.notes || '-')}</div>
+            ${revNoteHtml}
+            ${actionHtml}
+          </div>`;
+      }).join('');
+    }
+
+    function openCentralExpenseReviewModal(voucherId) {
+      if (userProfile?.role !== 'admin') return;
+      const row = (cachedCentralExpReqs || []).find(x => Number(x.voucher_id) === Number(voucherId));
+      if (!row) { toast('الطلب غير موجود — حدّث القائمة', 'error'); return; }
+      activeCerReviewRow = row;
+      document.getElementById('cer-voucher-id').value = String(row.voucher_id);
+      const amtStr = row.currency === 'SYP' ? `${fmt(row.amount, 0)} ل.س` : `$${fmt(row.amount, 3)}`;
+      document.getElementById('cer-summary-box').innerHTML = `
+        <div><strong>السند:</strong> <span class="num">${escapeHtmlText(row.doc_no)}</span> • <strong>الصندوق الدافع:</strong> ${escapeHtmlText(row.branch_name)}</div>
+        <div><strong>المبلغ:</strong> <span class="num font-bold" style="color:#b91c1c;">${amtStr}</span> • <strong>التاريخ:</strong> <span class="num">${escapeHtmlText(row.voucher_date)}</span></div>
+        <div><strong>البيان:</strong> ${escapeHtmlText(row.notes || '-')}</div>`;
+
+      const targetSel = document.getElementById('cer-target-branch');
+      const hqBr = (state.branches || []).find(b => b.is_active !== false && b.branch_type === 'hq');
+      const otherPos = (state.branches || []).filter(b => b.is_active !== false && b.branch_type === 'branch' && Number(b.id) !== Number(row.branch_id));
+      let tOpts = '';
+      if (hqBr) tOpts += `<option value="${hqBr.id}">🌐 الإدارة المركزية / عام مشترك (HQ — يتوزّع على الفروع)</option>`;
+      otherPos.forEach(b => {
+        tOpts += `<option value="${b.id}">🏪 فرع ${escapeHtmlText(b.name)} (تحميل مباشر على الفرع)</option>`;
+      });
+      targetSel.innerHTML = tOpts;
+      if (hqBr) targetSel.value = String(hqBr.id);
+
+      const accSel = document.getElementById('cer-account-select');
+      const expAccs = (state.accounts || []).filter(a => !a.is_group && a.is_active !== false && Number(a.group_no) === 5 && !['cogs', 'stock_loss'].includes(a.account_role));
+      accSel.innerHTML = expAccs.map(a => `<option value="${a.id}">[${escapeHtmlText(a.code)}] ${escapeHtmlText(a.name)}</option>`).join('');
+      if (row.account_id && [...accSel.options].some(o => o.value === String(row.account_id))) {
+        accSel.value = String(row.account_id);
+      }
+
+      const notesEl = document.getElementById('cer-review-notes');
+      if (notesEl) notesEl.value = '';
+      document.getElementById('central-exp-review-modal')?.classList.remove('hidden');
+      pushNavHistory('central-exp-review-modal');
+    }
+
+    function closeCentralExpenseReviewModal() {
+      activeCerReviewRow = null;
+      document.getElementById('central-exp-review-modal')?.classList.add('hidden');
+    }
+
+    async function submitCentralExpenseReview(action) {
+      if (userProfile?.role !== 'admin') return;
+      const voucherId = Number(document.getElementById('cer-voucher-id')?.value || 0);
+      if (!voucherId) return;
+      const targetBrId = Number(document.getElementById('cer-target-branch')?.value || 0) || null;
+      const newAccId = Number(document.getElementById('cer-account-select')?.value || 0) || null;
+      const notes = (document.getElementById('cer-review-notes')?.value || '').trim();
+
+      if (action === 'reject' && notes.length < 3) {
+        toast('يرجى كتابة سبب واضح للرفض (3 أحرف على الأقل)', 'error');
+        document.getElementById('cer-review-notes')?.focus();
+        return;
+      }
+
+      const btnA = document.getElementById('btn-cer-approve');
+      const btnR = document.getElementById('btn-cer-reject');
+      if (btnA) btnA.disabled = true;
+      if (btnR) btnR.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('rpc_review_central_expense_request', {
+          p_voucher_id: voucherId,
+          p_action: action,
+          p_target_branch_id: action === 'approve' ? targetBrId : null,
+          p_new_account_id: action === 'approve' ? newAccId : null,
+          p_review_notes: notes || null
+        });
+        if (error) { toast('تعذر تنفيذ الإجراء: ' + error.message, 'error'); return; }
+        closeCentralExpenseReviewModal();
+        toast(
+          action === 'approve'
+            ? `تم اعتماد المصروف (${data?.doc_no || ''}) وتحميله على «${data?.target_branch_name || 'المركز'}» بقيد متوازن ✓`
+            : `تم رفض الطلب وإبقاء المصروف (${data?.doc_no || ''}) على الفرع الدافع ✓`,
+          'success'
+        );
+        await Promise.all([fetchCentralExpenseRequests(false), fetchCashboxExpensesStatement(false)]);
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        if (btnA) btnA.disabled = false;
+        if (btnR) btnR.disabled = false;
+      }
+    }
+
+    async function ackCentralExpenseRejected(voucherId) {
+      try {
+        const { error } = await sb.rpc('rpc_ack_central_expense_alert', { p_voucher_id: Number(voucherId) });
+        if (error) { toast('تعذر تأكيد الاطلاع: ' + error.message, 'error'); return; }
+        toast('تم تأكيد الاطلاع وإخفاء التنبيه ✓', 'success');
+        await fetchCentralExpenseRequests(false);
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      }
     }
 
     function exportCashboxExpensesPdf() {
@@ -10837,7 +11131,9 @@
       rej_stock_requests: 0,
       in_bad_debts: 0,
       rej_bad_debts: 0,
-      unclosed_emp_periods: 0
+      unclosed_emp_periods: 0,
+      in_central_expenses: 0,
+      rej_central_expenses: 0
     };
     let actionAlertsInitialized = false;
 
@@ -10864,17 +11160,35 @@
       };
 
       const cashTotal = next.in_cash_transfers + next.rej_cash_transfers;
+      const centralExpTotal = next.in_central_expenses + next.rej_central_expenses;
+      const cashNavTotal = cashTotal + centralExpTotal;
       const stockTrfTotal = next.in_stock_transfers + next.rej_stock_transfers;
       const reqTotal = next.in_stock_requests + next.rej_stock_requests;
       const whTotal = stockTrfTotal + reqTotal;
       const bdTotal = next.in_bad_debts + next.rej_bad_debts;
 
       setBadgeGroup('.cash-trf-badge', cashTotal, next.rej_cash_transfers > 0);
+      setBadgeGroup('.central-exp-badge', centralExpTotal, next.rej_central_expenses > 0);
+      setBadgeGroup('.cash-nav-badge', cashNavTotal, (next.rej_cash_transfers + next.rej_central_expenses) > 0);
       setBadgeGroup('.stock-trf-badge', stockTrfTotal, next.rej_stock_transfers > 0);
       setBadgeGroup('.stock-req-badge', reqTotal, next.rej_stock_requests > 0);
       setBadgeGroup('.wh-action-badge', whTotal, (next.rej_stock_transfers + next.rej_stock_requests) > 0);
       setBadgeGroup('.bad-debt-badge', bdTotal, next.rej_bad_debts > 0);
       setBadgeGroup('.emp-unclosed-badge', next.unclosed_emp_periods, false);
+
+      const admCerBanner = document.getElementById('admin-central-exp-banner');
+      if (admCerBanner) {
+        const showBanner = userProfile?.role === 'admin' && next.in_central_expenses > 0;
+        admCerBanner.classList.toggle('hidden', !showBanner);
+        if (showBanner) {
+          const bTxt = document.getElementById('admin-central-exp-banner-txt');
+          if (bTxt) {
+            bTxt.textContent = next.in_central_expenses === 1
+              ? '🌐 يوجد طلب مصروف مركزي واحد (1) من الفروع بانتظار الاعتماد'
+              : `🌐 يوجد (${fmt(next.in_central_expenses, 0)}) طلبات مصاريف مركزية من الفروع بانتظار الاعتماد`;
+          }
+        }
+      }
 
       if (announce) {
         if (next.in_cash_transfers > prev.in_cash_transfers) {
@@ -10889,6 +11203,10 @@
           toast('⚠️ تم رفض إرسالية بضاعة أرسلتها وأُعيدت لمستودعك — راجع التحويلات', 'error');
         } else if (next.rej_stock_requests > prev.rej_stock_requests) {
           toast('⚠️ تم رفض طلبية مواد أرسلتها — راجع طلبيات المواد', 'error');
+        } else if (next.in_central_expenses > prev.in_central_expenses) {
+          toast('🌐 وصل طلب مصروف مركزي جديد من أحد الفروع بانتظار الاعتماد', 'info');
+        } else if (next.rej_central_expenses > prev.rej_central_expenses) {
+          toast('⚠️ تم رفض طلب مصروف مركزي وأُبقي على الفرع — راجع كشف المصاريف', 'error');
         } else if (next.rej_bad_debts > prev.rej_bad_debts) {
           toast('⚠️ تم رفض طلب إعدام دين — راجع الديون المعدومة', 'error');
         }
@@ -21890,6 +22208,7 @@ ${reasons.join(' • ')}
         items: [
           { key: 'allow_fx_exchange', type: 'bool', ico: '💱', label: 'سند تصريف عملة (FX)', sub: 'التصريف المباشر بين صندوق الليرة والدولار' },
           { key: 'allow_expenses', type: 'bool', ico: '🧾', label: 'سند مصروف تشغيلي', sub: 'صرف المصاريف التشغيلية المسموحة من صندوق الفرع' },
+          { key: 'allow_central_expense_request', type: 'bool', ico: '🌐', label: 'طلب مصروف مركزي (على الإدارة)', sub: 'إظهار خيار رفع مصروف للمحاسب الرئيسي لاعتماده كمركزي مشترك' },
           { key: 'allow_same_day_cancel', type: 'bool', ico: '🚫', label: 'إلغاء فواتير وسندات اليوم', sub: 'إلغاء مستندات اليوم نفسه فقط (دون الأيام السابقة)' }
         ]
       },

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v136 -->
+<!-- POS SMART HTML Version: v137 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -755,6 +755,126 @@
       background: rgba(239, 68, 68, 0.08) !important;
       border-color: rgba(248, 113, 113, 0.3) !important;
     }
+
+    /* v137: Central Expense Request Banner, Cards & Review Modal (Light + Dark) */
+    .v137-home-alert-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      border-radius: 13px;
+      border: 1.5px solid #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+      text-align: right;
+      font-family: inherit;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.14);
+    }
+    .v137-home-alert-bar:hover { background: #fef3c7; }
+    .v137-req-card {
+      background: #f6fbf9;
+      border: 1.5px solid #cce3dc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .v137-req-card.is-pending {
+      background: #fffdf5;
+      border-color: #f59e0b;
+    }
+    .v137-req-card.is-rejected {
+      background: #fef6f6;
+      border-color: #fca5a5;
+    }
+    .v137-req-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .v137-req-amt {
+      font-size: 15px;
+      font-weight: 800;
+      color: #b91c1c;
+    }
+    .v137-req-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted, #5c757d);
+      margin-bottom: 6px;
+    }
+    .v137-req-note {
+      font-size: 12.5px;
+      color: var(--secondary, #172f42);
+      line-height: 1.45;
+      margin-bottom: 7px;
+    }
+    .v137-req-revnote {
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #eef7f4;
+      color: #0f5250;
+      margin-bottom: 7px;
+    }
+    .v137-req-card.is-rejected .v137-req-revnote {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .v137-filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    body.dark-mode .v137-home-alert-bar {
+      background: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(251, 191, 36, 0.55) !important;
+      color: #fde68a !important;
+    }
+    body.dark-mode .v137-home-alert-bar:hover {
+      background: rgba(245, 158, 11, 0.22) !important;
+    }
+    body.dark-mode .v137-req-card {
+      background: #132c27 !important;
+      border-color: #244f46 !important;
+    }
+    body.dark-mode .v137-req-card.is-pending {
+      background: rgba(245, 158, 11, 0.10) !important;
+      border-color: rgba(251, 191, 36, 0.50) !important;
+    }
+    body.dark-mode .v137-req-card.is-rejected {
+      background: rgba(239, 68, 68, 0.10) !important;
+      border-color: rgba(248, 113, 113, 0.45) !important;
+    }
+    body.dark-mode .v137-req-amt { color: #fca5a5 !important; }
+    body.dark-mode .v137-req-note { color: #e8f5f2 !important; }
+    body.dark-mode .v137-req-meta { color: #8fb2aa !important; }
+    body.dark-mode .v137-req-revnote {
+      background: rgba(20, 184, 166, 0.14) !important;
+      color: #ccfbf1 !important;
+    }
+    body.dark-mode .v137-req-card.is-rejected .v137-req-revnote {
+      background: rgba(239, 68, 68, 0.16) !important;
+      color: #fecaca !important;
+    }
+    body.dark-mode #central-exp-review-modal .custom-modal-card {
+      background: #0f2420 !important;
+      border: 1.5px solid #24574d !important;
+      color: #e8f5f2 !important;
+    }
+    body.dark-mode #cer-modal-hdr { border-bottom-color: #1f473f !important; }
   </style>
 </head>
 <body>
@@ -802,7 +922,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v136 ' + errList.join(' || ');
+          lastReport = 'POS SMART v137 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -1102,6 +1222,34 @@
       </div>
 
       <div id="trfd-notes-box" class="text-xs text-muted mt-2 hidden"></div>
+    </div>
+  </div>
+
+  <!-- v137: Admin Review Modal for Branch Central Expense Requests -->
+  <div id="central-exp-review-modal" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this) closeCentralExpenseReviewModal()">
+    <div class="custom-modal-card" style="max-width:460px;max-height:90vh;display:flex;flex-direction:column;padding:15px;">
+      <div id="cer-modal-hdr" class="flex items-center justify-between gap-2" style="border-bottom:1px solid #d5ebe4;padding-bottom:9px;margin-bottom:10px;">
+        <div class="custom-modal-title" style="margin:0;font-size:15px;">🌐 معالجة طلب مصروف مركزي</div>
+        <button type="button" class="btn-outline btn-sm" onclick="closeCentralExpenseReviewModal()">✕</button>
+      </div>
+      <input type="hidden" id="cer-voucher-id" />
+      <div id="cer-summary-box" class="v134-surface mb-2" style="font-size:12.5px;line-height:1.55;"></div>
+      <div class="mb-2">
+        <label for="cer-target-branch">🏷️ تحميل المصروف على (مركز التكلفة)</label>
+        <select id="cer-target-branch"></select>
+      </div>
+      <div class="mb-2">
+        <label for="cer-account-select">📂 بند المصروف (يمكن تعديله قبل الاعتماد)</label>
+        <select id="cer-account-select"></select>
+      </div>
+      <div class="mb-2">
+        <label for="cer-review-notes">ملاحظة المحاسب <span class="text-xs text-muted">(إلزامية عند الرفض، اختيارية عند الاعتماد)</span></label>
+        <input type="text" id="cer-review-notes" placeholder="مثال: معتمد على مصاريف التوزيع المركزية / أو سبب الرفض..." />
+      </div>
+      <div class="flex gap-2 flex-wrap mt-1">
+        <button type="button" id="btn-cer-approve" class="btn-primary" style="flex:1;min-width:150px;" onclick="submitCentralExpenseReview('approve')">✅ اعتماد وتحميل</button>
+        <button type="button" id="btn-cer-reject" class="btn-danger" style="flex:1;min-width:150px;" onclick="submitCentralExpenseReview('reject')">❌ رفض (إبقاء على الفرع)</button>
+      </div>
     </div>
   </div>
 
@@ -1412,9 +1560,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v136" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v137" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v136</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v137</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1466,7 +1614,7 @@
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-cashbox', 'الصندوق والسندات')">
-            <span class="tile-alert-badge cash-trf-badge num hidden" id="badge-cash-home-branch" title="أموال بالطريق أو مرفوضة">0</span>
+            <span class="tile-alert-badge cash-nav-badge num hidden" id="badge-cash-home-branch" title="أموال بالطريق أو تنبيهات الصندوق">0</span>
             <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="6" y="13" width="36" height="24" rx="6" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/>
       <rect x="30" y="20" width="12" height="10" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4"/>
@@ -1590,6 +1738,12 @@
             <div class="tile-sub">المواد • الأصناف • وحدات القياس</div>
           </button>
         </div>
+
+                <!-- v137: Live Admin Home Banner for Pending Central Expense Requests -->
+        <button type="button" id="admin-central-exp-banner" class="v137-home-alert-bar hidden" onclick="openCentralExpenseRequestsPanel()">
+          <span id="admin-central-exp-banner-txt">🌐 يوجد طلبات مصاريف مركزية بانتظار الاعتماد</span>
+          <span class="badge badge-warning">معالجة ⬅️</span>
+        </button>
 
                 <!-- Admin Home Grid (6 Clean ERP Pillars) -->
         <div id="admin-home-grid" class="home-grid hidden">
@@ -2699,6 +2853,7 @@
           </button>
 
           <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-expenses', 'كشف المصاريف')">
+            <span class="tile-alert-badge central-exp-badge num hidden" id="badge-central-exp-tile" title="طلبات مصاريف مركزية معلّقة أو مرفوضة">0</span>
             <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M11 7C11 5.34 12.34 4 14 4H34C35.66 4 37 5.34 37 7V42L31 38.5L24 42L17 38.5L11 42V7Z" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.7" stroke-linejoin="round"/>
       <path d="M17 14H31M17 21H27M17 28H23" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linecap="round"/>
@@ -2742,11 +2897,20 @@
                 </div>
               </div>
 
-              <!-- v133/v134: Expense Beneficiary Cost Center (Admin & Purchasing for Expense Vouchers) -->
+              <!-- v137: Expense Beneficiary Cost Center (Admin ONLY for Expense Vouchers) -->
               <div id="vch-exp-branch-wrap" class="v134-surface hidden mb-2">
                 <label for="vch-expense-branch" class="v134-surface-lbl" style="margin-bottom:4px;">🏷️ تحميل المصروف على (مركز التكلفة)</label>
                 <select id="vch-expense-branch" onchange="updateVoucherExpenseBranchHint()"></select>
                 <div id="vch-exp-branch-hint" class="text-xs text-muted mt-1" style="line-height:1.45;"></div>
+              </div>
+
+              <!-- v137: Branch Central Expense Request Toggle (Controlled by Permission #14) -->
+              <div id="vch-central-req-wrap" class="v134-surface hidden mb-2">
+                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13.5px;">
+                  <input type="checkbox" id="vch-request-central" style="width:18px;height:18px;min-height:auto;" />
+                  <span class="v134-surface-lbl">🌐 طلب تحميله كمصروف مركزي (على الإدارة / الشركة)</span>
+                </label>
+                <div class="text-xs text-muted mt-1" style="line-height:1.45;">يُخصم من صندوقك فوراً ليطابق الدرج، ويظهر كتنبيه عند المحاسب الرئيسي لاعتماده على المركز.</div>
               </div>
 
               <!-- Dual-Currency Settlement Box for Customers & Suppliers -->
@@ -2983,8 +3147,26 @@
             </div>
           </div>
 
-          <!-- Sub-panel: Cashbox Expenses Statement (كشف مصاريف الصندوق المستقل — v122) -->
+          <!-- Sub-panel: Cashbox Expenses Statement + Central Expense Requests (v137) -->
           <div id="cb-expenses" class="sub-panel hidden">
+            <!-- v137: Central Expense Requests Workflow Card (Admin Review + Branch Status) -->
+            <div id="cb-central-req-card" class="card hidden" style="border:1.5px solid var(--primary);">
+              <div class="card-title">
+                <span id="cb-central-req-title">🌐 طلبات المصاريف المركزية من الفروع</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span id="cb-central-req-pending-pill" class="badge badge-warning num hidden">0 بانتظار الاعتماد</span>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchCentralExpenseRequests(true)">🔄 تحديث</button>
+                </div>
+              </div>
+              <div id="cb-central-req-filters" class="v137-filter-pills">
+                <button type="button" class="stmt-seg-btn is-active" data-cer-st="pending" onclick="setCentralExpReqFilter('pending')">⏳ بانتظار الاعتماد</button>
+                <button type="button" class="stmt-seg-btn" data-cer-st="approved" onclick="setCentralExpReqFilter('approved')">✓ المعتمدة</button>
+                <button type="button" class="stmt-seg-btn" data-cer-st="rejected" onclick="setCentralExpReqFilter('rejected')">✕ المرفوضة</button>
+                <button type="button" class="stmt-seg-btn" data-cer-st="all" onclick="setCentralExpReqFilter('all')">الكل</button>
+              </div>
+              <div id="cb-central-req-list"></div>
+            </div>
+
             <div class="card">
               <div class="card-title">
                 <span>🧾 كشف مصاريف الصندوق</span>
@@ -6211,7 +6393,7 @@
       <path d="M18 24L22.5 28.5L31 19.5" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
             <div class="tile-title">صلاحيات الفروع والرقابة</div>
-            <div class="tile-sub">13 ضابطاً • القوالب • الصندوق السالب</div>
+            <div class="tile-sub">14 ضابطاً • القوالب • الصندوق السالب</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-company', 'بطاقة الشركة وPDF')">
@@ -6375,7 +6557,7 @@
           <div id="set-sub-controls" class="set-sub-panel admin-only hidden">
             <!-- Mode Tabs -->
             <div class="v134-tabs">
-              <button type="button" id="bp-tab-matrix" class="v134-tab-btn is-active" onclick="switchBranchPermsTab('matrix')">🛡️ صلاحيات الفروع (13)</button>
+              <button type="button" id="bp-tab-matrix" class="v134-tab-btn is-active" onclick="switchBranchPermsTab('matrix')">🛡️ صلاحيات الفروع (14)</button>
               <button type="button" id="bp-tab-presets" class="v134-tab-btn" onclick="switchBranchPermsTab('presets')">⚡ القوالب وسجل التدقيق</button>
             </div>
 
@@ -6506,7 +6688,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v136</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v137</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -8041,7 +8223,7 @@
         </button>
 
         <button type="button" class="bnav-btn" id="bnav-adm-cashbox" onclick="openSection('sec-cashbox', 'الخزينة والسندات')">
-          <span class="bnav-alert-badge cash-trf-badge num hidden" id="badge-cash-bnav-admin">0</span>
+          <span class="bnav-alert-badge cash-nav-badge num hidden" id="badge-cash-bnav-admin">0</span>
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2.5" y="6" width="19" height="13" rx="3"/>
             <path d="M16 12.5H21.5M18.5 10.5V14.5"/>
@@ -8129,7 +8311,7 @@
         </button>
 
         <button type="button" class="bnav-btn" id="bnav-cashbox" onclick="openSection('sec-cashbox', 'الصندوق والسندات')">
-          <span class="bnav-alert-badge cash-trf-badge num hidden" id="badge-cash-bnav-staff">0</span>
+          <span class="bnav-alert-badge cash-nav-badge num hidden" id="badge-cash-bnav-staff">0</span>
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2.5" y="6" width="19" height="13" rx="3"/>
             <path d="M16 12.5H21.5M18.5 10.5V14.5"/>
@@ -8233,8 +8415,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v136) -->
-  <script src="app.js?v=136" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v137) -->
+  <script src="app.js?v=137" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

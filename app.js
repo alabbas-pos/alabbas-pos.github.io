@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v139 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v140 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 139;
-    const APP_VERSION_LABEL = 'v139';
+    const APP_VERSION_NUM = 140;
+    const APP_VERSION_LABEL = 'v140';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -2354,6 +2354,11 @@
       const bpPickerModal = document.getElementById('bp-picker-modal');
       if (bpPickerModal && !bpPickerModal.classList.contains('hidden')) {
         closeBranchPermPicker();
+        return;
+      }
+      const plCustomModal = document.getElementById('pl-custom-modal');
+      if (plCustomModal && !plCustomModal.classList.contains('hidden')) {
+        closeCustomPriceListModal();
         return;
       }
       const plOrderModal = document.getElementById('pl-order-modal');
@@ -6832,11 +6837,17 @@
       exportActiveInvoicePdf({ loading: true });
 
       let data;
+      const tInvLoad = performance.now();
       try{data=await fullInvoiceRows(inv);}
       catch(e){
-        if(activeDetailInvoice===inv){activeDetailInvoice=null;toast('لم تكتمل الفاتورة. '+e.message,'error');}
+        if(activeDetailInvoice===inv){
+          const errMsg = e?.message || 'تعذر الاتصال بالخادم';
+          exportActiveInvoicePdf({ loading: false, loadError: errMsg, skipPush: true });
+          toast('لم تكتمل الفاتورة: ' + errMsg, 'error');
+        }
         return;
       }
+      recordExportPerfMetric('invoice_load_items', performance.now() - tInvLoad, { lines: Array.isArray(data) ? data.length : 0 });
       if(activeDetailInvoice!==inv) return;
       activeDetailLines = (data || []).map((li, i) => {
         const itObj = (state.items || []).find(x => Number(x.id) === Number(li.item_id));
@@ -7170,6 +7181,7 @@
       if (!activeDetailInvoice) { toast('لا توجد فاتورة مفتوحة للطباعة', 'error'); return; }
       const inv = activeDetailInvoice;
       const isLoading = opts.loading === true;
+      const loadError = opts.loadError ? String(opts.loadError) : null;
       const friendly = isNonAdminFriendlyUI();
       const curr = inv.currency || 'SYP';
       const dec = curr === 'SYP' ? 0 : 3;
@@ -7195,8 +7207,10 @@
       const docDisp = formatFriendlyDocNo(inv.doc_no || inv.id, 'invoice', '', { invoiceType: inv.invoice_type });
 
       const rowsHtml = isLoading
-        ? `<tr><td colspan="6" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">جاري تحميل بنود الفاتورة...</td></tr>`
-        : ((activeDetailLines || []).map(r => {
+        ? `<tr><td colspan="6" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">⏳ جاري تحميل بنود الفاتورة والتحقق من اكتمالها...</td></tr>`
+        : (loadError
+            ? `<tr><td colspan="6" class="center" style="padding:18px;color:#b91c1c;font-weight:800;">⚠️ تعذّر تحميل بنود الفاتورة: ${escapeHtmlText(loadError)} — أُوقفت المشاركة والطباعة لحماية سلامة المستند.</td></tr>`
+            : ((activeDetailLines || []).map(r => {
             const uTxt = r.unit || ((r.item_id ? getUnitName((state.items || []).find(x => Number(x.id) === Number(r.item_id))?.unit_id) : '') || '—');
             const lineTierNote = (isSaleInvPdf && r.price_tier && r.price_tier !== invHdrTier)
               ? (r.price_tier === 'wholesale' ? ' (جملة)' : ' (مفرق)')
@@ -7210,7 +7224,7 @@
           <td>${fmtValHtml(r.unit_price, priceDec)}</td>
           <td class="bold">${fmtValHtml(r.line_total, dec)}</td>
         </tr>`;
-          }).join('') || `<tr><td colspan="6" class="center">لا توجد بنود</td></tr>`);
+          }).join('') || `<tr><td colspan="6" class="center">لا توجد بنود</td></tr>`));
 
       const rawPaidSyp = Number(inv.paid_syp || 0);
       const rawPaidUsd = Number(inv.paid_usd || 0);
@@ -7327,7 +7341,9 @@
         footerNote: isUsdSaleBlank ? '' : (footerNotes || ('فاتورة صادرة عن ' + getCompanyName())),
         showInvoiceReverse: canReverse,
         skipPush: opts.skipPush === true,
-        skipWarmCapture: isLoading
+        skipWarmCapture: isLoading || Boolean(loadError),
+        isLoading,
+        loadError
       });
     }
 
@@ -7338,6 +7354,36 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+
+    // =========================================================================
+    // v140: GLOBAL MOUSE-WHEEL GUARD FOR NUMBER INPUTS + LOCAL EXPORT TIMING LOG
+    // =========================================================================
+    (function installNumberInputWheelGuard() {
+      if (window.__posSmartWheelGuardInstalled) return;
+      window.__posSmartWheelGuardInstalled = true;
+      document.addEventListener('wheel', (e) => {
+        const active = document.activeElement;
+        if (!active || active.tagName !== 'INPUT' || active.type !== 'number') return;
+        if (e.target === active || (typeof active.contains === 'function' && active.contains(e.target))) {
+          try { active.blur(); } catch (_) {}
+        }
+      }, { passive: true, capture: true });
+    })();
+
+    window.__posSmartPerfLog = window.__posSmartPerfLog || [];
+    function recordExportPerfMetric(stage, durationMs, meta = {}) {
+      try {
+        const entry = {
+          at: new Date().toISOString(),
+          stage: String(stage || ''),
+          ms: Math.round(Number(durationMs || 0)),
+          ...meta
+        };
+        window.__posSmartPerfLog.push(entry);
+        if (window.__posSmartPerfLog.length > 60) window.__posSmartPerfLog.shift();
+      } catch (_) {}
     }
 
     let pdfPreviewZoom100 = false;
@@ -7395,23 +7441,48 @@
     }
     let activePdfShareCache = { pdfFile: null, imgFile: null, warmImgPromise: null, token: 0 };
     let activePdfShareToken = 0;
+    let activePdfPreviewStatus = { loading: false, error: null, token: 0 };
     let pdfWarmTimer = null;
     let pdfShareBusy = false;
     let html2canvasLoadPromise = null;
     let jspdfLoadPromise = null;
 
-    function resetPdfShareState() {
+    function applyPdfPreviewActionLock() {
+      const locked = Boolean(activePdfPreviewStatus.loading || activePdfPreviewStatus.error || pdfShareBusy);
+      const pdfBtn = document.getElementById('pdf-wa-pdf-btn');
+      const imgBtn = document.getElementById('pdf-wa-img-btn');
+      const prnBtn = document.getElementById('pdf-print-btn');
+      const pdfLbl = document.getElementById('pdf-wa-pdf-lbl');
+      const imgLbl = document.getElementById('pdf-wa-img-lbl');
+      if (pdfBtn) pdfBtn.disabled = locked;
+      if (imgBtn) imgBtn.disabled = locked;
+      if (prnBtn) prnBtn.disabled = Boolean(activePdfPreviewStatus.loading || activePdfPreviewStatus.error);
+      if (activePdfPreviewStatus.loading) {
+        if (pdfLbl) pdfLbl.textContent = 'جاري التحميل...';
+        if (imgLbl) imgLbl.textContent = 'جاري التحميل...';
+      } else if (activePdfPreviewStatus.error) {
+        if (pdfLbl) pdfLbl.textContent = 'تعذر التحميل';
+        if (imgLbl) imgLbl.textContent = 'تعذر التحميل';
+      } else if (!pdfShareBusy) {
+        if (pdfLbl && (pdfLbl.textContent === 'جاري التحميل...' || pdfLbl.textContent === 'تعذر التحميل')) pdfLbl.textContent = 'واتساب PDF';
+        if (imgLbl && (imgLbl.textContent === 'جاري التحميل...' || imgLbl.textContent === 'تعذر التحميل')) imgLbl.textContent = 'واتساب صورة';
+      }
+    }
+
+    function resetPdfShareState(opts = {}) {
       activePdfShareToken += 1;
       if (pdfWarmTimer) { clearTimeout(pdfWarmTimer); pdfWarmTimer = null; }
       activePdfShareCache = { pdfFile: null, imgFile: null, warmImgPromise: null, token: activePdfShareToken };
+      activePdfPreviewStatus = {
+        loading: Boolean(opts.isLoading),
+        error: opts.loadError ? String(opts.loadError) : null,
+        token: activePdfShareToken
+      };
       const pdfLbl = document.getElementById('pdf-wa-pdf-lbl');
       const imgLbl = document.getElementById('pdf-wa-img-lbl');
       if (pdfLbl) pdfLbl.textContent = 'واتساب PDF';
       if (imgLbl) imgLbl.textContent = 'واتساب صورة';
-      const pdfBtn = document.getElementById('pdf-wa-pdf-btn');
-      const imgBtn = document.getElementById('pdf-wa-img-btn');
-      if (pdfBtn) pdfBtn.disabled = false;
-      if (imgBtn) imgBtn.disabled = false;
+      applyPdfPreviewActionLock();
     }
 
     function loadScriptWithFallback(urls, checkReady) {
@@ -7706,63 +7777,89 @@
 
     async function shareActivePdfViaWhatsApp(mode = 'pdf') {
       if (pdfShareBusy) return;
+      if (activePdfPreviewStatus.loading) {
+        toast('يرجى الانتظار حتى يكتمل تحميل بنود المستند قبل المشاركة', 'info');
+        return;
+      }
+      if (activePdfPreviewStatus.error) {
+        toast('تعذر إرسال المستند لأن بياناته لم تكتمل — أعد الفتح وحاول مجدداً', 'error');
+        return;
+      }
+      const shareToken = activePdfShareToken;
       const isPdf = mode === 'pdf';
-      const cachedFile = isPdf ? activePdfShareCache.pdfFile : activePdfShareCache.imgFile;
+      const cachedFile = (activePdfShareCache.token === shareToken)
+        ? (isPdf ? activePdfShareCache.pdfFile : activePdfShareCache.imgFile)
+        : null;
       if (cachedFile) {
         await dispatchOrDownloadShareFile(cachedFile, mode);
         return;
       }
 
-      const btn = document.getElementById(isPdf ? 'pdf-wa-pdf-btn' : 'pdf-wa-img-btn');
-      const otherBtn = document.getElementById(isPdf ? 'pdf-wa-img-btn' : 'pdf-wa-pdf-btn');
       const lbl = document.getElementById(isPdf ? 'pdf-wa-pdf-lbl' : 'pdf-wa-img-lbl');
       const origLbl = isPdf ? 'واتساب PDF' : 'واتساب صورة';
+      const tStart = performance.now();
 
       pdfShareBusy = true;
-      if (btn) btn.disabled = true;
-      if (otherBtn) otherBtn.disabled = true;
-      if (lbl) lbl.textContent = 'جاري التجهيز...';
+      applyPdfPreviewActionLock();
+      if (lbl) lbl.textContent = 'جاري تحميل المكتبة...';
 
       try {
+        const tLib = performance.now();
         const okCanvas = await ensureHtml2CanvasLoaded();
         const okPdf = isPdf ? await ensureJsPdfLoaded() : true;
+        recordExportPerfMetric('share_load_libs', performance.now() - tLib, { mode });
+        if (shareToken !== activePdfShareToken || activePdfPreviewStatus.loading || activePdfPreviewStatus.error) return;
         if (!okCanvas || !okPdf) {
           toast('تعذّر تحميل مكتبة التصدير؛ تأكد من اتصال الإنترنت أو استخدم زر «حفظ PDF»', 'error');
           return;
         }
 
+        if (lbl) lbl.textContent = 'جاري إنشاء الملف...';
         let file = null;
+        const tBuild = performance.now();
         if (isPdf) {
           const captured = await captureActivePdfCanvas('pdf');
+          if (shareToken !== activePdfShareToken || activePdfPreviewStatus.loading || activePdfPreviewStatus.error) return;
           const blob = buildMultiPagePdfBlob(captured);
           file = new File([blob], buildPdfShareFilename('pdf'), { type: 'application/pdf' });
-          activePdfShareCache.pdfFile = file;
+          if (activePdfShareCache.token === shareToken) activePdfShareCache.pdfFile = file;
         } else {
           let imgRes = null;
-          if (activePdfShareCache.warmImgPromise) {
+          if (activePdfShareCache.token === shareToken && activePdfShareCache.warmImgPromise) {
             imgRes = await activePdfShareCache.warmImgPromise;
           }
+          if (shareToken !== activePdfShareToken || activePdfPreviewStatus.loading || activePdfPreviewStatus.error) return;
           if (!imgRes || !imgRes.file) {
-            imgRes = await buildWhatsAppImageFile(null);
+            imgRes = await buildWhatsAppImageFile(shareToken);
           }
+          if (!imgRes || !imgRes.file || shareToken !== activePdfShareToken || activePdfPreviewStatus.loading || activePdfPreviewStatus.error) return;
           if (imgRes.cssH > 3200) {
             toast('التقرير طويل — يفضّل «واتساب PDF» لوضوح أفضل', 'info');
           }
           file = imgRes.file;
-          activePdfShareCache.imgFile = file;
+          if (activePdfShareCache.token === shareToken) activePdfShareCache.imgFile = file;
         }
+        recordExportPerfMetric('share_build_file', performance.now() - tBuild, {
+          mode,
+          size_kb: Math.round((file?.size || 0) / 1024),
+          total_ms: Math.round(performance.now() - tStart)
+        });
 
+        if (shareToken !== activePdfShareToken || document.getElementById('pdf-preview-overlay')?.classList.contains('hidden')) return;
         const outcome = await dispatchOrDownloadShareFile(file, mode);
-        if (outcome !== 'retry_tap' && lbl) lbl.textContent = origLbl;
+        if (outcome !== 'retry_tap' && lbl && shareToken === activePdfShareToken) lbl.textContent = origLbl;
       } catch (err) {
-        console.error('WhatsApp share error:', err);
-        toast('حدث خطأ أثناء تجهيز الملف — يمكنك استخدام زر «حفظ PDF» كبديل', 'error');
-        if (lbl) lbl.textContent = origLbl;
+        if (shareToken === activePdfShareToken) {
+          console.error('WhatsApp share error:', err);
+          toast('حدث خطأ أثناء تجهيز الملف — يمكنك استخدام زر «حفظ PDF» كبديل', 'error');
+          if (lbl) lbl.textContent = origLbl;
+        }
       } finally {
         pdfShareBusy = false;
-        if (btn) btn.disabled = false;
-        if (otherBtn) otherBtn.disabled = false;
-        if (lbl && lbl.textContent === 'جاري التجهيز...') lbl.textContent = origLbl;
+        if (shareToken === activePdfShareToken && lbl && (lbl.textContent === 'جاري تحميل المكتبة...' || lbl.textContent === 'جاري إنشاء الملف...')) {
+          lbl.textContent = origLbl;
+        }
+        applyPdfPreviewActionLock();
       }
     }
 
@@ -7772,10 +7869,20 @@
       document.getElementById('pdf-reverse-btn')?.classList.add('hidden');
       document.body.style.overflow = '';
       document.title = pdfPreviewOrigTitle || 'POS SMART';
+      activeDetailInvoice = null;
+      activePreviewStockAdjId = null;
       resetPdfShareState();
     }
 
     function printActivePdfPreview() {
+      if (activePdfPreviewStatus.loading) {
+        toast('يرجى الانتظار حتى يكتمل تحميل بنود المستند قبل الحفظ أو الطباعة', 'info');
+        return;
+      }
+      if (activePdfPreviewStatus.error) {
+        toast('تعذر حفظ أو طباعة المستند لأن بياناته لم تكتمل — أعد المحاولة', 'error');
+        return;
+      }
       window.print();
     }
 
@@ -7794,6 +7901,8 @@
         if (cerM && !cerM.classList.contains('hidden')) { closeCentralExpenseReviewModal(); return; }
         const bpPicker = document.getElementById('bp-picker-modal');
         if (bpPicker && !bpPicker.classList.contains('hidden')) { closeBranchPermPicker(); return; }
+        const plCustom = document.getElementById('pl-custom-modal');
+        if (plCustom && !plCustom.classList.contains('hidden')) { closeCustomPriceListModal(); return; }
         const plOrder = document.getElementById('pl-order-modal');
         if (plOrder && !plOrder.classList.contains('hidden')) { closePriceListOrderModal(); return; }
         const overlay = document.getElementById('pdf-preview-overlay');
@@ -7822,7 +7931,7 @@
       return null;
     }
 
-    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', preferFooterNote = false, showSignatures = true, signatureLabels = null, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false, skipWarmCapture = false }) {
+    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', preferFooterNote = false, showSignatures = true, signatureLabels = null, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false, skipWarmCapture = false, isLoading = false, loadError = null }) {
       const overlay = document.getElementById('pdf-preview-overlay');
       const sheet = document.getElementById('pdf-a4-sheet');
       const barTitle = document.getElementById('pdf-preview-bar-title');
@@ -7935,9 +8044,11 @@
         }
       });
 
+      const effLoading = Boolean(isLoading || skipWarmCapture);
+      const effErr = loadError ? String(loadError) : null;
       activePdfShareMeta = { reportTitle: reportTitle || 'تقرير', printDate, branchName: hideBranding ? '' : (pdfBranch?.name || ''), hideBranding: Boolean(hideBranding) };
-      resetPdfShareState();
-      if (!skipWarmCapture) {
+      resetPdfShareState({ isLoading: effLoading, loadError: effErr });
+      if (!effLoading && !effErr) {
         const openToken=activePdfShareToken;
         const warm=()=>{
           if(openToken!==activePdfShareToken || pdfShareBusy || document.getElementById('pdf-preview-overlay')?.classList.contains('hidden')) return;
@@ -14777,7 +14888,9 @@
 
       if (isDetailed) {
         const partyId = Number(document.getElementById('rep-party-select')?.value || 0);
+        const tPsDet = performance.now();
         if(!partyId||await loadPartyStatementInvoiceDetails(partyId, d.rows || [])===false||cachedPartyStmt!==d||partyId!==Number(document.getElementById('rep-party-select')?.value))return;
+        recordExportPerfMetric('party_stmt_load_details', performance.now() - tPsDet, { rows: (d.rows || []).length });
       }
 
       const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
@@ -19537,6 +19650,28 @@ ${parts.join(' • ')}
       return `${v < 0 ? '-' : ''}$${fmt(Math.abs(v), 3)}`;
     }
 
+    // v140: Prefer exact original SYP amount on SYP lines to avoid 1-SYP USD->SYP roundtrip drift (e.g. 100,000 -> 99,999)
+    function getJeLineSypAmount(l, usdVal, rateOverride = null) {
+      const u = Number(usdVal || 0);
+      if (u <= 0) return 0;
+      if (l && l.currency === 'SYP' && Number(l.amount_original || 0) > 0) {
+        return Number(l.amount_original);
+      }
+      const rate = Math.max(1, Number(rateOverride || state.settings?.exchange_rate || 15000));
+      return u * rate;
+    }
+
+    function fmtJeLineAmtHtml(l, usdVal, curr, rateOverride = null) {
+      if (curr === 'SYP') return fmtSypHtml(Math.round(getJeLineSypAmount(l, usdVal, rateOverride)), 0);
+      return fmtUsdHtml(Number(usdVal || 0), 3);
+    }
+
+    function fmtJeLineAmtText(l, usdVal, curr, rateOverride = null) {
+      if (curr === 'SYP') return fmtSypText(Math.round(getJeLineSypAmount(l, usdVal, rateOverride)), 0);
+      const v = Number(usdVal || 0);
+      return `${v < 0 ? '-' : ''}$${fmt(Math.abs(v), 3)}`;
+    }
+
     function toggleJournalHideReversed() {
       jeHideReversed = !jeHideReversed;
       const btn = document.getElementById('btn-je-hide-rev');
@@ -19629,8 +19764,8 @@ ${parts.join(' • ')}
           const c = Number(l.credit_usd || 0);
           sumDrUsd += d;
           sumCrUsd += c;
-          sumDrSyp += d * er;
-          sumCrSyp += c * er;
+          sumDrSyp += getJeLineSypAmount(l, d, er);
+          sumCrSyp += getJeLineSypAmount(l, c, er);
         });
       });
 
@@ -19671,7 +19806,7 @@ ${parts.join(' • ')}
         const linesHtml = orderedLines.map(l => {
           const isDr = Number(l.debit_usd || 0) > 0;
           const usdAmt = isDr ? Number(l.debit_usd || 0) : Number(l.credit_usd || 0);
-          const valHtml = fmtJeAmt(usdAmt, curr, er);
+          const valHtml = fmtJeLineAmtHtml(l, usdAmt, curr, er);
           const showOrig = (l.currency && l.currency !== curr && Number(l.amount_original || 0) > 0);
           const origStr = showOrig
             ? (l.currency === 'SYP' ? fmtSypText(l.amount_original, 0) : `$${fmt(l.amount_original, 3)}`)
@@ -19701,6 +19836,10 @@ ${parts.join(' • ')}
         }).join('');
 
         const cntTxt = allLines.length === 2 ? 'طرفان' : `${allLines.length} أطراف`;
+        const entryDrSyp = drLines.reduce((s, l) => s + getJeLineSypAmount(l, l.debit_usd, er), 0);
+        const entryTotalHtml = curr === 'SYP'
+          ? fmtSypHtml(Math.round(entryDrSyp), 0)
+          : fmtJeAmt(je.total_usd, curr, er);
         return `
           <div id="je-card-${je.id}" class="je-card ${isOpen ? 'is-open' : ''} ${isRev ? 'is-rev' : ''}">
             <div class="je-card-head" onclick="toggleJournalCard(${je.id})">
@@ -19715,7 +19854,7 @@ ${parts.join(' • ')}
                 <div class="je-head-memo">${escapeHtmlText(je.description || '—')}</div>
               </div>
               <div class="je-head-left">
-                <span class="je-total-amt">${fmtJeAmt(je.total_usd, curr, er)}</span>
+                <span class="je-total-amt">${entryTotalHtml}</span>
                 <span class="je-lines-cnt">${cntTxt}</span>
               </div>
             </div>
@@ -19770,8 +19909,8 @@ ${parts.join(' • ')}
           const cUsd = Number(l.credit_usd || 0);
           totDrUsd += dUsd;
           totCrUsd += cUsd;
-          totDrSyp += dUsd * er;
-          totCrSyp += cUsd * er;
+          totDrSyp += getJeLineSypAmount(l, dUsd, er);
+          totCrSyp += getJeLineSypAmount(l, cUsd, er);
           const showOrig = (l.currency && l.currency !== curr && Number(l.amount_original || 0) > 0);
           const origHtml = showOrig
             ? ` <span style="font-size:9.5px;color:#64748b;">(${escapeHtmlText(l.currency === 'SYP' ? fmtSypText(l.amount_original, 0) : ('$' + fmt(l.amount_original, 3)))})</span>`
@@ -19785,8 +19924,8 @@ ${parts.join(' • ')}
                 ${escapeHtmlText(l.account_name)}${partyHtml}${origHtml}
               </td>
               <td>${escapeHtmlText(l.branch_name || '—')}</td>
-              <td class="num bold" style="color:#991b1b;">${dUsd > 0 ? escapeHtmlText(fmtJeAmtText(dUsd, curr, er)) : '—'}</td>
-              <td class="num bold" style="color:#166534;">${cUsd > 0 ? escapeHtmlText(fmtJeAmtText(cUsd, curr, er)) : '—'}</td>
+              <td class="num bold" style="color:#991b1b;">${dUsd > 0 ? escapeHtmlText(fmtJeLineAmtText(l, dUsd, curr, er)) : '—'}</td>
+              <td class="num bold" style="color:#166534;">${cUsd > 0 ? escapeHtmlText(fmtJeLineAmtText(l, cUsd, curr, er)) : '—'}</td>
             </tr>`);
         });
       });
@@ -19835,13 +19974,15 @@ ${parts.join(' • ')}
       const lines = je.lines || [];
       const ordered = [...lines.filter(l => Number(l.debit_usd || 0) > 0), ...lines.filter(l => Number(l.credit_usd || 0) > 0)];
 
-      let totDrUsd = 0, totCrUsd = 0;
+      let totDrUsd = 0, totCrUsd = 0, totDrSyp = 0, totCrSyp = 0;
       const rowsHtml = ordered.map((l, idx) => {
         const isDr = Number(l.debit_usd || 0) > 0;
         const dUsd = Number(l.debit_usd || 0);
         const cUsd = Number(l.credit_usd || 0);
         totDrUsd += dUsd;
         totCrUsd += cUsd;
+        totDrSyp += getJeLineSypAmount(l, dUsd, er);
+        totCrSyp += getJeLineSypAmount(l, cUsd, er);
         const origTxt = Number(l.amount_original || 0) > 0
           ? (l.currency === 'SYP' ? fmtSypText(l.amount_original, 0) : `$${fmt(l.amount_original, 3)}`)
           : '—';
@@ -19857,14 +19998,14 @@ ${parts.join(' • ')}
             </td>
             <td>${escapeHtmlText(brParty)}</td>
             <td class="num">${escapeHtmlText(origTxt)}</td>
-            <td class="num bold" style="color:#991b1b;">${dUsd > 0 ? escapeHtmlText(fmtJeAmtText(dUsd, curr, er)) : '—'}</td>
-            <td class="num bold" style="color:#166534;">${cUsd > 0 ? escapeHtmlText(fmtJeAmtText(cUsd, curr, er)) : '—'}</td>
+            <td class="num bold" style="color:#991b1b;">${dUsd > 0 ? escapeHtmlText(fmtJeLineAmtText(l, dUsd, curr, er)) : '—'}</td>
+            <td class="num bold" style="color:#166534;">${cUsd > 0 ? escapeHtmlText(fmtJeLineAmtText(l, cUsd, curr, er)) : '—'}</td>
           </tr>`;
       }).join('') + `
         <tr class="row-totals">
           <td colspan="5" style="text-align:right;font-weight:800;">إجمالي سند القيد</td>
-          <td class="num bold" style="color:#991b1b;">${escapeHtmlText(fmtJeAmtText(totDrUsd, curr, er))}</td>
-          <td class="num bold" style="color:#166534;">${escapeHtmlText(fmtJeAmtText(totCrUsd, curr, er))}</td>
+          <td class="num bold" style="color:#991b1b;">${escapeHtmlText(curr === 'SYP' ? fmtSypText(Math.round(totDrSyp), 0) : fmtJeAmtText(totDrUsd, curr, er))}</td>
+          <td class="num bold" style="color:#166534;">${escapeHtmlText(curr === 'SYP' ? fmtSypText(Math.round(totCrSyp), 0) : fmtJeAmtText(totCrUsd, curr, er))}</td>
         </tr>`;
 
       openStyledPrintPdf({
@@ -19878,8 +20019,8 @@ ${parts.join(' • ')}
           { label: 'عملة العرض', value: curr === 'SYP' ? 'ليرة سورية' : 'دولار ($)' }
         ],
         summaryBoxes: [
-          { label: 'إجمالي المدين', value: fmtJeAmtText(totDrUsd, curr, er), num: curr === 'USD' },
-          { label: 'إجمالي الدائن', value: fmtJeAmtText(totCrUsd, curr, er), num: curr === 'USD' },
+          { label: 'إجمالي المدين', value: curr === 'SYP' ? fmtSypText(Math.round(totDrSyp), 0) : fmtJeAmtText(totDrUsd, curr, er), num: curr === 'USD' },
+          { label: 'إجمالي الدائن', value: curr === 'SYP' ? fmtSypText(Math.round(totCrSyp), 0) : fmtJeAmtText(totCrUsd, curr, er), num: curr === 'USD' },
           { label: 'عدد الأطراف', value: fmt(ordered.length, 0), num: true, accent: true }
         ],
         headers: ['#', 'الرمز', 'الحساب (من حـ / إلى حـ)', 'الفرع / الطرف', 'المبلغ الأصلي', `مدين (${curr === 'SYP' ? 'ل.س' : '$'})`, `دائن (${curr === 'SYP' ? 'ل.س' : '$'})`],
@@ -22683,39 +22824,53 @@ ${reasons.join(' • ')}
       const botBtn = document.getElementById('btn-save-branch-perms-bottom');
       if (topBtn) topBtn.disabled = true;
       if (botBtn) botBtn.disabled = true;
-      let savedBranches = 0;
       let savedKeys = 0;
+      const savedNames = [];
+      const failedItems = [];
       try {
         for (const item of deltas) {
-          const { data, error } = await sb.rpc('rpc_admin_update_branch_permissions', {
-            p_branch_id: item.branchId,
-            p_permissions: item.diff,
-            p_expected_version: item.expectedVersion
-          });
-          if (error) {
-            toast(`تعذّر حفظ «${item.branch.name}»: ${error.message}`, 'error');
-            if (String(error.message || '').includes('جلسة أخرى')) {
-              await refreshAllData(true);
-              renderBranchPermissionsConsole(true);
+          try {
+            const { data, error } = await sb.rpc('rpc_admin_update_branch_permissions', {
+              p_branch_id: item.branchId,
+              p_permissions: item.diff,
+              p_expected_version: item.expectedVersion
+            });
+            if (error) {
+              failedItems.push({ name: item.branch.name, reason: error.message || 'خطأ غير معروف' });
+              continue;
             }
-            return;
+            const br = (state.branches || []).find(b => Number(b.id) === item.branchId);
+            if (br && data) {
+              br.branch_permissions = data.branch_permissions || { ...getBranchPermissions(br), ...item.diff };
+              br.can_view_all_stock = br.branch_permissions.can_view_all_stock === true;
+              if (data.branch_permissions_version) br.branch_permissions_version = data.branch_permissions_version;
+              if (Array.isArray(data.branch_permissions_audit)) br.branch_permissions_audit = data.branch_permissions_audit;
+            }
+            savedNames.push(item.branch.name);
+            savedKeys += item.count;
+          } catch (innerErr) {
+            failedItems.push({ name: item.branch.name, reason: innerErr?.message || 'انقطع الاتصال' });
           }
-          const br = (state.branches || []).find(b => Number(b.id) === item.branchId);
-          if (br && data) {
-            br.branch_permissions = data.branch_permissions || { ...getBranchPermissions(br), ...item.diff };
-            br.can_view_all_stock = br.branch_permissions.can_view_all_stock === true;
-            if (data.branch_permissions_version) br.branch_permissions_version = data.branch_permissions_version;
-            if (Array.isArray(data.branch_permissions_audit)) br.branch_permissions_audit = data.branch_permissions_audit;
-          }
-          savedBranches += 1;
-          savedKeys += item.count;
         }
+
+        if (failedItems.length > 0) {
+          const okPart = savedNames.length ? `✅ تم الحفظ: ${savedNames.join('، ')} — ` : '';
+          const failPart = failedItems.map(f => `${f.name} (${f.reason})`).join(' | ');
+          toast(`${okPart}❌ لم يُحفظ: ${failPart}`, 'error');
+          await refreshAllData(true);
+          renderBranchesAndUsersTables();
+          renderBranchPermissionsConsole(true);
+          return;
+        }
+
         bpFocusBranchId = null;
         renderBranchesAndUsersTables();
         renderBranchPermissionsConsole(true);
-        toast(`تم حفظ (${fmt(savedKeys, 0)}) تعديل على (${fmt(savedBranches, 0)}) فرع وتطبيقها فوراً ✓`, 'success');
+        toast(`تم حفظ (${fmt(savedKeys, 0)}) تعديل على (${fmt(savedNames.length, 0)}) فرع وتطبيقها فوراً ✓`, 'success');
       } catch (err) {
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        await refreshAllData(true);
+        renderBranchPermissionsConsole(true);
       } finally {
         updateBranchPermsSaveBar();
       }
@@ -22761,6 +22916,7 @@ ${reasons.join(' • ')}
 
     function renderStockAdjustmentPdfDoc(adjObj, lines, opts = {}) {
       const isLoading = opts.loading === true;
+      const loadError = opts.loadError ? String(opts.loadError) : null;
       const isDraft = opts.isDraft === true;
       const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
       const impactLabels = {
@@ -22781,8 +22937,10 @@ ${reasons.join(' • ')}
       const eqSyp = roundSyp(totalUsd * rate);
 
       const rowsHtml = isLoading
-        ? `<tr><td colspan="7" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">جاري تحميل بنود التسوية المخزنية...</td></tr>`
-        : ((lines || []).map((r, idx) => {
+        ? `<tr><td colspan="7" class="center" style="padding:18px;color:#4b6b66;font-weight:700;">⏳ جاري تحميل بنود التسوية المخزنية...</td></tr>`
+        : (loadError
+            ? `<tr><td colspan="7" class="center" style="padding:18px;color:#b91c1c;font-weight:800;">⚠️ تعذّر تحميل بنود التسوية: ${escapeHtmlText(loadError)}</td></tr>`
+            : ((lines || []).map((r, idx) => {
             const it = state.items.find(x => Number(x.id) === Number(r.item_id));
             const name = r.name || it?.name || getItemName(r.item_id);
             const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
@@ -22800,7 +22958,7 @@ ${reasons.join(' • ')}
                 <td class="num">$${fmt(unitCost, 4)}</td>
                 <td class="num bold">$${fmt(rowTot, 3)}</td>
               </tr>`;
-          }).join('') || `<tr><td colspan="7" class="center">لا توجد بنود مسجّلة لهذه التسوية</td></tr>`);
+          }).join('') || `<tr><td colspan="7" class="center">لا توجد بنود مسجّلة لهذه التسوية</td></tr>`));
 
       const metaItems = [
         { label: 'رقم المستند', value: docNo },
@@ -22834,7 +22992,9 @@ ${reasons.join(' • ')}
         footerNote: footerParts.join(' • '),
         showSignatures: true,
         skipPush: opts.skipPush === true,
-        skipWarmCapture: isLoading
+        skipWarmCapture: isLoading || Boolean(loadError),
+        isLoading,
+        loadError
       });
     }
 
@@ -22884,7 +23044,7 @@ ${reasons.join(' • ')}
       if (activePreviewStockAdjId !== Number(adj.id)) return;
       if (error) {
         toast('خطأ في تحميل بنود التسوية: ' + error.message, 'error');
-        renderStockAdjustmentPdfDoc(adj, [], { loading: false, skipPush: true });
+        renderStockAdjustmentPdfDoc(adj, [], { loading: false, loadError: error.message, skipPush: true });
         return;
       }
       renderStockAdjustmentPdfDoc(adj, data || [], { loading: false, skipPush: true });
@@ -23728,6 +23888,360 @@ ${reasons.join(' • ')}
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '💾 حفظ الترتيب لجميع النشرات'; }
       }
+    }
+
+
+    // =========================================================================
+    // v140: CUSTOM CUSTOMER / WHOLESALE PRICE LIST BUILDER (Independent from Branch Lists)
+    // =========================================================================
+    const PLC_PRESETS_KEY = 'pos_smart_custom_price_lists_v140';
+    let plcDraftIds = [];
+
+    function readCustomPriceListPresets() {
+      try {
+        const raw = localStorage.getItem(PLC_PRESETS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeCustomPriceListPresets(arr) {
+      try {
+        localStorage.setItem(PLC_PRESETS_KEY, JSON.stringify((arr || []).slice(0, 20)));
+      } catch (_) {}
+    }
+
+    function openCustomPriceListModal() {
+      if (!['admin', 'purchasing'].includes(userProfile?.role)) return;
+      const catSel = document.getElementById('plc-cat-filter');
+      if (catSel) {
+        const sortedCats = [...(state.categories || [])].sort((a, b) => arAlphaCompare(a.name, b.name));
+        catSel.innerHTML = `<option value="all">كافة الأصناف</option>` +
+          sortedCats.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
+      }
+      const searchEl = document.getElementById('plc-search');
+      if (searchEl) searchEl.value = '';
+      renderCustomPriceListPresetsBar();
+      renderCustomPriceListModal();
+      document.getElementById('pl-custom-modal')?.classList.remove('hidden');
+      pushNavHistory('pl-custom-modal');
+    }
+
+    function closeCustomPriceListModal() {
+      document.getElementById('pl-custom-modal')?.classList.add('hidden');
+    }
+
+    function renderCustomPriceListPresetsBar() {
+      const bar = document.getElementById('plc-presets-bar');
+      if (!bar) return;
+      const presets = readCustomPriceListPresets();
+      if (!presets.length) {
+        bar.innerHTML = '';
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = `<span class="text-xs font-bold text-muted">قوالب محفوظة:</span>` + presets.map((pr, idx) => `
+        <span class="plc-preset-chip" onclick="loadCustomPriceListPreset(${idx})" title="تحميل هذا القالب">
+          <span>📋 ${escapeHtmlText(pr.name)} (<span class="num">${(pr.ids || []).length}</span>)</span>
+          <button type="button" class="plc-preset-del" onclick="event.stopPropagation();deleteCustomPriceListPreset(${idx})" title="حذف القالب">✕</button>
+        </span>`).join('');
+    }
+
+    async function saveCustomPriceListPreset() {
+      if (!plcDraftIds.length) {
+        toast('اختر مادة واحدة على الأقل قبل حفظ القالب', 'info');
+        return;
+      }
+      const curTitle = (document.getElementById('plc-title-input')?.value || '').trim();
+      const name = await openAppDialog({
+        title: 'حفظ قالب نشرة مخصّصة',
+        message: 'أدخل اسماً قصيراً لهذا القالب لاستدعائه لاحقاً (لا يؤثر على نشرات الفروع):',
+        requireInput: true,
+        placeholder: curTitle || 'مثال: نشرة أبو أحمد / نشرة الدواجن',
+        okText: 'حفظ القالب',
+        okClass: 'btn-primary'
+      });
+      if (!name) return;
+      const cleanName = String(name).trim();
+      if (cleanName.length < 2) { toast('اسم القالب قصير جداً', 'error'); return; }
+      const presets = readCustomPriceListPresets().filter(p => String(p.name || '').trim() !== cleanName);
+      presets.unshift({
+        name: cleanName,
+        title: curTitle || cleanName,
+        tier: document.getElementById('plc-tier-select')?.value || 'wholesale',
+        curr: document.getElementById('plc-curr-select')?.value || 'SYP',
+        ids: plcDraftIds.slice()
+      });
+      writeCustomPriceListPresets(presets);
+      renderCustomPriceListPresetsBar();
+      toast(`تم حفظ القالب «${cleanName}» بنجاح ✓`, 'success');
+    }
+
+    function loadCustomPriceListPreset(idx) {
+      const presets = readCustomPriceListPresets();
+      const pr = presets[idx];
+      if (!pr) return;
+      const activeSet = new Set((state.items || []).filter(it => it.is_active && it.item_type !== 'raw').map(it => Number(it.id)));
+      plcDraftIds = (pr.ids || []).map(Number).filter(id => activeSet.has(id));
+      const titleEl = document.getElementById('plc-title-input');
+      const tierEl = document.getElementById('plc-tier-select');
+      const currEl = document.getElementById('plc-curr-select');
+      if (titleEl) titleEl.value = pr.title || pr.name || '';
+      if (tierEl && ['wholesale', 'retail', 'both'].includes(pr.tier)) tierEl.value = pr.tier;
+      if (currEl && ['SYP', 'USD', 'BOTH'].includes(pr.curr)) currEl.value = pr.curr;
+      renderCustomPriceListModal();
+      toast(`تم تحميل القالب «${pr.name}» (${plcDraftIds.length} مادة) ✓`, 'info');
+    }
+
+    function deleteCustomPriceListPreset(idx) {
+      const presets = readCustomPriceListPresets();
+      if (idx < 0 || idx >= presets.length) return;
+      const removed = presets.splice(idx, 1);
+      writeCustomPriceListPresets(presets);
+      renderCustomPriceListPresetsBar();
+      if (removed[0]) toast(`تم حذف القالب «${removed[0].name}»`, 'info');
+    }
+
+    function renderCustomPriceListCandidates() {
+      const box = document.getElementById('plc-add-list');
+      if (!box) return;
+      const q = normalizeSelectSearchText(document.getElementById('plc-search')?.value || '');
+      const catVal = document.getElementById('plc-cat-filter')?.value || 'all';
+      const tier = document.getElementById('plc-tier-select')?.value || 'wholesale';
+      const curr = document.getElementById('plc-curr-select')?.value || 'SYP';
+      const catMap = new Map((state.categories || []).map(c => [Number(c.id), c.name]));
+      const selSet = new Set(plcDraftIds.map(Number));
+
+      const candidates = (state.items || [])
+        .filter(it => {
+          if (!it.is_active || it.item_type === 'raw') return false;
+          if (selSet.has(Number(it.id))) return false;
+          if (catVal !== 'all' && String(it.category_id) !== String(catVal)) return false;
+          if (q) {
+            const catName = catMap.get(Number(it.category_id)) || '';
+            if (!normalizeSelectSearchText(`${it.name} ${catName}`).includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => arAlphaCompare(a.name, b.name));
+
+      if (!candidates.length) {
+        box.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:10px;">${q ? 'لا توجد مواد مطابقة للبحث' : 'تمت إضافة جميع مواد هذا التصنيف ✓'}</div>`;
+        return;
+      }
+
+      const cap = 40;
+      box.innerHTML = candidates.slice(0, cap).map(it => {
+        const catName = catMap.get(Number(it.category_id)) || 'عام';
+        const p = getItemEffectivePrices(it, tier === 'retail' ? 'retail' : 'wholesale');
+        const pTxt = curr === 'USD'
+          ? `$${fmt(Number(p.usd || 0), 3)}`
+          : `${fmt(Math.round(Number(p.syp || 0)), 0)} ل.س`;
+        return `<div class="plo-add-row" onclick="addItemToCustomPriceList(${Number(it.id)})">
+          <div style="min-width:0;flex:1;">
+            <div class="font-bold text-xs" style="color:var(--secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlText(it.name)}</div>
+            <div style="font-size:11px;color:var(--muted);">${escapeHtmlText(catName)} • <span class="num">${pTxt}</span></div>
+          </div>
+          <span class="badge badge-success" style="font-size:11px;flex-shrink:0;">+ إضافة</span>
+        </div>`;
+      }).join('') + (candidates.length > cap ? `<div class="text-xs text-muted" style="text-align:center;padding:5px;">يُعرض أول ${cap} مادة — اكتب في البحث للتضييق</div>` : '');
+    }
+
+    function renderCustomPriceListModal() {
+      const listEl = document.getElementById('plc-selected-list');
+      const cntBadge = document.getElementById('plc-count-badge');
+      const clrBtn = document.getElementById('btn-plc-clear');
+      const tier = document.getElementById('plc-tier-select')?.value || 'wholesale';
+      const curr = document.getElementById('plc-curr-select')?.value || 'SYP';
+      if (cntBadge) cntBadge.textContent = `${fmt(plcDraftIds.length, 0)} مادة`;
+      if (clrBtn) clrBtn.classList.toggle('hidden', plcDraftIds.length === 0);
+
+      renderCustomPriceListCandidates();
+      if (!listEl) return;
+
+      if (!plcDraftIds.length) {
+        listEl.innerHTML = `<div class="text-xs text-muted" style="text-align:center;padding:18px 12px;border:1.5px dashed #b7dcd0;border-radius:10px;line-height:1.7;">
+          لم تُضف أي مادة بعد.<br />انتقِ المواد المطلوبة من البحث أعلاه لإنشاء نشرة خاصة لزبونك بالترتيب الذي تريده دون التأثير على نشرات الفروع.
+        </div>`;
+        return;
+      }
+
+      const itemMap = new Map((state.items || []).map(it => [Number(it.id), it]));
+      const unitMap = new Map((state.units || []).map(u => [Number(u.id), u.name]));
+      const total = plcDraftIds.length;
+
+      listEl.innerHTML = plcDraftIds.map((id, idx) => {
+        const it = itemMap.get(Number(id));
+        if (!it) return '';
+        const unitName = unitMap.get(Number(it.unit_id)) || '—';
+        const pWh = getItemEffectivePrices(it, 'wholesale');
+        const pRet = getItemEffectivePrices(it, 'retail');
+        let pricePreview = '';
+        if (tier === 'both') {
+          pricePreview = curr === 'USD'
+            ? `جملة: $${fmt(pWh.usd, 3)} • مفرق: $${fmt(pRet.usd, 3)}`
+            : `جملة: ${fmt(Math.round(pWh.syp), 0)} • مفرق: ${fmt(Math.round(pRet.syp), 0)} ل.س`;
+        } else {
+          const p = tier === 'retail' ? pRet : pWh;
+          pricePreview = curr === 'USD'
+            ? `$${fmt(p.usd, 3)}`
+            : (curr === 'BOTH' ? `${fmt(Math.round(p.syp), 0)} ل.س | $${fmt(p.usd, 3)}` : `${fmt(Math.round(p.syp), 0)} ل.س`);
+        }
+        return `<div class="plo-pin-row">
+          <button type="button" class="plo-rank-btn num" onclick="jumpCustomPriceListItem(${idx})" title="اضغط لنقل المادة لرقم ترتيب محدد">${idx + 1}</button>
+          <div class="plo-pin-info">
+            <div class="plo-pin-name">${escapeHtmlText(it.name)}</div>
+            <div class="plo-pin-cat">${escapeHtmlText(unitName)} • <span class="num">${pricePreview}</span></div>
+          </div>
+          <div class="plo-act-grp">
+            <button type="button" class="plo-mv-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${idx}, -1)" title="رفع للأعلى">▲</button>
+            <button type="button" class="plo-mv-btn" ${idx === total - 1 ? 'disabled' : ''} onclick="moveCustomPriceListItem(${idx}, 1)" title="إنزال للأسفل">▼</button>
+            <button type="button" class="plo-mv-btn is-del" onclick="removeCustomPriceListItem(${idx})" title="إزالة">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function addItemToCustomPriceList(itemId) {
+      const id = Number(itemId);
+      if (!Number.isFinite(id) || id <= 0 || plcDraftIds.includes(id)) return;
+      plcDraftIds.push(id);
+      renderCustomPriceListModal();
+      const listEl = document.getElementById('plc-selected-list');
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function moveCustomPriceListItem(idx, delta) {
+      const target = idx + delta;
+      if (idx < 0 || idx >= plcDraftIds.length || target < 0 || target >= plcDraftIds.length) return;
+      const tmp = plcDraftIds[idx];
+      plcDraftIds[idx] = plcDraftIds[target];
+      plcDraftIds[target] = tmp;
+      renderCustomPriceListModal();
+    }
+
+    async function jumpCustomPriceListItem(idx) {
+      if (idx < 0 || idx >= plcDraftIds.length) return;
+      const it = (state.items || []).find(x => Number(x.id) === Number(plcDraftIds[idx]));
+      const total = plcDraftIds.length;
+      const val = await openAppDialog({
+        title: 'نقل سريع لترتيب المادة',
+        message: `أدخل رقم الترتيب الجديد للمادة «${it?.name || ''}» (من 1 إلى ${total}):`,
+        requireInput: true,
+        placeholder: `1 - ${total}`,
+        okText: 'نقل الآن',
+        okClass: 'btn-primary'
+      });
+      if (!val) return;
+      const pos = Math.round(parseFormattedNum(val));
+      if (!Number.isFinite(pos) || pos < 1 || pos > total) {
+        toast(`يرجى إدخال رقم صحيح بين 1 و ${total}`, 'error');
+        return;
+      }
+      const [item] = plcDraftIds.splice(idx, 1);
+      plcDraftIds.splice(pos - 1, 0, item);
+      renderCustomPriceListModal();
+    }
+
+    function removeCustomPriceListItem(idx) {
+      if (idx < 0 || idx >= plcDraftIds.length) return;
+      plcDraftIds.splice(idx, 1);
+      renderCustomPriceListModal();
+    }
+
+    function clearCustomPriceListDraft() {
+      if (!plcDraftIds.length) return;
+      plcDraftIds = [];
+      renderCustomPriceListModal();
+    }
+
+    function exportCustomPriceListPdf() {
+      if (!plcDraftIds.length) {
+        toast('اختر مادة واحدة على الأقل لإنشاء النشرة المخصّصة', 'error');
+        return;
+      }
+      const customTitle = (document.getElementById('plc-title-input')?.value || '').trim();
+      const tier = document.getElementById('plc-tier-select')?.value || 'wholesale';
+      const curr = document.getElementById('plc-curr-select')?.value || 'SYP';
+      const itemMap = new Map((state.items || []).map(it => [Number(it.id), it]));
+      const unitMap = new Map((state.units || []).map(u => [Number(u.id), u.name]));
+      const selectedItems = plcDraftIds.map(id => itemMap.get(Number(id))).filter(Boolean);
+      if (!selectedItems.length) {
+        toast('لا توجد مواد فعّالة في القائمة المختارة', 'error');
+        return;
+      }
+
+      const headers = ['#', 'المادة', 'الوحدة'];
+      if (tier === 'both') {
+        if (curr === 'USD') {
+          headers.push('سعر الجملة ($)', 'سعر المفرق ($)');
+        } else if (curr === 'BOTH') {
+          headers.push('الجملة (ل.س / $)', 'المفرق (ل.س / $)');
+        } else {
+          headers.push('سعر الجملة (ل.س)', 'سعر المفرق (ل.س)');
+        }
+      } else {
+        const tierWord = tier === 'retail' ? 'المفرق' : 'الجملة';
+        if (curr === 'USD') headers.push(`سعر ${tierWord} ($)`);
+        else if (curr === 'BOTH') headers.push(`سعر ${tierWord} (ل.س)`, `سعر ${tierWord} ($)`);
+        else headers.push(`سعر ${tierWord} (ل.س)`);
+      }
+
+      const rowsHtml = selectedItems.map((it, idx) => {
+        const ppu = getItemPiecesPerUnit(it);
+        const baseU = unitMap.get(Number(it.unit_id)) || '—';
+        const unitTxt = ppu > 0 ? `${baseU} / قطعة` : baseU;
+        const pWh = getItemEffectivePrices(it, 'wholesale');
+        const pRet = getItemEffectivePrices(it, 'retail');
+        const fmtSypTd = (v) => `<td class="bold" style="direction:rtl;white-space:nowrap;color:#0f2926;"><span class="num">${fmt(Math.round(Number(v || 0)), 0)}</span> ل.س</td>`;
+        const fmtUsdTd = (v) => `<td class="bold num" style="white-space:nowrap;color:#0f2926;">$${fmt(Number(v || 0), 3)}</td>`;
+
+        let priceCols = '';
+        if (tier === 'both') {
+          if (curr === 'USD') {
+            priceCols = fmtUsdTd(pWh.usd) + fmtUsdTd(pRet.usd);
+          } else if (curr === 'BOTH') {
+            priceCols = `<td class="bold" style="white-space:nowrap;"><span class="num">${fmt(Math.round(pWh.syp), 0)}</span> ل.س <span style="color:#4b6b66;font-size:10.5px;">($${fmt(pWh.usd, 3)})</span></td>`
+              + `<td class="bold" style="white-space:nowrap;"><span class="num">${fmt(Math.round(pRet.syp), 0)}</span> ل.س <span style="color:#4b6b66;font-size:10.5px;">($${fmt(pRet.usd, 3)})</span></td>`;
+          } else {
+            priceCols = fmtSypTd(pWh.syp) + fmtSypTd(pRet.syp);
+          }
+        } else {
+          const p = tier === 'retail' ? pRet : pWh;
+          if (curr === 'USD') priceCols = fmtUsdTd(p.usd);
+          else if (curr === 'BOTH') priceCols = fmtSypTd(p.syp) + fmtUsdTd(p.usd);
+          else priceCols = fmtSypTd(p.syp);
+        }
+
+        return `<tr>
+          <td class="center num" style="white-space:nowrap;">${idx + 1}</td>
+          <td class="bold" style="text-align:right;">${escapeHtmlText(it.name)}</td>
+          <td style="white-space:nowrap;">${escapeHtmlText(unitTxt)}</td>
+          ${priceCols}
+        </tr>`;
+      }).join('');
+
+      const defaultTitle = tier === 'retail'
+        ? 'نشرة أسعار المفرق المختارة'
+        : (tier === 'both' ? 'نشرة الأسعار المختارة (جملة ومفرق)' : 'نشرة أسعار الجملة المختارة');
+      const finalTitle = customTitle || defaultTitle;
+
+      closeCustomPriceListModal();
+      openStyledPrintPdf({
+        reportTitle: finalTitle,
+        metaItems: [
+          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
+          { label: 'عدد المواد', value: `${fmt(selectedItems.length, 0)} مادة` }
+        ],
+        summaryBoxes: [],
+        headers,
+        rowsHtml,
+        footerNote: `${finalTitle} — ${getCompanyName()}`,
+        showSignatures: false
+      });
     }
 
     function getGroupedSellableItems(catFilter, searchQ, hideZero, tierForZeroCheck, onlyPinned = false) {

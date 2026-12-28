@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v137 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v138 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 137;
-    const APP_VERSION_LABEL = 'v137';
+    const APP_VERSION_NUM = 138;
+    const APP_VERSION_LABEL = 'v138';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -315,14 +315,27 @@
       const prRate = getPricingExchangeRate();
       const rateEl = document.getElementById('hdr-rate');
       if (rateEl) rateEl.textContent = `${fmt(accRate, 0)}`;
+      const cardEl = document.getElementById('hdr-card-rate');
       const subEl = document.getElementById('hdr-pricing-rate-sub');
+      const role = userProfile?.role || '';
+      const showPricingSub = (role === 'admin' || role === 'purchasing') && hasSeparatePricingRate();
       if (subEl) {
-        if (hasSeparatePricingRate()) {
-          subEl.textContent = `تسعير: ${fmt(prRate, 0)}`;
+        if (showPricingSub) {
+          subEl.textContent = `${fmt(prRate, 0)}`;
           subEl.classList.remove('hidden');
         } else {
           subEl.textContent = '';
           subEl.classList.add('hidden');
+        }
+      }
+      if (cardEl) {
+        cardEl.classList.toggle('has-pricing-sub', showPricingSub);
+        if (role === 'admin' || role === 'purchasing') {
+          cardEl.title = showPricingSub
+            ? `اضغط لتعديل سعر الصرف (سعر التسعير: ${fmt(prRate, 0)})`
+            : 'اضغط لتعديل سعر الصرف';
+        } else {
+          cardEl.title = '';
         }
       }
     }

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v132 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v133 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 132;
-    const APP_VERSION_LABEL = 'v132';
+    const APP_VERSION_NUM = 133;
+    const APP_VERSION_LABEL = 'v133';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1620,6 +1620,11 @@
         fetchPartnersDashboard();
       } else if (secId === 'sec-employees') {
         if (!['admin', 'branch', 'owner'].includes(userProfile?.role)) { renderHomeUI(true); return; }
+        if (userProfile?.role === 'branch' && !myBranchPerm('allow_employees', true)) {
+          toast('صلاحية شاشة العمال والرواتب غير مفعّلة لهذا الفرع — راجع الإدارة', 'error');
+          renderHomeUI(true);
+          return;
+        }
         openEmployeesSection();
       } else if (secId === 'sec-reports') {
         if (isAdmin) {
@@ -1644,6 +1649,10 @@
     }
 
     function openVoucherKindForm(vType, titleText) {
+      if (userProfile?.role === 'branch' && vType === 'exchange' && !myBranchPerm('allow_fx_exchange', true)) {
+        toast('صلاحية تصريف العملة غير مفعّلة لهذا الفرع — راجع الإدارة', 'error');
+        return;
+      }
       document.getElementById('vch-type').value = vType;
       const headings = { receipt: '📥 سند قبض جديد', payment: '📤 سند دفع / صرف جديد', exchange: '💱 سند تصريف عملة جديد' };
       document.getElementById('vch-form-heading').textContent = headings[vType] || 'سند مالي جديد';
@@ -1667,7 +1676,9 @@
       document.getElementById('vch-notes')?.classList.remove('v108-note-err');
       onVoucherTypeChange();
       renderVoucherQuickNotes();
+      const expBrReset = document.getElementById('vch-expense-branch'); if (expBrReset) expBrReset.value = '';
       syncVoucherAccFxUI({ source: 'open' });
+      syncVoucherExpenseBranchUI();
       openCashboxSubPanel('cb-vouchers', titleText);
       if (vType !== 'exchange') ensurePartyBalancesFresh(false);
     }
@@ -1874,6 +1885,7 @@
       document.getElementById(panelId)?.classList.remove('hidden');
       renderBranchesAndUsersTables();
       if (panelId === 'br-sub-owners') populateOwnerPermissionCheckboxes();
+      if (panelId === 'br-sub-perms') renderBranchPermissionsConsole();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
     }
@@ -1962,6 +1974,14 @@
     }
 
     function openWarehouseSubPanel(panelId, titleText, skipPush = false) {
+      if (userProfile?.role === 'branch' && panelId === 'wh-transfer' && !myBranchPerm('allow_stock_transfer', true)) {
+        toast('صلاحية إرسال التحويلات المخزنية غير مفعّلة لهذا الفرع — راجع الإدارة', 'error');
+        return;
+      }
+      if (userProfile?.role === 'branch' && panelId === 'wh-mfg' && !myBranchPerm('allow_manufacturing', true)) {
+        toast('صلاحية التصنيع والإنتاج غير مفعّلة لهذا الفرع — راجع الإدارة', 'error');
+        return;
+      }
       const isOpsPanel = ['wh-transfer', 'wh-requests', 'wh-mfg'].includes(panelId);
       whMenuMode = isOpsPanel ? 'ops' : 'inventory';
       document.getElementById('wh-menu')?.classList.add('hidden');
@@ -2021,12 +2041,20 @@
     let partyEditReturnToList = false;
 
     function openAddNewPartyPanel(fromList = false) {
+      if (userProfile?.role === 'branch' && !myBranchPerm('allow_customers_mgmt', true)) {
+        toast('صلاحية إضافة الزبائن غير مفعّلة لهذا الفرع — راجع الإدارة', 'error');
+        return;
+      }
       partyEditReturnToList = fromList === true;
       resetPartyForm();
       openPartiesSubPanel('parties-add-panel', false, true);
     }
 
     function openPartiesSubPanel(panelId, skipPush = false, skipAutoFetch = false) {
+      if (userProfile?.role === 'branch' && (panelId === 'parties-bad-debts-panel' || panelId === 'parties-add-panel') && !myBranchPerm('allow_customers_mgmt', true)) {
+        toast('صلاحية إدارة الزبائن والديون المعدومة غير مفعّلة لهذا الفرع — راجع الإدارة', 'error');
+        return;
+      }
       const isPurch = userProfile?.role === 'purchasing';
       const isBranch = userProfile?.role === 'branch';
       if (panelId === 'parties-cards-panel') panelId = 'parties-list-panel';
@@ -2219,6 +2247,10 @@
     }
 
     function openInvoiceTypeForm(type, skipPush = false) {
+      if (userProfile?.role === 'branch' && type === 'sale_return' && !myBranchPerm('allow_sale_return', true)) {
+        toast('صلاحية مرتجع البيع غير مفعّلة لهذا الفرع — راجع الإدارة', 'error');
+        return;
+      }
       const titles = { sale: 'فاتورة بيع', purchase: 'فاتورة شراء', sale_return: 'مرتجع بيع', purchase_return: 'مرتجع شراء' };
       if (currentInvTypeKey && currentInvTypeKey !== type) captureCurrentTypeDraft(currentInvTypeKey);
       currentInvTypeKey = type;
@@ -2789,7 +2821,7 @@
       document.querySelectorAll('.branch-only').forEach(el => el.classList.toggle('hidden', !isBranch));
       document.querySelectorAll('.sale-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
       document.querySelectorAll('.purchase-tile').forEach(el => el.classList.toggle('hidden', isBranch || isOwner));
-      document.querySelectorAll('.cb-receipt-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
+      document.querySelectorAll('.cb-receipt-tile').forEach(el => el.classList.toggle('hidden', isOwner));
       document.querySelectorAll('.rep-sales-box').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
       document.querySelectorAll('.non-purch-tile').forEach(el => el.classList.toggle('hidden', isPurch || isOwner));
 
@@ -3297,6 +3329,7 @@
         });
         enforceMandatoryPasswordChange();
         renderHeaderAndSelectors();
+        applyBranchPermissionsUI();
         renderAllTables();
         updateLowStockAlertBadges();
         if (bootPendingBadDebts !== null) {
@@ -3395,12 +3428,124 @@
       if (rec) return Number(rec.min_qty || 0);
       return Number(state.branchStock.find(s => Number(s.branch_id) === Number(branchId) && Number(s.item_id) === Number(itemId))?.min_qty || 0);
     }
+    const DEFAULT_BRANCH_PERMS = {
+      allow_price_edit: false,
+      max_discount_pct: 0,
+      allow_credit_sale: true,
+      allow_sale_return: true,
+      allow_fx_exchange: true,
+      allow_expenses: true,
+      allow_same_day_cancel: true,
+      can_view_all_stock: false,
+      allow_stock_transfer: true,
+      allow_manufacturing: true,
+      allow_customers_mgmt: true,
+      allow_employees: true
+    };
+    const BRANCH_PERM_PRESETS = {
+      standard_pos: {
+        allow_price_edit: false,
+        max_discount_pct: 2,
+        allow_credit_sale: true,
+        allow_sale_return: false,
+        allow_fx_exchange: false,
+        allow_expenses: true,
+        allow_same_day_cancel: false,
+        can_view_all_stock: false,
+        allow_stock_transfer: false,
+        allow_manufacturing: false,
+        allow_customers_mgmt: true,
+        allow_employees: true
+      },
+      main_warehouse: {
+        allow_price_edit: false,
+        max_discount_pct: 5,
+        allow_credit_sale: true,
+        allow_sale_return: true,
+        allow_fx_exchange: true,
+        allow_expenses: true,
+        allow_same_day_cancel: true,
+        can_view_all_stock: true,
+        allow_stock_transfer: true,
+        allow_manufacturing: true,
+        allow_customers_mgmt: true,
+        allow_employees: true
+      },
+      extended_branch: {
+        allow_price_edit: true,
+        max_discount_pct: 0,
+        allow_credit_sale: true,
+        allow_sale_return: true,
+        allow_fx_exchange: true,
+        allow_expenses: true,
+        allow_same_day_cancel: true,
+        can_view_all_stock: false,
+        allow_stock_transfer: true,
+        allow_manufacturing: true,
+        allow_customers_mgmt: true,
+        allow_employees: true
+      }
+    };
+
+    function getBranchPermissions(branchOrId) {
+      const br = (branchOrId && typeof branchOrId === 'object')
+        ? branchOrId
+        : (state.branches || []).find(b => Number(b.id) === Number(branchOrId));
+      const fallbackPrice = state.settings?.allow_branch_price_edit === true;
+      const fallbackDisc = Math.max(0, Number(state.settings?.branch_max_discount_pct || 0));
+      const raw = (br && br.branch_permissions && typeof br.branch_permissions === 'object') ? br.branch_permissions : {};
+      return {
+        allow_price_edit: typeof raw.allow_price_edit === 'boolean' ? raw.allow_price_edit : fallbackPrice,
+        max_discount_pct: (raw.max_discount_pct !== undefined && raw.max_discount_pct !== null && raw.max_discount_pct !== '')
+          ? Math.min(99.99, Math.max(0, Number(raw.max_discount_pct) || 0))
+          : fallbackDisc,
+        allow_credit_sale: raw.allow_credit_sale !== false,
+        allow_sale_return: raw.allow_sale_return !== false,
+        allow_fx_exchange: raw.allow_fx_exchange !== false,
+        allow_expenses: raw.allow_expenses !== false,
+        allow_same_day_cancel: raw.allow_same_day_cancel !== false,
+        can_view_all_stock: typeof raw.can_view_all_stock === 'boolean' ? raw.can_view_all_stock : (br?.can_view_all_stock === true),
+        allow_stock_transfer: raw.allow_stock_transfer !== false,
+        allow_manufacturing: raw.allow_manufacturing !== false,
+        allow_customers_mgmt: raw.allow_customers_mgmt !== false,
+        allow_employees: raw.allow_employees !== false
+      };
+    }
+
+    function getMyBranchPermissions() {
+      if (userProfile?.role !== 'branch') return { ...DEFAULT_BRANCH_PERMS, allow_price_edit: true, can_view_all_stock: true };
+      return getBranchPermissions(userProfile.branch_id);
+    }
+
+    function myBranchPerm(key, fallback = true) {
+      if (userProfile?.role !== 'branch') return true;
+      const p = getMyBranchPermissions();
+      return typeof p[key] === 'boolean' ? p[key] : fallback;
+    }
+
+    function applyBranchPermissionsUI() {
+      if (!userProfile) return;
+      const isBranch = userProfile.role === 'branch';
+      const isOwner = userProfile.role === 'owner';
+      const isPurch = userProfile.role === 'purchasing';
+      document.querySelectorAll('.stock-monitor-only').forEach(el => el.classList.toggle('hidden', !canViewAllStock()));
+      if (!isBranch) return;
+      const p = getMyBranchPermissions();
+      document.getElementById('inv-tile-sale-return')?.classList.toggle('hidden', !p.allow_sale_return);
+      document.getElementById('cb-tile-exchange')?.classList.toggle('hidden', !p.allow_fx_exchange);
+      document.getElementById('wh-ops-tile-transfer')?.classList.toggle('hidden', !p.allow_stock_transfer);
+      document.getElementById('wh-ops-tile-mfg')?.classList.toggle('hidden', !p.allow_manufacturing);
+      document.getElementById('parties-tile-add')?.classList.toggle('hidden', !p.allow_customers_mgmt);
+      document.getElementById('parties-tile-bad-debts')?.classList.toggle('hidden', !p.allow_customers_mgmt);
+      document.getElementById('br-home-tile-employees')?.classList.toggle('hidden', !p.allow_employees);
+      if (typeof syncBranchPriceLockUI === 'function') syncBranchPriceLockUI();
+    }
+
     function canViewAllStock() {
       if (!userProfile) return false;
       if (['admin', 'purchasing', 'owner'].includes(userProfile.role)) return true;
       if (userProfile.role === 'branch') {
-        const myBr = (state.branches || []).find(b => Number(b.id) === Number(userProfile.branch_id));
-        return myBr?.can_view_all_stock === true;
+        return getMyBranchPermissions().can_view_all_stock === true;
       }
       return false;
     }
@@ -4712,14 +4857,14 @@
       const t = invType || (document.getElementById('inv-type')?.value || '');
       if (userProfile?.role !== 'branch') return false;
       if (t !== 'sale' && t !== 'sale_return') return false;
-      return state.settings?.allow_branch_price_edit !== true;
+      return myBranchPerm('allow_price_edit', state.settings?.allow_branch_price_edit === true) !== true;
     }
 
     function getBranchMaxDiscountPct(invType = null) {
       const t = invType || (document.getElementById('inv-type')?.value || '');
       if (userProfile?.role !== 'branch') return 0;
       if (t !== 'sale' && t !== 'sale_return') return 0;
-      return Math.max(0, Number(state.settings?.branch_max_discount_pct || 0));
+      return Math.max(0, Number(getMyBranchPermissions().max_discount_pct || 0));
     }
 
     function getBranchDiscountCeilingCheck(subtotal, discount, curr, invType = null) {
@@ -6210,6 +6355,10 @@
           }
         }
 
+        if (remCredit > 0 && userProfile?.role === 'branch' && invType === 'sale' && !myBranchPerm('allow_credit_sale', true)) {
+          toast('صلاحية البيع الآجل (على الذمة) غير مفعّلة لهذا الفرع — يرجى تحصيل كامل الفاتورة نقداً', 'error');
+          return;
+        }
         if (remCredit > 0 && !hasParty) {
           toast(`لا يمكن ترحيل فاتورة «نقدي مباشر» مع وجود متبقي (${fmtInvVal(remCredit, curr)}) — أدخل كامل المبلغ المدفوع أو اختر ${partyLabel} أولاً`, 'error');
           const targetInp = document.getElementById(curr === 'USD' ? 'inv-paid-usd' : 'inv-paid-syp');
@@ -6645,6 +6794,7 @@
       const today = getLocalIsoDate(new Date().toISOString());
       if (String(inv.invoice_date || '') !== today) return false;
       if (userProfile.role === 'branch') {
+        if (!myBranchPerm('allow_same_day_cancel', true)) return false;
         return (inv.invoice_type === 'sale' || inv.invoice_type === 'sale_return')
           && Number(inv.branch_id) === Number(userProfile.branch_id);
       }
@@ -7759,7 +7909,59 @@
       if (tInp) tInp.value = '';
       syncVoucherAutoNotes(false);
       syncVoucherAccFxUI({ source: 'account' });
+      syncVoucherExpenseBranchUI();
     }
+    function syncVoucherExpenseBranchUI() {
+      const wrap = document.getElementById('vch-exp-branch-wrap');
+      const sel = document.getElementById('vch-expense-branch');
+      if (!wrap || !sel) return;
+      const role = userProfile?.role || 'branch';
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
+      const mode = document.getElementById('vch-mode')?.value || 'party';
+      const acc = getSelectedVchAccountObj();
+      const show = (role === 'admin' || role === 'purchasing')
+        && vType === 'payment'
+        && mode === 'account'
+        && acc
+        && Number(acc.group_no) === 5;
+      wrap.classList.toggle('hidden', !show);
+      if (!show) return;
+
+      const payBrId = Number(getActiveBranchId('vch-branch') || userProfile?.branch_id || 0);
+      const payBr = (state.branches || []).find(b => Number(b.id) === payBrId);
+      const prev = sel.value;
+      const posBranches = (state.branches || []).filter(b => b.is_active !== false && b.branch_type === 'branch');
+      const defLbl = (payBr && payBr.branch_type === 'branch')
+        ? `🏪 ${payBr.name} (نفس الصندوق الدافع)`
+        : '🌐 مصروف عام / مشترك (يتوزّع على الفروع بالتقارير)';
+      let htmlOpts = `<option value="">${escapeHtmlText(defLbl)}</option>`;
+      posBranches.forEach(b => {
+        if (payBr && payBr.branch_type === 'branch' && Number(b.id) === payBrId) return;
+        htmlOpts += `<option value="${b.id}">🏪 فرع ${escapeHtmlText(b.name)} (تحميل مباشر على الفرع)</option>`;
+      });
+      sel.innerHTML = htmlOpts;
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+      else sel.value = '';
+      updateVoucherExpenseBranchHint();
+    }
+
+    function updateVoucherExpenseBranchHint() {
+      const hint = document.getElementById('vch-exp-branch-hint');
+      const sel = document.getElementById('vch-expense-branch');
+      if (!hint || !sel) return;
+      const targetId = Number(sel.value || 0);
+      const payBrId = Number(getActiveBranchId('vch-branch') || userProfile?.branch_id || 0);
+      const payBr = (state.branches || []).find(b => Number(b.id) === payBrId);
+      if (targetId > 0 && targetId !== payBrId) {
+        const targetName = getBranchName(targetId);
+        hint.innerHTML = `<span style="color:#0f766e;font-weight:700;">⇄ سيخرج النقد من «${escapeHtmlText(payBr?.name || 'الصندوق')}» ويُحمَّل المصروف مباشرةً على أرباح «${escapeHtmlText(targetName)}» عبر جاري بين الفروع.</span>`;
+      } else if (payBr && payBr.branch_type !== 'branch') {
+        hint.textContent = '🌐 سيُسجَّل كمصروف عام مشترك ويظهر توزيعه الإحصائي العادل على الفروع في قائمة الدخل وملخص المالك.';
+      } else {
+        hint.textContent = 'سيُحمَّل المصروف مباشرةً على نفس الفرع الدافع.';
+      }
+    }
+
 
     function onVchAccFxRateInput() {
       vchAccFxAnchor = 'rate';
@@ -7926,10 +8128,16 @@
         : 'مصاريف أو إيرادات أخرى';
       let opts = [];
       if (vType === 'receipt') {
-        opts = [
-          { value: 'party', label: 'زبون (قبض من حسابه)' },
-          { value: 'account', label: accLabel }
-        ];
+        if (role === 'purchasing') {
+          opts = [
+            { value: 'account', label: 'سلف مؤقتة / حسابات مسموحة (قبض سلفة)' }
+          ];
+        } else {
+          opts = [
+            { value: 'party', label: 'زبون (قبض من حسابه)' },
+            { value: 'account', label: accLabel }
+          ];
+        }
       } else if (vType === 'payment') {
         if (role === 'branch') {
           opts = [
@@ -7939,7 +8147,7 @@
         } else if (role === 'purchasing') {
           opts = [
             { value: 'party', label: 'مورد (سند دفع لمورد)' },
-            { value: 'account', label: accLabel }
+            { value: 'account', label: 'سلف ومصاريف (سداد سلفة / مصاريف طريق)' }
           ];
         } else {
           opts = [
@@ -8323,6 +8531,7 @@
         if (!allowedGroups.includes(Number(a.group_no))) return false;
         if (role === 'branch') {
           if (!a.allow_branch_user) return false;
+          if (vType === 'payment' && Number(a.group_no) === 5 && !myBranchPerm('allow_expenses', true)) return false;
           if (!isBranchAllowedForAccount(a, activeBranchId)) return false;
         } else if (role === 'purchasing') {
           if (!a.allow_purchasing_user) return false;
@@ -8361,6 +8570,7 @@
         syncVoucherAutoNotes(false);
       }
       syncVoucherAccFxUI({ source: 'filter' });
+      syncVoucherExpenseBranchUI();
     }
 
     function onVoucherModeChange() {
@@ -8390,6 +8600,7 @@
       if (isParty) filterVchParties(); else filterVchAccounts();
       syncVoucherAutoNotes(false);
       syncVoucherAccFxUI({ source: 'mode' });
+      syncVoucherExpenseBranchUI();
       renderVoucherQuickNotes();
     }
 
@@ -8880,6 +9091,9 @@
       submitLocks.vch = true;
       btn.disabled = true;
       try {
+        const expBrSelVal = (!isFx && rpcType === 'expense' && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing'))
+          ? Number(document.getElementById('vch-expense-branch')?.value || 0)
+          : 0;
         const { data, error } = await sb.rpc('rpc_post_voucher', {
           p_branch_id: branchId,
           p_voucher_type: rpcType,
@@ -8892,7 +9106,8 @@
           p_custom_rate: pCustomRate,
           p_notes: cleanVchNotes,
           p_voucher_date: getLocalIsoDate(new Date().toISOString()),
-          p_client_request_id: pendingVchReqId
+          p_client_request_id: pendingVchReqId,
+          p_expense_branch_id: expBrSelVal > 0 ? expBrSelVal : null
         });
         if (error) { toast('خطأ: ' + error.message, 'error'); return; }
         pendingVchReqId = null;
@@ -9029,7 +9244,7 @@
           <td class="num font-bold" style="color:#15803d;">${r.amt_in > 0 ? fmt(r.amt_in, dec) : '—'}</td>
           <td class="num font-bold" style="color:#b91c1c;">${r.amt_out > 0 ? fmt(r.amt_out, dec) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance, dec)}</td>
-          <td><div class="flex gap-1 flex-wrap">${r.voucher_id ? `<button type="button" class="btn-secondary btn-sm" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">${uiIcon('file')} PDF</button>` : ''}${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : (!r.voucher_id ? '—' : '')}</div></td>
+          <td><div class="flex gap-1 flex-wrap">${r.voucher_id ? `<button type="button" class="btn-secondary btn-sm" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">${uiIcon('file')} PDF</button>` : ''}${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : (!r.voucher_id ? '—' : '')}</div></td>
         </tr>`;
         },
         renderCard: r => {
@@ -9066,7 +9281,7 @@
                 <div class="flex items-center gap-1">
                   <span class="stmt-tx-bal">الرصيد: <span class="num">${fmt(r.balance, dec)}</span> ${cbUnit}</span>
                   ${r.voucher_id ? `<button type="button" class="btn-secondary btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">📄 PDF</button>` : ''}
-                  ${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
                 </div>
               </div>
             </div>`;
@@ -9228,7 +9443,7 @@
       if (!rawQ) return rows;
       const q = normalizeSelectSearchText(rawQ);
       return rows.filter(r => {
-        const hay = normalizeSelectSearchText(`${r.doc_no || ''} ${r.account_name || ''} ${r.account_code || ''} ${r.notes || ''} ${r.branch_name || ''}`);
+        const hay = normalizeSelectSearchText(`${r.doc_no || ''} ${r.account_name || ''} ${r.account_code || ''} ${r.notes || ''} ${r.branch_name || ''} ${r.expense_branch_name || ''}`);
         return hay.includes(q);
       });
     }
@@ -9326,13 +9541,19 @@
               <td class="text-xs num">${formatDocDateTime(r.voucher_date, r.created_at)}</td>
               <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
               <td class="${showBranchCol ? '' : 'hidden'}">${renderBranchBadge(r.branch_id, r.branch_name)}</td>
-              <td><span class="badge badge-danger">${escapeHtmlText(accDisp)}</span></td>
+              <td>
+                <span class="badge badge-danger">${escapeHtmlText(accDisp)}</span>
+                ${(r.expense_branch_id && Number(r.expense_branch_id) !== Number(r.branch_id))
+                  ? `<div class="mt-1"><span class="badge badge-info">🏷️ على: ${escapeHtmlText(r.expense_branch_name || '')}</span></div>`
+                  : ((r.expense_branch_type === 'purchasing' || r.expense_branch_type === 'hq')
+                      ? `<div class="mt-1"><span class="badge badge-warning">🌐 عام / مشترك</span></div>` : '')}
+              </td>
               <td class="text-xs">${escapeHtmlText(r.notes || '-')}</td>
               <td class="font-bold" style="color:#b91c1c;">${amtHtml}</td>
               <td>
                 <div class="flex gap-1 flex-wrap">
                   <button type="button" class="btn-secondary btn-sm" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">${uiIcon('pdf')} PDF</button>
-                  ${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
                 </div>
               </td>
             </tr>`;
@@ -9350,6 +9571,10 @@
                     <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
                     <span class="badge badge-danger">${escapeHtmlText(accDisp)}</span>
                     ${showBranchCol && r.branch_name ? renderBranchBadge(r.branch_id, r.branch_name) : ''}
+                    ${(r.expense_branch_id && Number(r.expense_branch_id) !== Number(r.branch_id))
+                      ? `<span class="badge badge-info">🏷️ على: ${escapeHtmlText(r.expense_branch_name || '')}</span>`
+                      : ((r.expense_branch_type === 'purchasing' || r.expense_branch_type === 'hq')
+                          ? `<span class="badge badge-warning">🌐 عام / مشترك</span>` : '')}
                   </div>
                 </div>
                 <div class="stmt-tx-amt-col">
@@ -9361,7 +9586,7 @@
                 <span class="text-xs text-muted">${formatDocDateTime(r.voucher_date, r.created_at)}</span>
                 <div class="flex items-center gap-1">
                   <button type="button" class="btn-secondary btn-sm" style="min-height:30px;padding:2px 9px;font-size:11.5px;" onclick="openVoucherPdfById(${r.voucher_id})">${uiIcon('pdf')} إيصال</button>
-                  ${r.can_cancel_voucher ? `<button type="button" class="btn-danger btn-sm" style="min-height:30px;padding:2px 9px;font-size:11.5px;" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" style="min-height:30px;padding:2px 9px;font-size:11.5px;" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
                 </div>
               </div>
             </div>`;
@@ -17116,6 +17341,51 @@ ${parts.join(' • ')}
           </div>`;
       }).join('');
 
+
+      // v133: Shared Overhead Allocation Analytical Panel (Purchasing + HQ shared expenses)
+      const ohBox = document.getElementById('inc-overhead-alloc-box');
+      if (ohBox) {
+        const oh = d.overhead_allocation;
+        const sharedTot = Number(d.shared_overhead_total_usd || 0);
+        if (oh && Number(oh.shared_total_usd || 0) > 0.0001) {
+          const mode = window.__incOverheadMode === 'equal' ? 'equal' : 'sales';
+          const shareUsd = mode === 'equal' ? Number(oh.alloc_equal_usd || 0) : Number(oh.alloc_by_sales_usd || 0);
+          const netAfter = mode === 'equal' ? Number(oh.net_after_equal_alloc_usd || 0) : Number(oh.net_after_sales_alloc_usd || 0);
+          const shareLbl = mode === 'equal'
+            ? `بالتساوي على ${oh.active_pos_branches || 4} فروع`
+            : `حسب حصة المبيعات (${fmt(oh.sales_share_pct || 0, 1)}%)`;
+          ohBox.innerHTML = `
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+              <div class="font-bold" style="color:#0f766e;font-size:13.5px;">🌐 تحليل حصة الفرع من المصاريف المشتركة (المشتريات والإدارة)</div>
+              <div class="flex gap-1">
+                <button type="button" class="${mode === 'sales' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="window.__incOverheadMode='sales';renderIncomeStatementUI();">📊 حسب المبيعات (${fmt(oh.sales_share_pct || 0, 1)}%)</button>
+                <button type="button" class="${mode === 'equal' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="window.__incOverheadMode='equal';renderIncomeStatementUI();">⚖️ بالتساوي</button>
+              </div>
+            </div>
+            <div class="grid grid-3" style="gap:8px;">
+              <div style="background:#fff;border:1px solid #c5e3d9;border-radius:10px;padding:8px 10px;">
+                <div class="text-xs text-muted">إجمالي المشترك (مشتريات ${fVal(oh.shared_purchasing_usd || 0)} + إدارة ${fVal(oh.shared_hq_usd || 0)})</div>
+                <div class="num font-bold" style="color:#b45309;font-size:15px;">${fVal(oh.shared_total_usd || 0)}</div>
+              </div>
+              <div style="background:#fff;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;">
+                <div class="text-xs text-muted">حصة هذا الفرع (${shareLbl})</div>
+                <div class="num font-bold" style="color:#b91c1c;font-size:15px;">− ${fVal(shareUsd)}</div>
+              </div>
+              <div style="background:#fff;border:1.5px solid ${netAfter >= 0 ? '#86efac' : '#fca5a5'};border-radius:10px;padding:8px 10px;">
+                <div class="text-xs text-muted">صافي الربح النهائي للفرع (بعد المشترك)</div>
+                <div class="num font-bold" style="color:${netAfter >= 0 ? '#15803d' : '#b91c1c'};font-size:16px;">${fVal(netAfter)}</div>
+              </div>
+            </div>`;
+          ohBox.classList.remove('hidden');
+        } else if (!d.branch_id && sharedTot > 0.0001) {
+          ohBox.innerHTML = `<div class="text-xs" style="color:#0f766e;">🌐 <strong>ملاحظة:</strong> صافي الربح الإجمالي أعلاه يشمل المصاريف العامة المشتركة للفترة بقيمة <strong class="num">${fVal(sharedTot)}</strong> (المشتريات: <span class="num">${fVal(d.shared_purchasing_usd || 0)}</span> • الإدارة: <span class="num">${fVal(d.shared_hq_usd || 0)}</span>). عند اختيار فرع محدد من الفلتر سيظهر توزيع حصته منها تلقائياً.</div>`;
+          ohBox.classList.remove('hidden');
+        } else {
+          ohBox.innerHTML = '';
+          ohBox.classList.add('hidden');
+        }
+      }
+
       lastFinancialReportSnapshot = { ...(lastFinancialReportSnapshot || {}), income: d, incomeRows: rows, incCurr: curr };
     }
 
@@ -21357,7 +21627,7 @@ ${reasons.join(' • ')}
         const phoneSub = (b.phone || '').trim() ? `<div class="td-phone-line">📞 ${escapeHtmlText(b.phone)}</div>` : '';
         const mainWhBadge = (b.branch_type === 'branch' && b.can_view_all_stock === true) ? '<span class="badge badge-info">👁️ مستودع رئيسي</span>' : '';
         const brCellHtml = `<div class="td-stack"><div class="td-stack-inline">${renderBranchBadge(b.id, b.name)}${b.branch_type === 'hq' ? '<span class="badge badge-info">مركزي</span>' : ''}${mainWhBadge}</div>${phoneSub}</div>`;
-        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${brCellHtml}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${resetPassBtn}${toggleBtn}</div></td></tr>`;
+        return `<tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="${!isAct ? 'background:#fef2f2;opacity:0.88;' : ''}"><td class="num text-xs text-muted">${b.code}</td><td class="font-bold">${brCellHtml}</td><td>${userBadge}</td><td class="num font-bold">${fmt(syp, 0)} SYP</td><td class="num font-bold">$${fmt(usd, 3)} USD</td><td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>${b.branch_type === 'branch' ? `<button type="button" class="btn-secondary btn-sm" onclick="openBranchPermsDirect(${b.id})" title="تعديل صلاحيات الفرع الـ 12">🛡️ صلاحيات</button>` : ''}${resetPassBtn}${toggleBtn}</div></td></tr>`;
       };
       const hqBr = state.branches.find(b => b.branch_type === 'hq');
       if (hqBr) {
@@ -21380,6 +21650,146 @@ ${reasons.join(' • ')}
             <td>${p.is_active ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}</td>
             <td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">${uiIcon('edit')} تعديل</button><button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" data-user="${escapeHtmlText(p.username || '')}" onclick="adminResetUserPassword('${p.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} تعيين</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button></div></td>
           </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا يوجد حسابات لصاحب العمل بعد</td></tr>`;
+      }
+    }
+
+
+    let activeBranchPermsId = null;
+
+    function openBranchPermsDirect(branchId) {
+      activeBranchPermsId = Number(branchId);
+      openBranchesSubPanel('br-sub-perms', 'صلاحيات الفروع الموحّدة (RBAC)');
+    }
+
+    function renderBranchPermissionsConsole() {
+      const posBranches = (state.branches || []).filter(b => b.branch_type === 'branch');
+      const tbody = document.getElementById('br-perms-matrix-body');
+      const sel = document.getElementById('bp-branch-select');
+      if (!posBranches.length) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="14" class="text-muted" style="text-align:center;">لا توجد فروع (نقاط بيع) مسجّلة</td></tr>`;
+        return;
+      }
+
+      if (!activeBranchPermsId || !posBranches.some(b => Number(b.id) === Number(activeBranchPermsId))) {
+        activeBranchPermsId = Number(posBranches[0].id);
+      }
+
+      const yn = (v) => v
+        ? '<span class="badge badge-success" style="min-width:26px;justify-content:center;">✓</span>'
+        : '<span class="badge badge-danger" style="min-width:26px;justify-content:center;">✕</span>';
+
+      if (tbody) {
+        tbody.innerHTML = posBranches.map(b => {
+          const p = getBranchPermissions(b);
+          const isSel = Number(b.id) === Number(activeBranchPermsId);
+          const discTxt = Number(p.max_discount_pct || 0) > 0 ? `${fmt(p.max_discount_pct, 1)}%` : 'مفتوح';
+          return `
+            <tr class="tr-br-accent ${getBranchColorClass(b.id)}" style="cursor:pointer;${isSel ? 'background:#e6f7f2;outline:2px solid var(--primary);' : ''}" onclick="loadBranchPermsEditor(${b.id})">
+              <td class="font-bold">${renderBranchBadge(b.id, b.name)}</td>
+              <td style="text-align:center;">${yn(p.allow_price_edit)}</td>
+              <td class="num text-xs font-bold" style="text-align:center;color:${Number(p.max_discount_pct || 0) > 0 ? '#92400e' : '#0f766e'};">${discTxt}</td>
+              <td style="text-align:center;">${yn(p.allow_credit_sale)}</td>
+              <td style="text-align:center;">${yn(p.allow_sale_return)}</td>
+              <td style="text-align:center;">${yn(p.allow_fx_exchange)}</td>
+              <td style="text-align:center;">${yn(p.allow_expenses)}</td>
+              <td style="text-align:center;">${yn(p.allow_same_day_cancel)}</td>
+              <td style="text-align:center;">${yn(p.can_view_all_stock)}</td>
+              <td style="text-align:center;">${yn(p.allow_stock_transfer)}</td>
+              <td style="text-align:center;">${yn(p.allow_manufacturing)}</td>
+              <td style="text-align:center;">${yn(p.allow_customers_mgmt)}</td>
+              <td style="text-align:center;">${yn(p.allow_employees)}</td>
+              <td><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();loadBranchPermsEditor(${b.id});document.getElementById('bp-branch-select')?.scrollIntoView({behavior:'smooth',block:'center'});">تحرير</button></td>
+            </tr>`;
+        }).join('');
+      }
+
+      if (sel) {
+        sel.innerHTML = posBranches.map(b => `<option value="${b.id}">${escapeHtmlText(b.name)} (${escapeHtmlText(b.code || '')})</option>`).join('');
+        sel.value = String(activeBranchPermsId);
+      }
+      loadBranchPermsEditor(activeBranchPermsId, false);
+    }
+
+    function loadBranchPermsEditor(branchId, rerenderMatrix = true) {
+      const br = (state.branches || []).find(b => Number(b.id) === Number(branchId) && b.branch_type === 'branch');
+      if (!br) return;
+      activeBranchPermsId = Number(br.id);
+      const sel = document.getElementById('bp-branch-select');
+      if (sel) sel.value = String(br.id);
+      const badge = document.getElementById('bp-active-badge');
+      if (badge) badge.textContent = `🏪 ${br.name}`;
+
+      const p = getBranchPermissions(br);
+      const boolKeys = [
+        'allow_price_edit', 'allow_credit_sale', 'allow_sale_return',
+        'allow_fx_exchange', 'allow_expenses', 'allow_same_day_cancel',
+        'can_view_all_stock', 'allow_stock_transfer', 'allow_manufacturing',
+        'allow_customers_mgmt', 'allow_employees'
+      ];
+      boolKeys.forEach(k => {
+        const el = document.getElementById(`bperm-${k}`);
+        if (el) el.checked = p[k] === true;
+      });
+      const discEl = document.getElementById('bperm-max_discount_pct');
+      if (discEl) discEl.value = Number(p.max_discount_pct || 0);
+      if (rerenderMatrix) renderBranchPermissionsConsole();
+    }
+
+    function applyBranchPermPreset(presetKey) {
+      const preset = BRANCH_PERM_PRESETS[presetKey];
+      if (!preset) return;
+      Object.entries(preset).forEach(([k, v]) => {
+        const el = document.getElementById(`bperm-${k}`);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = Boolean(v);
+        else el.value = v;
+      });
+      const names = { standard_pos: 'نقطة بيع قياسية', main_warehouse: 'مستودع رئيسي', extended_branch: 'صلاحيات موسّعة' };
+      toast(`تم تطبيق قالب «${names[presetKey] || presetKey}» — اضغط «حفظ صلاحيات الفرع» للاعتماد`, 'info');
+    }
+
+    async function saveBranchPermissions() {
+      const branchId = Number(document.getElementById('bp-branch-select')?.value || activeBranchPermsId || 0);
+      if (!branchId) { toast('اختر الفرع أولاً', 'error'); return; }
+      const rawDisc = Number(document.getElementById('bperm-max_discount_pct')?.value || 0);
+      if (!Number.isFinite(rawDisc) || rawDisc < 0 || rawDisc >= 100) {
+        toast('سقف نسبة الحسم يجب أن يكون بين 0 و 99.99%', 'error');
+        return;
+      }
+      const payload = {
+        allow_price_edit: document.getElementById('bperm-allow_price_edit')?.checked === true,
+        max_discount_pct: Number(rawDisc.toFixed(2)),
+        allow_credit_sale: document.getElementById('bperm-allow_credit_sale')?.checked === true,
+        allow_sale_return: document.getElementById('bperm-allow_sale_return')?.checked === true,
+        allow_fx_exchange: document.getElementById('bperm-allow_fx_exchange')?.checked === true,
+        allow_expenses: document.getElementById('bperm-allow_expenses')?.checked === true,
+        allow_same_day_cancel: document.getElementById('bperm-allow_same_day_cancel')?.checked === true,
+        can_view_all_stock: document.getElementById('bperm-can_view_all_stock')?.checked === true,
+        allow_stock_transfer: document.getElementById('bperm-allow_stock_transfer')?.checked === true,
+        allow_manufacturing: document.getElementById('bperm-allow_manufacturing')?.checked === true,
+        allow_customers_mgmt: document.getElementById('bperm-allow_customers_mgmt')?.checked === true,
+        allow_employees: document.getElementById('bperm-allow_employees')?.checked === true
+      };
+      const btn = document.getElementById('btn-save-branch-perms');
+      if (btn) btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('rpc_admin_update_branch_permissions', {
+          p_branch_id: branchId,
+          p_permissions: payload
+        });
+        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        const br = (state.branches || []).find(b => Number(b.id) === branchId);
+        if (br) {
+          br.branch_permissions = data?.branch_permissions || payload;
+          br.can_view_all_stock = payload.can_view_all_stock;
+        }
+        toast(`تم حفظ صلاحيات «${data?.branch_name || br?.name || 'الفرع'}» بنجاح وتطبيقها فوراً ✓`, 'success');
+        renderBranchesAndUsersTables();
+        renderBranchPermissionsConsole();
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -21583,7 +21993,7 @@ ${reasons.join(' • ')}
       if (forceAll || (isPanelVisible('sec-cards') && isPanelVisible('card-sub-items-list'))) renderCardsItemsCatalog();
       if (forceAll || (isPanelVisible('sec-cards') && (isPanelVisible('card-sub-categories') || isPanelVisible('card-sub-units')))) renderCategoriesAndUnitsTables();
       if (forceAll || (isPanelVisible('sec-parties') && isPanelVisible('parties-list-panel'))) renderPartiesTable();
-      if (forceAll || isPanelVisible('sec-branches')) renderBranchesAndUsersTables();
+      if (forceAll || isPanelVisible('sec-branches')) { renderBranchesAndUsersTables(); if (isPanelVisible('br-sub-perms')) renderBranchPermissionsConsole(); }
       if (forceAll || (isPanelVisible('sec-warehouse') && isPanelVisible('wh-adjust'))) renderStockAdjustmentsTable();
       if (forceAll || (isPanelVisible('sec-reports') && isPanelVisible('rep-panel-accounts'))) renderAccountsTreeTable();
     }
@@ -22082,11 +22492,42 @@ ${reasons.join(' • ')}
       renderOwnerBranchesComparisonUI();
     }
 
+    let ownerOverheadMode = 'direct'; // 'direct' | 'sales' | 'equal'
+    function setOwnerOverheadMode(mode) {
+      ownerOverheadMode = ['direct', 'sales', 'equal'].includes(mode) ? mode : 'direct';
+      renderOwnerBranchesComparisonUI();
+    }
+
     function renderOwnerBranchesComparisonUI() {
       const d = cachedOwnerExecSummary;
       if (!d) return;
       const showProf = d.show_profit !== false && d.net_profit_usd !== null;
       document.getElementById('own-exec-count-lbl').textContent = `${fmt(d.sale_count || 0, 0)} فاتورة بيع`;
+
+      const sharedTotal = Number(d.shared_overhead_usd || 0);
+      const ohBar = document.getElementById('own-overhead-mode-bar');
+      if (ohBar) {
+        const showBar = showProf && sharedTotal > 0.001;
+        ohBar.classList.toggle('hidden', !showBar);
+        if (showBar) {
+          const sumTxt = document.getElementById('own-overhead-summary-txt');
+          if (sumTxt) {
+            sumTxt.textContent = `🌐 المصاريف المشتركة للفترة: $${fmt(sharedTotal, 3)} (مشتريات $${fmt(d.shared_purchasing_exp_usd || 0, 3)} + إدارة $${fmt(d.shared_hq_exp_usd || 0, 3)})`;
+          }
+          ['direct', 'sales', 'equal'].forEach(m => {
+            const btn = document.getElementById(`btn-own-oh-${m}`);
+            if (btn) btn.className = ownerOverheadMode === m ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+          });
+        } else {
+          ownerOverheadMode = 'direct';
+        }
+      }
+      const npTh = document.getElementById('own-br-net-profit-th');
+      if (npTh) {
+        npTh.textContent = ownerOverheadMode === 'sales'
+          ? 'صافي الربح بعد المشترك ($)'
+          : (ownerOverheadMode === 'equal' ? 'صافي الربح (مشترك بالتساوي $)' : 'صافي الربح المباشر ($)');
+      }
 
       const branches = d.branches || [];
       document.getElementById('own-exec-branches-body').innerHTML = branches.map(b => {
@@ -22094,7 +22535,16 @@ ${reasons.join(' • ')}
           ? `<span class="badge ${Number(b.price_diff_usd) < 0 ? 'badge-danger' : 'badge-warning'}">${b.override_count} تعديل (${Number(b.price_diff_usd) >= 0 ? '+' : '-'}$${fmt(Math.abs(b.price_diff_usd), 3)})</span>`
           : '<span class="badge badge-success">مطابق ✓</span>';
         const gp = Number(b.gross_profit_usd || 0);
-        const np = Number(b.net_profit_usd || 0);
+        const npDirect = Number(b.net_profit_usd || 0);
+        const np = ownerOverheadMode === 'sales'
+          ? Number(b.net_profit_after_sales_alloc_usd ?? npDirect)
+          : (ownerOverheadMode === 'equal' ? Number(b.net_profit_after_equal_alloc_usd ?? npDirect) : npDirect);
+        const ohShare = ownerOverheadMode === 'sales'
+          ? Number(b.shared_overhead_sales_usd || 0)
+          : (ownerOverheadMode === 'equal' ? Number(b.shared_overhead_equal_usd || 0) : 0);
+        const ohSubHtml = (showProf && ownerOverheadMode !== 'direct' && ohShare > 0.001)
+          ? `<div class="text-xs text-muted" style="font-weight:500;">حصة مشترك: −$${fmt(ohShare, 3)}${ownerOverheadMode === 'sales' ? ` (${fmt(b.sales_share_pct || 0, 1)}%)` : ''}</div>`
+          : '';
         return `
           <tr class="tr-br-accent ${getBranchColorClass(b.branch_id, b.branch_name)}">
             <td class="font-bold">${renderBranchBadge(b.branch_id, b.branch_name)}</td>
@@ -22102,7 +22552,7 @@ ${reasons.join(' • ')}
             <td class="font-bold"><span class="num">${fmt(b.net_sales_syp, 0)}</span> ل.س</td>
             <td class="num font-bold">$${fmt(b.net_sales_all_usd, 3)}</td>
             <td class="num own-prof-col">${showProf ? `${gp < 0 ? '-' : ''}$${fmt(Math.abs(gp), 3)}` : '—'}</td>
-            <td class="num font-bold own-prof-col" style="color:${np < 0 ? '#b91c1c' : '#15803d'};">${showProf ? `${np < 0 ? '-' : ''}$${fmt(Math.abs(np), 3)}` : '—'}</td>
+            <td class="num font-bold own-prof-col" style="color:${np < 0 ? '#b91c1c' : '#15803d'};">${showProf ? `${np < 0 ? '-' : ''}$${fmt(Math.abs(np), 3)}${ohSubHtml}` : '—'}</td>
             <td>${ovBadge}</td>
           </tr>`;
       }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد مبيعات في هذه الفترة</td></tr>`;
@@ -24173,6 +24623,15 @@ ${reasons.join(' • ')}
           userProfile.is_active = hb.is_active !== false;
           if (hb.exchange_rate) state.settings.exchange_rate = hb.exchange_rate;
           if (Object.prototype.hasOwnProperty.call(hb, 'pricing_exchange_rate')) state.settings.pricing_exchange_rate = hb.pricing_exchange_rate;
+          if (typeof updateHeaderRateDisplay === 'function') updateHeaderRateDisplay();
+          if (hb.branch_permissions && userProfile?.role === 'branch') {
+            const myBr = (state.branches || []).find(b => Number(b.id) === Number(userProfile.branch_id));
+            if (myBr) {
+              myBr.branch_permissions = hb.branch_permissions;
+              myBr.can_view_all_stock = hb.branch_permissions.can_view_all_stock === true;
+            }
+            applyBranchPermissionsUI();
+          }
           if (hb.rounding_step) state.settings.rounding_step = hb.rounding_step;
           if (hb.wholesale_rounding_step) state.settings.wholesale_rounding_step = hb.wholesale_rounding_step;
           if (hb.rounding_mode) state.settings.rounding_mode = hb.rounding_mode;

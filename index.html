@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v132 -->
+<!-- POS SMART HTML Version: v133 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -65,7 +65,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v132 ' + errList.join(' || ');
+          lastReport = 'POS SMART v133 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -659,9 +659,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v132" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v133" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v132</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v133</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -758,7 +758,7 @@
             <div class="tile-sub">إضافة زبون • كشف حساب • ديون معدومة</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openSection('sec-employees', 'العمال والرواتب')">
+          <button type="button" id="br-home-tile-employees" class="tile-btn" onclick="openSection('sec-employees', 'العمال والرواتب')">
             <span class="tile-alert-badge emp-unclosed-badge num hidden" id="badge-emp-home-branch" title="فترات عمال منتهية بانتظار الإغلاق">0</span>
             <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="19" cy="16" r="6" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.7"/>
@@ -824,7 +824,7 @@
       <path d="M12 13V10.5C12 9.1 13.1 8 14.5 8H25C26.4 8 27.5 9.1 27.5 10.5V13" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
     </svg></div>
             <div class="tile-title">صندوق العهدة</div>
-            <div class="tile-sub">دفع • مصاريف طريق • تصريف • كشف</div>
+            <div class="tile-sub">قبض سلفة • دفع • مصاريف • تصريف • كشف</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-cards', 'بطاقات التأسيس')">
@@ -1438,7 +1438,7 @@
             <div class="tile-sub">إدخال مشتريات ومواد</div>
           </button>
 
-          <button type="button" class="tile-btn sale-tile" onclick="openInvoiceTypeForm('sale_return')">
+          <button type="button" id="inv-tile-sale-return" class="tile-btn sale-tile" onclick="openInvoiceTypeForm('sale_return')">
             <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M17 14L9 21L17 28" stroke="var(--ico-accent)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M10 21H29C34.5228 21 39 25.4772 39 31C39 35.4 35.8 39 31.5 39.8" stroke="var(--ico-main)" stroke-width="3.4" stroke-linecap="round"/>
@@ -1913,7 +1913,7 @@
             <div class="tile-sub">سند دفع / صرف</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openVoucherKindForm('exchange', 'تصريف عملة')">
+          <button type="button" id="cb-tile-exchange" class="tile-btn" onclick="openVoucherKindForm('exchange', 'تصريف عملة')">
             <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="15.5" cy="17.5" r="8.5" fill="var(--ico-accent)" fill-opacity="0.18" stroke="var(--ico-accent)" stroke-width="2.6"/>
       <path d="M15.5 13.5V21.5M13.5 15.8C13.5 14.8 14.4 14.2 15.5 14.2C16.6 14.2 17.5 14.8 17.5 15.8C17.5 16.9 13.5 17.5 13.5 18.6C13.5 19.6 14.4 20.2 15.5 20.2C16.6 20.2 17.5 19.6 17.5 18.6" stroke="var(--ico-accent)" stroke-width="1.9" stroke-linecap="round"/>
@@ -1968,7 +1968,7 @@
               <div class="grid grid-3 mb-2">
                 <div class="admin-only">
                   <label>الفرع</label>
-                  <select id="vch-branch" onchange="if(document.getElementById('vch-mode')?.value==='account') filterVchAccounts();"></select>
+                  <select id="vch-branch" onchange="if(document.getElementById('vch-mode')?.value==='account') filterVchAccounts(); syncVoucherExpenseBranchUI();"></select>
                 </div>
                 <div id="vch-mode-wrap">
                   <label>جهة السند</label>
@@ -1987,6 +1987,13 @@
                   <select id="vch-account" onchange="onVchAccountChange()"></select>
                   <div id="v106-acc-curr-hint" class="text-xs text-muted hidden" style="margin-top:5px;"></div>
                 </div>
+              </div>
+
+              <!-- v133: Expense Beneficiary Cost Center (Admin & Purchasing for Expense Vouchers) -->
+              <div id="vch-exp-branch-wrap" class="hidden mb-2" style="background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:10px;padding:10px 12px;">
+                <label for="vch-expense-branch" style="color:#0f766e;margin-bottom:4px;">🏷️ تحميل المصروف على (مركز التكلفة)</label>
+                <select id="vch-expense-branch" onchange="updateVoucherExpenseBranchHint()"></select>
+                <div id="vch-exp-branch-hint" class="text-xs text-muted mt-1" style="line-height:1.45;"></div>
               </div>
 
               <!-- Dual-Currency Settlement Box for Customers & Suppliers -->
@@ -2404,7 +2411,7 @@
 
         <!-- Step A2: Dedicated Operations Hub (التحويل والتصنيع — 3 بطاقات متوازنة بلا تمرير v83) -->
         <div id="wh-ops-menu" class="home-grid hidden">
-          <button type="button" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-transfer', 'تحويل لمستودع آخر')">
+          <button type="button" id="wh-ops-tile-transfer" class="tile-btn non-purch-tile" onclick="openWarehouseSubPanel('wh-transfer', 'تحويل لمستودع آخر')">
             <span class="tile-alert-badge stock-trf-badge num hidden" id="badge-stock-trf-tile" title="بضاعة بالطريق أو مرفوضة">0</span>
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M10 17H36M30 11L37 17L30 23" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -3302,6 +3309,15 @@
             <div class="tile-title">العمال والرواتب</div>
             <div class="tile-sub">رقابة عمال الفروع • أجور • سلف • كشوفات</div>
           </button>
+
+          <button type="button" class="tile-btn tile-span-full" onclick="openBranchesSubPanel('br-sub-perms', 'صلاحيات الفروع الموحّدة (RBAC)')">
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 6L39 12V24C39 33.5 32.5 39.8 24 42C15.5 39.8 9 33.5 9 24V12L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M18 24L22.5 28.5L31 19.5" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">🛡️ صلاحيات الفروع الموحّدة</div>
+            <div class="tile-sub">مصفوفة 12 ضابطاً لكل فرع • قوالب جاهزة • سقف الحسم وقفل السعر • تطبيق فوري على السيرفر</div>
+          </button>
         </div>
 
         <!-- Step B: Dedicated Sub-Panel View -->
@@ -3562,6 +3578,138 @@
               <button type="button" id="btn-save-owner-perms" class="btn-primary" style="width:100%;" onclick="saveOwnerPermissions()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ صلاحيات تقارير المالكين</button>
             </div>
           </div>
+
+          <!-- Sub-panel 4: لوحة صلاحيات الفروع الموحّدة (RBAC Matrix — v133) -->
+          <div id="br-sub-perms" class="br-sub-panel hidden">
+            <!-- 1) Quick Matrix Comparison Across All Branches -->
+            <div class="card" style="border:1.5px solid var(--primary);">
+              <div class="card-title">
+                <span>🛡️ مصفوفة صلاحيات الفروع (نظرة شاملة)</span>
+                <span class="badge badge-info">تُطبّق فوراً على السيرفر والواجهة</span>
+              </div>
+              <div class="text-xs text-muted mb-2">اضغط على أي فرع في الجدول أو اختره أدناه لتعديل صلاحياته الـ 12 بشكل مستقل أو تطبيق قالب جاهز بضغطة واحدة.</div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الفرع</th>
+                      <th>تعديل السعر</th>
+                      <th>سقف الحسم</th>
+                      <th>الآجل</th>
+                      <th>مرتجع</th>
+                      <th>تصريف</th>
+                      <th>مصاريف</th>
+                      <th>إلغاء اليوم</th>
+                      <th>مراقبة المخزون</th>
+                      <th>تحويل</th>
+                      <th>تصنيع</th>
+                      <th>الزبائن</th>
+                      <th>العمال</th>
+                      <th>تعديل</th>
+                    </tr>
+                  </thead>
+                  <tbody id="br-perms-matrix-body">
+                    <tr><td colspan="14" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 2) Interactive Per-Branch RBAC Editor -->
+            <div class="card" style="border:2px solid var(--primary);background:#f7fcfb;">
+              <div class="card-title">
+                <span>🎛️ محرّر صلاحيات الفرع</span>
+                <span id="bp-active-badge" class="badge badge-success">—</span>
+              </div>
+
+              <div class="grid grid-2 mb-2" style="align-items:end;gap:10px;">
+                <div>
+                  <label for="bp-branch-select">اختر الفرع (نقطة البيع)</label>
+                  <select id="bp-branch-select" onchange="loadBranchPermsEditor(Number(this.value))"></select>
+                </div>
+                <div>
+                  <label>⚡ قوالب جاهزة بضغطة واحدة (Role Presets)</label>
+                  <div class="flex gap-1 flex-wrap">
+                    <button type="button" class="btn-outline btn-sm" onclick="applyBranchPermPreset('standard_pos')" title="قفل السعر، سقف حسم 2%، بدون مرتجع/تصريف/تحويل/تصنيع/إلغاء">🔒 نقطة بيع قياسية</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="applyBranchPermPreset('main_warehouse')" title="مستودع رئيسي: مراقبة كافة الفروع + تحويلات + تصنيع + سقف حسم 5%">🏭 مستودع رئيسي</button>
+                    <button type="button" class="btn-warning btn-sm" onclick="applyBranchPermPreset('extended_branch')" title="فتح كافة الصلاحيات التشغيلية وتعديل السعر وسقف حسم مفتوح">⭐ صلاحيات موسّعة</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2" style="gap:10px;">
+                <!-- Domain 1: Sales & Pricing -->
+                <div style="background:#ffffff;border:1px solid #c5e3d9;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;">
+                  <div class="font-bold" style="color:#0f766e;font-size:13.5px;border-bottom:1px solid #e2f2ec;padding-bottom:6px;">🛒 1. المبيعات والتسعير</div>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_price_edit" style="width:18px;height:18px;min-height:auto;" />
+                    <span>✏️ السماح بتعديل سعر البيع يدوياً</span>
+                  </label>
+                  <div>
+                    <label for="bperm-max_discount_pct" style="font-size:12.5px;color:#92400e;margin-bottom:3px;">🏷️ سقف نسبة الحسم للفرع (%) — <span class="text-muted">0 = مفتوح</span></label>
+                    <input type="number" id="bperm-max_discount_pct" min="0" max="99.99" step="0.5" dir="ltr" placeholder="0" style="min-height:38px;" />
+                  </div>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_credit_sale" style="width:18px;height:18px;min-height:auto;" />
+                    <span>🧾 السماح بالبيع الآجل (على الذمة)</span>
+                  </label>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_sale_return" style="width:18px;height:18px;min-height:auto;" />
+                    <span>↩️ السماح بعمل مرتجع بيع</span>
+                  </label>
+                </div>
+
+                <!-- Domain 2: Cashbox & Expenses -->
+                <div style="background:#ffffff;border:1px solid #c5e3d9;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;">
+                  <div class="font-bold" style="color:#0f766e;font-size:13.5px;border-bottom:1px solid #e2f2ec;padding-bottom:6px;">💰 2. الصندوق والمصاريف والرقابة</div>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_fx_exchange" style="width:18px;height:18px;min-height:auto;" />
+                    <span>💱 السماح بسندات تصريف العملة (FX)</span>
+                  </label>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_expenses" style="width:18px;height:18px;min-height:auto;" />
+                    <span>🧾 السماح بصرف المصاريف من الصندوق</span>
+                  </label>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_same_day_cancel" style="width:18px;height:18px;min-height:auto;" />
+                    <span>🚫 السماح بإلغاء فواتير وسندات اليوم نفسه</span>
+                  </label>
+                </div>
+
+                <!-- Domain 3: Inventory & Manufacturing -->
+                <div style="background:#ffffff;border:1px solid #c5e3d9;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;">
+                  <div class="font-bold" style="color:#0f766e;font-size:13.5px;border-bottom:1px solid #e2f2ec;padding-bottom:6px;">📦 3. المخزون والتصنيع</div>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-can_view_all_stock" style="width:18px;height:18px;min-height:auto;" />
+                    <span>👁️ مستودع رئيسي (مراقبة مخزون ونواقص كافة الفروع)</span>
+                  </label>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_stock_transfer" style="width:18px;height:18px;min-height:auto;" />
+                    <span>🚚 السماح بإرسال تحويلات مخزنية لمستودع آخر</span>
+                  </label>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_manufacturing" style="width:18px;height:18px;min-height:auto;" />
+                    <span>🏭 السماح بأوامر التصنيع والخلط</span>
+                  </label>
+                </div>
+
+                <!-- Domain 4: Customers & Employees -->
+                <div style="background:#ffffff;border:1px solid #c5e3d9;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;">
+                  <div class="font-bold" style="color:#0f766e;font-size:13.5px;border-bottom:1px solid #e2f2ec;padding-bottom:6px;">👥 4. الزبائن والعمال</div>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_customers_mgmt" style="width:18px;height:18px;min-height:auto;" />
+                    <span>➕ إضافة زبائن جدد ورفع طلبات الديون المعدومة</span>
+                  </label>
+                  <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                    <input type="checkbox" id="bperm-allow_employees" style="width:18px;height:18px;min-height:auto;" />
+                    <span>👷 إدارة شاشة العمال والرواتب والسلف</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" id="btn-save-branch-perms" class="btn-primary" style="width:100%;" onclick="saveBranchPermissions()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ صلاحيات الفرع وتطبيقها فوراً</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -3571,7 +3719,7 @@
       <section id="sec-parties" class="sec-panel hidden">
         <!-- Step A: 4 Independent Balanced Icon Tiles (Add | Directory | Statement | Bad Debts) -->
         <div id="parties-menu" class="home-grid">
-          <button type="button" class="tile-btn" onclick="openAddNewPartyPanel(false)">
+          <button type="button" id="parties-tile-add" class="tile-btn" onclick="openAddNewPartyPanel(false)">
             <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="19" cy="17" r="6.5" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.8"/>
       <path d="M7 38C7 32.2 12.2 28 19 28C25.8 28 31 32.2 31 38" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round"/>
@@ -4229,6 +4377,7 @@
                 </div>
                 <div id="income-stmt-body"></div>
               </div>
+              <div id="inc-overhead-alloc-box" class="hidden mt-3" style="background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:12px;padding:12px;"></div>
             </div>
           </div>
 
@@ -5566,7 +5715,10 @@
           <!-- Sub-panel 2: ضوابط الرقابة والفروع -->
           <div id="set-sub-controls" class="set-sub-panel admin-only hidden">
             <div class="card" style="border:1.5px solid #fcd34d;background:#fffdf7;">
-              <div class="card-title"><span>🔒 ضوابط الرقابة والفروع</span></div>
+              <div class="card-title">
+                <span>🔒 ضوابط الرقابة الافتراضية</span>
+                <button type="button" class="btn-outline btn-sm" onclick="openSection('sec-branches','إدارة الفروع والمستخدمين',true);openBranchesSubPanel('br-sub-perms','صلاحيات الفروع الموحّدة (RBAC)');">🛡️ صلاحيات كل فرع</button>
+              </div>
               <div class="mb-2" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1px solid #c5e3d9;display:flex;flex-direction:column;gap:10px;">
                 <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
                   <input type="checkbox" id="set-allow-neg-cash" style="width:18px;height:18px;min-height:auto;" />
@@ -5651,7 +5803,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v132</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v133</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -6701,6 +6853,17 @@
                 <button type="button" class="btn-outline btn-sm" onclick="setOwnerBranchesRange('all')">الكل</button>
               </div>
 
+              <div id="own-overhead-mode-bar" class="hidden mb-2" style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 10px;">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span id="own-overhead-summary-txt" class="text-xs font-bold" style="color:#0f766e;">🌐 المصاريف المشتركة (المشتريات والإدارة): $0</span>
+                  <div class="flex gap-1 flex-wrap">
+                    <button type="button" id="btn-own-oh-direct" class="btn-primary btn-sm" onclick="setOwnerOverheadMode('direct')">الربح المباشر</button>
+                    <button type="button" id="btn-own-oh-sales" class="btn-outline btn-sm" onclick="setOwnerOverheadMode('sales')">بعد المشترك (حسب المبيعات)</button>
+                    <button type="button" id="btn-own-oh-equal" class="btn-outline btn-sm" onclick="setOwnerOverheadMode('equal')">بعد المشترك (بالتساوي)</button>
+                  </div>
+                </div>
+              </div>
+
               <div class="table-wrap mb-2">
                 <table>
                   <thead>
@@ -6710,7 +6873,7 @@
                       <th>صافي المبيعات (ل.س)</th>
                       <th>صافي المبيعات ($)</th>
                       <th class="own-prof-col">مجمل الربح ($)</th>
-                      <th class="own-prof-col">صافي الربح ($)</th>
+                      <th class="own-prof-col" id="own-br-net-profit-th">صافي الربح ($)</th>
                       <th>تعديلات الأسعار</th>
                     </tr>
                   </thead>
@@ -7367,8 +7530,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v132) -->
-  <script src="app.js?v=132" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v133) -->
+  <script src="app.js?v=133" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

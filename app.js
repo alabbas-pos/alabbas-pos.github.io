@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v150 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v151 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 150;
-    const APP_VERSION_LABEL = 'v150';
+    const APP_VERSION_NUM = 151;
+    const APP_VERSION_LABEL = 'v151';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -170,25 +170,60 @@
       return !code;
     }
 
+    // v151: In-memory fallback stores ensure identical client_request_id reuse even if localStorage fails/is full
+    const memoryIdemStore = new Map();
+    const memoryAcctGuardStore = new Map();
+
+    function readPendingGuardRecord(storeKey, memMap, requireId = true) {
+      try {
+        const raw = localStorage.getItem(storeKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.digest && (!requireId || parsed.id)) {
+            memMap.set(storeKey, parsed);
+            return parsed;
+          }
+          localStorage.removeItem(storeKey);
+        }
+      } catch {}
+      const mem = memMap.get(storeKey);
+      if (mem && mem.digest && (!requireId || mem.id)) return mem;
+      return null;
+    }
+
+    function writePendingGuardRecord(storeKey, record, memMap) {
+      memMap.set(storeKey, record);
+      let persisted = false;
+      try {
+        const serialized = JSON.stringify(record);
+        localStorage.setItem(storeKey, serialized);
+        persisted = (localStorage.getItem(storeKey) === serialized);
+      } catch {
+        persisted = false;
+      }
+      return persisted;
+    }
+
+    function clearPendingGuardRecord(storeKey, memMap, expectedId = null) {
+      const mem = memMap.get(storeKey);
+      if (!expectedId || !mem || mem.id === expectedId) {
+        memMap.delete(storeKey);
+      }
+      try {
+        const cur = JSON.parse(localStorage.getItem(storeKey) || 'null');
+        if (!expectedId || !cur || cur.id === expectedId) {
+          localStorage.removeItem(storeKey);
+        }
+      } catch {}
+    }
+
     async function rememberActionPost(scopeKey, payload, labelAr = 'العملية') {
       const baseKey = typeof getDraftStorageKey === 'function' ? getDraftStorageKey() : ('pos_smart_' + (currentUser?.id || 'anon'));
       const storeKey = `${baseKey}:idem147:${scopeKey}`;
       const body = JSON.stringify({ ...payload, p_client_request_id: null });
       const digest = await computeRequestDigest(body);
-      let pending = null;
-      try {
-        const raw = localStorage.getItem(storeKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.id && parsed.digest && (!parsed.ts || (Date.now() - Number(parsed.ts)) < 86400000)) {
-            pending = parsed;
-          } else {
-            localStorage.removeItem(storeKey);
-          }
-        }
-      } catch {
-        try { localStorage.removeItem(storeKey); } catch {}
-      }
+      // v151: Never silently expire an unconfirmed request (DB unique index protects indefinitely)
+      const pending = readPendingGuardRecord(storeKey, memoryIdemStore, true);
       if (pending && pending.digest !== digest) {
         const proceed = await openAppDialog({
           title: `عملية ${labelAr} سابقة بلا تأكيد`,
@@ -199,15 +234,9 @@
         if (!proceed) return null;
       }
       const id = (pending && pending.digest === digest) ? pending.id : genClientReqId();
-      try {
-        localStorage.setItem(storeKey, JSON.stringify({ id, digest, ts: Date.now() }));
-      } catch {}
-      const clear = () => {
-        try {
-          const cur = JSON.parse(localStorage.getItem(storeKey) || 'null');
-          if (!cur || cur.id === id) localStorage.removeItem(storeKey);
-        } catch {}
-      };
+      const record = { id, digest, ts: pending?.digest === digest ? (pending.ts || Date.now()) : Date.now() };
+      const persisted = writePendingGuardRecord(storeKey, record, memoryIdemStore);
+      const clear = () => clearPendingGuardRecord(storeKey, memoryIdemStore, id);
       const handleError = (err) => {
         if (isIdempotentDuplicateError(err)) {
           clear();
@@ -219,27 +248,14 @@
         }
         return 'uncertain';
       };
-      return { id, clear, handleError };
+      return { id, persisted, clear, handleError };
     }
 
     async function guardAccountingPost(scopeKey, payload, labelAr = 'القيد المحاسبي') {
       const baseKey = typeof getDraftStorageKey === 'function' ? getDraftStorageKey() : ('pos_smart_' + (currentUser?.id || 'anon'));
       const storeKey = `${baseKey}:acctguard147:${scopeKey}`;
       const digest = await computeRequestDigest(JSON.stringify(payload));
-      let pending = null;
-      try {
-        const raw = localStorage.getItem(storeKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.digest && parsed.ts && (Date.now() - Number(parsed.ts)) < 7200000) {
-            pending = parsed;
-          } else {
-            localStorage.removeItem(storeKey);
-          }
-        }
-      } catch {
-        try { localStorage.removeItem(storeKey); } catch {}
-      }
+      const pending = readPendingGuardRecord(storeKey, memoryAcctGuardStore, false);
       if (pending) {
         const samePayload = pending.digest === digest;
         const proceed = await openAppDialog({
@@ -253,12 +269,8 @@
         });
         if (!proceed) return null;
       }
-      try {
-        localStorage.setItem(storeKey, JSON.stringify({ digest, ts: Date.now() }));
-      } catch {}
-      const clear = () => {
-        try { localStorage.removeItem(storeKey); } catch {}
-      };
+      writePendingGuardRecord(storeKey, { digest, ts: Date.now() }, memoryAcctGuardStore);
+      const clear = () => clearPendingGuardRecord(storeKey, memoryAcctGuardStore, null);
       const handleError = (err) => {
         if (!isUncertainNetworkError(err)) clear();
       };
@@ -3350,17 +3362,47 @@
           });
         }
         if (!tasks.length) return true;
+        const keyToScope = {
+          settings: 'settings',
+          branches: 'branches',
+          cashboxes: 'cash',
+          categories: 'categories',
+          units: 'units',
+          items: 'items',
+          branchStock: 'stock',
+          parties: 'parties',
+          accounts: 'accounts',
+          mfgOrders: 'mfg',
+          transfers: 'transfers',
+          stockAdjustments: 'adjustments',
+          profiles: 'profiles',
+          priceListSnapshots: 'priceLists'
+        };
+        const failedOut = (opts && opts.failedScopes && typeof opts.failedScopes === 'object') ? opts.failedScopes : null;
+        const markKeyFailed = (k) => {
+          anyError = true;
+          if (!failedOut) return;
+          if (k === 'costOverlay') {
+            if (scopes.items) failedOut.items = true;
+            if (scopes.stock) failedOut.stock = true;
+            if (scopes.mfg) failedOut.mfg = true;
+            return;
+          }
+          const sc = keyToScope[k] || k;
+          failedOut[sc] = true;
+        };
+
         const results = await Promise.all(tasks);
         let costOverlayData = null;
         let plSnapRes = null;
         let anyError = false;
         results.forEach((res, idx) => {
           const k = keys[idx];
-          if (k === 'settings') { if (res.data) state.settings = res.data; else if (res.error) anyError = true; }
-          else if (k === 'costOverlay') { if (!res.error && res.data) costOverlayData = res.data; }
-          else if (k === 'priceListSnapshots') { if (!res.error) plSnapRes = res; else anyError = true; }
-          else if (!res.error) state[k] = res.data || [];
-          else { anyError = true; console.warn('Partial refresh failed for', k, res.error?.message || res.error); }
+          if (k === 'settings') { if (res && res.data) state.settings = res.data; else if (res?.error) markKeyFailed(k); }
+          else if (k === 'costOverlay') { if (res && !res.error && res.data) costOverlayData = res.data; else if (res?.error) markKeyFailed(k); }
+          else if (k === 'priceListSnapshots') { if (res && !res.error) plSnapRes = res; else markKeyFailed(k); }
+          else if (res && !res.error) state[k] = res.data || [];
+          else { markKeyFailed(k); console.warn('Partial refresh failed for', k, res?.error?.message || res?.error); }
         });
         if (costOverlayData) applyCostOverlay(costOverlayData);
         if (plSnapRes && typeof applyLoadedPriceListSnapshots === 'function') applyLoadedPriceListSnapshots(plSnapRes);
@@ -3408,6 +3450,9 @@
         }
         return !anyError;
       } catch (err) {
+        if (opts && opts.failedScopes && typeof opts.failedScopes === 'object') {
+          Object.keys(scopes || {}).forEach(sc => { if (scopes[sc]) opts.failedScopes[sc] = true; });
+        }
         updateConnBadge(navigator.onLine ? 'stale' : 'offline');
         if (!isSilent) toast('تعذر تحديث الأرصدة من السيرفر — تحقق من الإنترنت', 'error');
         console.error(err);
@@ -5848,13 +5893,16 @@
         if (totalModeTag) newRow.total_mode = totalModeTag;
       }
 
+      let targetLineIdx = invLines.length;
       if (invEditLineIdx !== null && invEditLineIdx >= 0 && invEditLineIdx < invLines.length) {
+        targetLineIdx = invEditLineIdx;
         invLines[invEditLineIdx] = newRow;
         invEditLineIdx = null;
         syncInvEditButtonUI();
         toast('تم تعديل السطر بنجاح', 'success');
       } else {
         // v131: إضافة كل سطر بشكل مستقل وبنفس تسلسل الإدخال دون دمج المواد المتشابهة
+        targetLineIdx = invLines.length;
         invLines.push(newRow);
       }
       invLineInputMode = 'qty';
@@ -5870,6 +5918,9 @@
       updateInvItemStockHintOnly();
       renderInvoiceLines();
       saveInvoiceDraft();
+      if (document.getElementById('inv-type')?.value === 'sale') {
+        scheduleLiveSaleCostCheck({ immediate: true, toastLineIdx: targetLineIdx });
+      }
     }
 
     function removeInvoiceLine(idx) {
@@ -5885,7 +5936,8 @@
       saveInvoiceDraft();
     }
 
-    // Server-side sale cost check (executed once on invoice post — zero typing traffic). Never caches or displays branch cost.
+    // Server-side sale cost check (v151: live check on adding/editing line & discount change + final check on invoice post).
+    // Never caches or displays raw branch cost numbers on the client.
     async function checkSaleCosts(lines, branch, currency, discount) {
       const {data,error} = await sb.rpc('rpc_sale_cost_check_v1', {
         p_branch: branch, p_currency: currency, p_discount: discount,
@@ -5904,18 +5956,30 @@
     }
     let lastSaleBelowCostIds = new Set();
     let lastSaleBelowCostSig = '';
-    function getSaleCostStateSig(type, currency, discount) {
+    let liveSaleCostCheckTimer = null;
+    let liveSaleCostCheckSeq = 0;
+
+    function getSaleCostStateSig(type, currency, discount, branchId = null) {
+      const br = branchId != null ? Number(branchId) : Number(getActiveBranchId('inv-branch') || 0);
       return JSON.stringify([
         type || '',
+        br,
         currency || '',
         Number(discount || 0),
         (invLines || []).map(l => [l.item_id, l.sale_unit || 'base', l.qty, l.sale_qty, getInvLineAmount(l)])
       ]);
     }
-    function paintSaleCostHighlights(belowLineIdxs, sig = '') {
+    function cancelPendingLiveSaleCostCheck() {
+      if (liveSaleCostCheckTimer) {
+        clearTimeout(liveSaleCostCheckTimer);
+        liveSaleCostCheckTimer = null;
+      }
+      liveSaleCostCheckSeq++;
+    }
+    function paintSaleCostHighlights(belowLineIdxs, sig = '', checkedSig = false) {
       const belowSet = belowLineIdxs instanceof Set ? new Set(belowLineIdxs) : new Set();
       lastSaleBelowCostIds = belowSet;
-      lastSaleBelowCostSig = belowSet.size ? String(sig || '') : '';
+      lastSaleBelowCostSig = (belowSet.size || checkedSig) ? String(sig || '') : '';
       document.querySelectorAll('[data-sale-cost]').forEach(el => {
         const idx = Number(el.dataset.saleCost);
         const line = invLines[idx];
@@ -5927,13 +5991,82 @@
         if (row) row.classList.toggle(row.matches('tr') ? 'inv-row-below-price' : 'is-below-price', isBelow);
       });
     }
-    function previewSaleCosts(type, currency, discount) {
-      // Keep last submit red highlights intact until lines, currency, or discount actually change.
-      if (type === 'sale' && lastSaleBelowCostIds.size > 0 && getSaleCostStateSig(type, currency, discount) === lastSaleBelowCostSig) {
-        paintSaleCostHighlights(lastSaleBelowCostIds, lastSaleBelowCostSig);
+    function scheduleLiveSaleCostCheck({ immediate = false, toastLineIdx = null } = {}) {
+      if (!sb || !userProfile || !navigator.onLine) return;
+      const invType = document.getElementById('inv-type')?.value || '';
+      if (invType !== 'sale' || !Array.isArray(invLines) || !invLines.length) {
+        cancelPendingLiveSaleCostCheck();
         return;
       }
-      paintSaleCostHighlights(null, '');
+      const branchId = getActiveBranchId('inv-branch');
+      if (!branchId) return;
+      const curr = document.getElementById('inv-currency')?.value || 'SYP';
+      const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
+      if (subtotal <= 0) return;
+      const discCalc = getInvoiceDiscountCalc(subtotal, curr);
+      const discAmt = discCalc.invalidPct ? 0 : Math.min(subtotal, Math.max(0, Number(discCalc.amount || 0)));
+      const targetSig = getSaleCostStateSig(invType, curr, discAmt, branchId);
+      if (!immediate && targetSig === lastSaleBelowCostSig) {
+        paintSaleCostHighlights(lastSaleBelowCostIds, lastSaleBelowCostSig, true);
+        return;
+      }
+
+      if (liveSaleCostCheckTimer) {
+        clearTimeout(liveSaleCostCheckTimer);
+        liveSaleCostCheckTimer = null;
+      }
+      const seq = ++liveSaleCostCheckSeq;
+      const linesSnap = invLines.map(l => ({ ...l }));
+
+      const run = async () => {
+        liveSaleCostCheckTimer = null;
+        if (seq !== liveSaleCostCheckSeq) return;
+        const curType = document.getElementById('inv-type')?.value || '';
+        const curBr = getActiveBranchId('inv-branch');
+        const curCurr = document.getElementById('inv-currency')?.value || 'SYP';
+        const curSub = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
+        const curDisc = getInvoiceDiscountCalc(curSub, curCurr);
+        const curDiscAmt = curDisc.invalidPct ? 0 : Math.min(curSub, Math.max(0, Number(curDisc.amount || 0)));
+        const liveSig = getSaleCostStateSig(curType, curCurr, curDiscAmt, curBr);
+        if (curType !== 'sale' || liveSig !== targetSig) return;
+        try {
+          const states = await checkSaleCosts(linesSnap, branchId, curr, discAmt);
+          if (seq !== liveSaleCostCheckSeq) return;
+          const afterType = document.getElementById('inv-type')?.value || '';
+          const afterBr = getActiveBranchId('inv-branch');
+          const afterCurr = document.getElementById('inv-currency')?.value || 'SYP';
+          const afterSub = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
+          const afterDisc = getInvoiceDiscountCalc(afterSub, afterCurr);
+          const afterDiscAmt = afterDisc.invalidPct ? 0 : Math.min(afterSub, Math.max(0, Number(afterDisc.amount || 0)));
+          if (afterType !== 'sale' || getSaleCostStateSig(afterType, afterCurr, afterDiscAmt, afterBr) !== targetSig) return;
+
+          const belowIdxs = new Set();
+          states.forEach((st, i) => { if (st === 'below') belowIdxs.add(i); });
+          paintSaleCostHighlights(belowIdxs, targetSig, true);
+          if (toastLineIdx !== null && toastLineIdx >= 0 && toastLineIdx < linesSnap.length && states[toastLineIdx] === 'below') {
+            toast(`⚠️ تنبيه: سعر «${linesSnap[toastLineIdx].name || ''}» أقل من آخر تكلفة إدخال`, 'warning');
+          }
+        } catch {
+          // Silent on live check failure — final cost check still runs on invoice submit
+        }
+      };
+
+      if (immediate) run();
+      else liveSaleCostCheckTimer = setTimeout(run, 550);
+    }
+    function previewSaleCosts(type, currency, discount) {
+      if (type !== 'sale' || !Array.isArray(invLines) || !invLines.length) {
+        cancelPendingLiveSaleCostCheck();
+        paintSaleCostHighlights(null, '', false);
+        return;
+      }
+      const sig = getSaleCostStateSig(type, currency, discount);
+      if (sig === lastSaleBelowCostSig) {
+        paintSaleCostHighlights(lastSaleBelowCostIds, lastSaleBelowCostSig, true);
+        return;
+      }
+      paintSaleCostHighlights(null, '', false);
+      scheduleLiveSaleCostCheck({ immediate: false });
     }
 
     function renderInvoiceLines() {
@@ -6938,6 +7071,7 @@
             ...Array.from(document.querySelectorAll('input[id^="inv-"],select[id^="inv-"],textarea[id^="inv-"]'),e=>[e.id,e.value,e.checked])]);
           const before=snapshot();
         if(invType==='sale'){
+          cancelPendingLiveSaleCostCheck();
           let states;
           try { states=await checkSaleCosts(linesToPost,branchId,curr,discAmt); }
           catch { states=linesToPost.map(()=> 'failed'); }
@@ -6952,7 +7086,7 @@
               return '<div class="below-price-alert-row">#'+(i+1)+' '+
                 escapeHtmlText(linesToPost[i].name || String(linesToPost[i].item_id))+' — '+costLabel(v)+'</div>';
             }).join('');
-            paintSaleCostHighlights(belowIdxs, getSaleCostStateSig(invType, curr, discAmt));
+            paintSaleCostHighlights(belowIdxs, getSaleCostStateSig(invType, curr, discAmt, branchId), true);
             const accepted=await openAppDialog({
               title:'⚠️ بيع بأقل من آخر تكلفة إدخال',
               messageHtml:'<div class="below-price-alert-list">'+rows+'</div>هل تريد متابعة الترحيل؟',
@@ -6961,7 +7095,7 @@
             });
             if(!accepted) return;
           } else {
-            paintSaleCostHighlights(null);
+            paintSaleCostHighlights(null, getSaleCostStateSig(invType, curr, discAmt, branchId), true);
           }
           if(before!==snapshot()){toast('تغيّرت الفاتورة أثناء الفحص. راجعها ثم أعد الترحيل.','error');return;}
         }
@@ -27408,6 +27542,29 @@ ${reasons.join(' • ')}
     let lastSyncStamps = null;
     let syncStampsRpcAvailable = true;
 
+    function mergeCommittedSyncStamps(prevSt, freshSt, blockedScopes = {}) {
+      if (!freshSt || typeof freshSt !== 'object') return prevSt;
+      const next = (prevSt && typeof prevSt === 'object') ? { ...prevSt } : {};
+      const blocked = blockedScopes || {};
+      const domainStampCheck = {
+        items: () => !blocked.items,
+        stock: () => !blocked.stock,
+        categories_units: () => !blocked.categories && !blocked.units,
+        parties: () => !blocked.parties,
+        cashboxes: () => !blocked.cash,
+        transfers: () => !blocked.transfers,
+        mfg: () => !blocked.mfg,
+        price_lists: () => !blocked.priceLists,
+        invoices: () => !blocked.ledger,
+        vouchers: () => !blocked.ledger
+      };
+      Object.keys(freshSt).forEach(k => {
+        const allowCommit = domainStampCheck[k] ? domainStampCheck[k]() : true;
+        if (allowCommit) next[k] = freshSt[k];
+      });
+      return next;
+    }
+
     async function checkAndApplyDomainSyncStamps() {
       if (!syncStampsRpcAvailable || !sb || !userProfile) return true;
       const { data: st, error: stErr } = await sb.rpc('rpc_get_sync_stamps');
@@ -27445,16 +27602,20 @@ ${reasons.join(' • ')}
         invOrVchChanged = true;
       }
 
-      lastSyncStamps = st;
-
       const hasScopeChanges = Object.keys(changedScopes).length > 0;
       const preserveDraft = isUserEditingUnsavedForm();
+      const failedScopes = {};
+      let okPartial = true;
 
       if (hasScopeChanges) {
-        const okPartial = await refreshPartialData(changedScopes, { silent: true, preserveDraft });
-        if (!okPartial) return false;
-        // v148: Silent background refresh while preserving open draft (no disruptive toast)
+        okPartial = await refreshPartialData(changedScopes, { silent: true, preserveDraft, failedScopes });
+        if (!okPartial && Object.keys(failedScopes).length === 0) {
+          Object.keys(changedScopes).forEach(sc => { failedScopes[sc] = true; });
+        }
       }
+
+      // v151: Commit stamp ONLY for domains fetched successfully; failed domains keep prev stamp for automatic retry
+      lastSyncStamps = mergeCommittedSyncStamps(prev, st, failedScopes);
 
       if (invOrVchChanged) {
         invalidateScreenCaches('all');
@@ -27472,7 +27633,7 @@ ${reasons.join(' • ')}
           document.getElementById('rep-ps-stale-banner')?.classList.remove('hidden');
         }
       }
-      return true;
+      return okPartial;
     }
 
     async function runSilentBackgroundSync(minGapMs = 20000) {
@@ -27544,7 +27705,7 @@ ${reasons.join(' • ')}
           applySystemLockState(hb);
 
           const stampsOk = await checkAndApplyDomainSyncStamps();
-          lastDataSyncAt = Date.now();
+          if (stampsOk) lastDataSyncAt = Date.now();
           updateConnBadge(stampsOk ? 'online' : 'stale');
         } else {
           updateConnBadge('stale');
@@ -27707,13 +27868,20 @@ ${reasons.join(' • ')}
 
       silentSyncInProgress = true;
       updateConnBadge('syncing');
+      const failedScopes = {};
+      let ok = true;
       try {
         const preserveDraft = isUserEditingUnsavedForm();
-        let ok = true;
         if (Object.keys(scopesToRun).length > 0) {
-          ok = await refreshPartialData(scopesToRun, { silent: true, preserveDraft });
-          // v148: Silent realtime refresh while preserving open draft (no disruptive toast)
+          ok = await refreshPartialData(scopesToRun, { silent: true, preserveDraft, failedScopes });
+          if (!ok && Object.keys(failedScopes).length === 0) {
+            Object.keys(scopesToRun).forEach(sc => { failedScopes[sc] = true; });
+          }
         }
+        // v151: Re-queue any failed domains so they retry automatically instead of being lost
+        Object.keys(failedScopes).forEach(sc => {
+          if (failedScopes[sc]) pendingRtScopes[sc] = true;
+        });
         if (ledgerChanged) {
           invalidateScreenCaches('all');
           const invHistOpen = !document.getElementById('sec-invoices')?.classList.contains('hidden')
@@ -27731,20 +27899,33 @@ ${reasons.join(' • ')}
         if (syncStampsRpcAvailable) {
           try {
             const { data: freshSt, error: stErr } = await sb.rpc('rpc_get_sync_stamps');
-            if (!stErr && freshSt) lastSyncStamps = freshSt;
+            if (!stErr && freshSt) {
+              // v151: Do NOT advance stamps for failed domains OR new domains queued while fetch was in flight
+              const blocked = { ...failedScopes, ...pendingRtScopes };
+              if (pendingRtLedgerChanged) blocked.ledger = true;
+              lastSyncStamps = mergeCommittedSyncStamps(lastSyncStamps, freshSt, blocked);
+            }
           } catch {}
         }
-        lastDataSyncAt = Date.now();
+        if (ok && Object.keys(pendingRtScopes).length === 0) {
+          lastDataSyncAt = Date.now();
+        }
         updateConnBadge(ok ? 'online' : 'stale');
       } catch (e) {
+        ok = false;
+        Object.keys(scopesToRun).forEach(sc => { pendingRtScopes[sc] = true; });
+        if (ledgerChanged) pendingRtLedgerChanged = true;
+        if (settingsChanged) pendingRtSettingsChanged = true;
         updateConnBadge(navigator.onLine ? 'stale' : 'offline');
         console.warn('Realtime flush failed:', e);
       } finally {
         silentSyncInProgress = false;
-        if (settingsChanged) {
+        if (settingsChanged && ok) {
           runSilentBackgroundSync(0);
-        } else if (Object.keys(pendingRtScopes).length > 0 || pendingRtLedgerChanged) {
-          scheduleRealtimeFlush(1800);
+        } else if (Object.keys(pendingRtScopes).length > 0 || pendingRtLedgerChanged || pendingRtSettingsChanged) {
+          if (navigator.onLine && document.visibilityState === 'visible') {
+            scheduleRealtimeFlush(ok ? 1800 : 8000);
+          }
         }
       }
     }

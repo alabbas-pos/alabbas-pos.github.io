@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v148 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v149 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 148;
-    const APP_VERSION_LABEL = 'v148';
+    const APP_VERSION_NUM = 149;
+    const APP_VERSION_LABEL = 'v149';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -14619,8 +14619,13 @@
       }
     }
     function editParty(id) {
-      if (userProfile?.role !== 'admin') return;
+      const role = userProfile?.role;
+      if (role !== 'admin' && role !== 'purchasing') return;
       const p = state.parties.find(x => x.id === id); if (!p) return;
+      if (role === 'purchasing' && p.party_type !== 'supplier') {
+        toast('صلاحية التعديل لقسم المشتريات مخصّصة لبطاقات الموردين فقط', 'error');
+        return;
+      }
       partyEditReturnToList = true;
       document.getElementById('party-edit-id').value = p.id;
       document.getElementById('party-type').value = p.party_type;
@@ -14668,6 +14673,13 @@
       const isBranch = role === 'branch';
       const editId = isBranch ? '' : (document.getElementById('party-edit-id').value || '');
       const pt = isBranch ? 'customer' : (role === 'purchasing' ? 'supplier' : document.getElementById('party-type').value);
+      if (role === 'purchasing' && editId) {
+        const origParty = state.parties.find(x => Number(x.id) === Number(editId));
+        if (!origParty || origParty.party_type !== 'supplier') {
+          toast('لا يمكن تعديل غير بطاقات الموردين من حساب المشتريات', 'error');
+          return;
+        }
+      }
       const name = document.getElementById('party-name').value.trim();
       const phone = document.getElementById('party-phone').value.trim();
 
@@ -14870,6 +14882,8 @@
       if (eqEl) eqEl.textContent = `${sumEqUsd < 0 ? '-' : ''}$${fmt(Math.abs(sumEqUsd), 3)}`;
 
       const allowCustMgmt = !isBranch || myBranchPerm('allow_customers_mgmt', true);
+      const canEditAny = isAdmin || isPurch;
+      document.getElementById('parties-th-edit')?.classList.toggle('hidden', !canEditAny);
 
       document.getElementById('parties-list-body').innerHTML = filtered.map((p, idx) => {
         const b = state.partyBalances.get(Number(p.id));
@@ -14912,10 +14926,9 @@
             <td class="num font-bold" style="${balColor}"><div class="td-stack"><div class="td-stack-inline"><span>${fmt(Math.abs(balNat), dec)} ${p.currency === 'SYP' ? 'ل.س' : '$'}</span><span class="text-xs text-muted" style="direction:rtl;">(${dirLbl})</span></div>${eqSubLine}</div></td>
             <td>${lastInvHtml}</td>
             <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openPartyStatementDirect(${p.id})">${uiIcon('book')} كشف</button>${(p.party_type === 'customer' && balNat > (p.currency === 'SYP' ? 1 : 0.01) && (isAdmin || (isBranch && allowCustMgmt))) ? `<button type="button" class="btn-outline btn-sm" style="border-color:#fca5a5;color:#b91c1c;" onclick="openBadDebtDirect(${p.id})">${uiIcon('alert')} إعدام</button>` : ''}</div></td>
-            <td class="admin-only"><button type="button" class="btn-outline btn-sm" onclick="editParty(${p.id})">${uiIcon('edit')} تعديل</button></td>
+            <td class="${canEditAny ? '' : 'hidden'}">${(isAdmin || (isPurch && p.party_type === 'supplier')) ? `<button type="button" class="btn-outline btn-sm" onclick="editParty(${p.id})">${uiIcon('edit')} تعديل</button>` : '—'}</td>
           </tr>`;
-      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
-      document.querySelectorAll('#parties-list-body .admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      }).join('') || `<tr><td colspan="${canEditAny ? 8 : 7}" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
     }
 
     function openPartyStatementDirect(partyId) {

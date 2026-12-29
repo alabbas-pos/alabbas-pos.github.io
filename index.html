@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v147 -->
+<!-- POS SMART HTML Version: v148 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1709,7 +1709,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v147 ' + errList.join(' || ');
+          lastReport = 'POS SMART v148 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -2355,9 +2355,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v147" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v148" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v147</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v148</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -3652,12 +3652,26 @@
       <rect x="11" y="7" width="26" height="34" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
       <path d="M17 16H31M17 24H31M17 32H25" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">كشف</div>
+            <div class="tile-title">كشف صندوق</div>
             <div class="tile-sub">سجل حركات الصندوق</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openCashboxSubPanel('cb-expenses', 'كشف المصاريف')">
+          <button type="button" id="cb-tile-accounts-hub" class="tile-btn" onclick="openCashboxAccountsHub()">
             <span class="tile-alert-badge central-exp-badge num hidden" id="badge-central-exp-tile" title="طلبات مصاريف مركزية معلّقة أو مرفوضة">0</span>
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="6" width="30" height="36" rx="4.5" fill="var(--ico-accent)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.7"/>
+      <path d="M15 6V42" stroke="var(--ico-accent)" stroke-width="2.4"/>
+      <path d="M21 15H33M21 23H33M21 31H29" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">كشف حساب</div>
+            <div class="tile-sub" id="cb-tile-accounts-hub-sub">كشف المصاريف</div>
+          </button>
+        </div>
+
+        <!-- Step A2 (v148): Dedicated Account Statements Hub (كل كشف له أيقونته الخاصة المستقلة) -->
+        <div id="cb-accounts-hub" class="home-grid hidden">
+          <button type="button" id="cb-hub-tile-expenses" class="tile-btn" onclick="openCashboxSubPanel('cb-expenses', 'كشف المصاريف')">
+            <span class="tile-alert-badge central-exp-badge num hidden" id="badge-central-exp-hub" title="طلبات مصاريف مركزية معلّقة أو مرفوضة">0</span>
             <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M11 7C11 5.34 12.34 4 14 4H34C35.66 4 37 5.34 37 7V42L31 38.5L24 42L17 38.5L11 42V7Z" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.7" stroke-linejoin="round"/>
       <path d="M17 14H31M17 21H27M17 28H23" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linecap="round"/>
@@ -3666,6 +3680,17 @@
     </svg></div>
             <div class="tile-title">كشف المصاريف</div>
             <div class="tile-sub">مصاريف الصندوق حسب البند والتاريخ</div>
+          </button>
+
+          <button type="button" id="cb-hub-tile-advances" class="tile-btn hidden" onclick="openCashboxSubPanel('cb-advances', 'كشف السلف')">
+            <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="12" width="34" height="24" rx="4.5" fill="var(--ico-accent)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.7"/>
+      <path d="M7 20H41" stroke="var(--ico-accent)" stroke-width="2.6"/>
+      <circle cx="32" cy="28" r="3.5" fill="var(--ico-main)"/>
+      <path d="M14 28H23" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">كشف السلف</div>
+            <div class="tile-sub">حركات وأرصدة السلف المسموحة للقسم</div>
           </button>
         </div>
 
@@ -4072,6 +4097,96 @@
                 </table>
               </div>
               <div id="cb-exp-mobile-feed" class="stmt-mobile-feed"></div>
+            </div>
+          </div>
+
+          <!-- Sub-panel (v148): Scoped Advances Statement (كشف السلف المسموحة للقسم) -->
+          <div id="cb-advances" class="sub-panel hidden">
+            <div class="card">
+              <div class="card-title">
+                <span>💼 كشف السلف</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchCashboxAdvancesStatement(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportCashboxAdvancesPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
+                </div>
+              </div>
+
+              <div class="stmt-controls-wrap">
+                <div class="grid grid-2" style="gap:8px;">
+                  <div class="admin-only">
+                    <label>الصندوق / القسم</label>
+                    <select id="cb-adv-branch" onchange="populateCashboxAdvancesAccountFilter();fetchCashboxAdvancesStatement();" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+                  </div>
+                  <div>
+                    <label>حساب السلفة</label>
+                    <select id="cb-adv-account" onchange="fetchCashboxAdvancesStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;">
+                      <option value="">-- اختر حساب السلفة --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="stmt-date-grid">
+                  <div>
+                    <label>من تاريخ</label>
+                    <input type="date" id="cb-adv-date-from" onchange="markStmtPresetActive('cb-adv-range-seg','');fetchCashboxAdvancesStatement();" />
+                  </div>
+                  <div>
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="cb-adv-date-to" onchange="markStmtPresetActive('cb-adv-range-seg','');fetchCashboxAdvancesStatement();" />
+                  </div>
+                </div>
+                <div id="cb-adv-range-seg" class="stmt-seg-bar seg-4">
+                  <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setCashboxAdvancesRange('today')">اليوم</button>
+                  <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setCashboxAdvancesRange('week')">7 أيام</button>
+                  <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setCashboxAdvancesRange('month')">الشهر</button>
+                  <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setCashboxAdvancesRange('all')">الكل</button>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <input type="text" id="cb-adv-search" placeholder="🔍 ابحث في البيان أو رقم السند..." oninput="renderCashboxAdvancesTable()" style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px;" />
+                  <button type="button" id="btn-cb-adv-sort-toggle" class="stmt-chip-btn" style="min-height:38px;" onclick="toggleStmtSortOrder('advances')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
+                </div>
+              </div>
+
+              <div id="cb-adv-summary" class="stmt-hero-box hidden">
+                <div class="stmt-hero-top">
+                  <span class="stmt-hero-lbl" id="cb-adv-bal-lbl">صافي حركات القسم (الرصيد)</span>
+                  <span class="stmt-hero-val" id="cb-adv-final">0</span>
+                </div>
+                <div class="stmt-hero-metrics">
+                  <div class="stmt-metric-col">
+                    <span class="stmt-metric-lbl" id="cb-adv-opening-lbl">رصيد سابق</span>
+                    <span class="stmt-metric-val" id="cb-adv-opening">0</span>
+                  </div>
+                  <div class="stmt-metric-col">
+                    <span class="stmt-metric-lbl">المُستلَم / دائن</span>
+                    <span class="stmt-metric-val is-credit num" id="cb-adv-credit">0</span>
+                  </div>
+                  <div class="stmt-metric-col">
+                    <span class="stmt-metric-lbl">المُسدَّد / مدين</span>
+                    <span class="stmt-metric-val is-debit num" id="cb-adv-debit">0</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-wrap stmt-desktop-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>التاريخ والوقت</th>
+                      <th>المرجع</th>
+                      <th id="cb-adv-th-br">الفرع</th>
+                      <th>البيان</th>
+                      <th>مدين (سداد)</th>
+                      <th>دائن (استلام)</th>
+                      <th>الرصيد</th>
+                      <th>إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cb-adv-list-body">
+                    <tr><td colspan="8" class="text-muted" style="text-align:center;">اختر حساب السلفة لعرض حركاته</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="cb-adv-mobile-feed" class="stmt-mobile-feed"></div>
             </div>
           </div>
         </div>
@@ -7498,7 +7613,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v147</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v148</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -9308,8 +9423,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v147) -->
-  <script src="app.js?v=147" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v148) -->
+  <script src="app.js?v=148" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v146 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v147 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 146;
-    const APP_VERSION_LABEL = 'v146';
+    const APP_VERSION_NUM = 147;
+    const APP_VERSION_LABEL = 'v147';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -130,7 +130,11 @@
     let pendingStockTrfReqId = null;
     let pendingMfgReqId = null;
     let pendingAdjReqId = null;
-    const submitLocks = { inv: false, vch: false, cashTrf: false, stockTrf: false, mfg: false, badDebt: false, adj: false, opening: false };
+    const submitLocks = {
+      inv: false, vch: false, cashTrf: false, stockTrf: false, mfg: false,
+      badDebt: false, adj: false, opening: false, mje: false, adjEnt: false,
+      cbAdj: false, partnerTx: false, fulfillReq: false, resolveTrf: false
+    };
     let cachedCancelledAudit = null;
 
     function genClientReqId() {
@@ -141,6 +145,124 @@
         const r = Math.random() * 16 | 0;
         return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
       });
+    }
+
+    const SYNC_CLIENT_ID = genClientReqId();
+
+    function isIdempotentDuplicateError(err) {
+      if (!err) return false;
+      const msg = String(err.message || err.details || err.hint || err || '').toLowerCase();
+      if (/client_request_id|uq_invoices_client_req|uq_vouchers_client_req|uq_transfers_client_req|uq_mfg_orders_client_req|uq_stock_req_client_req|uq_emp_tx_client_req/.test(msg)) {
+        return true;
+      }
+      return false;
+    }
+
+    function isUncertainNetworkError(err) {
+      if (!navigator.onLine) return true;
+      if (!err) return true;
+      const msg = String(err.message || err || '').toLowerCase();
+      if (/failed to fetch|networkerror|load failed|aborterror|the operation was aborted|timeout|timed out|bad gateway|service unavailable|gateway timeout|\b502\b|\b503\b|\b504\b|network request failed|fetch/.test(msg)) {
+        return true;
+      }
+      const code = String(err.code || '').trim();
+      if (code && !/^5\d\d$/.test(code)) return false;
+      return !code;
+    }
+
+    async function rememberActionPost(scopeKey, payload, labelAr = 'العملية') {
+      const baseKey = typeof getDraftStorageKey === 'function' ? getDraftStorageKey() : ('pos_smart_' + (currentUser?.id || 'anon'));
+      const storeKey = `${baseKey}:idem147:${scopeKey}`;
+      const body = JSON.stringify({ ...payload, p_client_request_id: null });
+      const digest = await computeRequestDigest(body);
+      let pending = null;
+      try {
+        const raw = localStorage.getItem(storeKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.id && parsed.digest && (!parsed.ts || (Date.now() - Number(parsed.ts)) < 86400000)) {
+            pending = parsed;
+          } else {
+            localStorage.removeItem(storeKey);
+          }
+        }
+      } catch {
+        try { localStorage.removeItem(storeKey); } catch {}
+      }
+      if (pending && pending.digest !== digest) {
+        const proceed = await openAppDialog({
+          title: `عملية ${labelAr} سابقة بلا تأكيد`,
+          message: `انقطع الاتصال أثناء ترحيل ${labelAr} سابقة ولم يصل تأكيدها. يُنصح بمراجعة السجل أولاً قبل إرسال عملية مختلفة.`,
+          okText: 'راجعت السجل — إرسال العملية الجديدة',
+          cancelText: 'إلغاء ومراجعة السجل'
+        });
+        if (!proceed) return null;
+      }
+      const id = (pending && pending.digest === digest) ? pending.id : genClientReqId();
+      try {
+        localStorage.setItem(storeKey, JSON.stringify({ id, digest, ts: Date.now() }));
+      } catch {}
+      const clear = () => {
+        try {
+          const cur = JSON.parse(localStorage.getItem(storeKey) || 'null');
+          if (!cur || cur.id === id) localStorage.removeItem(storeKey);
+        } catch {}
+      };
+      const handleError = (err) => {
+        if (isIdempotentDuplicateError(err)) {
+          clear();
+          return 'duplicate';
+        }
+        if (!isUncertainNetworkError(err)) {
+          clear();
+          return 'definite';
+        }
+        return 'uncertain';
+      };
+      return { id, clear, handleError };
+    }
+
+    async function guardAccountingPost(scopeKey, payload, labelAr = 'القيد المحاسبي') {
+      const baseKey = typeof getDraftStorageKey === 'function' ? getDraftStorageKey() : ('pos_smart_' + (currentUser?.id || 'anon'));
+      const storeKey = `${baseKey}:acctguard147:${scopeKey}`;
+      const digest = await computeRequestDigest(JSON.stringify(payload));
+      let pending = null;
+      try {
+        const raw = localStorage.getItem(storeKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.digest && parsed.ts && (Date.now() - Number(parsed.ts)) < 7200000) {
+            pending = parsed;
+          } else {
+            localStorage.removeItem(storeKey);
+          }
+        }
+      } catch {
+        try { localStorage.removeItem(storeKey); } catch {}
+      }
+      if (pending) {
+        const samePayload = pending.digest === digest;
+        const proceed = await openAppDialog({
+          title: `⚠️ تنبيه: ${labelAr} سابق بلا تأكيد`,
+          message: samePayload
+            ? `سبق إرسال نفس ${labelAr} وانقطع الاتصال قبل وصول التأكيد. راجع «دفتر اليومية» أولاً للتأكد من عدم ترحيله منعاً للتكرار.`
+            : `انقطع الاتصال أثناء ترحيل ${labelAr} سابق ولم يصل تأكيده. يُفضّل مراجعة «دفتر اليومية» قبل إرسال عملية جديدة.`,
+          okText: 'راجعت اليومية — متابعة الترحيل',
+          okClass: 'btn-warning',
+          cancelText: 'إلغاء ومراجعة اليومية'
+        });
+        if (!proceed) return null;
+      }
+      try {
+        localStorage.setItem(storeKey, JSON.stringify({ digest, ts: Date.now() }));
+      } catch {}
+      const clear = () => {
+        try { localStorage.removeItem(storeKey); } catch {}
+      };
+      const handleError = (err) => {
+        if (!isUncertainNetworkError(err)) clear();
+      };
+      return { clear, handleError };
     }
 
     function applyCostOverlay(overlay) {
@@ -641,6 +763,7 @@
       const badge = document.getElementById('conn-status-badge');
       if (!dot) return;
       const mode = status === true ? 'online' : (status === false ? 'offline' : String(status || 'online'));
+      const rtLive = (mode === 'online' && typeof realtimeStatus !== 'undefined' && realtimeStatus === 'subscribed');
       if (mode === 'online') {
         lastSyncClockLabel = formatSyncClockNow();
         dot.className = 'dot-online';
@@ -651,9 +774,10 @@
       } else {
         dot.className = 'dot-offline';
       }
+      if (badge) badge.classList.toggle('is-rt', rtLive);
       const timePart = lastSyncClockLabel ? ` • آخر تحديث ${lastSyncClockLabel}` : '';
       const lbl = mode === 'online'
-        ? `متصل${timePart} — ${APP_VERSION_LABEL}`
+        ? `${rtLive ? 'متصل لحظياً ⚡' : 'متصل'}${timePart} — ${APP_VERSION_LABEL}`
         : (mode === 'syncing'
             ? `جارٍ التحديث... — ${APP_VERSION_LABEL}`
             : (mode === 'stale'
@@ -671,6 +795,7 @@
         if (sb?.auth && typeof sb.auth.startAutoRefresh === 'function') sb.auth.startAutoRefresh();
         if (userProfile && !sessionExpiredLocked) {
           await ensureFreshSession(false);
+          if (typeof ensureRealtimeSyncChannel === 'function') ensureRealtimeSyncChannel();
           await runSilentBackgroundSync(0);
         } else {
           updateConnBadge('online');
@@ -2643,6 +2768,7 @@
     }
 
     async function reloginAfterSessionExpired() {
+      if (typeof teardownRealtimeSyncChannel === 'function') teardownRealtimeSyncChannel();
       saveAllActiveDraftsSafe();
       intentionalLogout = true;
       try { if (sb?.auth) await sb.auth.signOut({ scope: 'local' }); } catch {}
@@ -2835,6 +2961,7 @@
     });
 
     async function logoutUser() {
+      if (typeof teardownRealtimeSyncChannel === 'function') teardownRealtimeSyncChannel();
       clearInvoice51();
       intentionalLogout = true;
       if (sb) {
@@ -2963,6 +3090,7 @@
       document.documentElement.classList.remove('boot-checking');
       await refreshAllData();
       startSystemStatusWatcher();
+      if (typeof ensureRealtimeSyncChannel === 'function') ensureRealtimeSyncChannel();
       // v129.2 One-time post-reset cleanup for stale trial drafts & pending130 keys (preserves auth, theme & settings)
       try {
         const cleanFlag = 'pos_smart_reset_drafts_cleaned_v129_2';
@@ -3187,6 +3315,13 @@
           addQ('costOverlay', sb.rpc('rpc_get_cost_overlay'));
         }
 
+        if (!isSilent && typeof broadcastSyncChange === 'function') {
+          broadcastSyncChange(scopes, {
+            branchId: opts.branchId ?? null,
+            toBranchId: opts.toBranchId ?? null,
+            ledger: opts.ledger === true
+          });
+        }
         if (!tasks.length) return true;
         const results = await Promise.all(tasks);
         let costOverlayData = null;
@@ -6812,7 +6947,7 @@
         const postedDocNo = data?.doc_no || '';
         toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(postedDocNo, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${postedDocNo} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
         resetInvoiceFormToDefaults(invType);
-        await refreshPartialData({ cash: true, stock: true, items: isPurchasePost });
+        await refreshPartialData({ cash: true, stock: true, items: isPurchasePost }, { branchId, ledger: true });
         if (payload.p_party_id) ensurePartyBalancesFresh(true);
 
         if (isPurchasePost && postedPurchLines.length) {
@@ -7279,7 +7414,7 @@
       clearInvoice51();
       closePdfPreview();
       closeInvoiceDetailModal();
-      await refreshPartialData({ cash: true, stock: true });
+      await refreshPartialData({ cash: true, stock: true }, { branchId: inv?.branch_id || null, ledger: true });
       if (inv.party_id) ensurePartyBalancesFresh(true);
 
       let openedDraft = false;
@@ -9390,25 +9525,47 @@
         if (discAmt < 0) { toast('قيمة الحسم لا يمكن أن تكون سالبة', 'error'); return; }
 
         if (submitLocks.vch) return;
+        const vchPayload = {
+          p_branch_id: branchId,
+          p_voucher_type: rpcPartyVchType,
+          p_party_id: party.id,
+          p_paid_syp: paidSyp,
+          p_paid_usd: paidUsd,
+          p_deal_rate: hasCross && !vchSettledManualMode ? effRate : null,
+          p_settled_amount: hasCross && vchSettledManualMode ? settledVal : null,
+          p_notes: cleanVchNotes,
+          p_voucher_date: getLocalIsoDate(new Date().toISOString()),
+          p_discount_amount: discAmt,
+          p_client_request_id: null
+        };
         const btn = document.getElementById('btn-post-vch');
-        if (!pendingVchReqId) pendingVchReqId = genClientReqId();
         submitLocks.vch = true;
         btn.disabled = true;
+        let idem = null;
         try {
-          const { data, error } = await sb.rpc('rpc_post_party_voucher', {
-            p_branch_id: branchId,
-            p_voucher_type: rpcPartyVchType,
-            p_party_id: party.id,
-            p_paid_syp: paidSyp,
-            p_paid_usd: paidUsd,
-            p_deal_rate: hasCross && !vchSettledManualMode ? effRate : null,
-            p_settled_amount: hasCross && vchSettledManualMode ? settledVal : null,
-            p_notes: cleanVchNotes,
-            p_voucher_date: getLocalIsoDate(new Date().toISOString()),
-            p_discount_amount: discAmt,
-            p_client_request_id: pendingVchReqId
-          });
-          if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+          idem = await rememberActionPost('party_vch', vchPayload, 'سند الذمة');
+          if (!idem) return;
+          vchPayload.p_client_request_id = idem.id;
+          pendingVchReqId = idem.id;
+          const { data, error } = await sb.rpc('rpc_post_party_voucher', vchPayload);
+          if (error) {
+            const kind = idem.handleError(error);
+            if (kind === 'duplicate') {
+              pendingVchReqId = null;
+              toast('تم ترحيل هذا السند مسبقاً على السيرفر — تم منع التكرار وتحديث الأرصدة ✓', 'info');
+              resetPartyDualVoucherFields();
+              document.getElementById('vch-notes').value = '';
+              vchNotesAutoFilled = false;
+              renderVoucherQuickNotes();
+              await refreshPartialData({ cash: true }, { branchId, ledger: true });
+              fetchPartyBalances();
+              return;
+            }
+            if (kind === 'definite') pendingVchReqId = null;
+            toast('خطأ: ' + error.message, 'error');
+            return;
+          }
+          idem.clear();
           pendingVchReqId = null;
 
           const fxVal = Number(data?.fx_diff_usd || 0);
@@ -9420,10 +9577,11 @@
           document.getElementById('vch-notes').value = '';
           vchNotesAutoFilled = false;
           renderVoucherQuickNotes();
-          await refreshPartialData({ cash: true });
+          await refreshPartialData({ cash: true }, { branchId, ledger: true });
           fetchPartyBalances();
         } catch (err) {
-          toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+          if (idem) idem.handleError(err);
+          toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
         } finally {
           submitLocks.vch = false;
           btn.disabled = false;
@@ -9522,39 +9680,33 @@
 
       if (submitLocks.vch) return;
       const btn = document.getElementById('btn-post-vch');
-      if (!pendingVchReqId) pendingVchReqId = genClientReqId();
+      const expBrSelVal = (!isFx && rpcType === 'expense' && userProfile?.role === 'admin')
+        ? Number(document.getElementById('vch-expense-branch')?.value || 0)
+        : 0;
+      const reqCentralVal = (!isFx && rpcType === 'expense' && userProfile?.role === 'branch' && myBranchPerm('allow_central_expense_request', false))
+        ? (document.getElementById('vch-request-central')?.checked === true)
+        : false;
+      const genVchPayload = {
+        p_branch_id: branchId,
+        p_voucher_type: rpcType,
+        p_party_id: null,
+        p_account_id: accountId,
+        p_currency: vchCurr,
+        p_amount: amt,
+        p_target_currency: pTargetCurr,
+        p_target_amount: pTargetAmt,
+        p_custom_rate: pCustomRate,
+        p_notes: cleanVchNotes,
+        p_voucher_date: getLocalIsoDate(new Date().toISOString()),
+        p_client_request_id: null,
+        p_expense_branch_id: expBrSelVal > 0 ? expBrSelVal : null,
+        p_request_central: reqCentralVal
+      };
       submitLocks.vch = true;
       btn.disabled = true;
-      try {
-        const expBrSelVal = (!isFx && rpcType === 'expense' && userProfile?.role === 'admin')
-          ? Number(document.getElementById('vch-expense-branch')?.value || 0)
-          : 0;
-        const reqCentralVal = (!isFx && rpcType === 'expense' && userProfile?.role === 'branch' && myBranchPerm('allow_central_expense_request', false))
-          ? (document.getElementById('vch-request-central')?.checked === true)
-          : false;
-        const { data, error } = await sb.rpc('rpc_post_voucher', {
-          p_branch_id: branchId,
-          p_voucher_type: rpcType,
-          p_party_id: null,
-          p_account_id: accountId,
-          p_currency: vchCurr,
-          p_amount: amt,
-          p_target_currency: pTargetCurr,
-          p_target_amount: pTargetAmt,
-          p_custom_rate: pCustomRate,
-          p_notes: cleanVchNotes,
-          p_voucher_date: getLocalIsoDate(new Date().toISOString()),
-          p_client_request_id: pendingVchReqId,
-          p_expense_branch_id: expBrSelVal > 0 ? expBrSelVal : null,
-          p_request_central: reqCentralVal
-        });
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-        pendingVchReqId = null;
+      let idem = null;
+      const resetGenVchUI = () => {
         const reqCbDone = document.getElementById('vch-request-central'); if (reqCbDone) reqCbDone.checked = false;
-        const vchSuccessMsg = data?.central_req_status === 'pending'
-          ? `تم تسجيل المصروف (${formatFriendlyDocNo(data?.doc_no)}) وإرسال طلب اعتماده كمركزي للمحاسب الرئيسي ✓`
-          : (isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`);
-        toast(vchSuccessMsg, 'success');
         vchFxAnchor = 'amount';
         vchFxUserSetAmount = false;
         vchFxUserSetTarget = false;
@@ -9569,9 +9721,37 @@
         if (accTgtEl) accTgtEl.value = '';
         updateVoucherFxDiffPreview();
         syncVoucherAccFxUI({ source: 'reset' });
-        await refreshPartialData({ cash: true });
+      };
+      try {
+        idem = await rememberActionPost('gen_vch', genVchPayload, 'السند المالي');
+        if (!idem) return;
+        genVchPayload.p_client_request_id = idem.id;
+        pendingVchReqId = idem.id;
+        const { data, error } = await sb.rpc('rpc_post_voucher', genVchPayload);
+        if (error) {
+          const kind = idem.handleError(error);
+          if (kind === 'duplicate') {
+            pendingVchReqId = null;
+            toast('تم ترحيل هذا السند مسبقاً على السيرفر — تم منع التكرار وتحديث الصندوق ✓', 'info');
+            resetGenVchUI();
+            await refreshPartialData({ cash: true }, { branchId, ledger: true });
+            return;
+          }
+          if (kind === 'definite') pendingVchReqId = null;
+          toast('خطأ: ' + error.message, 'error');
+          return;
+        }
+        idem.clear();
+        pendingVchReqId = null;
+        const vchSuccessMsg = data?.central_req_status === 'pending'
+          ? `تم تسجيل المصروف (${formatFriendlyDocNo(data?.doc_no)}) وإرسال طلب اعتماده كمركزي للمحاسب الرئيسي ✓`
+          : (isNonAdminFriendlyUI() ? `تم تسجيل السند (${formatFriendlyDocNo(data?.doc_no)}) بنجاح!` : `تم ترحيل السند ${data?.doc_no || ''} وتوليد قيده المزدوج بنجاح!`);
+        toast(vchSuccessMsg, 'success');
+        resetGenVchUI();
+        await refreshPartialData({ cash: true }, { branchId, ledger: true });
       } catch (err) {
-        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        if (idem) idem.handleError(err);
+        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
       } finally {
         submitLocks.vch = false;
         btn.disabled = false;
@@ -9588,7 +9768,7 @@
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast(isNonAdminFriendlyUI() ? 'تم إلغاء السند وإعادة المبلغ بنجاح' : 'تم إلغاء السند بالقيد العكسي بنجاح', 'success');
-      await refreshPartialData({ cash: true });
+      await refreshPartialData({ cash: true }, { ledger: true });
       if (!document.getElementById('cb-expenses')?.classList.contains('hidden')) { fetchCashboxExpensesStatement(true); fetchCentralExpenseRequests(false); }
       if (!document.getElementById('cb-statement')?.classList.contains('hidden')) fetchCashboxStatement();
     }
@@ -10395,23 +10575,43 @@
       if (fromBr === toBr) { toast('لا يمكن التحويل إلى نفس الصندوق', 'error'); return; }
       if (!amt || amt <= 0) { toast('أدخل مبلغاً صحيحاً', 'error'); return; }
       const btn = document.getElementById('btn-post-cash-trf');
-      if (!pendingCashTrfReqId) pendingCashTrfReqId = genClientReqId();
+      const trfPayload = {
+        p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'cash',
+        p_currency: curr, p_amount: amt, p_notes: document.getElementById('trf-cash-notes').value.trim() || null,
+        p_items: [], p_client_request_id: null
+      };
       submitLocks.cashTrf = true;
       if (btn) btn.disabled = true;
+      let idem = null;
       try {
-        const { error } = await sb.rpc('rpc_send_transfer', {
-          p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'cash',
-          p_currency: curr, p_amount: amt, p_notes: document.getElementById('trf-cash-notes').value.trim() || null,
-          p_items: [], p_client_request_id: pendingCashTrfReqId
-        });
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        idem = await rememberActionPost('cash_trf', trfPayload, 'التحويل النقدي');
+        if (!idem) return;
+        trfPayload.p_client_request_id = idem.id;
+        pendingCashTrfReqId = idem.id;
+        const { error } = await sb.rpc('rpc_send_transfer', trfPayload);
+        if (error) {
+          const kind = idem.handleError(error);
+          if (kind === 'duplicate') {
+            pendingCashTrfReqId = null;
+            toast('تم إرسال هذا التحويل النقدي مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
+            document.getElementById('trf-cash-amount').value = '';
+            document.getElementById('trf-cash-notes').value = '';
+            await refreshPartialData({ cash: true, transfers: true }, { branchId: fromBr, toBranchId: toBr });
+            return;
+          }
+          if (kind === 'definite') pendingCashTrfReqId = null;
+          toast('خطأ: ' + error.message, 'error');
+          return;
+        }
+        idem.clear();
         pendingCashTrfReqId = null;
         toast(isNonAdminFriendlyUI() ? 'تم إرسال التحويل النقدي بنجاح (بانتظار الاستلام)' : 'تم إرسال التحويل النقدي (حساب 11300 نقدية بالطريق)', 'success');
         document.getElementById('trf-cash-amount').value = '';
         document.getElementById('trf-cash-notes').value = '';
-        await refreshPartialData({ cash: true, transfers: true });
+        await refreshPartialData({ cash: true, transfers: true }, { branchId: fromBr, toBranchId: toBr });
       } catch (err) {
-        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        if (idem) idem.handleError(err);
+        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
       } finally {
         submitLocks.cashTrf = false;
         if (btn) btn.disabled = false;
@@ -11156,25 +11356,46 @@
         return;
       }
       const btn = document.getElementById('btn-post-mfg');
-      if (!pendingMfgReqId) pendingMfgReqId = genClientReqId();
+      const mfgPayload = {
+        p_doc_date: docDate, p_output_item_id: outputItemId, p_output_qty: outputQty,
+        p_inputs: mfgInputs.map(l => ({ item_id: l.item_id, qty: l.qty })),
+        p_notes: document.getElementById('mfg-notes').value.trim() || null, p_branch_id: null,
+        p_client_request_id: null
+      };
       submitLocks.mfg = true;
       if (btn) btn.disabled = true;
+      let idem = null;
       try {
-        const { data, error } = await sb.rpc('rpc_post_manufacturing', {
-          p_doc_date: docDate, p_output_item_id: outputItemId, p_output_qty: outputQty,
-          p_inputs: mfgInputs.map(l => ({ item_id: l.item_id, qty: l.qty })),
-          p_notes: document.getElementById('mfg-notes').value.trim() || null, p_branch_id: null,
-          p_client_request_id: pendingMfgReqId
-        });
-        if (error) { toast('فشل التصنيع: ' + error.message, 'error'); return; }
+        idem = await rememberActionPost('mfg', mfgPayload, 'سند التصنيع');
+        if (!idem) return;
+        mfgPayload.p_client_request_id = idem.id;
+        pendingMfgReqId = idem.id;
+        const { data, error } = await sb.rpc('rpc_post_manufacturing', mfgPayload);
+        if (error) {
+          const kind = idem.handleError(error);
+          if (kind === 'duplicate') {
+            pendingMfgReqId = null;
+            toast('تم ترحيل سند التصنيع مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
+            mfgInputs = []; document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
+            clearSmartPickerSelection('mfgIn'); clearSmartPickerSelection('mfgOut');
+            onMfgInSelect(); renderMfgInputs(); await refreshPartialData({ stock: true, mfg: true }, { branchId: userProfile?.branch_id || null });
+            openMfgView('log', true);
+            return;
+          }
+          if (kind === 'definite') pendingMfgReqId = null;
+          toast('فشل التصنيع: ' + error.message, 'error');
+          return;
+        }
+        idem.clear();
         pendingMfgReqId = null;
         toast(`تم ترحيل سند التصنيع ${data.doc_no} بنجاح!`, 'success');
         mfgInputs = []; document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
         clearSmartPickerSelection('mfgIn'); clearSmartPickerSelection('mfgOut');
-        onMfgInSelect(); renderMfgInputs(); await refreshPartialData({ stock: true, mfg: true });
+        onMfgInSelect(); renderMfgInputs(); await refreshPartialData({ stock: true, mfg: true }, { branchId: userProfile?.branch_id || null });
         openMfgView('log', true);
       } catch (err) {
-        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        if (idem) idem.handleError(err);
+        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
       } finally {
         submitLocks.mfg = false;
         if (btn) btn.disabled = false;
@@ -11812,29 +12033,53 @@
         return;
       }
       const btn = document.getElementById('btn-save-req');
-      if (!editId && !pendingStockReqSubmitId) pendingStockReqSubmitId = genClientReqId();
+      const reqPayload = {
+        p_request_id: editId,
+        p_from_branch_id: fromBr,
+        p_to_branch_id: toBr,
+        p_notes: document.getElementById('req-notes')?.value?.trim() || null,
+        p_items: reqDraftLines.map(l => ({ item_id: l.item_id, requested_qty: l.requested_qty, item_note: (l.item_note || '').trim() || null })),
+        p_client_request_id: null
+      };
       stockReqSubmitLock = true;
       if (btn) btn.disabled = true;
+      let idem = null;
       try {
-        const { data, error } = await sb.rpc('rpc_save_stock_request', {
-          p_request_id: editId,
-          p_from_branch_id: fromBr,
-          p_to_branch_id: toBr,
-          p_notes: document.getElementById('req-notes')?.value?.trim() || null,
-          p_items: reqDraftLines.map(l => ({ item_id: l.item_id, requested_qty: l.requested_qty, item_note: (l.item_note || '').trim() || null })),
-          p_client_request_id: editId ? null : pendingStockReqSubmitId
-        });
+        if (!editId) {
+          idem = await rememberActionPost('stock_req', reqPayload, 'طلبية البضاعة');
+          if (!idem) return;
+          reqPayload.p_client_request_id = idem.id;
+          pendingStockReqSubmitId = idem.id;
+        }
+        const { data, error } = await sb.rpc('rpc_save_stock_request', reqPayload);
         if (error) {
+          if (idem) {
+            const kind = idem.handleError(error);
+            if (kind === 'duplicate') {
+              pendingStockReqSubmitId = null;
+              toast('تم إرسال هذه الطلبية مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
+              resetStockRequestForm();
+              switchStockRequestTab('out');
+              openStockRequestView('log', true);
+              await fetchStockRequests(true);
+              return;
+            }
+            if (kind === 'definite') pendingStockReqSubmitId = null;
+          }
           toast('خطأ: ' + error.message, 'error');
           return;
         }
+        if (idem) idem.clear();
+        pendingStockReqSubmitId = null;
         toast(editId ? `تم حفظ تعديلات الطلبية ${data?.doc_no || ''} ✓` : `تم إرسال الطلبية ${data?.doc_no || ''} بنجاح ✓`, 'success');
+        if (typeof broadcastSyncChange === 'function') broadcastSyncChange({ transfers: true }, { branchId: fromBr, toBranchId: toBr });
         resetStockRequestForm();
         switchStockRequestTab('out');
         openStockRequestView('log', true);
         await fetchStockRequests(true);
       } catch (err) {
-        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        if (idem) idem.handleError(err);
+        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
       } finally {
         stockReqSubmitLock = false;
         if (btn) btn.disabled = false;
@@ -11898,26 +12143,43 @@
       );
       if (!ok) return;
 
+      if (submitLocks.fulfillReq) return;
       const btn = document.getElementById(`btn-fulfill-req-${req.id}`);
+      const extraNote = document.getElementById(`req-ful-note-${req.id}`)?.value?.trim() || null;
+      const fulPayload = {
+        p_request_id: Number(req.id),
+        p_items: itemsPayload,
+        p_notes: extraNote,
+        p_client_request_id: null
+      };
+      submitLocks.fulfillReq = true;
       if (btn) btn.disabled = true;
+      let idem = null;
       try {
-        const extraNote = document.getElementById(`req-ful-note-${req.id}`)?.value?.trim() || null;
-        const { data, error } = await sb.rpc('rpc_fulfill_stock_request', {
-          p_request_id: Number(req.id),
-          p_items: itemsPayload,
-          p_notes: extraNote,
-          p_client_request_id: genClientReqId()
-        });
+        idem = await rememberActionPost(`fulfill_req_${req.id}`, fulPayload, `تجهيز الطلبية ${req.doc_no || '#' + req.id}`);
+        if (!idem) return;
+        fulPayload.p_client_request_id = idem.id;
+        const { data, error } = await sb.rpc('rpc_fulfill_stock_request', fulPayload);
         if (error) {
+          const kind = idem.handleError(error);
+          if (kind === 'duplicate') {
+            toast('تم تجهيز وإرسال هذه الطلبية مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
+            await refreshPartialData({ stock: true, transfers: true }, { branchId: req.to_branch_id, toBranchId: req.from_branch_id });
+            await fetchStockRequests(false);
+            return;
+          }
           toast('خطأ: ' + error.message, 'error');
           return;
         }
+        idem.clear();
         toast(`تم تجهيز الطلبية وإصدار أمر التحويل (${data?.transfer_doc_no || ''}) كبضاعة بالطريق ✓`, 'success');
-        await refreshPartialData({ stock: true, transfers: true });
+        await refreshPartialData({ stock: true, transfers: true }, { branchId: req.to_branch_id, toBranchId: req.from_branch_id });
         await fetchStockRequests(false);
       } catch (err) {
-        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        if (idem) idem.handleError(err);
+        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
       } finally {
+        submitLocks.fulfillReq = false;
         if (btn) btn.disabled = false;
       }
     }
@@ -12890,18 +13152,16 @@
       if (fromBr === toBr) { toast('لا يمكن التحويل لنفس المستودع', 'error'); return; }
       if (!trfLines.length) { toast('أضف مادة واحدة على الأقل', 'error'); return; }
       const btn = document.getElementById('btn-post-trf');
-      if (!pendingStockTrfReqId) pendingStockTrfReqId = genClientReqId();
+      const stTrfPayload = {
+        p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'stock',
+        p_currency: null, p_amount: 0, p_notes: document.getElementById('trf-stock-notes').value.trim() || null,
+        p_items: trfLines.map(l => ({ item_id: l.item_id, qty: l.qty, item_note: (l.item_note || '').trim() || null })),
+        p_client_request_id: null
+      };
       submitLocks.stockTrf = true;
       if (btn) btn.disabled = true;
-      try {
-        const { error } = await sb.rpc('rpc_send_transfer', {
-          p_from_branch_id: fromBr, p_to_branch_id: toBr, p_transfer_type: 'stock',
-          p_currency: null, p_amount: 0, p_notes: document.getElementById('trf-stock-notes').value.trim() || null,
-          p_items: trfLines.map(l => ({ item_id: l.item_id, qty: l.qty, item_note: (l.item_note || '').trim() || null })),
-          p_client_request_id: pendingStockTrfReqId
-        });
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-        pendingStockTrfReqId = null;
+      let idem = null;
+      const finishStockTrfSuccess = async (msg, kind = 'success') => {
         if (resendFromTransferMeta?.id) {
           const setObj = getHiddenRejectedTrfSet();
           setObj.add(Number(resendFromTransferMeta.id));
@@ -12910,24 +13170,58 @@
         }
         resendFromTransferMeta = null;
         syncResendTransferBannerUI();
-        toast(isNonAdminFriendlyUI() ? 'تم إرسال البضاعة بنجاح (بانتظار استلام الفرع)' : 'تم إرسال البضاعة (حساب 11500 بضاعة بالطريق)', 'success');
+        toast(msg, kind);
         trfLines = []; document.getElementById('trf-stock-notes').value = ''; const trfNoteClr = document.getElementById('trf-item-note'); if (trfNoteClr) trfNoteClr.value = ''; localStorage.removeItem(getTrfDraftKey());
-        renderTransferLines(); await refreshPartialData({ stock: true, transfers: true });
+        renderTransferLines(); await refreshPartialData({ stock: true, transfers: true }, { branchId: fromBr, toBranchId: toBr });
         openTransferView('log', true);
+      };
+      try {
+        idem = await rememberActionPost('stock_trf', stTrfPayload, 'تحويل البضاعة');
+        if (!idem) return;
+        stTrfPayload.p_client_request_id = idem.id;
+        pendingStockTrfReqId = idem.id;
+        const { error } = await sb.rpc('rpc_send_transfer', stTrfPayload);
+        if (error) {
+          const kind = idem.handleError(error);
+          if (kind === 'duplicate') {
+            pendingStockTrfReqId = null;
+            await finishStockTrfSuccess('تم إرسال تحويل البضاعة مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
+            return;
+          }
+          if (kind === 'definite') pendingStockTrfReqId = null;
+          toast('خطأ: ' + error.message, 'error');
+          return;
+        }
+        idem.clear();
+        pendingStockTrfReqId = null;
+        await finishStockTrfSuccess(isNonAdminFriendlyUI() ? 'تم إرسال البضاعة بنجاح (بانتظار استلام الفرع)' : 'تم إرسال البضاعة (حساب 11500 بضاعة بالطريق)', 'success');
       } catch (err) {
-        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        if (idem) idem.handleError(err);
+        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
       } finally {
         submitLocks.stockTrf = false;
         if (btn) btn.disabled = false;
       }
     }
     async function resolveTransfer(id, action) {
+      if (submitLocks.resolveTrf) return;
       let reason = null;
       if (action === 'reject') { reason = await uiPromptReason('اذكر سبب رفض التحويل:', 'رفض التحويل'); if (!reason) return; }
-      const { error } = await sb.rpc('rpc_resolve_transfer', { p_transfer_id: id, p_action: action, p_reject_reason: reason });
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast(isNonAdminFriendlyUI() ? (action === 'receive' ? 'تم استلام التحويل بنجاح' : 'تم رفض التحويل وإرجاعه للمرسل') : (action === 'receive' ? 'تم استلام التحويل وإقفال جاري الفروع بنجاح' : 'تم رفض التحويل وعكس القيد'), 'success');
-      await refreshPartialData({ cash: true, stock: true, transfers: true });
+      const trfObj = (state.transfers || []).find(t => Number(t.id) === Number(id));
+      submitLocks.resolveTrf = true;
+      try {
+        const { error } = await sb.rpc('rpc_resolve_transfer', { p_transfer_id: id, p_action: action, p_reject_reason: reason });
+        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        toast(isNonAdminFriendlyUI() ? (action === 'receive' ? 'تم استلام التحويل بنجاح' : 'تم رفض التحويل وإرجاعه للمرسل') : (action === 'receive' ? 'تم استلام التحويل وإقفال جاري الفروع بنجاح' : 'تم رفض التحويل وعكس القيد'), 'success');
+        await refreshPartialData({ cash: true, stock: true, transfers: true }, {
+          branchId: trfObj?.from_branch_id || null,
+          toBranchId: trfObj?.to_branch_id || null
+        });
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        submitLocks.resolveTrf = false;
+      }
     }
 
     // Stock Adjustments (Single Atomic Double-Entry Document!)
@@ -13195,28 +13489,21 @@
       });
       if (!ok) return;
 
-      if (!pendingAdjReqId) pendingAdjReqId = genClientReqId();
+      const adjPayload = {
+        p_branch_id: branchId,
+        p_adj_type: adjType,
+        p_impact_target: impactTarget,
+        p_reason: reason,
+        p_items: adjLines.map(l => ({ item_id: l.item_id, qty: l.qty, cost_usd: l.cost_usd })),
+        p_doc_date: docDate,
+        p_client_request_id: null
+      };
       const btn = document.getElementById('btn-post-adj');
       submitLocks.adj = true;
       btn.disabled = true;
       btn.textContent = 'جاري الترحيل...';
-      try {
-        const { data, error } = await sb.rpc('rpc_post_stock_adjustment', {
-          p_branch_id: branchId,
-          p_adj_type: adjType,
-          p_impact_target: impactTarget,
-          p_reason: reason,
-          p_items: adjLines.map(l => ({ item_id: l.item_id, qty: l.qty, cost_usd: l.cost_usd })),
-          p_doc_date: docDate,
-          p_client_request_id: pendingAdjReqId
-        });
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-        pendingAdjReqId = null;
-        if (data?.idempotent_replay) {
-          toast(`تم استرجاع الترحيل السابق (${data?.doc_no || ''}) — حماية منع التكرار ✓`, 'info');
-        } else {
-          toast(`تم ترحيل التسوية ${data?.doc_no || ''} بقيد مزدوج بنجاح!`, 'success');
-        }
+      let idem = null;
+      const clearAdjUiAfterPost = async () => {
         adjLines = [];
         adjEditLineIdx = null;
         document.getElementById('adj-reason').value = '';
@@ -13227,9 +13514,37 @@
         syncAdjEditButtonUI();
         localStorage.removeItem(getAdjDraftKey());
         renderAdjustmentLines();
-        await refreshPartialData({ stock: true, adjustments: true });
+        await refreshPartialData({ stock: true, adjustments: true }, { branchId });
+      };
+      try {
+        idem = await rememberActionPost('stock_adj', adjPayload, 'التسوية المخزنية');
+        if (!idem) return;
+        adjPayload.p_client_request_id = idem.id;
+        pendingAdjReqId = idem.id;
+        const { data, error } = await sb.rpc('rpc_post_stock_adjustment', adjPayload);
+        if (error) {
+          const kind = idem.handleError(error);
+          if (kind === 'duplicate') {
+            pendingAdjReqId = null;
+            toast('تم ترحيل هذه التسوية مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
+            await clearAdjUiAfterPost();
+            return;
+          }
+          if (kind === 'definite') pendingAdjReqId = null;
+          toast('خطأ: ' + error.message, 'error');
+          return;
+        }
+        idem.clear();
+        pendingAdjReqId = null;
+        if (data?.idempotent_replay) {
+          toast(`تم استرجاع الترحيل السابق (${data?.doc_no || ''}) — حماية منع التكرار ✓`, 'info');
+        } else {
+          toast(`تم ترحيل التسوية ${data?.doc_no || ''} بقيد مزدوج بنجاح!`, 'success');
+        }
+        await clearAdjUiAfterPost();
       } catch (err) {
-        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+        if (idem) idem.handleError(err);
+        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
       } finally {
         submitLocks.adj = false;
         btn.disabled = false;
@@ -15289,6 +15604,7 @@
       } else {
         toast(`تم اعتماد سعر الصرف المحاسبي الجديد (${fmt(r, 0)} ل.س)${sepNote}`, 'success');
       }
+      if (typeof broadcastSyncChange === 'function') broadcastSyncChange({ settings: true, items: true }, { settings: true });
       await refreshAllData();
       if (pricingLinked && Math.abs(r - oldRate) > 0.01 && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing')) {
         await checkPostRatePricingImpact(r);
@@ -15314,6 +15630,7 @@
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       const eff = Number(data?.effective_pricing_rate || r);
       toast(`تم اعتماد سعر صرف التسعير المستقل (${fmt(eff, 0)} ل.س) للبيع والنشرات دون المساس بالمحاسبة`, 'success');
+      if (typeof broadcastSyncChange === 'function') broadcastSyncChange({ settings: true, items: true }, { settings: true });
       await refreshAllData();
       if (Math.abs(eff - oldEff) > 0.01 && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing')) {
         await checkPostRatePricingImpact(eff);
@@ -15334,6 +15651,7 @@
       const { error } = await sb.rpc('rpc_update_pricing_exchange_rate', { p_new_rate: null });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast(`تمت إعادة ربط سعر صرف التسعير بالسعر المحاسبي (${fmt(accRate, 0)} ل.س)`, 'success');
+      if (typeof broadcastSyncChange === 'function') broadcastSyncChange({ settings: true, items: true }, { settings: true });
       await refreshAllData();
       if (Math.abs(accRate - oldEff) > 0.01 && (userProfile?.role === 'admin' || userProfile?.role === 'purchasing')) {
         await checkPostRatePricingImpact(accRate);
@@ -17485,34 +17803,53 @@ ${parts.join(' • ')}
         });
         if (!ok) return;
 
-        if (!pendingEmpTxReqId) pendingEmpTxReqId = genClientReqId();
+        const empClosePayload = {
+          p_employee_id: activeEmployeeId,
+          p_period_from: pFrom,
+          p_period_to: pTo,
+          p_amount_syp: grossAmt,
+          p_qty_units: qtyDays,
+          p_pay_amount_syp: payAmt,
+          p_cash_branch_id: cashBranchId,
+          p_notes: notes,
+          p_apply_rounding: applyRound,
+          p_client_request_id: null
+        };
         const btn = document.getElementById('btn-emp-tx-submit');
         empTxLock = true;
         if (btn) { btn.disabled = true; btn.textContent = 'جاري الإغلاق...'; }
-
+        let idem = null;
         try {
-          const { error } = await sb.rpc('rpc_close_employee_period', {
-            p_employee_id: activeEmployeeId,
-            p_period_from: pFrom,
-            p_period_to: pTo,
-            p_amount_syp: grossAmt,
-            p_qty_units: qtyDays,
-            p_pay_amount_syp: payAmt,
-            p_cash_branch_id: cashBranchId,
-            p_notes: notes,
-            p_apply_rounding: applyRound,
-            p_client_request_id: pendingEmpTxReqId
-          });
-          if (error) { toast('خطأ في الإغلاق: ' + error.message, 'error'); return; }
-
+          idem = await rememberActionPost(`emp_close_${activeEmployeeId}`, empClosePayload, 'إغلاق حساب العامل');
+          if (!idem) return;
+          empClosePayload.p_client_request_id = idem.id;
+          pendingEmpTxReqId = idem.id;
+          const { error } = await sb.rpc('rpc_close_employee_period', empClosePayload);
+          if (error) {
+            const kind = idem.handleError(error);
+            if (kind === 'duplicate') {
+              pendingEmpTxReqId = null;
+              toast('تم إغلاق هذا الحساب مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
+              closeEmployeeTxForm();
+              if (payAmt > 0) await refreshPartialData({ cash: true }, { branchId: cashBranchId });
+              await fetchEmployeeStatement();
+              fetchEmployeesSummary();
+              return;
+            }
+            if (kind === 'definite') pendingEmpTxReqId = null;
+            toast('خطأ في الإغلاق: ' + error.message, 'error');
+            return;
+          }
+          idem.clear();
           pendingEmpTxReqId = null;
           toast(payAmt > 0 ? 'تم إغلاق الحساب وترحيل الدفعة النقدية بنجاح' : 'تم إغلاق حساب العامل بنجاح', 'success');
           closeEmployeeTxForm();
-          if (payAmt > 0) await refreshPartialData({ cash: true });
+          if (payAmt > 0) await refreshPartialData({ cash: true }, { branchId: cashBranchId });
           await fetchEmployeeStatement();
           fetchEmployeesSummary();
         } catch (err) {
-          toast('خطأ في الاتصال: ' + (err?.message || err), 'error');
+          if (idem) idem.handleError(err);
+          toast('خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
         } finally {
           empTxLock = false;
           if (btn) { btn.disabled = false; btn.textContent = '✅ إغلاق حساب العامل'; }
@@ -17547,38 +17884,58 @@ ${parts.join(' • ')}
         }
       }
 
-      if (!pendingEmpTxReqId) pendingEmpTxReqId = genClientReqId();
+      const empTxPayload = {
+        p_employee_id: activeEmployeeId,
+        p_tx_type: txType,
+        p_amount_syp: amt,
+        p_tx_date: txDate,
+        p_notes: notes,
+        p_qty_units: qtyUnits,
+        p_unit_kind: unitKind,
+        p_period_from: null,
+        p_period_to: null,
+        p_cash_branch_id: cashBranchId,
+        p_client_request_id: null,
+        p_rounding_adj_syp: 0
+      };
       const btn = document.getElementById('btn-emp-tx-submit');
       empTxLock = true;
       if (btn) { btn.disabled = true; btn.textContent = 'جاري الترحيل...'; }
-
+      let idem = null;
       try {
-        const { error } = await sb.rpc('rpc_post_employee_tx', {
-          p_employee_id: activeEmployeeId,
-          p_tx_type: txType,
-          p_amount_syp: amt,
-          p_tx_date: txDate,
-          p_notes: notes,
-          p_qty_units: qtyUnits,
-          p_unit_kind: unitKind,
-          p_period_from: null,
-          p_period_to: null,
-          p_cash_branch_id: cashBranchId,
-          p_client_request_id: pendingEmpTxReqId,
-          p_rounding_adj_syp: 0
-        });
-        if (error) { toast('خطأ في الترحيل: ' + error.message, 'error'); return; }
-
+        idem = await rememberActionPost(`emp_tx_${activeEmployeeId}`, empTxPayload, 'حركة العامل');
+        if (!idem) return;
+        empTxPayload.p_client_request_id = idem.id;
+        pendingEmpTxReqId = idem.id;
+        const { error } = await sb.rpc('rpc_post_employee_tx', empTxPayload);
+        if (error) {
+          const kind = idem.handleError(error);
+          if (kind === 'duplicate') {
+            pendingEmpTxReqId = null;
+            toast('تم تسجيل هذه الحركة مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
+            closeEmployeeTxForm();
+            const affectsCashDup = ['payment', 'advance_return'].includes(txType);
+            if (affectsCashDup) await refreshPartialData({ cash: true }, { branchId: cashBranchId });
+            await fetchEmployeeStatement();
+            fetchEmployeesSummary();
+            return;
+          }
+          if (kind === 'definite') pendingEmpTxReqId = null;
+          toast('خطأ في الترحيل: ' + error.message, 'error');
+          return;
+        }
+        idem.clear();
         pendingEmpTxReqId = null;
         const meta = EMP_TX_META[txType] || { label: 'الحركة' };
         toast(`تم تسجيل (${meta.label})`, 'success');
         closeEmployeeTxForm();
         const affectsCash = ['payment', 'advance_return'].includes(txType);
-        if (affectsCash) await refreshPartialData({ cash: true });
+        if (affectsCash) await refreshPartialData({ cash: true }, { branchId: cashBranchId });
         await fetchEmployeeStatement();
         fetchEmployeesSummary();
       } catch (err) {
-        toast('خطأ في الاتصال: ' + (err?.message || err), 'error');
+        if (idem) idem.handleError(err);
+        toast('خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
       } finally {
         empTxLock = false;
         if (btn) { btn.disabled = false; btn.textContent = '✅ حفظ وترحيل'; }
@@ -18785,28 +19142,39 @@ ${parts.join(' • ')}
     }
 
     async function submitAdjustingEntry() {
+      if (submitLocks.adjEnt) return;
       const brVal = document.getElementById('adj-ent-branch').value;
       const drId = Number(document.getElementById('adj-ent-debit').value || 0);
       const crId = Number(document.getElementById('adj-ent-credit').value || 0);
       const amt = parseFormattedNum(document.getElementById('adj-ent-amount').value);
       if (!brVal) { toast('يرجى اختيار الفرع أولاً (إلزامي)', 'error'); return; }
       if (!drId || !crId || drId === crId || amt <= 0) { toast('اختر حسابين مختلفين ومبلغاً صحيحاً', 'error'); return; }
-      const btn = document.getElementById('btn-post-adj-ent'); btn.disabled = true;
+      const adjEntPayload = {
+        p_entry_date: document.getElementById('adj-ent-date').value,
+        p_entry_type: document.getElementById('adj-ent-type').value,
+        p_branch_id: Number(brVal), p_debit_account_id: drId, p_credit_account_id: crId,
+        p_currency: document.getElementById('adj-ent-currency').value, p_amount: amt,
+        p_notes: document.getElementById('adj-ent-notes').value.trim() || null
+      };
+      const btn = document.getElementById('btn-post-adj-ent');
+      submitLocks.adjEnt = true;
+      btn.disabled = true;
+      let guard = null;
       try {
-        const { data, error } = await sb.rpc('rpc_post_adjusting_entry', {
-          p_entry_date: document.getElementById('adj-ent-date').value,
-          p_entry_type: document.getElementById('adj-ent-type').value,
-          p_branch_id: Number(brVal), p_debit_account_id: drId, p_credit_account_id: crId,
-          p_currency: document.getElementById('adj-ent-currency').value, p_amount: amt,
-          p_notes: document.getElementById('adj-ent-notes').value.trim() || null
-        });
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        guard = await guardAccountingPost('adj_ent', adjEntPayload, 'قيد التسوية');
+        if (!guard) return;
+        const { data, error } = await sb.rpc('rpc_post_adjusting_entry', adjEntPayload);
+        if (error) { guard.handleError(error); toast('خطأ: ' + error.message, 'error'); return; }
+        guard.clear();
         toast(`تم ترحيل قيد التسوية ${data?.doc_no || ''} بنجاح!`, 'success');
         document.getElementById('adj-ent-amount').value = ''; document.getElementById('adj-ent-notes').value = '';
+        if (typeof broadcastSyncChange === 'function') broadcastSyncChange({ cash: true }, { branchId: Number(brVal), ledger: true });
         updateAdjustingPreview(); await refreshAllData();
       } catch (err) {
+        if (guard) guard.handleError(err);
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
+        submitLocks.adjEnt = false;
         btn.disabled = false;
       }
     }
@@ -19069,29 +19437,38 @@ ${parts.join(' • ')}
       });
       if (!ok) return;
 
+      if (submitLocks.cbAdj) return;
+      const cbAdjPayload = {
+        p_branch_id: calc.brId,
+        p_currency: calc.curr,
+        p_direction: calc.direction,
+        p_amount: calc.amount,
+        p_counter_account_id: counterId,
+        p_entry_date: document.getElementById('cbadj-date')?.value || null,
+        p_notes: notes,
+        p_expected_book_balance: calc.mode === 'count' ? calc.bookBal : null
+      };
       const btn = document.getElementById('btn-post-cbadj');
+      submitLocks.cbAdj = true;
       if (btn) btn.disabled = true;
+      let guard = null;
       try {
-        const { data, error } = await sb.rpc('rpc_post_cashbox_adjustment', {
-          p_branch_id: calc.brId,
-          p_currency: calc.curr,
-          p_direction: calc.direction,
-          p_amount: calc.amount,
-          p_counter_account_id: counterId,
-          p_entry_date: document.getElementById('cbadj-date')?.value || null,
-          p_notes: notes,
-          p_expected_book_balance: calc.mode === 'count' ? calc.bookBal : null
-        });
-        if (error) { toast('خطأ في تسوية الصندوق: ' + error.message, 'error'); return; }
+        guard = await guardAccountingPost('cb_adj', cbAdjPayload, 'تسوية الصندوق');
+        if (!guard) return;
+        const { data, error } = await sb.rpc('rpc_post_cashbox_adjustment', cbAdjPayload);
+        if (error) { guard.handleError(error); toast('خطأ في تسوية الصندوق: ' + error.message, 'error'); return; }
+        guard.clear();
         toast(`تم ترحيل تسوية الصندوق (${data?.doc_no || ''}) وتحديث الرصيد بنجاح ✓`, 'success');
         ['cbadj-actual', 'cbadj-diff-amt', 'cbadj-notes'].forEach(id => {
           const el = document.getElementById(id); if (el) el.value = '';
         });
-        await refreshPartialData({ cash: true });
+        await refreshPartialData({ cash: true }, { branchId: calc.brId, ledger: true });
         await refreshCashboxAdjLiveBalance(true);
       } catch (err) {
+        if (guard) guard.handleError(err);
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
+        submitLocks.cbAdj = false;
         if (btn) btn.disabled = false;
       }
     }
@@ -19163,26 +19540,33 @@ ${parts.join(' • ')}
       });
       if (!ok) return;
 
+      const opnPayload = {
+        p_entry_date: entryDate,
+        p_branch_id: Number(brVal),
+        p_target_kind: kind,
+        p_party_id: partyId,
+        p_account_id: accountId,
+        p_balance_side: side,
+        p_currency: curr,
+        p_amount: amt,
+        p_notes: notes
+      };
       const btn = document.getElementById('btn-post-opn');
       submitLocks.opening = true;
       btn.disabled = true;
+      let guard = null;
       try {
-        const { data, error } = await sb.rpc('rpc_post_opening_balance', {
-          p_entry_date: entryDate,
-          p_branch_id: Number(brVal),
-          p_target_kind: kind,
-          p_party_id: partyId,
-          p_account_id: accountId,
-          p_balance_side: side,
-          p_currency: curr,
-          p_amount: amt,
-          p_notes: notes
-        });
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        guard = await guardAccountingPost('opening_bal', opnPayload, 'الرصيد الافتتاحي');
+        if (!guard) return;
+        const { data, error } = await sb.rpc('rpc_post_opening_balance', opnPayload);
+        if (error) { guard.handleError(error); toast('خطأ: ' + error.message, 'error'); return; }
+        guard.clear();
         toast(`تم ترحيل قيد الرصيد الافتتاحي ${data?.doc_no || ''} بنجاح!`, 'success');
         document.getElementById('opn-amount').value = '';
+        if (typeof broadcastSyncChange === 'function') broadcastSyncChange({ cash: kind === 'cash' }, { branchId: Number(brVal), ledger: true });
         await refreshAllData();
       } catch (err) {
+        if (guard) guard.handleError(err);
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
         submitLocks.opening = false;
@@ -19814,34 +20198,43 @@ ${parts.join(' • ')}
       });
       if (!ok) return;
 
+      if (submitLocks.mje) return;
+      const mjePayload = {
+        p_entry_date: payload.entry_date,
+        p_currency: payload.currency,
+        p_exchange_rate: payload.exchange_rate,
+        p_description: payload.description,
+        p_default_branch_id: payload.default_branch_id,
+        p_lines: payload.lines.map(l => ({
+          account_id: l.account_id,
+          branch_id: l.branch_id,
+          party_id: l.party_id,
+          debit: l.debit,
+          credit: l.credit,
+          memo: l.memo
+        }))
+      };
       const btn = document.getElementById('btn-post-mje');
+      submitLocks.mje = true;
       if (btn) btn.disabled = true;
+      let guard = null;
       try {
-        const { data, error } = await sb.rpc('rpc_post_manual_journal_entry', {
-          p_entry_date: payload.entry_date,
-          p_currency: payload.currency,
-          p_exchange_rate: payload.exchange_rate,
-          p_description: payload.description,
-          p_default_branch_id: payload.default_branch_id,
-          p_lines: payload.lines.map(l => ({
-            account_id: l.account_id,
-            branch_id: l.branch_id,
-            party_id: l.party_id,
-            debit: l.debit,
-            credit: l.credit,
-            memo: l.memo
-          }))
-        });
-        if (error) { toast('خطأ في ترحيل القيد: ' + error.message, 'error'); return; }
+        guard = await guardAccountingPost('manual_je', mjePayload, 'سند القيد المحاسبي');
+        if (!guard) return;
+        const { data, error } = await sb.rpc('rpc_post_manual_journal_entry', mjePayload);
+        if (error) { guard.handleError(error); toast('خطأ في ترحيل القيد: ' + error.message, 'error'); return; }
+        guard.clear();
         const ibTxt = data?.auto_interbranch_used ? ' (مع توسيط تلقائي لجاري الفروع 11900)' : '';
         toast(`تم ترحيل سند القيد ${data?.doc_no || ''} بنجاح!${ibTxt}`, 'success');
         resetManualJournalForm();
         invalidateScreenCaches('all');
-        await refreshPartialData({ accounts: false });
+        await refreshPartialData({ cash: true }, { branchId: payload.default_branch_id, ledger: true });
         ensurePartyBalancesFresh(true);
       } catch (err) {
+        if (guard) guard.handleError(err);
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
+        submitLocks.mje = false;
         if (btn) btn.disabled = false;
       }
     }
@@ -20540,31 +20933,41 @@ ${parts.join(' • ')}
     }
 
     async function submitPartnerTransaction() {
+      if (submitLocks.partnerTx) return;
       const pid = Number(document.getElementById('prt-tx-partner').value || 0);
       const brId = Number(document.getElementById('prt-tx-branch').value || 0);
       const amt = parseFormattedNum(document.getElementById('prt-tx-amount').value);
       if (!pid || !brId || amt <= 0) { toast('اختر الشريك والصندوق وأدخل مبلغاً صحيحاً', 'error'); return; }
-      const btn = document.getElementById('btn-post-prt-tx'); btn.disabled = true;
+      const prtPayload = {
+        p_partner_id: pid,
+        p_tx_type: document.getElementById('prt-tx-type').value,
+        p_branch_id: brId,
+        p_currency: document.getElementById('prt-tx-currency').value,
+        p_amount: amt,
+        p_notes: document.getElementById('prt-tx-notes').value.trim() || null,
+        p_tx_date: document.getElementById('prt-tx-date').value || getLocalIsoDate(new Date().toISOString())
+      };
+      const btn = document.getElementById('btn-post-prt-tx');
+      submitLocks.partnerTx = true;
+      btn.disabled = true;
+      let guard = null;
       try {
-        const { data, error } = await sb.rpc('rpc_post_partner_transaction', {
-          p_partner_id: pid,
-          p_tx_type: document.getElementById('prt-tx-type').value,
-          p_branch_id: brId,
-          p_currency: document.getElementById('prt-tx-currency').value,
-          p_amount: amt,
-          p_notes: document.getElementById('prt-tx-notes').value.trim() || null,
-          p_tx_date: document.getElementById('prt-tx-date').value || getLocalIsoDate(new Date().toISOString())
-        });
-        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        guard = await guardAccountingPost('partner_tx', prtPayload, 'حركة الشريك');
+        if (!guard) return;
+        const { data, error } = await sb.rpc('rpc_post_partner_transaction', prtPayload);
+        if (error) { guard.handleError(error); toast('خطأ: ' + error.message, 'error'); return; }
+        guard.clear();
         toast(`تم ترحيل قيد حركة الشريك (${data.journal_doc_no} — $${fmt(data.amount_usd, 3)}) بنجاح!`, 'success');
         document.getElementById('prt-tx-amount').value = '';
         document.getElementById('prt-tx-notes').value = '';
         updatePartnerTxPreview();
-        await refreshPartialData({ cash: true });
+        await refreshPartialData({ cash: true }, { branchId: brId, ledger: true });
         fetchPartnersDashboard();
       } catch (err) {
+        if (guard) guard.handleError(err);
         toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
       } finally {
+        submitLocks.partnerTx = false;
         btn.disabled = false;
       }
     }
@@ -24981,6 +25384,7 @@ ${reasons.join(' • ')}
             state.priceListSnapshots[listType].saved_at = data.saved_at;
             saveLocalPriceListSnapshotCache(state.priceListSnapshots);
           }
+          if (typeof broadcastSyncChange === 'function') broadcastSyncChange({ priceLists: true });
           return true;
         }
         rpcErr = error;
@@ -24994,7 +25398,10 @@ ${reasons.join(' • ')}
           saved_at: savedAt,
           saved_by: currentUser?.id || null
         }, { onConflict: 'list_type' });
-        if (!upErr) return true;
+        if (!upErr) {
+          if (typeof broadcastSyncChange === 'function') broadcastSyncChange({ priceLists: true });
+          return true;
+        }
         if (!silent) toast('تم حفظ المرجع محلياً — يرجى تنفيذ تحديث SQL v60 لمزامنته مع السيرفر والنسخ الاحتياطي', 'info');
       } catch {
         if (!silent && rpcErr) toast('تم حفظ المرجع محلياً فقط', 'info');
@@ -26777,23 +27184,223 @@ ${reasons.join(' • ')}
       }
     }
 
+    // =========================================================================
+    // v147: HYBRID REALTIME BROADCAST SYNC ENGINE (Zero-Data Signals + 2.2s Debounce
+    //       + Branch Scoping + Automatic Fallback to v146 Sync Stamps Polling)
+    // =========================================================================
+    let realtimeChannel = null;
+    let realtimeStatus = 'idle'; // 'idle' | 'connecting' | 'subscribed' | 'fallback'
+    let pendingRtScopes = {};
+    let pendingRtLedgerChanged = false;
+    let pendingRtSettingsChanged = false;
+    let rtFlushTimer = null;
+    let rtReconnectTimer = null;
+
+    function teardownRealtimeSyncChannel() {
+      if (rtFlushTimer) { clearTimeout(rtFlushTimer); rtFlushTimer = null; }
+      if (rtReconnectTimer) { clearTimeout(rtReconnectTimer); rtReconnectTimer = null; }
+      pendingRtScopes = {};
+      pendingRtLedgerChanged = false;
+      pendingRtSettingsChanged = false;
+      realtimeStatus = 'idle';
+      if (realtimeChannel && sb && typeof sb.removeChannel === 'function') {
+        try { sb.removeChannel(realtimeChannel); } catch {}
+      }
+      realtimeChannel = null;
+      document.getElementById('conn-status-badge')?.classList.remove('is-rt');
+    }
+
+    function ensureRealtimeSyncChannel() {
+      if (!sb || !userProfile || !navigator.onLine || sessionExpiredLocked) return;
+      if (typeof sb.channel !== 'function') return;
+      if (realtimeChannel && (realtimeStatus === 'subscribed' || realtimeStatus === 'connecting')) return;
+      if (rtReconnectTimer) { clearTimeout(rtReconnectTimer); rtReconnectTimer = null; }
+      if (realtimeChannel && typeof sb.removeChannel === 'function') {
+        try { sb.removeChannel(realtimeChannel); } catch {}
+        realtimeChannel = null;
+      }
+      realtimeStatus = 'connecting';
+      try {
+        const ch = sb.channel('pos_smart_sync_v1', {
+          config: { broadcast: { self: false, ack: false } }
+        });
+        ch.on('broadcast', { event: 'domain_changed' }, (msg) => {
+          handleIncomingRealtimeSignal(msg?.payload || msg);
+        });
+        ch.subscribe((status) => {
+          if (realtimeChannel !== ch) return;
+          if (status === 'SUBSCRIBED') {
+            realtimeStatus = 'subscribed';
+            updateConnBadge('online');
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            realtimeStatus = 'fallback';
+            updateConnBadge(navigator.onLine ? 'online' : 'offline');
+            if (!rtReconnectTimer && navigator.onLine && userProfile && !sessionExpiredLocked) {
+              rtReconnectTimer = setTimeout(() => {
+                rtReconnectTimer = null;
+                if (document.visibilityState === 'visible' && navigator.onLine && userProfile && !sessionExpiredLocked) {
+                  ensureRealtimeSyncChannel();
+                }
+              }, 30000);
+            }
+          }
+        });
+        realtimeChannel = ch;
+      } catch (e) {
+        realtimeStatus = 'fallback';
+        console.warn('Realtime setup fell back to polling:', e);
+      }
+    }
+
+    function broadcastSyncChange(scopes = {}, meta = {}) {
+      if (!realtimeChannel || realtimeStatus !== 'subscribed' || !userProfile) return;
+      const domains = [];
+      ['items', 'stock', 'categories', 'units', 'parties', 'cash', 'transfers', 'mfg', 'adjustments', 'priceLists', 'settings', 'accounts', 'branches'].forEach(k => {
+        if (scopes && scopes[k]) domains.push(k);
+      });
+      if (!domains.length && !meta.ledger && !meta.settings) return;
+      try {
+        realtimeChannel.send({
+          type: 'broadcast',
+          event: 'domain_changed',
+          payload: {
+            domains,
+            branch_id: meta.branchId != null ? Number(meta.branchId) : null,
+            to_branch_id: meta.toBranchId != null ? Number(meta.toBranchId) : null,
+            ledger: meta.ledger === true,
+            settings: meta.settings === true || Boolean(scopes?.settings),
+            sender_id: SYNC_CLIENT_ID,
+            ts: Date.now()
+          }
+        });
+      } catch {}
+    }
+
+    function handleIncomingRealtimeSignal(payload) {
+      if (!payload || typeof payload !== 'object' || !userProfile) return;
+      if (payload.sender_id && payload.sender_id === SYNC_CLIENT_ID) return;
+      const domains = Array.isArray(payload.domains) ? payload.domains : [];
+      const isBranchRole = userProfile.role === 'branch';
+      const isOwnerRole = userProfile.role === 'owner';
+      const myBrId = Number(userProfile.branch_id || 0);
+      const canViewAllStock = isBranchRole ? myBranchPerm('can_view_all_stock', false) : true;
+      const sigBr = payload.branch_id != null ? Number(payload.branch_id) : null;
+      const sigToBr = payload.to_branch_id != null ? Number(payload.to_branch_id) : null;
+      const relevantBranch = !isBranchRole || canViewAllStock || !sigBr || sigBr === myBrId || sigToBr === myBrId;
+
+      let queuedAny = false;
+      for (const d of domains) {
+        if (isOwnerRole && !['items', 'stock', 'categories', 'units', 'priceLists', 'settings', 'branches'].includes(d)) continue;
+        if (isBranchRole && ['stock', 'cash', 'transfers', 'mfg'].includes(d) && !relevantBranch) continue;
+        if (d === 'adjustments' && userProfile.role !== 'admin') continue;
+        pendingRtScopes[d] = true;
+        queuedAny = true;
+      }
+      if (payload.ledger && !isOwnerRole && relevantBranch) {
+        pendingRtLedgerChanged = true;
+        queuedAny = true;
+      }
+      if (payload.settings) {
+        pendingRtSettingsChanged = true;
+        queuedAny = true;
+      }
+      if (queuedAny) scheduleRealtimeFlush();
+    }
+
+    function scheduleRealtimeFlush(delayMs = 2200) {
+      if (rtFlushTimer) clearTimeout(rtFlushTimer);
+      rtFlushTimer = setTimeout(() => {
+        rtFlushTimer = null;
+        flushPendingRealtimeScopes();
+      }, delayMs);
+    }
+
+    async function flushPendingRealtimeScopes() {
+      const hasScopes = Object.keys(pendingRtScopes).length > 0;
+      if (!hasScopes && !pendingRtLedgerChanged && !pendingRtSettingsChanged) return;
+      if (!canRunSilentSync()) {
+        if (document.visibilityState === 'visible' && navigator.onLine) {
+          scheduleRealtimeFlush(4000);
+        }
+        return;
+      }
+
+      const scopesToRun = { ...pendingRtScopes };
+      const ledgerChanged = pendingRtLedgerChanged;
+      const settingsChanged = pendingRtSettingsChanged;
+      pendingRtScopes = {};
+      pendingRtLedgerChanged = false;
+      pendingRtSettingsChanged = false;
+
+      silentSyncInProgress = true;
+      updateConnBadge('syncing');
+      try {
+        const preserveDraft = isUserEditingUnsavedForm();
+        let ok = true;
+        if (Object.keys(scopesToRun).length > 0) {
+          ok = await refreshPartialData(scopesToRun, { silent: true, preserveDraft });
+          if (ok && preserveDraft && (scopesToRun.items || scopesToRun.stock)) {
+            toast('⚡ تم تحديث المواد/المخزون لحظياً من جهاز آخر — مسودتك محفوظة', 'info');
+          }
+        }
+        if (ledgerChanged) {
+          invalidateScreenCaches('all');
+          const invHistOpen = !document.getElementById('sec-invoices')?.classList.contains('hidden')
+            && !document.getElementById('inv-history-wrap')?.classList.contains('hidden');
+          if (invHistOpen && typeof fetchInvoicesHistory === 'function') {
+            fetchInvoicesHistory(true).catch(() => {});
+          }
+          const psOpen = !document.getElementById('sec-parties')?.classList.contains('hidden')
+            && !document.getElementById('parties-statement-panel')?.classList.contains('hidden')
+            && Boolean(cachedPartyStmt);
+          if (psOpen) {
+            document.getElementById('rep-ps-stale-banner')?.classList.remove('hidden');
+          }
+        }
+        if (syncStampsRpcAvailable) {
+          try {
+            const { data: freshSt, error: stErr } = await sb.rpc('rpc_get_sync_stamps');
+            if (!stErr && freshSt) lastSyncStamps = freshSt;
+          } catch {}
+        }
+        lastDataSyncAt = Date.now();
+        updateConnBadge(ok ? 'online' : 'stale');
+      } catch (e) {
+        updateConnBadge(navigator.onLine ? 'stale' : 'offline');
+        console.warn('Realtime flush failed:', e);
+      } finally {
+        silentSyncInProgress = false;
+        if (settingsChanged) {
+          runSilentBackgroundSync(0);
+        } else if (Object.keys(pendingRtScopes).length > 0 || pendingRtLedgerChanged) {
+          scheduleRealtimeFlush(1800);
+        }
+      }
+    }
+
     function initSilentBackgroundSync() {
-      // Prime baseline sync stamps shortly after boot so first external change is detected cleanly
       setTimeout(() => {
         if (navigator.onLine && userProfile && !lastSyncStamps) {
           checkAndApplyDomainSyncStamps().catch(() => {});
         }
       }, 3500);
-      setInterval(() => runSilentBackgroundSync(20000), 25000);
+      setInterval(() => {
+        const gap = realtimeStatus === 'subscribed' ? 58000 : 22000;
+        runSilentBackgroundSync(gap);
+      }, 15000);
       document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'visible') {
           try {
             if (sb?.auth && typeof sb.auth.startAutoRefresh === 'function') sb.auth.startAutoRefresh();
             if (navigator.onLine && userProfile && !sessionExpiredLocked) {
               await ensureFreshSession(false);
+              ensureRealtimeSyncChannel();
             }
           } catch {}
-          runSilentBackgroundSync(10000);
+          if (Object.keys(pendingRtScopes).length > 0 || pendingRtLedgerChanged || pendingRtSettingsChanged) {
+            flushPendingRealtimeScopes();
+          }
+          runSilentBackgroundSync(8000);
         }
       });
     }

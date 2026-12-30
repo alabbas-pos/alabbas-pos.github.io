@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v151 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v152 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 151;
-    const APP_VERSION_LABEL = 'v151';
+    const APP_VERSION_NUM = 152;
+    const APP_VERSION_LABEL = 'v152';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1981,11 +1981,13 @@
       if (panelId === 'set-sub-maint') renderMaintenanceSettingsUI();
       if (panelId === 'set-sub-controls') renderBranchPermissionsConsole(true);
       if (panelId === 'set-sub-display-name') populateUserDisplayNamePanel();
+      if (panelId === 'set-sub-seasonal' && typeof renderSeasonalSettingsUI === 'function') renderSeasonalSettingsUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
     }
     function backToSettingsHubMenu() {
       settingsDirectRateFromHeader = false;
+      if (typeof applySeasonalThemeFromSettings === 'function') applySeasonalThemeFromSettings();
       document.getElementById('settings-detail-wrap')?.classList.add('hidden');
       document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
       if (userProfile?.role === 'admin') {
@@ -3056,6 +3058,7 @@
       document.getElementById('bnav-purch-inner')?.classList.toggle('hidden', !isPurch);
       document.getElementById('bnav-staff-inner')?.classList.toggle('hidden', isAdmin || isOwner || isPurch);
       applyDarkModeUI(document.body.classList.contains('dark-mode'));
+      if (typeof initCachedSeasonalTheme === 'function') initCachedSeasonalTheme();
       const hdrRateCard = document.getElementById('hdr-card-rate');
       if (hdrRateCard) {
         hdrRateCard.classList.toggle('is-clickable', isAdmin || isPurch);
@@ -3411,6 +3414,7 @@
 
         updateConnBadge(anyError ? 'stale' : 'online');
         if (scopes.cash || scopes.settings) updateHeaderCashBalances();
+        if (scopes.settings && typeof applySeasonalThemeFromSettings === 'function') applySeasonalThemeFromSettings();
         if (!preserveDraft && (scopes.branches || scopes.categories || scopes.units || scopes.items || scopes.parties || scopes.accounts || scopes.settings)) {
           renderHeaderAndSelectors();
         }
@@ -3641,6 +3645,7 @@
         });
         enforceMandatoryPasswordChange();
         renderHeaderAndSelectors();
+        if (typeof applySeasonalThemeFromSettings === 'function') applySeasonalThemeFromSettings();
         applyBranchPermissionsUI();
         renderAllTables();
         updateLowStockAlertBadges();
@@ -8139,6 +8144,7 @@
         },
         onclone: (clonedDoc) => {
           clonedDoc.body.classList.remove('dark-mode');
+          clonedDoc.body.removeAttribute('data-season');
           const cSheet = clonedDoc.getElementById('pdf-a4-sheet');
           const cBox = clonedDoc.getElementById('pdf-scale-box');
           const cStage = clonedDoc.getElementById('pdf-preview-stage');
@@ -16611,6 +16617,207 @@ ${parts.join(' • ')}
       }
     }
 
+
+    // =========================================================================
+    // v152: SEASONAL THEMES ENGINE (Admin-Controlled, Live Broadcast to All Users)
+    // Stored cleanly inside settings.owner_permissions (Zero SQL, Zero Maintenance)
+    // =========================================================================
+    const SEASONAL_THEME_META = {
+      none: {
+        label: 'عادي (بدون زينة)',
+        badge: 'عادي',
+        kicker: '',
+        title: '',
+        sub: '',
+        artRight: '',
+        artLeft: ''
+      },
+      newyear: {
+        label: 'رأس السنة والميلاد 🎅🎄❄️',
+        badge: 'رأس السنة 🎄',
+        kicker: '✦ كل عام وأنتم بخير ✦',
+        title: 'عام جديد سعيد وميلاد مجيد',
+        sub: 'نتمنى لكم عاماً مليئاً بالخير والبركة والنجاح',
+        artRight: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"> <rect x="20.5" y="36" width="7" height="8" rx="1.5" fill="#92400e"/> <polygon points="24,19 8,37 40,37" fill="#15803d" stroke="#14532d" stroke-width="1.3" stroke-linejoin="round"/> <polygon points="24,13 11,28 37,28" fill="#16a34a" stroke="#14532d" stroke-width="1.3" stroke-linejoin="round"/> <polygon points="24,8 14.5,20 33.5,20" fill="#22c55e" stroke="#15803d" stroke-width="1.2" stroke-linejoin="round"/> <polygon points="24,2 25.8,6.2 30.3,6.6 26.8,9.4 27.9,13.8 24,11.4 20.1,13.8 21.2,9.4 17.7,6.6 22.2,6.2" fill="#facc15" stroke="#ca8a04" stroke-width="1"/> <circle cx="19" cy="23" r="2.2" fill="#ef4444"/> <circle cx="29" cy="24" r="2.2" fill="#fde047"/> <circle cx="16" cy="32.5" r="2.4" fill="#38bdf8"/> <circle cx="24" cy="31" r="2.4" fill="#ef4444"/> <circle cx="32" cy="33" r="2.2" fill="#fde047"/> <circle cx="24" cy="17" r="1.6" fill="#ffffff" opacity="0.85"/> </svg>`,
+        artLeft: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"> <path d="M12 20 C14 9, 25 4, 37 8 C33 12, 33 16, 36 20 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.3"/> <circle cx="39" cy="9.5" r="3.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/> <circle cx="24" cy="26" r="12" fill="#fed7aa" stroke="#fdba74" stroke-width="1.2"/> <path d="M12 27 C12 38, 17 44, 24 44 C31 44, 36 38, 36 27 C33 30, 29 31, 24 31 C19 31, 15 30, 12 27 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/> <rect x="10.5" y="16.5" width="27" height="6" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/> <circle cx="19.5" cy="25" r="1.6" fill="#1e293b"/> <circle cx="28.5" cy="25" r="1.6" fill="#1e293b"/> <circle cx="16.5" cy="28" r="2.1" fill="#fca5a5" opacity="0.75"/> <circle cx="31.5" cy="28" r="2.1" fill="#fca5a5" opacity="0.75"/> <circle cx="24" cy="27.5" r="2.2" fill="#ef4444"/> <path d="M18 31.5 Q21 29.2 24 31.2 Q27 29.2 30 31.5" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/> <path d="M21.5 34 Q24 36.2 26.5 34" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/> </svg>`
+      },
+      ramadan: {
+        label: 'رمضان المبارك 🏮🌙',
+        badge: 'رمضان 🌙',
+        kicker: '✦ شهر الخير والبركة ✦',
+        title: 'رمضان مبارك',
+        sub: 'أعاده الله عليكم بالخير واليُمن والبركات',
+        artRight: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"> <circle cx="24" cy="27" r="13" fill="#fde047" opacity="0.22"/> <line x1="24" y1="2" x2="24" y2="7" stroke="#d97706" stroke-width="2" stroke-linecap="round"/> <circle cx="24" cy="8.5" r="2.2" fill="none" stroke="#d97706" stroke-width="1.8"/> <path d="M17 16 C18 11, 30 11, 31 16 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/> <rect x="15" y="15.5" width="18" height="3" rx="1.2" fill="#d97706"/> <polygon points="16,18.5 32,18.5 29.5,35.5 18.5,35.5" fill="#fef08a" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/> <line x1="21" y1="18.5" x2="22" y2="35.5" stroke="#d97706" stroke-width="1.2"/> <line x1="27" y1="18.5" x2="26" y2="35.5" stroke="#d97706" stroke-width="1.2"/> <path d="M24 23 C26 26, 26 29, 24 31 C22 29, 22 26, 24 23 Z" fill="#f97316"/> <rect x="16.5" y="35.5" width="15" height="3.2" rx="1.2" fill="#d97706"/> <polygon points="18.5,38.7 29.5,38.7 27,43 21,43" fill="#b45309"/> </svg>`,
+        artLeft: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"> <path d="M31 10 A15 15 0 1 0 38 32 A11.5 11.5 0 1 1 31 10 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/> <polygon points="34,13 35.6,17.2 40,17.6 36.6,20.3 37.7,24.6 34,22.2 30.3,24.6 31.4,20.3 28,17.6 32.4,17.2" fill="#fde047" stroke="#d97706" stroke-width="1"/> <circle cx="13" cy="11" r="1.6" fill="#fde047"/> <circle cx="40" cy="36" r="1.4" fill="#fde047"/> </svg>`
+      },
+      eid: {
+        label: 'عيد سعيد ✨🎉',
+        badge: 'العيد ✨',
+        kicker: '✦ تقبّل الله طاعاتكم ✦',
+        title: 'عيد مبارك وكل عام وأنتم بخير',
+        sub: 'أعاده الله عليكم بالسعادة والرزق الوفير',
+        artRight: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"> <rect x="9" y="20" width="30" height="22" rx="3.5" fill="#0d9488" stroke="#115e59" stroke-width="1.4"/> <rect x="7" y="15" width="34" height="7" rx="2.5" fill="#14b8a6" stroke="#115e59" stroke-width="1.4"/> <rect x="21" y="15" width="6" height="27" fill="#fbbf24"/> <rect x="9" y="28" width="30" height="5" fill="#fbbf24"/> <path d="M24 15 C18 7, 11 10, 14 15 C16 16.5, 21 15.5, 24 15 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.3"/> <path d="M24 15 C30 7, 37 10, 34 15 C32 16.5, 27 15.5, 24 15 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.3"/> <circle cx="24" cy="15" r="2.5" fill="#f59e0b"/> </svg>`,
+        artLeft: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"> <path d="M24 5 L27.5 18.5 L41 22 L27.5 25.5 L24 39 L20.5 25.5 L7 22 L20.5 18.5 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.3" stroke-linejoin="round"/> <path d="M37 6 L38.5 10.5 L43 12 L38.5 13.5 L37 18 L35.5 13.5 L31 12 L35.5 10.5 Z" fill="#38bdf8"/> <path d="M12 31 L13.2 34.8 L17 36 L13.2 37.2 L12 41 L10.8 37.2 L7 36 L10.8 34.8 Z" fill="#34d399"/> </svg>`
+      }
+    };
+
+    let seasonalDraftTheme = 'none';
+
+    function normalizeSeasonalThemeKey(raw) {
+      const v = String(raw || 'none').trim().toLowerCase();
+      return Object.prototype.hasOwnProperty.call(SEASONAL_THEME_META, v) ? v : 'none';
+    }
+
+    function getSavedSeasonalThemeConfig() {
+      const op = state.settings?.owner_permissions;
+      if (op && typeof op === 'object' && typeof op.seasonal_theme === 'string') {
+        return {
+          theme: normalizeSeasonalThemeKey(op.seasonal_theme),
+          greeting: String(op.seasonal_greeting || '').trim()
+        };
+      }
+      try {
+        const cached = JSON.parse(localStorage.getItem('pos_smart_seasonal_cfg_v152') || 'null');
+        if (cached && typeof cached === 'object') {
+          return {
+            theme: normalizeSeasonalThemeKey(cached.theme),
+            greeting: String(cached.greeting || '').trim()
+          };
+        }
+      } catch {}
+      return { theme: 'none', greeting: '' };
+    }
+
+    function applySeasonalThemeVisual(themeKey, customGreeting = '') {
+      const key = normalizeSeasonalThemeKey(themeKey);
+      const meta = SEASONAL_THEME_META[key] || SEASONAL_THEME_META.none;
+      if (key === 'none') {
+        document.body.removeAttribute('data-season');
+      } else {
+        document.body.setAttribute('data-season', key);
+      }
+
+      const kickerEl = document.getElementById('shb-kicker');
+      const titleEl = document.getElementById('shb-title');
+      const subEl = document.getElementById('shb-sub');
+      const artR = document.getElementById('shb-art-right');
+      const artL = document.getElementById('shb-art-left');
+      const cleanGreet = String(customGreeting || '').trim();
+
+      if (kickerEl) kickerEl.textContent = meta.kicker || '';
+      if (titleEl) titleEl.textContent = cleanGreet || meta.title || '';
+      if (subEl) subEl.textContent = cleanGreet ? (getCompanyName() || meta.sub || '') : (meta.sub || '');
+      if (artR) artR.innerHTML = meta.artRight || '';
+      if (artL) artL.innerHTML = meta.artLeft || '';
+
+      const tileSub = document.getElementById('tile-seasonal-admin-sub');
+      if (tileSub) tileSub.textContent = `${meta.label} • تحكم لكافة المستخدمين`;
+    }
+
+    function initCachedSeasonalTheme() {
+      const cfg = getSavedSeasonalThemeConfig();
+      applySeasonalThemeVisual(cfg.theme, cfg.greeting);
+    }
+
+    function applySeasonalThemeFromSettings() {
+      const cfg = getSavedSeasonalThemeConfig();
+      try {
+        localStorage.setItem('pos_smart_seasonal_cfg_v152', JSON.stringify(cfg));
+      } catch {}
+      // Do not clobber live preview if Admin is currently editing inside set-sub-seasonal
+      const panelOpen = !document.getElementById('sec-settings')?.classList.contains('hidden')
+        && !document.getElementById('set-sub-seasonal')?.classList.contains('hidden');
+      if (!panelOpen) {
+        applySeasonalThemeVisual(cfg.theme, cfg.greeting);
+      }
+    }
+
+    function renderSeasonalSettingsUI() {
+      const cfg = getSavedSeasonalThemeConfig();
+      seasonalDraftTheme = cfg.theme;
+      const inp = document.getElementById('set-seasonal-greeting');
+      if (inp) inp.value = cfg.greeting || '';
+      updateSeasonalPickerSelectionUI(cfg.theme, cfg.theme);
+      applySeasonalThemeVisual(cfg.theme, cfg.greeting);
+    }
+
+    function updateSeasonalPickerSelectionUI(selectedKey, savedKey = null) {
+      const key = normalizeSeasonalThemeKey(selectedKey);
+      document.querySelectorAll('#seasonal-picker-grid .season-opt-card').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.seasonOpt === key);
+      });
+      const badgeEl = document.getElementById('set-seasonal-active-badge');
+      if (badgeEl) {
+        const refKey = savedKey !== null ? normalizeSeasonalThemeKey(savedKey) : getSavedSeasonalThemeConfig().theme;
+        const meta = SEASONAL_THEME_META[refKey] || SEASONAL_THEME_META.none;
+        badgeEl.textContent = meta.badge;
+        badgeEl.className = refKey === 'none' ? 'badge badge-gray' : 'badge badge-success';
+      }
+    }
+
+    function selectSeasonalThemeOption(themeKey) {
+      seasonalDraftTheme = normalizeSeasonalThemeKey(themeKey);
+      const greet = (document.getElementById('set-seasonal-greeting')?.value || '').trim();
+      updateSeasonalPickerSelectionUI(seasonalDraftTheme);
+      applySeasonalThemeVisual(seasonalDraftTheme, greet);
+    }
+
+    function previewSeasonalGreetingInput() {
+      const greet = (document.getElementById('set-seasonal-greeting')?.value || '').trim();
+      applySeasonalThemeVisual(seasonalDraftTheme, greet);
+    }
+
+    async function resetSeasonalThemeToNormal() {
+      seasonalDraftTheme = 'none';
+      const inp = document.getElementById('set-seasonal-greeting');
+      if (inp) inp.value = '';
+      updateSeasonalPickerSelectionUI('none');
+      await saveSeasonalThemeSetting();
+    }
+
+    async function saveSeasonalThemeSetting() {
+      if (userProfile?.role !== 'admin') {
+        toast('هذا الإعداد مخصّص للمحاسب الرئيسي فقط', 'error');
+        return;
+      }
+      const nextTheme = normalizeSeasonalThemeKey(seasonalDraftTheme);
+      const nextGreeting = (document.getElementById('set-seasonal-greeting')?.value || '').trim().slice(0, 85);
+      const curOp = (state.settings?.owner_permissions && typeof state.settings.owner_permissions === 'object')
+        ? { ...state.settings.owner_permissions }
+        : { ...DEFAULT_OWNER_PERMS };
+      curOp.seasonal_theme = nextTheme;
+      curOp.seasonal_greeting = nextGreeting;
+
+      const btn = document.getElementById('btn-save-seasonal-theme');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ والتطبيق...'; }
+      try {
+        const { error } = await sb.from('settings')
+          .update({ owner_permissions: curOp })
+          .eq('id', 1);
+        if (error) {
+          toast('خطأ في حفظ الثيم الموسمي: ' + error.message, 'error');
+          return;
+        }
+        if (state.settings) state.settings.owner_permissions = curOp;
+        try {
+          localStorage.setItem('pos_smart_seasonal_cfg_v152', JSON.stringify({ theme: nextTheme, greeting: nextGreeting }));
+        } catch {}
+        applySeasonalThemeVisual(nextTheme, nextGreeting);
+        updateSeasonalPickerSelectionUI(nextTheme, nextTheme);
+        if (typeof broadcastSyncChange === 'function') {
+          broadcastSyncChange({ settings: true }, { settings: true });
+        }
+        const meta = SEASONAL_THEME_META[nextTheme] || SEASONAL_THEME_META.none;
+        toast(nextTheme === 'none'
+          ? 'تم إيقاف الزينة والعودة للمظهر العادي لكافة المستخدمين ✓'
+          : `تم تفعيل ثيم «${meta.badge}» وتطبيقه على كافة المستخدمين فوراً ✓`, 'success');
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ حفظ وتطبيق على كافة المستخدمين'; }
+      }
+    }
+
     async function saveMaintenanceSettings() {
       if (userProfile?.role !== 'admin') return;
       const msg = (document.getElementById('set-maint-msg')?.value || '').trim();
@@ -24459,6 +24666,11 @@ ${reasons.join(' • ')}
       const btn = document.getElementById('btn-save-owner-perms');
       btn.disabled = true;
       perms.hide_usd_stmt_branding = isHideUsdStmtBrandingEnabled();
+      if (typeof getSavedSeasonalThemeConfig === 'function') {
+        const scfg = getSavedSeasonalThemeConfig();
+        perms.seasonal_theme = scfg.theme;
+        perms.seasonal_greeting = scfg.greeting;
+      }
       try {
         const { data, error } = await sb.rpc('rpc_update_owner_permissions', { p_permissions: perms });
         if (error) { toast('خطأ في حفظ الصلاحيات: ' + error.message, 'error'); return; }
@@ -27684,6 +27896,7 @@ ${reasons.join(' • ')}
             state.settings.owner_permissions = hb.owner_permissions;
             const hideUsdCb = document.getElementById('set-hide-usd-stmt-branding');
             if (hideUsdCb && document.activeElement !== hideUsdCb) hideUsdCb.checked = isHideUsdStmtBrandingEnabled();
+            if (typeof applySeasonalThemeFromSettings === 'function') applySeasonalThemeFromSettings();
           }
           if (Array.isArray(hb.cashboxes) && userProfile.role !== 'owner') {
             state.cashboxes = hb.cashboxes;

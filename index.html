@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v151 -->
+<!-- POS SMART HTML Version: v152 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1668,6 +1668,367 @@
       background: #34d399;
       box-shadow: 0 0 0 2.5px rgba(52, 211, 153, 0.35), 0 0 8px rgba(52, 211, 153, 0.65);
     }
+    /* =====================================================================
+       v152: SEASONAL THEMES ENGINE (New Year / Ramadan / Eid)
+       Strictly scoped to Home Banner & Icon Hub Grids (.home-grid .tile-btn)
+       ZERO impact on Invoices, Statements, Tables, Modals, or Print/PDF
+    ===================================================================== */
+    @keyframes v152Twinkle {
+      0%, 100% { opacity: 0.52; }
+      50% { opacity: 1; }
+    }
+    @keyframes v152SoftFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    /* Top Home Greeting Banner (only shown inside #home-dashboard when a season is active) */
+    #seasonal-home-banner {
+      display: none;
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 20px 16px 18px;
+      margin: 0 0 14px 0;
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(6, 26, 28, 0.22);
+      isolation: isolate;
+    }
+    body[data-season="newyear"] #seasonal-home-banner,
+    body[data-season="ramadan"] #seasonal-home-banner,
+    body[data-season="eid"] #seasonal-home-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .shb-lights {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 16px;
+      pointer-events: none;
+      z-index: 2;
+      animation: v152Twinkle 2.4s ease-in-out infinite;
+    }
+    .shb-art {
+      flex-shrink: 0;
+      width: 62px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+    }
+    .shb-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .shb-copy {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      position: relative;
+      z-index: 3;
+      padding-top: 4px;
+    }
+    .shb-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      opacity: 0.92;
+      margin-bottom: 2px;
+    }
+    .shb-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+    .shb-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.88;
+      margin-top: 3px;
+    }
+    @media (max-width: 420px) {
+      #seasonal-home-banner { padding: 18px 10px 15px; }
+      .shb-art { width: 50px; height: 50px; }
+      .shb-title { font-size: 15.5px; }
+      .shb-sub { font-size: 11px; }
+    }
+
+    /* Banner Themes */
+    body[data-season="newyear"] #seasonal-home-banner {
+      background: linear-gradient(135deg, #0b2239 0%, #0f3d47 52%, #134e3a 100%);
+      border: 1.5px solid rgba(186, 230, 253, 0.35);
+    }
+    body[data-season="newyear"] #seasonal-home-banner::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 14px;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(ellipse 32px 10px at 14% 100%, rgba(255,255,255,0.92) 70%, transparent 72%),
+                  radial-gradient(ellipse 46px 12px at 42% 100%, rgba(240,249,255,0.88) 70%, transparent 72%),
+                  radial-gradient(ellipse 38px 11px at 74% 100%, rgba(255,255,255,0.92) 70%, transparent 72%),
+                  radial-gradient(ellipse 34px 10px at 94% 100%, rgba(240,249,255,0.85) 70%, transparent 72%);
+    }
+    body[data-season="newyear"] .shb-lights {
+      background:
+        radial-gradient(circle 3.6px at 14px 8px, #ef4444 75%, transparent 100%) 0 0 / 88px 16px repeat-x,
+        radial-gradient(circle 3.6px at 36px 11px, #fde047 75%, transparent 100%) 0 0 / 88px 16px repeat-x,
+        radial-gradient(circle 3.6px at 58px 8px, #34d399 75%, transparent 100%) 0 0 / 88px 16px repeat-x,
+        radial-gradient(circle 3.6px at 80px 11px, #38bdf8 75%, transparent 100%) 0 0 / 88px 16px repeat-x;
+    }
+    body[data-season="newyear"] .shb-kicker { color: #fde047; }
+
+    body[data-season="ramadan"] #seasonal-home-banner {
+      background: linear-gradient(135deg, #062a28 0%, #0b4a43 52%, #0e3447 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+    }
+    body[data-season="ramadan"] .shb-lights {
+      background:
+        radial-gradient(circle 3.2px at 18px 8px, #fde047 70%, transparent 100%) 0 0 / 64px 16px repeat-x,
+        radial-gradient(circle 2.4px at 48px 11px, #fbbf24 70%, transparent 100%) 0 0 / 64px 16px repeat-x;
+    }
+    body[data-season="ramadan"] .shb-kicker { color: #fde68a; }
+
+    body[data-season="eid"] #seasonal-home-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #0e7490 55%, #0369a1 100%);
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+    }
+    body[data-season="eid"] .shb-lights {
+      background:
+        radial-gradient(circle 3.4px at 16px 9px, #fde047 75%, transparent 100%) 0 0 / 72px 16px repeat-x,
+        radial-gradient(circle 3.2px at 40px 8px, #5eead4 75%, transparent 100%) 0 0 / 72px 16px repeat-x,
+        radial-gradient(circle 3.2px at 60px 10px, #f9a8d4 75%, transparent 100%) 0 0 / 72px 16px repeat-x;
+    }
+    body[data-season="eid"] .shb-kicker { color: #fef08a; }
+
+    /* =====================================================================
+       ICON TILES ONLY (.home-grid > .tile-btn — Main Home + Inner Sub-Menus)
+       Alert badges stay on z-index 8; seasonal ornaments on z-index 3, pointer-events: none
+    ===================================================================== */
+    body[data-season] .home-grid:not(#seasonal-picker-grid) {
+      padding-top: 4px;
+    }
+    body[data-season] .home-grid:not(#seasonal-picker-grid) > .tile-btn {
+      position: relative;
+      overflow: visible !important;
+    }
+    body[data-season] .home-grid:not(#seasonal-picker-grid) > .tile-btn .tile-alert-badge {
+      z-index: 8;
+    }
+    body[data-season] .home-grid:not(#seasonal-picker-grid) > .tile-btn::before,
+    body[data-season] .home-grid:not(#seasonal-picker-grid) > .tile-btn::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      background-repeat: no-repeat;
+    }
+
+    /* --- 1) NEW YEAR / CHRISTMAS TILES (Snow Cap + 6 Rotating Christmas Icons) --- */
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn {
+      border-color: rgba(125, 211, 252, 0.42);
+    }
+    body.dark-mode[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn {
+      border-color: rgba(125, 211, 252, 0.28);
+    }
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn::before {
+      top: -1px;
+      left: 6px;
+      right: 6px;
+      height: 12px;
+      z-index: 2;
+      background-size: 100% 100%;
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20120%2020%22%20preserveAspectRatio=%22none%22%3E%20%3Cpath%20d=%22M0%200%20H120%20V6%20C108%2013,%2098%204,%2086%209%20C74%2014,%2066%205,%2052%2010%20C38%2015,%2028%206,%2015%2011%20C7%2014,%203%2010,%200%208%20Z%22%20fill=%22%23ffffff%22%20fill-opacity=%220.9%22/%3E%20%3Cpath%20d=%22M0%208%20C3%2010,%207%2014,%2015%2011%20C28%206,%2038%2015,%2052%2010%20C66%205,%2074%2014,%2086%209%20C98%204,%20108%2013,%20120%206%22%20fill=%22none%22%20stroke=%22%23bae6fd%22%20stroke-width=%221.5%22%20stroke-opacity=%220.8%22/%3E%20%3C/svg%3E");
+      opacity: 0.92;
+    }
+    body.dark-mode[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn::before {
+      opacity: 0.85;
+    }
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn::after {
+      top: -11px;
+      right: -7px;
+      width: 34px;
+      height: 34px;
+      z-index: 4;
+      background-size: contain;
+      background-position: center;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.24));
+    }
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(6n+1)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Cpath%20d=%22M9%2032%20C11%2016,%2022%207,%2036%2010%20C31%2015,%2029%2022,%2034%2031%20Z%22%20fill=%22%23dc2626%22%20stroke=%22%23991b1b%22%20stroke-width=%221.6%22%20stroke-linejoin=%22round%22/%3E%20%3Cpath%20d=%22M13%2028%20C16%2017,%2023%2011,%2032%2011%22%20fill=%22none%22%20stroke=%22%23f87171%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20opacity=%220.65%22/%3E%20%3Ccircle%20cx=%2238.5%22%20cy=%2211.5%22%20r=%225%22%20fill=%22%23ffffff%22%20stroke=%22%23cbd5e1%22%20stroke-width=%221.3%22/%3E%20%3Crect%20x=%226%22%20y=%2229%22%20width=%2231%22%20height=%228.5%22%20rx=%224.25%22%20fill=%22%23ffffff%22%20stroke=%22%23cbd5e1%22%20stroke-width=%221.4%22/%3E%20%3Cpath%20d=%22M11%2033.5%20H31%22%20stroke=%22%23e2e8f0%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22/%3E%20%3C/svg%3E");
+      width: 36px;
+      height: 36px;
+      top: -13px;
+      right: -8px;
+    }
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(6n+2)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Crect%20x=%2220.5%22%20y=%2236%22%20width=%227%22%20height=%228%22%20rx=%221.5%22%20fill=%22%2392400e%22/%3E%20%3Cpolygon%20points=%2224,19%208,37%2040,37%22%20fill=%22%2315803d%22%20stroke=%22%2314532d%22%20stroke-width=%221.3%22%20stroke-linejoin=%22round%22/%3E%20%3Cpolygon%20points=%2224,13%2011,28%2037,28%22%20fill=%22%2316a34a%22%20stroke=%22%2314532d%22%20stroke-width=%221.3%22%20stroke-linejoin=%22round%22/%3E%20%3Cpolygon%20points=%2224,8%2014.5,20%2033.5,20%22%20fill=%22%2322c55e%22%20stroke=%22%2315803d%22%20stroke-width=%221.2%22%20stroke-linejoin=%22round%22/%3E%20%3Cpolygon%20points=%2224,2%2025.8,6.2%2030.3,6.6%2026.8,9.4%2027.9,13.8%2024,11.4%2020.1,13.8%2021.2,9.4%2017.7,6.6%2022.2,6.2%22%20fill=%22%23facc15%22%20stroke=%22%23ca8a04%22%20stroke-width=%221%22/%3E%20%3Ccircle%20cx=%2219%22%20cy=%2223%22%20r=%222.2%22%20fill=%22%23ef4444%22/%3E%20%3Ccircle%20cx=%2229%22%20cy=%2224%22%20r=%222.2%22%20fill=%22%23fde047%22/%3E%20%3Ccircle%20cx=%2216%22%20cy=%2232.5%22%20r=%222.4%22%20fill=%22%2338bdf8%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2231%22%20r=%222.4%22%20fill=%22%23ef4444%22/%3E%20%3Ccircle%20cx=%2232%22%20cy=%2233%22%20r=%222.2%22%20fill=%22%23fde047%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2217%22%20r=%221.6%22%20fill=%22%23ffffff%22%20opacity=%220.85%22/%3E%20%3C/svg%3E");
+    }
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(6n+3)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Cpath%20d=%22M12%2020%20C14%209,%2025%204,%2037%208%20C33%2012,%2033%2016,%2036%2020%20Z%22%20fill=%22%23dc2626%22%20stroke=%22%23991b1b%22%20stroke-width=%221.3%22/%3E%20%3Ccircle%20cx=%2239%22%20cy=%229.5%22%20r=%223.8%22%20fill=%22%23ffffff%22%20stroke=%22%23cbd5e1%22%20stroke-width=%221.1%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2226%22%20r=%2212%22%20fill=%22%23fed7aa%22%20stroke=%22%23fdba74%22%20stroke-width=%221.2%22/%3E%20%3Cpath%20d=%22M12%2027%20C12%2038,%2017%2044,%2024%2044%20C31%2044,%2036%2038,%2036%2027%20C33%2030,%2029%2031,%2024%2031%20C19%2031,%2015%2030,%2012%2027%20Z%22%20fill=%22%23ffffff%22%20stroke=%22%23cbd5e1%22%20stroke-width=%221.3%22/%3E%20%3Crect%20x=%2210.5%22%20y=%2216.5%22%20width=%2227%22%20height=%226%22%20rx=%223%22%20fill=%22%23ffffff%22%20stroke=%22%23cbd5e1%22%20stroke-width=%221.2%22/%3E%20%3Ccircle%20cx=%2219.5%22%20cy=%2225%22%20r=%221.6%22%20fill=%22%231e293b%22/%3E%20%3Ccircle%20cx=%2228.5%22%20cy=%2225%22%20r=%221.6%22%20fill=%22%231e293b%22/%3E%20%3Ccircle%20cx=%2216.5%22%20cy=%2228%22%20r=%222.1%22%20fill=%22%23fca5a5%22%20opacity=%220.75%22/%3E%20%3Ccircle%20cx=%2231.5%22%20cy=%2228%22%20r=%222.1%22%20fill=%22%23fca5a5%22%20opacity=%220.75%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2227.5%22%20r=%222.2%22%20fill=%22%23ef4444%22/%3E%20%3Cpath%20d=%22M18%2031.5%20Q21%2029.2%2024%2031.2%20Q27%2029.2%2030%2031.5%22%20fill=%22none%22%20stroke=%22%23e2e8f0%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22/%3E%20%3Cpath%20d=%22M21.5%2034%20Q24%2036.2%2026.5%2034%22%20fill=%22none%22%20stroke=%22%23dc2626%22%20stroke-width=%221.6%22%20stroke-linecap=%22round%22/%3E%20%3C/svg%3E");
+      width: 35px;
+      height: 35px;
+    }
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(6n+4)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Cg%20stroke=%22%2338bdf8%22%20stroke-width=%222.6%22%20stroke-linecap=%22round%22%20fill=%22none%22%3E%20%3Cline%20x1=%2224%22%20y1=%225%22%20x2=%2224%22%20y2=%2243%22/%3E%20%3Cline%20x1=%227.5%22%20y1=%2214.5%22%20x2=%2240.5%22%20y2=%2233.5%22/%3E%20%3Cline%20x1=%2240.5%22%20y1=%2214.5%22%20x2=%227.5%22%20y2=%2233.5%22/%3E%20%3Cpolyline%20points=%2219,10%2024,14.5%2029,10%22/%3E%20%3Cpolyline%20points=%2219,38%2024,33.5%2029,38%22/%3E%20%3Cpolyline%20points=%2210,20%2015,18.8%2014,13.5%22/%3E%20%3Cpolyline%20points=%2238,28%2033,29.2%2034,34.5%22/%3E%20%3Cpolyline%20points=%2238,20%2033,18.8%2034,13.5%22/%3E%20%3Cpolyline%20points=%2210,28%2015,29.2%2014,34.5%22/%3E%20%3C/g%3E%20%3Ccircle%20cx=%2224%22%20cy=%2224%22%20r=%224%22%20fill=%22%23e0f2fe%22%20stroke=%22%230284c7%22%20stroke-width=%221.6%22/%3E%20%3Ccircle%20cx=%229%22%20cy=%228%22%20r=%221.5%22%20fill=%22%23bae6fd%22/%3E%20%3Ccircle%20cx=%2240%22%20cy=%2240%22%20r=%221.5%22%20fill=%22%23bae6fd%22/%3E%20%3C/svg%3E");
+      width: 30px;
+      height: 30px;
+      top: -9px;
+      right: -5px;
+    }
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(6n+5)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Crect%20x=%229%22%20y=%2220%22%20width=%2230%22%20height=%2222%22%20rx=%223.5%22%20fill=%22%23dc2626%22%20stroke=%22%23991b1b%22%20stroke-width=%221.4%22/%3E%20%3Crect%20x=%227%22%20y=%2215%22%20width=%2234%22%20height=%227%22%20rx=%222.5%22%20fill=%22%23ef4444%22%20stroke=%22%23991b1b%22%20stroke-width=%221.4%22/%3E%20%3Crect%20x=%2221%22%20y=%2215%22%20width=%226%22%20height=%2227%22%20fill=%22%23fbbf24%22/%3E%20%3Crect%20x=%229%22%20y=%2228%22%20width=%2230%22%20height=%225%22%20fill=%22%23fbbf24%22/%3E%20%3Cpath%20d=%22M24%2015%20C18%207,%2011%2010,%2014%2015%20C16%2016.5,%2021%2015.5,%2024%2015%20Z%22%20fill=%22%23fde047%22%20stroke=%22%23ca8a04%22%20stroke-width=%221.3%22/%3E%20%3Cpath%20d=%22M24%2015%20C30%207,%2037%2010,%2034%2015%20C32%2016.5,%2027%2015.5,%2024%2015%20Z%22%20fill=%22%23fde047%22%20stroke=%22%23ca8a04%22%20stroke-width=%221.3%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2215%22%20r=%222.6%22%20fill=%22%23f59e0b%22/%3E%20%3C/svg%3E");
+    }
+    body[data-season="newyear"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(6n+6)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Cpath%20d=%22M12%2011%20Q24%206%2036%2011%22%20fill=%22none%22%20stroke=%22%2315803d%22%20stroke-width=%223.2%22%20stroke-linecap=%22round%22/%3E%20%3Cpath%20d=%22M17%2010%20L14%206%20M24%208.5%20L24%204%20M31%2010%20L34%206%22%20stroke=%22%2322c55e%22%20stroke-width=%222%22%20stroke-linecap=%22round%22/%3E%20%3Crect%20x=%2220.5%22%20y=%2210.5%22%20width=%227%22%20height=%224.5%22%20rx=%221.2%22%20fill=%22%23f59e0b%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2228%22%20r=%2214%22%20fill=%22%23dc2626%22%20stroke=%22%23991b1b%22%20stroke-width=%221.5%22/%3E%20%3Cpath%20d=%22M11%2026%20Q17.5%2031%2024%2026%20T37%2026%22%20fill=%22none%22%20stroke=%22%23fde047%22%20stroke-width=%222.6%22%20stroke-linecap=%22round%22/%3E%20%3Ccircle%20cx=%2219%22%20cy=%2221%22%20r=%222.8%22%20fill=%22%23ffffff%22%20opacity=%220.45%22/%3E%20%3Ccircle%20cx=%2218%22%20cy=%2234%22%20r=%221.5%22%20fill=%22%23fde047%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2235.5%22%20r=%221.5%22%20fill=%22%23fde047%22/%3E%20%3Ccircle%20cx=%2230%22%20cy=%2234%22%20r=%221.5%22%20fill=%22%23fde047%22/%3E%20%3C/svg%3E");
+    }
+
+    /* --- 2) RAMADAN TILES (Golden Arch Glow + 4 Rotating Lanterns/Crescent/Star) --- */
+    body[data-season="ramadan"] .home-grid:not(#seasonal-picker-grid) > .tile-btn {
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    body.dark-mode[data-season="ramadan"] .home-grid:not(#seasonal-picker-grid) > .tile-btn {
+      border-color: rgba(251, 191, 36, 0.32);
+    }
+    body[data-season="ramadan"] .home-grid:not(#seasonal-picker-grid) > .tile-btn::before {
+      top: 0;
+      left: 10px;
+      right: 10px;
+      height: 10px;
+      z-index: 2;
+      background-size: 100% 100%;
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20120%2012%22%20preserveAspectRatio=%22none%22%3E%20%3Cpath%20d=%22M0%202%20Q30%209%2060%202%20T120%202%22%20fill=%22none%22%20stroke=%22%23fbbf24%22%20stroke-width=%222%22%20stroke-opacity=%220.72%22/%3E%20%3Ccircle%20cx=%2230%22%20cy=%227.5%22%20r=%222%22%20fill=%22%23fde047%22%20fill-opacity=%220.85%22/%3E%20%3Ccircle%20cx=%2290%22%20cy=%227.5%22%20r=%222%22%20fill=%22%23fde047%22%20fill-opacity=%220.85%22/%3E%20%3C/svg%3E");
+      opacity: 0.9;
+    }
+    body[data-season="ramadan"] .home-grid:not(#seasonal-picker-grid) > .tile-btn::after {
+      top: -11px;
+      right: -6px;
+      width: 34px;
+      height: 36px;
+      z-index: 4;
+      background-size: contain;
+      background-position: center;
+      filter: drop-shadow(0 3px 6px rgba(180, 83, 9, 0.32));
+    }
+    body[data-season="ramadan"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(4n+1)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Ccircle%20cx=%2224%22%20cy=%2227%22%20r=%2213%22%20fill=%22%23fde047%22%20opacity=%220.22%22/%3E%20%3Cline%20x1=%2224%22%20y1=%222%22%20x2=%2224%22%20y2=%227%22%20stroke=%22%23d97706%22%20stroke-width=%222%22%20stroke-linecap=%22round%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%228.5%22%20r=%222.2%22%20fill=%22none%22%20stroke=%22%23d97706%22%20stroke-width=%221.8%22/%3E%20%3Cpath%20d=%22M17%2016%20C18%2011,%2030%2011,%2031%2016%20Z%22%20fill=%22%23f59e0b%22%20stroke=%22%23b45309%22%20stroke-width=%221.2%22/%3E%20%3Crect%20x=%2215%22%20y=%2215.5%22%20width=%2218%22%20height=%223%22%20rx=%221.2%22%20fill=%22%23d97706%22/%3E%20%3Cpolygon%20points=%2216,18.5%2032,18.5%2029.5,35.5%2018.5,35.5%22%20fill=%22%23fef08a%22%20stroke=%22%23b45309%22%20stroke-width=%221.5%22%20stroke-linejoin=%22round%22/%3E%20%3Cline%20x1=%2221%22%20y1=%2218.5%22%20x2=%2222%22%20y2=%2235.5%22%20stroke=%22%23d97706%22%20stroke-width=%221.2%22/%3E%20%3Cline%20x1=%2227%22%20y1=%2218.5%22%20x2=%2226%22%20y2=%2235.5%22%20stroke=%22%23d97706%22%20stroke-width=%221.2%22/%3E%20%3Cpath%20d=%22M24%2023%20C26%2026,%2026%2029,%2024%2031%20C22%2029,%2022%2026,%2024%2023%20Z%22%20fill=%22%23f97316%22/%3E%20%3Crect%20x=%2216.5%22%20y=%2235.5%22%20width=%2215%22%20height=%223.2%22%20rx=%221.2%22%20fill=%22%23d97706%22/%3E%20%3Cpolygon%20points=%2218.5,38.7%2029.5,38.7%2027,43%2021,43%22%20fill=%22%23b45309%22/%3E%20%3C/svg%3E");
+    }
+    body[data-season="ramadan"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(4n+2)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Cpath%20d=%22M31%2010%20A15%2015%200%201%200%2038%2032%20A11.5%2011.5%200%201%201%2031%2010%20Z%22%20fill=%22%23fbbf24%22%20stroke=%22%23b45309%22%20stroke-width=%221.4%22%20stroke-linejoin=%22round%22/%3E%20%3Cpolygon%20points=%2234,13%2035.6,17.2%2040,17.6%2036.6,20.3%2037.7,24.6%2034,22.2%2030.3,24.6%2031.4,20.3%2028,17.6%2032.4,17.2%22%20fill=%22%23fde047%22%20stroke=%22%23d97706%22%20stroke-width=%221%22/%3E%20%3Ccircle%20cx=%2213%22%20cy=%2211%22%20r=%221.6%22%20fill=%22%23fde047%22/%3E%20%3Ccircle%20cx=%2240%22%20cy=%2236%22%20r=%221.4%22%20fill=%22%23fde047%22/%3E%20%3C/svg%3E");
+      width: 32px;
+      height: 32px;
+    }
+    body[data-season="ramadan"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(4n+3)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Ccircle%20cx=%2224%22%20cy=%2226%22%20r=%2212%22%20fill=%22%235eead4%22%20opacity=%220.22%22/%3E%20%3Cline%20x1=%2224%22%20y1=%222%22%20x2=%2224%22%20y2=%228%22%20stroke=%22%23f59e0b%22%20stroke-width=%222%22%20stroke-linecap=%22round%22/%3E%20%3Cpath%20d=%22M24%208%20Q17%2013%2016%2017%20H32%20Q31%2013%2024%208%20Z%22%20fill=%22%230f766e%22%20stroke=%22%23f59e0b%22%20stroke-width=%221.4%22/%3E%20%3Cpath%20d=%22M16%2017%20H32%20L34%2026%20L29%2036%20H19%20L14%2026%20Z%22%20fill=%22%2314b8a6%22%20stroke=%22%23f59e0b%22%20stroke-width=%221.5%22%20stroke-linejoin=%22round%22/%3E%20%3Cpath%20d=%22M24%2020%20L27.5%2026%20L24%2032%20L20.5%2026%20Z%22%20fill=%22%23fef08a%22/%3E%20%3Crect%20x=%2217.5%22%20y=%2236%22%20width=%2213%22%20height=%223%22%20rx=%221.2%22%20fill=%22%23f59e0b%22/%3E%20%3Cline%20x1=%2224%22%20y1=%2239%22%20x2=%2224%22%20y2=%2244%22%20stroke=%22%23f59e0b%22%20stroke-width=%222%22%20stroke-linecap=%22round%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2244%22%20r=%221.6%22%20fill=%22%23fde047%22/%3E%20%3C/svg%3E");
+    }
+    body[data-season="ramadan"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(4n+4)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Crect%20x=%2213%22%20y=%2213%22%20width=%2222%22%20height=%2222%22%20rx=%222%22%20fill=%22%23fbbf24%22%20stroke=%22%23b45309%22%20stroke-width=%221.4%22/%3E%20%3Crect%20x=%2213%22%20y=%2213%22%20width=%2222%22%20height=%2222%22%20rx=%222%22%20transform=%22rotate(45%2024%2024)%22%20fill=%22%23fde047%22%20stroke=%22%23b45309%22%20stroke-width=%221.4%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2224%22%20r=%226%22%20fill=%22%230f766e%22%20stroke=%22%23b45309%22%20stroke-width=%221.3%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2224%22%20r=%222.4%22%20fill=%22%23fef08a%22/%3E%20%3Ccircle%20cx=%229%22%20cy=%2210%22%20r=%221.6%22%20fill=%22%23fde047%22/%3E%20%3Ccircle%20cx=%2239%22%20cy=%2238%22%20r=%221.6%22%20fill=%22%23fde047%22/%3E%20%3C/svg%3E");
+      width: 30px;
+      height: 30px;
+      top: -9px;
+    }
+
+    /* --- 3) EID TILES (Festive Gold & Mint Accents) --- */
+    body[data-season="eid"] .home-grid:not(#seasonal-picker-grid) > .tile-btn {
+      border-color: rgba(20, 184, 166, 0.45);
+    }
+    body[data-season="eid"] .home-grid:not(#seasonal-picker-grid) > .tile-btn::before {
+      top: 0;
+      left: 12px;
+      right: 12px;
+      height: 9px;
+      z-index: 2;
+      background-size: 100% 100%;
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20120%2012%22%20preserveAspectRatio=%22none%22%3E%20%3Cpath%20d=%22M0%202%20Q30%209%2060%202%20T120%202%22%20fill=%22none%22%20stroke=%22%23fbbf24%22%20stroke-width=%222%22%20stroke-opacity=%220.72%22/%3E%20%3Ccircle%20cx=%2230%22%20cy=%227.5%22%20r=%222%22%20fill=%22%23fde047%22%20fill-opacity=%220.85%22/%3E%20%3Ccircle%20cx=%2290%22%20cy=%227.5%22%20r=%222%22%20fill=%22%23fde047%22%20fill-opacity=%220.85%22/%3E%20%3C/svg%3E");
+      opacity: 0.78;
+    }
+    body[data-season="eid"] .home-grid:not(#seasonal-picker-grid) > .tile-btn::after {
+      top: -10px;
+      right: -6px;
+      width: 32px;
+      height: 32px;
+      z-index: 4;
+      background-size: contain;
+      background-position: center;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));
+    }
+    body[data-season="eid"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(4n+1)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Cpath%20d=%22M24%205%20L27.5%2018.5%20L41%2022%20L27.5%2025.5%20L24%2039%20L20.5%2025.5%20L7%2022%20L20.5%2018.5%20Z%22%20fill=%22%23fbbf24%22%20stroke=%22%23d97706%22%20stroke-width=%221.3%22%20stroke-linejoin=%22round%22/%3E%20%3Cpath%20d=%22M37%206%20L38.5%2010.5%20L43%2012%20L38.5%2013.5%20L37%2018%20L35.5%2013.5%20L31%2012%20L35.5%2010.5%20Z%22%20fill=%22%2338bdf8%22/%3E%20%3Cpath%20d=%22M12%2031%20L13.2%2034.8%20L17%2036%20L13.2%2037.2%20L12%2041%20L10.8%2037.2%20L7%2036%20L10.8%2034.8%20Z%22%20fill=%22%2334d399%22/%3E%20%3C/svg%3E");
+    }
+    body[data-season="eid"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(4n+2)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Crect%20x=%229%22%20y=%2220%22%20width=%2230%22%20height=%2222%22%20rx=%223.5%22%20fill=%22%230d9488%22%20stroke=%22%23115e59%22%20stroke-width=%221.4%22/%3E%20%3Crect%20x=%227%22%20y=%2215%22%20width=%2234%22%20height=%227%22%20rx=%222.5%22%20fill=%22%2314b8a6%22%20stroke=%22%23115e59%22%20stroke-width=%221.4%22/%3E%20%3Crect%20x=%2221%22%20y=%2215%22%20width=%226%22%20height=%2227%22%20fill=%22%23fbbf24%22/%3E%20%3Crect%20x=%229%22%20y=%2228%22%20width=%2230%22%20height=%225%22%20fill=%22%23fbbf24%22/%3E%20%3Cpath%20d=%22M24%2015%20C18%207,%2011%2010,%2014%2015%20C16%2016.5,%2021%2015.5,%2024%2015%20Z%22%20fill=%22%23fde047%22%20stroke=%22%23ca8a04%22%20stroke-width=%221.3%22/%3E%20%3Cpath%20d=%22M24%2015%20C30%207,%2037%2010,%2034%2015%20C32%2016.5,%2027%2015.5,%2024%2015%20Z%22%20fill=%22%23fde047%22%20stroke=%22%23ca8a04%22%20stroke-width=%221.3%22/%3E%20%3Ccircle%20cx=%2224%22%20cy=%2215%22%20r=%222.5%22%20fill=%22%23f59e0b%22/%3E%20%3C/svg%3E");
+    }
+    body[data-season="eid"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(4n+3)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Cpath%20d=%22M31%2010%20A15%2015%200%201%200%2038%2032%20A11.5%2011.5%200%201%201%2031%2010%20Z%22%20fill=%22%23fbbf24%22%20stroke=%22%23b45309%22%20stroke-width=%221.4%22%20stroke-linejoin=%22round%22/%3E%20%3Cpolygon%20points=%2234,13%2035.6,17.2%2040,17.6%2036.6,20.3%2037.7,24.6%2034,22.2%2030.3,24.6%2031.4,20.3%2028,17.6%2032.4,17.2%22%20fill=%22%23fde047%22%20stroke=%22%23d97706%22%20stroke-width=%221%22/%3E%20%3Ccircle%20cx=%2213%22%20cy=%2211%22%20r=%221.6%22%20fill=%22%23fde047%22/%3E%20%3Ccircle%20cx=%2240%22%20cy=%2236%22%20r=%221.4%22%20fill=%22%23fde047%22/%3E%20%3C/svg%3E");
+    }
+    body[data-season="eid"] .home-grid:not(#seasonal-picker-grid) > .tile-btn:nth-child(4n+4)::after {
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%20%3Cpath%20d=%22M18%2030%20Q17%2037%2021%2043%22%20fill=%22none%22%20stroke=%22%2394a3b8%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22/%3E%20%3Cpath%20d=%22M31%2028%20Q32%2036%2027%2043%22%20fill=%22none%22%20stroke=%22%2394a3b8%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22/%3E%20%3Cellipse%20cx=%2218%22%20cy=%2218%22%20rx=%229%22%20ry=%2211%22%20fill=%22%2314b8a6%22%20stroke=%22%230f766e%22%20stroke-width=%221.3%22/%3E%20%3Cellipse%20cx=%2231%22%20cy=%2216%22%20rx=%228.5%22%20ry=%2210.5%22%20fill=%22%23fbbf24%22%20stroke=%22%23d97706%22%20stroke-width=%221.3%22/%3E%20%3Cellipse%20cx=%2215%22%20cy=%2214%22%20rx=%222%22%20ry=%223.5%22%20fill=%22%23ffffff%22%20opacity=%220.45%22/%3E%20%3Cellipse%20cx=%2228.5%22%20cy=%2212.5%22%20rx=%222%22%20ry=%223.2%22%20fill=%22%23ffffff%22%20opacity=%220.5%22/%3E%20%3C/svg%3E");
+    }
+
+    /* Admin Seasonal Theme Picker Cards */
+    .season-opt-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 10px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .season-opt-card:hover {
+      transform: translateY(-1px);
+    }
+    .season-opt-card.is-selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.22);
+      background: rgba(13, 148, 136, 0.08);
+    }
+    .season-opt-ico {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .season-opt-ico svg {
+      width: 100%;
+      height: 100%;
+    }
+    .season-opt-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .season-opt-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shb-lights { animation: none !important; }
+    }
+    @media print {
+      #seasonal-home-banner,
+      body[data-season] .home-grid > .tile-btn::before,
+      body[data-season] .home-grid > .tile-btn::after {
+        display: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1715,7 +2076,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v151 ' + errList.join(' || ');
+          lastReport = 'POS SMART v152 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -2361,9 +2722,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v151" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v152" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v151</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v152</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -2403,6 +2764,17 @@
            HOME SCREEN (GRID OF LARGE ICON CARDS)
       ========================================================== -->
       <section id="home-dashboard">
+        <!-- v152: Festive Seasonal Banner (Home screen ONLY — auto-hidden when season='none' or in sub-screens) -->
+        <div id="seasonal-home-banner" aria-live="polite">
+          <div class="shb-lights" aria-hidden="true"></div>
+          <div class="shb-art" id="shb-art-right" aria-hidden="true"></div>
+          <div class="shb-copy">
+            <div class="shb-kicker" id="shb-kicker"></div>
+            <div class="shb-title" id="shb-title"></div>
+            <div class="shb-sub" id="shb-sub"></div>
+          </div>
+          <div class="shb-art" id="shb-art-left" aria-hidden="true"></div>
+        </div>
         <!-- Branch Home Grid (4 Core Tiles) -->
         <div id="branch-home-grid" class="home-grid hidden">
           <button type="button" class="tile-btn" onclick="openSection('sec-invoices', 'الفواتير ونقطة البيع')">
@@ -7364,6 +7736,16 @@
             <div class="tile-sub">تحميل JSON • استعادة كاملة</div>
           </button>
 
+          <button type="button" id="tile-seasonal-admin" class="tile-btn" onclick="openSettingsSubPanel('set-sub-seasonal', 'الثيم الموسمي للمناسبات')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 6L27.5 17.5L39 21L27.5 24.5L24 36L20.5 24.5L9 21L20.5 17.5L24 6Z" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="37" cy="11" r="3" fill="var(--ico-main)"/>
+      <circle cx="11" cy="34" r="2.5" fill="var(--ico-main)"/>
+    </svg></div>
+            <div class="tile-title">الثيم الموسمي</div>
+            <div class="tile-sub" id="tile-seasonal-admin-sub">عادي (بدون زينة) • تحكم لكافة المستخدمين</div>
+          </button>
+
           <button type="button" id="tile-theme-admin" class="tile-btn" onclick="toggleDarkMode()">
             <div class="tile-icon ti-amber" id="tile-theme-admin-ico"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M36 29.5A14.5 14.5 0 1 1 18.5 12a11.5 11.5 0 0 0 17.5 17.5z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -7619,7 +8001,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v151</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v152</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -7714,6 +8096,57 @@
                 </div>
               </div>
               <button type="button" class="btn-outline" style="width:100%;" onclick="hardRefreshUserApp()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث البيانات وتنظيف الذاكرة المؤقتة</button>
+            </div>
+          </div>
+
+          <!-- Sub-panel 8 (v152): الثيم الموسمي للمناسبات (المحاسب الرئيسي فقط — ينعكس على كافة المستخدمين) -->
+          <div id="set-sub-seasonal" class="set-sub-panel admin-only hidden">
+            <div class="card" style="border:1.5px solid var(--primary);">
+              <div class="card-title">
+                <span>✨ الثيم الموسمي للمناسبات (للشركة بالكامل)</span>
+                <span id="set-seasonal-active-badge" class="badge badge-gray">عادي</span>
+              </div>
+              <div class="text-xs text-muted mb-2" style="line-height:1.65;">
+                اختر مظهر المناسبة لمعاينته فوراً، ثم اضغط <strong>«حفظ وتطبيق على كافة المستخدمين»</strong> لينعكس تلقائياً لدى الفروع والمشتريات وصاحب العمل على الأيقونات الرئيسية والفرعية فقط (دون المساس بالفواتير أو الكشوفات أو الطباعة).
+              </div>
+
+              <div id="seasonal-picker-grid" class="grid grid-2 mb-2" style="gap:10px;">
+                <button type="button" class="season-opt-card" data-season-opt="none" onclick="selectSeasonalThemeOption('none')">
+                  <div class="season-opt-ico">
+                    <svg viewBox="0 0 48 48" fill="none"><rect x="8" y="8" width="32" height="32" rx="9" fill="#e6f4ef" stroke="#0f766e" stroke-width="2.4"/><path d="M17 24l5 5 10-10" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <div class="season-opt-title">عادي (الافتراضي)</div>
+                  <div class="season-opt-sub">الواجهة الرسمية النظيفة بدون أي زينة</div>
+                </button>
+
+                <button type="button" class="season-opt-card" data-season-opt="newyear" onclick="selectSeasonalThemeOption('newyear')">
+                  <div class="season-opt-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">   <path d="M9 32 C11 16, 22 7, 36 10 C31 15, 29 22, 34 31 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.6" stroke-linejoin="round"/>   <path d="M13 28 C16 17, 23 11, 32 11" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" opacity="0.65"/>   <circle cx="38.5" cy="11.5" r="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>   <rect x="6" y="29" width="31" height="8.5" rx="4.25" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>   <path d="M11 33.5 H31" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/> </svg></div>
+                  <div class="season-opt-title">رأس السنة والميلاد</div>
+                  <div class="season-opt-sub">ثلج • بابا نويل • طاقية حمراء • شجرة الميلاد وزينتها</div>
+                </button>
+
+                <button type="button" class="season-opt-card" data-season-opt="ramadan" onclick="selectSeasonalThemeOption('ramadan')">
+                  <div class="season-opt-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">   <circle cx="24" cy="27" r="13" fill="#fde047" opacity="0.22"/>   <line x1="24" y1="2" x2="24" y2="7" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>   <circle cx="24" cy="8.5" r="2.2" fill="none" stroke="#d97706" stroke-width="1.8"/>   <path d="M17 16 C18 11, 30 11, 31 16 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>   <rect x="15" y="15.5" width="18" height="3" rx="1.2" fill="#d97706"/>   <polygon points="16,18.5 32,18.5 29.5,35.5 18.5,35.5" fill="#fef08a" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>   <line x1="21" y1="18.5" x2="22" y2="35.5" stroke="#d97706" stroke-width="1.2"/>   <line x1="27" y1="18.5" x2="26" y2="35.5" stroke="#d97706" stroke-width="1.2"/>   <path d="M24 23 C26 26, 26 29, 24 31 C22 29, 22 26, 24 23 Z" fill="#f97316"/>   <rect x="16.5" y="35.5" width="15" height="3.2" rx="1.2" fill="#d97706"/>   <polygon points="18.5,38.7 29.5,38.7 27,43 21,43" fill="#b45309"/> </svg></div>
+                  <div class="season-opt-title">رمضان المبارك</div>
+                  <div class="season-opt-sub">فوانيس رمضانية مضيئة • هلال ذهبي • نجوم</div>
+                </button>
+
+                <button type="button" class="season-opt-card" data-season-opt="eid" onclick="selectSeasonalThemeOption('eid')">
+                  <div class="season-opt-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">   <path d="M24 5 L27.5 18.5 L41 22 L27.5 25.5 L24 39 L20.5 25.5 L7 22 L20.5 18.5 Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.3" stroke-linejoin="round"/>   <path d="M37 6 L38.5 10.5 L43 12 L38.5 13.5 L37 18 L35.5 13.5 L31 12 L35.5 10.5 Z" fill="#38bdf8"/>   <path d="M12 31 L13.2 34.8 L17 36 L13.2 37.2 L12 41 L10.8 37.2 L7 36 L10.8 34.8 Z" fill="#34d399"/> </svg></div>
+                  <div class="season-opt-title">عيد سعيد</div>
+                  <div class="season-opt-sub">نجوم ذهبية • هلال العيد • هدايا وبالونات احتفالية</div>
+                </button>
+              </div>
+
+              <div class="mb-2">
+                <label style="font-size:13px;">عبارة التهنئة في الشاشة الرئيسية (اختياري — اتركه فارغاً لاستخدام العبارة الافتراضية)</label>
+                <input type="text" id="set-seasonal-greeting" maxlength="85" placeholder="مثال: كل عام وأنتم بخير — شركة العباس لتجارة الأعلاف" oninput="previewSeasonalGreetingInput()" />
+              </div>
+
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" id="btn-save-seasonal-theme" class="btn-primary" style="flex:2;min-width:200px;" onclick="saveSeasonalThemeSetting()">✨ حفظ وتطبيق على كافة المستخدمين</button>
+                <button type="button" class="btn-outline" style="flex:1;min-width:120px;" onclick="resetSeasonalThemeToNormal()">إيقاف الزينة</button>
+              </div>
             </div>
           </div>
 
@@ -9429,8 +9862,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v151) -->
-  <script src="app.js?v=151" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v152) -->
+  <script src="app.js?v=152" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

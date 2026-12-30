@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v162 -->
+<!-- POS SMART HTML Version: v164 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -3184,6 +3184,91 @@
       color: #99f6e4;
     }
 
+    /* =====================================================================
+       v164: PRECISION TABULAR PRICE ALIGNMENT IN EDITORIAL A4 PDF
+       Numbers align strictly under each other; ▲/▼ takes a dedicated slot
+    ===================================================================== */
+    #pdf-a4-sheet td.pl-pdf-price-td {
+      text-align: right !important;
+      vertical-align: middle !important;
+      white-space: nowrap !important;
+      direction: rtl !important;
+    }
+    #pdf-a4-sheet .pl-pdf-price-row {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 6px !important;
+      direction: rtl !important;
+      vertical-align: middle !important;
+    }
+    #pdf-a4-sheet .pl-pdf-nums {
+      display: inline-block !important;
+      min-width: 64px !important;
+      text-align: right !important;
+      line-height: 1.22 !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+    #pdf-a4-sheet .pl-pdf-nums.has-unit {
+      min-width: 88px !important;
+    }
+    #pdf-a4-sheet .pl-pdf-price-td .pl-pdf-main {
+      display: block !important;
+      text-align: right !important;
+      direction: rtl !important;
+      font-weight: 800 !important;
+      font-variant-numeric: tabular-nums !important;
+      color: #0f172a !important;
+      white-space: nowrap !important;
+    }
+    #pdf-a4-sheet .pl-pdf-price-td .pl-pdf-main.is-empty {
+      color: #64748b !important;
+      font-weight: 600 !important;
+    }
+    #pdf-a4-sheet .pl-pdf-price-td .pl-pdf-unit {
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      color: #475569 !important;
+      margin-right: 2px !important;
+    }
+    #pdf-a4-sheet .pl-pdf-price-td .pl-pdf-usd-sub {
+      display: block !important;
+      text-align: right !important;
+      direction: ltr !important;
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      margin-top: 2px !important;
+      color: #475569 !important;
+      font-variant-numeric: tabular-nums !important;
+      white-space: nowrap !important;
+    }
+    #pdf-a4-sheet td.pl-td-up .pl-pdf-usd-sub {
+      color: #15803d !important;
+    }
+    #pdf-a4-sheet td.pl-td-down .pl-pdf-usd-sub {
+      color: #b91c1c !important;
+    }
+    #pdf-a4-sheet .pl-pdf-arr-slot {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 15px !important;
+      min-width: 15px !important;
+      flex-shrink: 0 !important;
+      line-height: 1 !important;
+    }
+    #pdf-a4-sheet .pl-pdf-arr-slot .pl-arr-up,
+    #pdf-a4-sheet .pl-pdf-arr-slot .pl-arr-down {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 10.5px !important;
+      line-height: 1 !important;
+      display: inline-block !important;
+    }
+    #pdf-a4-sheet .pl-pdf-arr-slot .pl-arr-up { color: #15803d !important; }
+    #pdf-a4-sheet .pl-pdf-arr-slot .pl-arr-down { color: #dc2626 !important; }
+
   </style>
 </head>
 <body>
@@ -3231,7 +3316,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v162 ' + errList.join(' || ');
+          lastReport = 'POS SMART v164 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -3877,9 +3962,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v162" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v164" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v162</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v164</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -9883,7 +9968,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v162</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v164</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -10399,7 +10484,7 @@
                 <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">النشرة المخصّصة والقوالب <span class="badge badge-info num" id="plc-count-badge" style="margin-right:4px;">0 مادة</span></div>
                 <div class="text-xs text-muted">قوالب سحابية • عملة ومستوى بلمسة واحدة • Editorial A4</div>
               </div>
-              <button type="button" id="btn-plc-approve-snap" class="btn-outline btn-sm" onclick="approveUnifiedPriceListSnapshot()" title="اعتماد الأسعار الحالية كمرجع جديد لحساب أسهم التغيّر ▲▼">اعتماد مرجع ▲▼</button>
+              <button type="button" id="btn-plc-approve-snap" class="btn-outline btn-sm" onclick="approvePriceListBaseline('custom')" title="اعتماد الأسعار الحالية كمرجع جديد لحساب أسهم التغيّر ▲▼">اعتماد مرجع ▲▼</button>
             </div>
 
             <!-- Session-Loaded Context Banner (Auto-shown when opened from Quick Pricing Session!) -->
@@ -11670,8 +11755,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v162) -->
-  <script src="app.js?v=162" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v164) -->
+  <script src="app.js?v=164" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

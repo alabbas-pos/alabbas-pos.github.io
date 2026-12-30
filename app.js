@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v162 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v164 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 162;
-    const APP_VERSION_LABEL = 'v162';
+    const APP_VERSION_NUM = 164;
+    const APP_VERSION_LABEL = 'v164';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -28802,25 +28802,31 @@ ${reasons.join(' • ')}
       const effDir = showArrows ? dir : 'same';
       const tdCls = effDir === 'up' ? 'pl-td-up' : (effDir === 'down' ? 'pl-td-down' : 'bold');
       const arrHtml = effDir === 'up' ? '<span class="pl-arr-up">▲</span>' : (effDir === 'down' ? '<span class="pl-arr-down">▼</span>' : '');
-      const colorStyle = effDir === 'same' ? 'color:#0f2926;' : '';
+      const slotHtml = showArrows ? `<span class="pl-pdf-arr-slot" aria-hidden="${arrHtml ? 'false' : 'true'}">${arrHtml}</span>` : '';
+      const hasUnit = (curr !== 'USD' && showSypUnit);
+      const wrapTd = (mainHtml, subHtml = '', cls = tdCls) =>
+        `<td class="pl-pdf-price-td ${cls}"><div class="pl-pdf-price-row"><div class="pl-pdf-nums ${hasUnit ? 'has-unit' : ''}">${mainHtml}${subHtml}</div>${slotHtml}</div></td>`;
 
       if (curr === 'USD') {
         const v = Number(usdVal || 0);
-        if (v <= 0) return `<td class="num" style="color:#64748b;">—</td>`;
-        return `<td class="${tdCls}" style="direction:rtl;white-space:nowrap;${colorStyle}"><span class="pl-pdf-main"><span class="num">$${fmt(v, 3)}</span>${arrHtml}</span></td>`;
+        if (v <= 0) return wrapTd('<span class="pl-pdf-main is-empty">—</span>', '', '');
+        return wrapTd(`<span class="pl-pdf-main"><bdi class="sq-num">$${fmt(v, 3)}</bdi></span>`);
       }
       if (curr === 'SYP') {
         const v = Math.round(Number(sypVal || 0));
-        if (v <= 0) return `<td class="num" style="color:#64748b;">—</td>`;
-        const unitStr = showSypUnit ? ' ل.س' : '';
-        return `<td class="${tdCls}" style="direction:rtl;white-space:nowrap;${colorStyle}"><span class="pl-pdf-main"><span class="num">${fmt(v, 0)}</span>${unitStr}${arrHtml}</span></td>`;
+        if (v <= 0) return wrapTd('<span class="pl-pdf-main is-empty">—</span>', '', '');
+        const unitHtml = showSypUnit ? '<span class="pl-pdf-unit">ل.س</span>' : '';
+        return wrapTd(`<span class="pl-pdf-main"><bdi class="sq-num">${fmt(v, 0)}</bdi>${unitHtml}</span>`);
       }
       const vSyp = Math.round(Number(sypVal || 0));
       const vUsd = Number(usdVal || 0);
-      if (vSyp <= 0 && vUsd <= 0) return `<td class="num" style="color:#64748b;">—</td>`;
-      const unitStr = showSypUnit ? ' ل.س' : '';
-      const subHtml = vUsd > 0 ? `<span class="pl-pdf-usd-sub"><span class="num">$${fmt(vUsd, 3)}</span></span>` : '';
-      return `<td class="${tdCls}" style="direction:rtl;white-space:nowrap;${colorStyle}"><span class="pl-pdf-main"><span class="num">${fmt(vSyp, 0)}</span>${unitStr}${arrHtml}</span>${subHtml}</td>`;
+      if (vSyp <= 0 && vUsd <= 0) return wrapTd('<span class="pl-pdf-main is-empty">—</span>', '', '');
+      const unitHtml = showSypUnit ? '<span class="pl-pdf-unit">ل.س</span>' : '';
+      const mainHtml = vSyp > 0
+        ? `<span class="pl-pdf-main"><bdi class="sq-num">${fmt(vSyp, 0)}</bdi>${unitHtml}</span>`
+        : '<span class="pl-pdf-main is-empty">—</span>';
+      const subHtml = vUsd > 0 ? `<span class="pl-pdf-usd-sub"><bdi class="sq-num">$${fmt(vUsd, 3)}</bdi></span>` : '';
+      return wrapTd(mainHtml, subHtml);
     }
 
     function renderCustomPriceListScreen() {
@@ -29183,16 +29189,12 @@ ${reasons.join(' • ')}
 
     async function approvePriceListBaseline(listType) {
       const ok = await uiConfirm(
-        'سيتم اعتماد الأسعار الحالية كمرجع موحّد لنشرة الجملة ونشرة نقاط البيع معاً وتصفير الأسهم الحالية، لضمان تطابق النشرتين 100% عند التعديلات القادمة.',
-        'اعتماد مرجع موحّد للنشرتين',
-        '📌 اعتماد الآن'
+        'سيتم اعتماد الأسعار الحالية كمرجع جديد لحساب أسهم التغيّر (▲ ▼) في النشرة المخصّصة وتصفير الأسهم الحالية.',
+        'اعتماد مرجع الأسعار الجديد',
+        'اعتماد الآن'
       );
       if (!ok) return;
-      const btnWh = document.getElementById('btn-wh-approve-snap');
-      const btnBp = document.getElementById('btn-bp-approve-snap');
       const btnPlc = document.getElementById('btn-plc-approve-snap');
-      if (btnWh) btnWh.disabled = true;
-      if (btnBp) btnBp.disabled = true;
       if (btnPlc) btnPlc.disabled = true;
       try {
         const snapBranch = buildCurrentPriceListSnapshotObj('branch');
@@ -29204,11 +29206,10 @@ ${reasons.join(' • ')}
         if (s1 && s2) toast('تم اعتماد المرجع الموحّد لحساب أسهم التغيّر ▲▼ بنجاح ✓', 'success');
         if (typeof renderCustomPriceListScreen === 'function') renderCustomPriceListScreen();
       } finally {
-        if (btnWh) btnWh.disabled = false;
-        if (btnBp) btnBp.disabled = false;
         if (btnPlc) btnPlc.disabled = false;
       }
     }
+    function approveUnifiedPriceListSnapshot() { return approvePriceListBaseline('custom'); }
 
     function formatPriceListUsdSub(priceSyp, usdRate) {
       const val = Number(priceSyp || 0);
@@ -29235,17 +29236,16 @@ ${reasons.join(' • ')}
 
     function renderApprovedPricePdfTd(priceSyp, dir, showUnit = false, usdRate = null) {
       const val = Math.round(Number(priceSyp || 0));
-      if (val <= 0) return `<td class="num" style="color:#64748b;">—</td>`;
-      const unitStr = showUnit ? ' ل.س' : '';
+      const tdCls = dir === 'up' ? 'pl-td-up' : (dir === 'down' ? 'pl-td-down' : 'bold');
+      const arrHtml = dir === 'up' ? '<span class="pl-arr-up">▲</span>' : (dir === 'down' ? '<span class="pl-arr-down">▼</span>' : '');
+      const slotHtml = `<span class="pl-pdf-arr-slot" aria-hidden="${arrHtml ? 'false' : 'true'}">${arrHtml}</span>`;
+      if (val <= 0) {
+        return `<td class="pl-pdf-price-td"><div class="pl-pdf-price-row"><div class="pl-pdf-nums ${showUnit ? 'has-unit' : ''}"><span class="pl-pdf-main is-empty">—</span></div>${slotHtml}</div></td>`;
+      }
+      const unitHtml = showUnit ? '<span class="pl-pdf-unit">ل.س</span>' : '';
       const usdTxt = formatPriceListUsdSub(val, usdRate);
-      const subHtml = usdTxt ? `<span class="pl-pdf-usd-sub"><span class="num">${usdTxt}</span></span>` : '';
-      if (dir === 'up') {
-        return `<td class="pl-td-up" style="direction:rtl;white-space:nowrap;"><span class="pl-pdf-main"><span class="num">${fmt(val, 0)}</span>${unitStr}<span class="pl-arr-up">▲</span></span>${subHtml}</td>`;
-      }
-      if (dir === 'down') {
-        return `<td class="pl-td-down" style="direction:rtl;white-space:nowrap;"><span class="pl-pdf-main"><span class="num">${fmt(val, 0)}</span>${unitStr}<span class="pl-arr-down">▼</span></span>${subHtml}</td>`;
-      }
-      return `<td class="bold" style="direction:rtl;white-space:nowrap;color:#0f2926;"><span class="pl-pdf-main"><span class="num">${fmt(val, 0)}</span>${unitStr}</span>${subHtml}</td>`;
+      const subHtml = usdTxt ? `<span class="pl-pdf-usd-sub"><bdi class="sq-num">${usdTxt}</bdi></span>` : '';
+      return `<td class="pl-pdf-price-td ${tdCls}"><div class="pl-pdf-price-row"><div class="pl-pdf-nums ${showUnit ? 'has-unit' : ''}"><span class="pl-pdf-main"><bdi class="sq-num">${fmt(val, 0)}</bdi>${unitHtml}</span>${subHtml}</div>${slotHtml}</div></td>`;
     }
 
     function updatePriceListSnapBarUI(listType, upCount, downCount) {

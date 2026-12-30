@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v159 -->
+<!-- POS SMART HTML Version: v160 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -3129,6 +3129,15 @@
       color: #5eead4;
     }
 
+    /* =====================================================================
+       v160: HUB GRID SYMMETRY FIX (Purchasing 2x2 • Admin 2x3 • Branch 2+2+1)
+       Overrides legacy styles.css span on #wh-tile-low-stock for Purchasing
+    ===================================================================== */
+    body.role-purchasing #wh-menu #wh-tile-low-stock,
+    body.role-purchasing #wh-tile-low-stock {
+      grid-column: auto !important;
+    }
+
   </style>
 </head>
 <body>
@@ -3176,7 +3185,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v159 ' + errList.join(' || ');
+          lastReport = 'POS SMART v160 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -3822,9 +3831,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v159" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v160" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v159</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v160</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5857,7 +5866,7 @@
             <div class="tile-sub">مواد وصلت للحد الأدنى أو نفدت</div>
           </button>
 
-          <button type="button" class="tile-btn branch-only" onclick="openWarehouseSubPanel('wh-branch-items', 'المواد وتحديد الحد الأدنى')">
+          <button type="button" class="tile-btn branch-only tile-span-full" onclick="openWarehouseSubPanel('wh-branch-items', 'المواد وتحديد الحد الأدنى')">
             <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="7" y="9" width="21" height="14" rx="3" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/>
       <rect x="20" y="25" width="21" height="14" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.6"/>
@@ -5878,7 +5887,7 @@
             <div class="tile-sub">تسوية مخزنية وأرصدة افتتاحية</div>
           </button>
 
-          <button type="button" id="wh-tile-ops-admin" class="tile-btn admin-only tile-span-full" onclick="openWarehouseOpsHub(false)">
+          <button type="button" id="wh-tile-ops-admin" class="tile-btn admin-only" onclick="openWarehouseOpsHub(false)">
             <span class="tile-alert-badge wh-action-badge num hidden" id="badge-ops-wh-admin" title="بضاعة بالطريق أو طلبيات مواد">0</span>
             <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M10 16H35M29 10L36 16L29 22" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -8064,7 +8073,7 @@
               <div class="tile-sub">المبيعات التجميعية • الدوران • ABC • التحويل</div>
             </button>
 
-            <button type="button" class="tile-btn" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
+            <button type="button" class="tile-btn tile-span-full" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
               <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <circle cx="21" cy="21" r="12" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3"/>
         <path d="M30 30L40 40" stroke="var(--ico-dark)" stroke-width="3.6" stroke-linecap="round"/>
@@ -9828,7 +9837,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v159</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v160</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -11689,8 +11698,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v159) -->
-  <script src="app.js?v=159" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v160) -->
+  <script src="app.js?v=160" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

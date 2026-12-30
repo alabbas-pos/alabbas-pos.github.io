@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v159 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v160 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 159;
-    const APP_VERSION_LABEL = 'v159';
+    const APP_VERSION_NUM = 160;
+    const APP_VERSION_LABEL = 'v160';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -27448,6 +27448,15 @@ ${reasons.join(' • ')}
       document.getElementById('own-tile-price-audit')?.classList.toggle('hidden', !p.price_audit);
       document.getElementById('own-tile-low-stock')?.classList.toggle('hidden', !p.low_stock);
       document.getElementById('own-tile-wh-analytics')?.classList.toggle('hidden', !(p.exec_summary || p.liquidity || p.low_stock));
+      // v160: Auto-balance Owner home grid when visible tile count is odd (e.g. 5 tiles -> 2+2+1)
+      const ownGrid = document.getElementById('owner-home-grid');
+      if (ownGrid) {
+        const visTiles = [...ownGrid.querySelectorAll(':scope > .tile-btn')].filter(t => !t.classList.contains('hidden'));
+        visTiles.forEach(t => t.classList.remove('tile-span-full'));
+        if (visTiles.length % 2 === 1 && visTiles.length > 0) {
+          visTiles[visTiles.length - 1].classList.add('tile-span-full');
+        }
+      }
 
       document.getElementById('bnav-own-exec')?.classList.toggle('hidden', !canFin);
       document.getElementById('bnav-own-liquidity')?.classList.toggle('hidden', !canFin);

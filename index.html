@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v164 -->
+<!-- POS SMART HTML Version: v165 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -3269,6 +3269,128 @@
     #pdf-a4-sheet .pl-pdf-arr-slot .pl-arr-up { color: #15803d !important; }
     #pdf-a4-sheet .pl-pdf-arr-slot .pl-arr-down { color: #dc2626 !important; }
 
+    /* =====================================================================
+       v165: CASHBOX, VOUCHERS & STATEMENTS SUITE (Square POS + Odoo)
+    ===================================================================== */
+    .cb-lbl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .cb-lbl-row label {
+      margin: 0 !important;
+    }
+    .cb-live-bal-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f5250;
+      background: #e5f5ef;
+      border: 1px solid #b5dfd2;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .cb-ba-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cb-ba-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #f4faf8;
+      border: 1px solid #d5ebe4;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .cb-ba-row.is-neg {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .cb-ba-lbl {
+      font-weight: 800;
+      color: var(--secondary, #172f42);
+    }
+    .cb-ba-vals {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 800;
+      color: #0f5250;
+    }
+    .cb-ba-row.is-neg .cb-ba-vals {
+      color: #b91c1c;
+    }
+    .cb-ba-old {
+      color: var(--muted, #64748b);
+      font-weight: 700;
+    }
+    .cb-ba-arr {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .cb-ba-row.is-neg .cb-ba-arr {
+      background: #dc2626;
+    }
+    .cb-last-posted-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: #e6f7ef;
+      border: 1.5px solid #59be9b;
+      color: #0d4f43;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    @media (max-width: 768px) {
+      #vouchers-mobile-feed.stmt-mobile-feed,
+      #cb-exp-mobile-feed.stmt-mobile-feed,
+      #cb-adv-mobile-feed.stmt-mobile-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+    body.dark-mode .cb-live-bal-pill {
+      background: #13312d;
+      border-color: #235952;
+      color: #99f6e4;
+    }
+    body.dark-mode .cb-ba-row {
+      background: #142a2c;
+      border-color: #224648;
+    }
+    body.dark-mode .cb-ba-row.is-neg {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(248, 113, 113, 0.42);
+    }
+    body.dark-mode .cb-ba-vals { color: #5eead4; }
+    body.dark-mode .cb-ba-row.is-neg .cb-ba-vals { color: #fca5a5; }
+    body.dark-mode .cb-last-posted-bar {
+      background: #102f28;
+      border-color: #1f6b5a;
+      color: #a7f3d0;
+    }
+
   </style>
 </head>
 <body>
@@ -3316,7 +3438,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v164 ' + errList.join(' || ');
+          lastReport = 'POS SMART v165 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -3962,9 +4084,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v164" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v165" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v164</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v165</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5449,192 +5571,318 @@
           </button>
         </div>
 
-        <!-- Step B: Dedicated Sub-Panel View -->
+        <!-- Step B: Dedicated Sub-Panel View (v165: Square POS + Odoo + Editorial A4) -->
         <div id="cb-detail-wrap" class="hidden">
 
-          <!-- Sub-panel: Receipt / Payment / Exchange (نوع السند محدد تلقائياً دون قائمة منسدلة) -->
+          <!-- Sub-panel 1: Receipt / Payment / Exchange Vouchers -->
           <div id="cb-vouchers" class="sub-panel hidden">
-            <div class="card">
-              <div class="card-title"><span id="vch-form-heading">سند مالي جديد</span></div>
+            <div class="card sq-has-sticky-bar" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" id="vch-form-heading" style="font-size:15.5px;color:var(--secondary);">سند مالي جديد</div>
+                  <div class="text-xs text-muted" id="vch-form-sub">ترحيل فوري مع معاينة الأثر على الصندوق</div>
+                </div>
+                <span id="vch-dir-badge" class="sq-mchip is-green">وارد (+)</span>
+              </div>
+
+              <!-- One-Tap Voucher Kind Tabs (قبض • دفع • تصريف) -->
               <input type="hidden" id="vch-type" value="receipt" />
-              <div class="grid grid-3 mb-2">
-                <div class="admin-only">
-                  <label>الفرع</label>
-                  <select id="vch-branch" onchange="if(document.getElementById('vch-mode')?.value==='account') filterVchAccounts(); syncVoucherExpenseBranchUI();"></select>
-                </div>
-                <div id="vch-mode-wrap">
-                  <label>جهة السند</label>
-                  <select id="vch-mode" onchange="onVoucherModeChange()">
-                    <option value="party">زبون أو مورد</option>
-                    <option value="account">حساب من الشجرة (مصاريف / إيرادات / أصول / التزامات)</option>
-                  </select>
-                </div>
-                <div id="vch-party-wrap">
-                  <label id="vch-party-lbl">الزبون / المورد</label>
-                  <input type="text" id="vch-party-search" placeholder="🔍 بحث بالاسم..." oninput="filterVchParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                  <select id="vch-party" onchange="onVchPartySelect()"></select>
-                </div>
-                <div id="vch-account-wrap" class="hidden">
-                  <label>الحساب</label>
-                  <select id="vch-account" onchange="onVchAccountChange()"></select>
-                  <div id="v106-acc-curr-hint" class="text-xs text-muted hidden" style="margin-top:5px;"></div>
+              <div class="sq-tabs" id="vch-kind-tabs">
+                <button type="button" class="sq-tab-btn is-active" data-vch-kind="receipt" onclick="switchVoucherTypeTap('receipt')">قبض (+)</button>
+                <button type="button" class="sq-tab-btn" data-vch-kind="payment" onclick="switchVoucherTypeTap('payment')">دفع / صرف (−)</button>
+                <button type="button" class="sq-tab-btn" id="vch-tab-exchange" data-vch-kind="exchange" onclick="switchVoucherTypeTap('exchange')">تصريف عملة</button>
+              </div>
+
+              <!-- Last Posted Voucher Quick Receipt Bar -->
+              <div id="vch-last-posted-bar" class="cb-last-posted-bar hidden">
+                <span id="vch-last-posted-txt">تم ترحيل السند بنجاح ✓</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btn-vch-last-pdf" class="btn-primary btn-sm" style="min-height:32px;padding:3px 10px;" onclick="openLastPostedVoucherPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> إيصال / واتساب</button>
+                  <button type="button" class="btn-outline btn-sm" style="min-height:32px;padding:3px 8px;" onclick="hideLastPostedVoucherBar()" title="إخفاء">✕</button>
                 </div>
               </div>
 
-              <!-- v137: Expense Beneficiary Cost Center (Admin ONLY for Expense Vouchers) -->
-              <div id="vch-exp-branch-wrap" class="v134-surface hidden mb-2">
-                <label for="vch-expense-branch" class="v134-surface-lbl" style="margin-bottom:4px;">🏷️ تحميل المصروف على (مركز التكلفة)</label>
-                <select id="vch-expense-branch" onchange="updateVoucherExpenseBranchHint()"></select>
-                <div id="vch-exp-branch-hint" class="text-xs text-muted mt-1" style="line-height:1.45;"></div>
-              </div>
-
-              <!-- v137: Branch Central Expense Request Toggle (Controlled by Permission #14) -->
-              <div id="vch-central-req-wrap" class="v134-surface hidden mb-2">
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13.5px;">
-                  <input type="checkbox" id="vch-request-central" style="width:18px;height:18px;min-height:auto;" />
-                  <span class="v134-surface-lbl">🌐 طلب تحميله كمصروف مركزي (على الإدارة / الشركة)</span>
-                </label>
-                <div class="text-xs text-muted mt-1" style="line-height:1.45;">يُخصم من صندوقك فوراً ليطابق الدرج، ويظهر كتنبيه عند المحاسب الرئيسي لاعتماده على المركز.</div>
-              </div>
-
-              <!-- Dual-Currency Settlement Box for Customers & Suppliers -->
-              <div id="vch-party-dual-wrap" class="hidden mb-2" style="background:#eaf5f1;border:1.5px solid #b7dcd0;border-radius:12px;padding:12px;">
-                <div id="vch-party-curr-banner" class="text-xs font-bold mb-2 hidden" style="color:#115e59;line-height:1.45;"></div>
-
-                <div class="grid grid-2 mb-2" style="gap:10px;">
-                  <div>
-                    <label id="vch-pay-syp-lbl">💵 المبلغ بالليرة السورية (SYP)</label>
-                    <input type="text" id="vch-pay-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('syp')" />
+              <div class="od-dual-layout">
+                <div class="od-main-col">
+                  <!-- Admin Branch Selector -->
+                  <div class="admin-only mb-2">
+                    <label class="text-xs">الصندوق / الفرع</label>
+                    <select id="vch-branch" onchange="if(document.getElementById('vch-mode')?.value==='account') filterVchAccounts(); syncVoucherExpenseBranchUI(); syncVoucherImpactCard();"></select>
                   </div>
-                  <div>
-                    <label id="vch-pay-usd-lbl">💲 المبلغ بالدولار الأمريكي (USD)</label>
-                    <input type="text" id="vch-pay-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('usd')" />
-                  </div>
-                </div>
 
-                <div class="grid grid-3 mb-2" style="gap:10px;">
-                  <div id="vch-deal-rate-wrap" class="hidden">
-                    <label>💱 سعر الصرف الفعلي <span class="text-xs text-muted">(الرسمي: <span id="vch-sys-rate-hint" class="num">15,000</span>)</span></label>
-                    <div class="flex gap-1">
-                      <input type="number" id="vch-deal-rate" step="any" min="1" dir="ltr" oninput="recalcPartyDualVoucher('rate')" style="flex:1;" />
-                      <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetVchDealRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺</button>
+                  <!-- One-Tap Mode Tabs synced with hidden #vch-mode -->
+                  <div id="vch-mode-wrap" class="mb-2">
+                    <label class="text-xs">جهة السند</label>
+                    <div id="vch-mode-tabs" class="sq-tabs" style="margin-bottom:0;"></div>
+                    <select id="vch-mode" class="hidden" onchange="onVoucherModeChange()">
+                      <option value="party">زبون أو مورد</option>
+                      <option value="account">حساب من الشجرة (مصاريف / إيرادات / أصول / التزامات)</option>
+                    </select>
+                  </div>
+
+                  <!-- Party Selector -->
+                  <div id="vch-party-wrap" class="mb-2">
+                    <label class="text-xs" id="vch-party-lbl">الزبون / المورد</label>
+                    <input type="text" id="vch-party-search" placeholder="ابحث باسم الزبون أو المورد..." oninput="filterVchParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                    <select id="vch-party" onchange="onVchPartySelect()"></select>
+                  </div>
+
+                  <!-- Account Selector -->
+                  <div id="vch-account-wrap" class="hidden mb-2">
+                    <label class="text-xs">الحساب / بند المصروف</label>
+                    <select id="vch-account" onchange="onVchAccountChange()"></select>
+                    <div id="v106-acc-curr-hint" class="text-xs text-muted hidden" style="margin-top:5px;"></div>
+                  </div>
+
+                  <!-- Expense Beneficiary Cost Center (Admin ONLY for Expense Vouchers) -->
+                  <div id="vch-exp-branch-wrap" class="v134-surface hidden mb-2">
+                    <label for="vch-expense-branch" class="v134-surface-lbl" style="margin-bottom:4px;">تحميل المصروف على (مركز التكلفة)</label>
+                    <select id="vch-expense-branch" onchange="updateVoucherExpenseBranchHint()"></select>
+                    <div id="vch-exp-branch-hint" class="text-xs text-muted mt-1" style="line-height:1.45;"></div>
+                  </div>
+
+                  <!-- Branch Central Expense Request Toggle (Controlled by Permission #14) -->
+                  <div id="vch-central-req-wrap" class="v134-surface hidden mb-2">
+                    <label class="flex items-center gap-2" style="margin:0;cursor:pointer;font-size:13px;">
+                      <input type="checkbox" id="vch-request-central" style="width:18px;height:18px;min-height:auto;" />
+                      <span class="v134-surface-lbl">طلب تحميله كمصروف مركزي (على الإدارة / الشركة)</span>
+                    </label>
+                    <div class="text-xs text-muted mt-1" style="line-height:1.45;">يُخصم من صندوقك فوراً ليطابق الدرج، ويظهر كتنبيه عند المحاسب الرئيسي لاعتماده على المركز.</div>
+                  </div>
+
+                  <!-- Dual-Currency Settlement Box for Customers & Suppliers -->
+                  <div id="vch-party-dual-wrap" class="sq-input-zone hidden">
+                    <div id="vch-party-curr-banner" class="text-xs font-bold mb-2 hidden" style="color:#0f5250;line-height:1.45;"></div>
+
+                    <div class="grid grid-2 mb-2" style="gap:10px;">
+                      <div>
+                        <div class="cb-lbl-row">
+                          <label class="text-xs" id="vch-pay-syp-lbl">المبلغ بالليرة (ل.س)</label>
+                          <span class="cb-live-bal-pill" id="vch-dual-bal-syp">الرصيد: 0</span>
+                        </div>
+                        <input type="text" id="vch-pay-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('syp')" />
+                      </div>
+                      <div>
+                        <div class="cb-lbl-row">
+                          <label class="text-xs" id="vch-pay-usd-lbl">المبلغ بالدولار ($)</label>
+                          <span class="cb-live-bal-pill" id="vch-dual-bal-usd">الرصيد: $0</span>
+                        </div>
+                        <input type="text" id="vch-pay-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('usd')" />
+                      </div>
+                    </div>
+
+                    <div class="grid grid-3 mb-2" style="gap:8px;">
+                      <div id="vch-deal-rate-wrap" class="hidden">
+                        <label class="text-xs">سعر الصرف الفعلي <span class="text-muted">(الرسمي: <span id="vch-sys-rate-hint" class="num">15,000</span>)</span></label>
+                        <div class="flex gap-1">
+                          <input type="number" id="vch-deal-rate" step="any" min="1" dir="ltr" oninput="recalcPartyDualVoucher('rate')" style="flex:1;" />
+                          <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetVchDealRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺</button>
+                        </div>
+                      </div>
+                      <div id="vch-settled-wrap">
+                        <label class="text-xs"><span id="vch-settled-lbl">صافي النقد المنزّل</span> (<span id="vch-settled-curr-lbl">ل.س</span>) <span id="vch-settled-edit-hint" class="hidden"></span></label>
+                        <input type="text" id="vch-settled-amt" inputmode="decimal" dir="ltr" placeholder="0" readonly oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('settled')" />
+                      </div>
+                      <div id="vch-discount-wrap">
+                        <label class="text-xs"><span id="vch-discount-lbl">حسم عند السداد</span> (<span id="vch-discount-curr-lbl">ل.س</span>)</label>
+                        <input type="text" id="vch-discount-amt" inputmode="decimal" dir="ltr" placeholder="0" style="background:#fffbeb;border-color:#fcd34d;" oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('discount')" />
+                      </div>
+                    </div>
+
+                    <div id="vch-party-preview-box" class="hidden" style="background:#f7fcfa;border:1px solid #b7dcd0;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.6;">
+                      <div id="vch-party-preview-summary" class="font-bold" style="color:var(--secondary);"></div>
+                      <div id="vch-party-disc-line" class="hidden mt-1 font-bold"></div>
+                      <div id="vch-party-fx-line" class="mt-1 font-bold"></div>
+                      <div id="vch-party-guard-warn" class="hidden mt-1" style="background:#fef3c7;border:1px solid #d97706;color:#92400e;border-radius:8px;padding:6px 9px;font-weight:700;"></div>
                     </div>
                   </div>
-                  <div id="vch-settled-wrap">
-                    <label><span id="vch-settled-lbl">✅ صافي النقد المنزّل</span> (<span id="vch-settled-curr-lbl">ل.س</span>) <span id="vch-settled-edit-hint" class="hidden"></span></label>
-                    <input type="text" id="vch-settled-amt" inputmode="decimal" dir="ltr" placeholder="0" readonly oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('settled')" />
+
+                  <!-- Single-Currency / FX Exchange Box -->
+                  <div id="vch-single-row" class="sq-input-zone">
+                    <select id="vch-currency" class="hidden" onchange="onVoucherCurrChange()">
+                      <option value="SYP">ليرة سورية (SYP)</option>
+                      <option value="USD">دولار أمريكي (USD)</option>
+                    </select>
+                    <div class="mb-2">
+                      <label class="text-xs" id="vch-curr-label">العملة</label>
+                      <div id="vch-curr-tabs" class="sq-tabs" style="margin-bottom:0;">
+                        <button type="button" class="sq-tab-btn is-active" data-vch-curr="SYP" onclick="setVoucherCurrTap('SYP')">ليرة سورية (ل.س)</button>
+                        <button type="button" class="sq-tab-btn" data-vch-curr="USD" onclick="setVoucherCurrTap('USD')">دولار أمريكي ($)</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-2" style="gap:8px;">
+                      <div>
+                        <div class="cb-lbl-row">
+                          <label class="text-xs" id="vch-amt-label">المبلغ</label>
+                          <span class="cb-live-bal-pill" id="vch-single-bal-out">الرصيد: 0</span>
+                        </div>
+                        <input type="text" id="vch-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('amount');syncVoucherAccFxUI({source:'amount'});syncVoucherImpactCard();" />
+                      </div>
+                      <div id="vch-fx-target-wrap" class="hidden">
+                        <div class="cb-lbl-row">
+                          <label class="text-xs">الداخل (<span id="vch-target-curr-lbl">USD</span>)</label>
+                          <span class="cb-live-bal-pill" id="vch-single-bal-in">الرصيد: $0</span>
+                        </div>
+                        <input type="text" id="vch-target-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('target');syncVoucherImpactCard();" />
+                      </div>
+                    </div>
+                    <div id="vch-fx-rate-wrap" class="hidden mt-2">
+                      <label class="text-xs">سعر التصريف الفعلي (ل.س / $)</label>
+                      <div class="flex gap-1">
+                        <input type="number" id="vch-custom-rate" step="any" min="1" dir="ltr" oninput="recalcVoucherFx('rate');syncVoucherImpactCard();" style="flex:1;" />
+                        <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetVoucherFxRateToOfficial()">↺ الرسمي</button>
+                      </div>
+                    </div>
                   </div>
-                  <div id="vch-discount-wrap">
-                    <label><span id="vch-discount-lbl">🏷️ حسم عند السداد</span> (<span id="vch-discount-curr-lbl">ل.س</span>) <span class="text-xs text-muted">(اختياري)</span></label>
-                    <input type="text" id="vch-discount-amt" inputmode="decimal" dir="ltr" placeholder="0" style="background:#fffbeb;border-color:#fcd34d;" oninput="formatLiveCommaInput(this);recalcPartyDualVoucher('discount')" />
+
+                  <!-- Cross-Currency Account Settlement Box (v106 preserved) -->
+                  <div id="v106-acc-fx-box" class="v106-box hidden">
+                    <div class="v106-box-title">
+                      <span id="v106-acc-fx-heading">تسوية بعملة مختلفة عن عملة الحساب</span>
+                      <span id="v106-acc-fx-sys-badge" class="text-xs text-muted"></span>
+                    </div>
+                    <div class="grid grid-2" style="gap:10px;">
+                      <div>
+                        <label style="font-size:12.5px;">سعر الصرف المنفّذ (ل.س / $)</label>
+                        <input type="number" id="v106-acc-fx-rate" step="any" min="1" dir="ltr" placeholder="السعر الرسمي" oninput="onVchAccFxRateInput()" />
+                      </div>
+                      <div>
+                        <label style="font-size:12.5px;"><span id="v106-acc-fx-target-lbl">المبلغ المنزّل على الحساب</span></label>
+                        <input type="text" id="v106-acc-fx-target" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onVchAccFxTargetInput()" />
+                      </div>
+                    </div>
+                    <div id="v106-acc-fx-summary" class="v106-fx-summary hidden"></div>
+                    <div id="v106-acc-fx-warn" class="v106-fx-warn hidden"></div>
+                  </div>
+                  <div id="vch-fx-hint-box" class="hidden mb-2" style="background:#eaf5f1;border:1px solid #c5e3d9;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#115e59;line-height:1.55;">
+                    <div id="vch-fx-diff-line" class="font-bold"></div>
+                  </div>
+
+                  <!-- Mandatory Notes with Quick Chips -->
+                  <div class="mb-2">
+                    <label class="text-xs" for="vch-notes">البيان / ملاحظات السند <span class="v108-req-badge">إلزامي</span></label>
+                    <div id="vch-quick-notes" class="v108-quick-notes-wrap"></div>
+                    <input type="text" id="vch-notes" required minlength="3" placeholder="اكتب البيان..." oninput="onVchNotesInput()" />
                   </div>
                 </div>
 
-                <div id="vch-party-preview-box" class="hidden" style="background:#f7fcfa;border:1px solid #b7dcd0;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.6;">
-                  <div id="vch-party-preview-summary" class="font-bold" style="color:var(--secondary);"></div>
-                  <div id="vch-party-disc-line" class="hidden mt-1 font-bold"></div>
-                  <div id="vch-party-fx-line" class="mt-1 font-bold"></div>
-                  <div id="vch-party-guard-warn" class="hidden mt-1" style="background:#fef3c7;border:1px solid #d97706;color:#92400e;border-radius:8px;padding:6px 9px;font-weight:700;"></div>
-                </div>
-              </div>
-
-              <!-- Single-Currency / FX Exchange Row (Accounts & FX Exchange) -->
-              <div id="vch-single-row" class="grid grid-4 mb-2">
-                <div>
-                  <label id="vch-curr-label">العملة</label>
-                  <select id="vch-currency" onchange="onVoucherCurrChange()">
-                    <option value="SYP">ليرة سورية (SYP)</option>
-                    <option value="USD">دولار أمريكي (USD)</option>
-                  </select>
-                </div>
-                <div>
-                  <label id="vch-amt-label">المبلغ</label>
-                  <input type="text" id="vch-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('amount');syncVoucherAccFxUI({source:'amount'})" />
-                </div>
-                <div id="vch-fx-rate-wrap" class="hidden">
-                  <label>سعر الصرف المنفّذ</label>
-                  <input type="number" id="vch-custom-rate" step="any" min="1" oninput="recalcVoucherFx('rate')" />
-                </div>
-                <div id="vch-fx-target-wrap" class="hidden">
-                  <label>المبلغ الداخل (<span id="vch-target-curr-lbl">USD</span>)</label>
-                  <input type="text" id="vch-target-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('target')" />
-                </div>
-              </div>
-              <div id="v106-acc-fx-box" class="v106-box hidden">
-                <div class="v106-box-title">
-                  <span id="v106-acc-fx-heading">💱 تسوية بعملة مختلفة عن عملة الحساب</span>
-                  <span id="v106-acc-fx-sys-badge" class="text-xs text-muted"></span>
-                </div>
-                <div class="grid grid-2" style="gap:10px;">
-                  <div>
-                    <label style="font-size:12.5px;">سعر الصرف المنفّذ (ل.س / $)</label>
-                    <input type="number" id="v106-acc-fx-rate" step="any" min="1" dir="ltr" placeholder="السعر الرسمي" oninput="onVchAccFxRateInput()" />
+                <!-- Side Column: Live Cashbox Impact Card (Before -> After) + Sticky Post Bar -->
+                <div class="od-side-col">
+                  <div class="sq-impact-card" id="vch-impact-card">
+                    <div class="sq-impact-head">
+                      <span class="sq-impact-title">الأثر الفوري على الصندوق</span>
+                      <span class="sq-mchip is-sky" id="vch-impact-br-badge">—</span>
+                    </div>
+                    <div class="sq-impact-route" id="vch-impact-summary" style="margin-top:0;">أدخل المبلغ لمعاينة الأثر قبل الترحيل</div>
+                    <div class="cb-ba-list" id="vch-impact-ba-list"></div>
                   </div>
-                  <div>
-                    <label style="font-size:12.5px;"><span id="v106-acc-fx-target-lbl">المبلغ المنزّل على الحساب</span></label>
-                    <input type="text" id="v106-acc-fx-target" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onVchAccFxTargetInput()" />
+
+                  <div class="sq-sticky-bar">
+                    <div class="sq-sticky-meta">
+                      <div class="sq-sticky-main" id="vch-sticky-main">0 ل.س</div>
+                      <div class="sq-sticky-sub" id="vch-sticky-sub">سند مالي جديد</div>
+                    </div>
+                    <div class="sq-sticky-acts">
+                      <button type="button" class="sq-eye-btn" onclick="previewDraftVoucherPdf()" title="معاينة PDF"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button type="button" id="btn-post-vch" class="btn-primary" onclick="submitVoucher()">ترحيل السند</button>
+                    </div>
                   </div>
                 </div>
-                <div id="v106-acc-fx-summary" class="v106-fx-summary hidden"></div>
-                <div id="v106-acc-fx-warn" class="v106-fx-warn hidden"></div>
-              </div>
-              <div id="vch-fx-hint-box" class="hidden mb-2" style="background:#eaf5f1;border:1px solid #c5e3d9;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#115e59;line-height:1.55;">
-                <div id="vch-fx-diff-line" class="font-bold"></div>
-              </div>
-
-              <div class="mb-2">
-                <label for="vch-notes">البيان / ملاحظات السند <span class="v108-req-badge">إلزامي</span></label>
-                <div id="vch-quick-notes" class="v108-quick-notes-wrap"></div>
-                <input type="text" id="vch-notes" required minlength="3" placeholder="اكتب البيان..." oninput="onVchNotesInput()" />
-              </div>
-
-              <div class="inv-footer-actions">
-                <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftVoucherPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
-                <button type="button" id="btn-post-vch" class="btn-primary" style="flex:1;" onclick="submitVoucher()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ترحيل السند المالي</button>
               </div>
             </div>
           </div>
 
-          <!-- Sub-panel: Cash Transfer -->
+          <!-- Sub-panel 2: Cash Transfer Between Cashboxes -->
           <div id="cb-transfers" class="sub-panel hidden">
-            <div class="card">
-              <div class="card-title"><span>تحويل نقدي من صندوق إلى صندوق آخر</span></div>
-              <div class="grid grid-2 mb-2">
+            <div class="card sq-has-sticky-bar" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
                 <div>
-                  <label>من فرع (المُرسل)</label>
-                  <select id="trf-cash-from"></select>
-                </div>
-                <div>
-                  <label>إلى فرع (المُستلم)</label>
-                  <select id="trf-cash-to"></select>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">تحويل نقدي بين الصناديق</div>
+                  <div class="text-xs text-muted">نقدية بالطريق حتى تأكيد الاستلام في الصندوق المستلم</div>
                 </div>
               </div>
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>العملة</label>
-                  <select id="trf-cash-currency">
-                    <option value="SYP">ليرة سورية (SYP)</option>
-                    <option value="USD">دولار أمريكي (USD)</option>
-                  </select>
-                </div>
-                <div>
-                  <label>المبلغ المحوّل</label>
-                  <input type="text" id="trf-cash-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this)" />
+
+              <!-- Last Posted Cash Transfer Quick Receipt Bar -->
+              <div id="trf-cash-last-bar" class="cb-last-posted-bar hidden">
+                <span id="trf-cash-last-txt">تم إرسال التحويل النقدي بنجاح ✓</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:3px 8px;" onclick="document.getElementById('trf-cash-last-bar')?.classList.add('hidden')">✕</button>
                 </div>
               </div>
-              <div class="mb-2">
-                <label>ملاحظات التحويل النقدي</label>
-                <input type="text" id="trf-cash-notes" placeholder="مثال: تحويل نقدي أو تسليم عهدة..." />
-              </div>
-              <div class="inv-footer-actions">
-                <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftCashTransferPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
-                <button type="button" id="btn-post-cash-trf" class="btn-primary" style="flex:1;" onclick="submitCashTransfer()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> إرسال التحويل النقدي</button>
+
+              <div class="od-dual-layout">
+                <div class="od-main-col">
+                  <div class="grid grid-2 mb-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">من صندوق (المُرسل)</label>
+                      <select id="trf-cash-from" onchange="syncCashTransferImpactCard()"></select>
+                    </div>
+                    <div>
+                      <label class="text-xs">إلى صندوق (المُستلم)</label>
+                      <select id="trf-cash-to" onchange="syncCashTransferImpactCard()"></select>
+                    </div>
+                  </div>
+
+                  <div class="sq-input-zone">
+                    <select id="trf-cash-currency" class="hidden" onchange="syncCashTransferImpactCard()">
+                      <option value="SYP">ليرة سورية (SYP)</option>
+                      <option value="USD">دولار أمريكي (USD)</option>
+                    </select>
+                    <div class="mb-2">
+                      <label class="text-xs">عملة التحويل</label>
+                      <div id="trf-cash-curr-tabs" class="sq-tabs" style="margin-bottom:0;">
+                        <button type="button" class="sq-tab-btn is-active" data-trfc-curr="SYP" onclick="setCashTrfCurrTap('SYP')">ليرة سورية (ل.س)</button>
+                        <button type="button" class="sq-tab-btn" data-trfc-curr="USD" onclick="setCashTrfCurrTap('USD')">دولار أمريكي ($)</button>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="cb-lbl-row">
+                        <label class="text-xs">المبلغ المحوّل</label>
+                        <span class="cb-live-bal-pill" id="trf-cash-bal-hint">الرصيد: 0</span>
+                      </div>
+                      <input type="text" id="trf-cash-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);syncCashTransferImpactCard();" />
+                    </div>
+                  </div>
+
+                  <div class="sq-opt-chips">
+                    <button type="button" id="trf-cash-note-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('trf-cash-note-wrap', 'trf-cash-note-chip')">
+                      <span>+ ملاحظات التحويل</span>
+                    </button>
+                  </div>
+                  <div id="trf-cash-note-wrap" class="hidden mb-2">
+                    <label class="text-xs">ملاحظات التحويل النقدي</label>
+                    <input type="text" id="trf-cash-notes" placeholder="مثال: تسليم عهدة أو توريد يومي..." />
+                  </div>
+                </div>
+
+                <div class="od-side-col">
+                  <div class="sq-impact-card">
+                    <div class="sq-impact-head">
+                      <span class="sq-impact-title">الأثر على الصندوق المُرسل</span>
+                      <span class="sq-mchip is-amber" id="trf-cash-curr-pill">ل.س</span>
+                    </div>
+                    <div class="sq-impact-route" id="trf-cash-route-lbl" style="margin-top:0;">—</div>
+                    <div class="cb-ba-list" id="trf-cash-ba-list"></div>
+                  </div>
+
+                  <div class="sq-sticky-bar">
+                    <div class="sq-sticky-meta">
+                      <div class="sq-sticky-main" id="trf-cash-sticky-main">0 ل.س</div>
+                      <div class="sq-sticky-sub" id="trf-cash-sticky-sub">تحويل نقدي بين الصناديق</div>
+                    </div>
+                    <div class="sq-sticky-acts">
+                      <button type="button" class="sq-eye-btn" onclick="previewDraftCashTransferPdf()" title="معاينة PDF"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button type="button" id="btn-post-cash-trf" class="btn-primary" onclick="submitCashTransfer()">إرسال التحويل</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="card">
-              <div class="card-title"><span>التحويلات النقدية بالطريق (بانتظار الاستلام)</span></div>
-              <div class="table-wrap">
+            <div class="card" style="padding:12px 13px;">
+              <div class="font-bold mb-2" style="font-size:15px;color:var(--secondary);">التحويلات النقدية بالطريق (بانتظار الاستلام)</div>
+              <div id="cash-transfers-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div class="table-wrap wa-desktop-only">
                 <table>
                   <thead>
                     <tr><th>الرقم</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr>
@@ -5645,70 +5893,96 @@
             </div>
           </div>
 
-          <!-- Sub-panel: Cashbox Statement -->
+          <!-- Sub-panel 3: Cashbox Statement (Odoo Smart Filter Bar + Hero KPI + Movement Type Pills + Tap-to-Open) -->
           <div id="cb-statement" class="sub-panel hidden">
-            <div class="card">
-              <div class="card-title">
-                <span>كشف حركة الصندوق والسندات</span>
+            <div class="card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">كشف حركة الصندوق والسندات</div>
+                  <div id="cb-st-scope-sub" class="text-xs text-muted">سجل الحركات النقدية والرصيد المدوّر</div>
+                </div>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-secondary btn-sm" onclick="exportCashboxStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
-                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('vouchers')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
+                  <button type="button" class="btn-primary btn-sm" onclick="exportCashboxStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('vouchers')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchCashboxStatement()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
                 </div>
               </div>
 
-              <div class="stmt-controls-wrap">
-                <div class="grid grid-2" style="gap:8px;">
-                  <div class="admin-only">
-                    <label>الصندوق / الفرع</label>
-                    <select id="cb-st-branch" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+              <!-- Odoo Smart Compact Filter Bar -->
+              <div class="od-filter-bar">
+                <div class="od-filter-row">
+                  <button type="button" id="cb-st-chip-curr" class="od-filter-chip is-active" onclick="toggleCashboxStmtCurrencyQuick()" title="اضغط للتبديل الفوري بين الليرة والدولار">
+                    <span id="cb-st-chip-curr-lbl">الليرة ⇄</span>
+                  </button>
+                  <button type="button" id="cb-st-chip-period" class="od-filter-chip" onclick="toggleCbStmtFilterDrawer()">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="cb-st-chip-period-lbl">الكل</span>
+                  </button>
+                  <button type="button" id="btn-cb-sort-toggle" class="od-filter-chip" onclick="toggleStmtSortOrder('cashbox')" title="تبديل ترتيب العرض">⬇️ الأحدث أولاً</button>
+                  <button type="button" id="cb-st-chip-drawer" class="od-filter-chip" onclick="toggleCbStmtFilterDrawer()">
+                    <span>تصفية ▾</span>
+                  </button>
+                </div>
+                <div id="cb-st-filter-drawer" class="od-filter-drawer hidden">
+                  <div id="cb-range-seg" class="stmt-seg-bar seg-4 mb-2">
+                    <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setCashboxStatementRange('today')">اليوم</button>
+                    <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setCashboxStatementRange('week')">7 أيام</button>
+                    <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setCashboxStatementRange('month')">الشهر</button>
+                    <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setCashboxStatementRange('all')">الكل</button>
                   </div>
-                  <div>
-                    <label>العملة</label>
-                    <select id="cb-st-currency" onchange="renderCashboxStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                      <option value="SYP">ليرة سورية (SYP)</option>
-                      <option value="USD">دولار أمريكي (USD)</option>
-                    </select>
+                  <div class="grid grid-2 mb-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">من تاريخ</label>
+                      <input type="date" id="cb-st-date-from" onchange="markStmtPresetActive('cb-range-seg','');renderCashboxStatement();" />
+                    </div>
+                    <div>
+                      <label class="text-xs">إلى تاريخ</label>
+                      <input type="date" id="cb-st-date-to" onchange="markStmtPresetActive('cb-range-seg','');renderCashboxStatement();" />
+                    </div>
+                  </div>
+                  <div class="grid grid-2" style="gap:8px;">
+                    <div class="admin-only">
+                      <label class="text-xs">الصندوق / الفرع</label>
+                      <select id="cb-st-branch" onchange="renderCashboxStatement()"></select>
+                    </div>
+                    <div>
+                      <label class="text-xs">العملة</label>
+                      <select id="cb-st-currency" onchange="renderCashboxStatement()">
+                        <option value="SYP">ليرة سورية (SYP)</option>
+                        <option value="USD">دولار أمريكي (USD)</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
-                <div class="stmt-date-grid">
-                  <div>
-                    <label>من تاريخ</label>
-                    <input type="date" id="cb-st-date-from" onchange="markStmtPresetActive('cb-range-seg','');renderCashboxStatement();" />
-                  </div>
-                  <div>
-                    <label>إلى تاريخ</label>
-                    <input type="date" id="cb-st-date-to" onchange="markStmtPresetActive('cb-range-seg','');renderCashboxStatement();" />
-                  </div>
-                </div>
-                <div id="cb-range-seg" class="stmt-seg-bar seg-4">
-                  <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setCashboxStatementRange('today')">اليوم</button>
-                  <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setCashboxStatementRange('week')">7 أيام</button>
-                  <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setCashboxStatementRange('month')">الشهر</button>
-                  <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setCashboxStatementRange('all')">الكل</button>
-                </div>
-                <button type="button" id="btn-cb-sort-toggle" class="stmt-chip-btn" style="width:100%;" onclick="toggleStmtSortOrder('cashbox')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
               </div>
 
-              <div id="cb-st-summary" class="stmt-hero-box">
-                <div class="stmt-hero-top">
-                  <span class="stmt-hero-lbl" id="cb-st-final-lbl">الرصيد النهائي</span>
-                  <span class="stmt-hero-val" id="cb-st-final">0</span>
+              <!-- Hero KPI Card -->
+              <div id="cb-st-summary" class="sq-hero-card">
+                <div class="sq-hero-top">
+                  <div>
+                    <div class="sq-hero-lbl" id="cb-st-final-lbl">الرصيد النهائي</div>
+                    <div class="sq-hero-sub" id="cb-st-hero-sub">—</div>
+                  </div>
+                  <div class="sq-hero-val" id="cb-st-final">0</div>
                 </div>
-                <div class="stmt-hero-metrics">
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl" id="cb-st-opening-lbl">رصيد سابق</span>
-                    <span class="stmt-metric-val" id="cb-st-opening">0</span>
+                <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl" id="cb-st-opening-lbl">رصيد سابق</div>
+                    <div class="sq-hero-stat-val" id="cb-st-opening">0</div>
                   </div>
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl">وارد (+)</span>
-                    <span class="stmt-metric-val is-credit num" id="cb-st-in-sum">0</span>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">الوارد (+)</div>
+                    <div class="sq-hero-stat-val" id="cb-st-in-sum">0</div>
                   </div>
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl">صادر (-)</span>
-                    <span class="stmt-metric-val is-debit num" id="cb-st-out-sum">0</span>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">الصادر (−)</div>
+                    <div class="sq-hero-stat-val" id="cb-st-out-sum">0</div>
                   </div>
                 </div>
               </div>
+
+              <!-- Horizontal Movement Type Filter Pills -->
+              <div id="cb-st-type-pills" class="sq-pills-row"></div>
 
               <div class="table-wrap stmt-desktop-table">
                 <table>
@@ -5719,7 +5993,7 @@
                       <th>النوع</th>
                       <th>الجهة / البيان</th>
                       <th>وارد (+)</th>
-                      <th>صادر (-)</th>
+                      <th>صادر (−)</th>
                       <th>الرصيد</th>
                       <th>إجراء</th>
                     </tr>
@@ -5731,103 +6005,126 @@
             </div>
           </div>
 
-          <!-- Sub-panel: Cashbox Expenses Statement + Central Expense Requests (v137) -->
+          <!-- Sub-panel 4: Cashbox Expenses Statement + Central Expense Requests (Preserved 100%) -->
           <div id="cb-expenses" class="sub-panel hidden">
-            <!-- v137: Central Expense Requests Workflow Card (Admin Review + Branch Status) -->
-            <div id="cb-central-req-card" class="card hidden" style="border:1.5px solid var(--primary);">
-              <div class="card-title">
-                <span id="cb-central-req-title">🌐 طلبات المصاريف المركزية من الفروع</span>
+            <!-- Central Expense Requests Workflow Card -->
+            <div id="cb-central-req-card" class="card hidden" style="border:1.5px solid var(--primary);padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div class="font-bold" id="cb-central-req-title" style="font-size:14.5px;color:var(--secondary);">طلبات المصاريف المركزية من الفروع</div>
                 <div class="flex items-center gap-1 flex-wrap">
                   <span id="cb-central-req-pending-pill" class="badge badge-warning num hidden">0 بانتظار الاعتماد</span>
-                  <button type="button" class="btn-outline btn-sm" onclick="fetchCentralExpenseRequests(true)">🔄 تحديث</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchCentralExpenseRequests(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
                 </div>
               </div>
-              <div id="cb-central-req-filters" class="v137-filter-pills">
-                <button type="button" class="stmt-seg-btn is-active" data-cer-st="pending" onclick="setCentralExpReqFilter('pending')">⏳ بانتظار الاعتماد</button>
-                <button type="button" class="stmt-seg-btn" data-cer-st="approved" onclick="setCentralExpReqFilter('approved')">✓ المعتمدة</button>
-                <button type="button" class="stmt-seg-btn" data-cer-st="rejected" onclick="setCentralExpReqFilter('rejected')">✕ المرفوضة</button>
-                <button type="button" class="stmt-seg-btn" data-cer-st="all" onclick="setCentralExpReqFilter('all')">الكل</button>
+              <div id="cb-central-req-filters" class="sq-pills-row">
+                <button type="button" class="sq-pill stmt-seg-btn is-active" data-cer-st="pending" onclick="setCentralExpReqFilter('pending')">بانتظار الاعتماد</button>
+                <button type="button" class="sq-pill stmt-seg-btn" data-cer-st="approved" onclick="setCentralExpReqFilter('approved')">المعتمدة</button>
+                <button type="button" class="sq-pill stmt-seg-btn" data-cer-st="rejected" onclick="setCentralExpReqFilter('rejected')">المرفوضة</button>
+                <button type="button" class="sq-pill stmt-seg-btn" data-cer-st="all" onclick="setCentralExpReqFilter('all')">الكل</button>
               </div>
               <div id="cb-central-req-list"></div>
             </div>
 
-            <div class="card">
-              <div class="card-title">
-                <span>🧾 كشف مصاريف الصندوق</span>
+            <div class="card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">كشف مصاريف الصندوق</div>
+                  <div id="cb-exp-scope-sub" class="text-xs text-muted">تحليل المصاريف حسب البند والفترة</div>
+                </div>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="fetchCashboxExpensesStatement(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                  <button type="button" class="btn-secondary btn-sm" onclick="exportCashboxExpensesPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
-                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('cashbox_expenses')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
+                  <button type="button" class="btn-primary btn-sm" onclick="exportCashboxExpensesPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('cashbox_expenses')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchCashboxExpensesStatement(true)" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
                 </div>
               </div>
 
-              <div class="stmt-controls-wrap">
-                <div class="grid grid-3" style="gap:8px;">
-                  <div class="admin-only">
-                    <label>الصندوق / الفرع</label>
-                    <select id="cb-exp-branch" onchange="fetchCashboxExpensesStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
-                  </div>
-                  <div>
-                    <label>بند المصروف</label>
-                    <select id="cb-exp-account" onchange="fetchCashboxExpensesStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                      <option value="all">كافة بنود المصاريف</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label>العملة</label>
-                    <select id="cb-exp-currency" onchange="fetchCashboxExpensesStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                      <option value="all">الكل (ل.س + $)</option>
-                      <option value="SYP">ليرة سورية (SYP)</option>
-                      <option value="USD">دولار أمريكي (USD)</option>
-                    </select>
-                  </div>
+              <!-- Odoo Smart Compact Filter Bar -->
+              <div class="od-filter-bar">
+                <div class="od-filter-row">
+                  <button type="button" id="cb-exp-chip-period" class="od-filter-chip is-active" onclick="toggleCbExpFilterDrawer()">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="cb-exp-chip-period-lbl">اليوم</span>
+                  </button>
+                  <button type="button" id="cb-exp-chip-curr" class="od-filter-chip" onclick="toggleCbExpFilterDrawer()">
+                    <span id="cb-exp-chip-curr-lbl">ل.س + $</span>
+                  </button>
+                  <button type="button" id="btn-cb-exp-sort-toggle" class="od-filter-chip" onclick="toggleStmtSortOrder('expenses')" title="تبديل الترتيب">⬇️ الأحدث أولاً</button>
+                  <button type="button" id="cb-exp-chip-drawer" class="od-filter-chip" onclick="toggleCbExpFilterDrawer()">
+                    <span>تصفية ▾</span>
+                  </button>
                 </div>
-                <div class="stmt-date-grid">
-                  <div>
-                    <label>من تاريخ</label>
-                    <input type="date" id="cb-exp-date-from" onchange="markStmtPresetActive('cb-exp-range-seg','');fetchCashboxExpensesStatement();" />
+                <div id="cb-exp-filter-drawer" class="od-filter-drawer hidden">
+                  <div id="cb-exp-range-seg" class="stmt-seg-bar seg-4 mb-2">
+                    <button type="button" class="stmt-seg-btn is-active" data-preset="today" onclick="setCashboxExpensesRange('today')">اليوم</button>
+                    <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setCashboxExpensesRange('week')">7 أيام</button>
+                    <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setCashboxExpensesRange('month')">الشهر</button>
+                    <button type="button" class="stmt-seg-btn" data-preset="all" onclick="setCashboxExpensesRange('all')">الكل</button>
                   </div>
-                  <div>
-                    <label>إلى تاريخ</label>
-                    <input type="date" id="cb-exp-date-to" onchange="markStmtPresetActive('cb-exp-range-seg','');fetchCashboxExpensesStatement();" />
+                  <div class="grid grid-2 mb-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">من تاريخ</label>
+                      <input type="date" id="cb-exp-date-from" onchange="markStmtPresetActive('cb-exp-range-seg','');fetchCashboxExpensesStatement();" />
+                    </div>
+                    <div>
+                      <label class="text-xs">إلى تاريخ</label>
+                      <input type="date" id="cb-exp-date-to" onchange="markStmtPresetActive('cb-exp-range-seg','');fetchCashboxExpensesStatement();" />
+                    </div>
                   </div>
-                </div>
-                <div id="cb-exp-range-seg" class="stmt-seg-bar seg-4">
-                  <button type="button" class="stmt-seg-btn is-active" data-preset="today" onclick="setCashboxExpensesRange('today')">اليوم</button>
-                  <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setCashboxExpensesRange('week')">7 أيام</button>
-                  <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setCashboxExpensesRange('month')">الشهر</button>
-                  <button type="button" class="stmt-seg-btn" data-preset="all" onclick="setCashboxExpensesRange('all')">الكل</button>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <input type="text" id="cb-exp-search" placeholder="🔍 ابحث في البيان أو البند أو رقم السند..." oninput="renderCashboxExpensesTable()" style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px;" />
-                  <button type="button" id="btn-cb-exp-sort-toggle" class="stmt-chip-btn" style="min-height:38px;" onclick="toggleStmtSortOrder('expenses')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
+                  <div class="grid grid-3" style="gap:8px;">
+                    <div class="admin-only">
+                      <label class="text-xs">الصندوق / الفرع</label>
+                      <select id="cb-exp-branch" onchange="fetchCashboxExpensesStatement()"></select>
+                    </div>
+                    <div>
+                      <label class="text-xs">بند المصروف</label>
+                      <select id="cb-exp-account" onchange="fetchCashboxExpensesStatement()">
+                        <option value="all">كافة بنود المصاريف</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-xs">العملة</label>
+                      <select id="cb-exp-currency" onchange="fetchCashboxExpensesStatement()">
+                        <option value="all">الكل (ل.س + $)</option>
+                        <option value="SYP">ليرة سورية (SYP)</option>
+                        <option value="USD">دولار أمريكي (USD)</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div id="cb-exp-summary" class="stmt-hero-box">
-                <div class="stmt-hero-top">
-                  <span class="stmt-hero-lbl">إجمالي المصاريف (ل.س)</span>
-                  <span class="stmt-hero-val is-debit" id="cb-exp-tot-syp">0 ل.س</span>
+              <!-- Hero KPI Card -->
+              <div id="cb-exp-summary" class="sq-hero-card">
+                <div class="sq-hero-top">
+                  <div>
+                    <div class="sq-hero-lbl">إجمالي المصاريف (ل.س)</div>
+                    <div class="sq-hero-sub" id="cb-exp-hero-sub">—</div>
+                  </div>
+                  <div class="sq-hero-val" id="cb-exp-tot-syp">0 ل.س</div>
                 </div>
-                <div class="stmt-hero-metrics">
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl">مصاريف الدولار ($)</span>
-                    <span class="stmt-metric-val is-debit num" id="cb-exp-tot-usd">$0</span>
+                <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">مصاريف الدولار ($)</div>
+                    <div class="sq-hero-stat-val" id="cb-exp-tot-usd">$0</div>
                   </div>
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl">عدد السندات</span>
-                    <span class="stmt-metric-val num" id="cb-exp-count">0</span>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">عدد السندات</div>
+                    <div class="sq-hero-stat-val" id="cb-exp-count">0</div>
                   </div>
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl">عدد البنود</span>
-                    <span class="stmt-metric-val num" id="cb-exp-acc-count">0</span>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">عدد البنود</div>
+                    <div class="sq-hero-stat-val" id="cb-exp-acc-count">0</div>
                   </div>
                 </div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" id="cb-exp-search" placeholder="ابحث في البيان أو البند أو رقم السند..." oninput="renderCashboxExpensesTable()" />
               </div>
 
               <div id="cb-exp-breakdown-wrap" class="cb-exp-breakdown hidden">
                 <div class="cb-exp-breakdown-title">
-                  <span>📊 ملخص المصاريف حسب البند (اضغط للتصفية)</span>
+                  <span>ملخص المصاريف حسب البند (اضغط للتصفية)</span>
                   <button type="button" id="btn-cb-exp-clear-acc" class="v106-mini-link hidden" onclick="selectCashboxExpenseAccountChip('all')">عرض كافة البنود</button>
                 </div>
                 <div id="cb-exp-breakdown-chips" class="cb-exp-chips"></div>
@@ -5855,72 +6152,94 @@
             </div>
           </div>
 
-          <!-- Sub-panel (v148): Scoped Advances Statement (كشف السلف المسموحة للقسم) -->
+          <!-- Sub-panel 5: Scoped Advances Statement (كشف السلف — Preserved 100%) -->
           <div id="cb-advances" class="sub-panel hidden">
-            <div class="card">
-              <div class="card-title">
-                <span>💼 كشف السلف</span>
+            <div class="card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">كشف السلف</div>
+                  <div id="cb-adv-scope-sub" class="text-xs text-muted">حركات وأرصدة السلف المسموحة للقسم</div>
+                </div>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="fetchCashboxAdvancesStatement(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                  <button type="button" class="btn-secondary btn-sm" onclick="exportCashboxAdvancesPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
+                  <button type="button" class="btn-primary btn-sm" onclick="exportCashboxAdvancesPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchCashboxAdvancesStatement(true)" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
                 </div>
               </div>
 
-              <div class="stmt-controls-wrap">
-                <div class="grid grid-2" style="gap:8px;">
-                  <div class="admin-only">
-                    <label>الصندوق / القسم</label>
-                    <select id="cb-adv-branch" onchange="populateCashboxAdvancesAccountFilter();fetchCashboxAdvancesStatement();" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
-                  </div>
-                  <div>
-                    <label>حساب السلفة</label>
-                    <select id="cb-adv-account" onchange="fetchCashboxAdvancesStatement()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                      <option value="">-- اختر حساب السلفة --</option>
-                    </select>
-                  </div>
+              <div class="grid grid-2 mb-2" style="gap:8px;">
+                <div class="admin-only">
+                  <label class="text-xs">الصندوق / القسم</label>
+                  <select id="cb-adv-branch" onchange="populateCashboxAdvancesAccountFilter();fetchCashboxAdvancesStatement();"></select>
                 </div>
-                <div class="stmt-date-grid">
-                  <div>
-                    <label>من تاريخ</label>
-                    <input type="date" id="cb-adv-date-from" onchange="markStmtPresetActive('cb-adv-range-seg','');fetchCashboxAdvancesStatement();" />
-                  </div>
-                  <div>
-                    <label>إلى تاريخ</label>
-                    <input type="date" id="cb-adv-date-to" onchange="markStmtPresetActive('cb-adv-range-seg','');fetchCashboxAdvancesStatement();" />
-                  </div>
-                </div>
-                <div id="cb-adv-range-seg" class="stmt-seg-bar seg-4">
-                  <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setCashboxAdvancesRange('today')">اليوم</button>
-                  <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setCashboxAdvancesRange('week')">7 أيام</button>
-                  <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setCashboxAdvancesRange('month')">الشهر</button>
-                  <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setCashboxAdvancesRange('all')">الكل</button>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <input type="text" id="cb-adv-search" placeholder="🔍 ابحث في البيان أو رقم السند..." oninput="renderCashboxAdvancesTable()" style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px;" />
-                  <button type="button" id="btn-cb-adv-sort-toggle" class="stmt-chip-btn" style="min-height:38px;" onclick="toggleStmtSortOrder('advances')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
+                <div>
+                  <label class="text-xs">حساب السلفة</label>
+                  <select id="cb-adv-account" onchange="fetchCashboxAdvancesStatement()">
+                    <option value="">-- اختر حساب السلفة --</option>
+                  </select>
                 </div>
               </div>
 
-              <div id="cb-adv-summary" class="stmt-hero-box hidden">
-                <div class="stmt-hero-top">
-                  <span class="stmt-hero-lbl" id="cb-adv-bal-lbl">صافي حركات القسم (الرصيد)</span>
-                  <span class="stmt-hero-val" id="cb-adv-final">0</span>
+              <!-- Odoo Smart Compact Filter Bar -->
+              <div class="od-filter-bar">
+                <div class="od-filter-row">
+                  <button type="button" id="cb-adv-chip-period" class="od-filter-chip is-active" onclick="toggleCbAdvFilterDrawer()">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="cb-adv-chip-period-lbl">الكل</span>
+                  </button>
+                  <button type="button" id="btn-cb-adv-sort-toggle" class="od-filter-chip" onclick="toggleStmtSortOrder('advances')" title="تبديل الترتيب">⬇️ الأحدث أولاً</button>
+                  <button type="button" id="cb-adv-chip-drawer" class="od-filter-chip" onclick="toggleCbAdvFilterDrawer()">
+                    <span>تصفية ▾</span>
+                  </button>
                 </div>
-                <div class="stmt-hero-metrics">
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl" id="cb-adv-opening-lbl">رصيد سابق</span>
-                    <span class="stmt-metric-val" id="cb-adv-opening">0</span>
+                <div id="cb-adv-filter-drawer" class="od-filter-drawer hidden">
+                  <div id="cb-adv-range-seg" class="stmt-seg-bar seg-4 mb-2">
+                    <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setCashboxAdvancesRange('today')">اليوم</button>
+                    <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setCashboxAdvancesRange('week')">7 أيام</button>
+                    <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setCashboxAdvancesRange('month')">الشهر</button>
+                    <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setCashboxAdvancesRange('all')">الكل</button>
                   </div>
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl">المُستلَم / دائن</span>
-                    <span class="stmt-metric-val is-credit num" id="cb-adv-credit">0</span>
-                  </div>
-                  <div class="stmt-metric-col">
-                    <span class="stmt-metric-lbl">المُسدَّد / مدين</span>
-                    <span class="stmt-metric-val is-debit num" id="cb-adv-debit">0</span>
+                  <div class="grid grid-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">من تاريخ</label>
+                      <input type="date" id="cb-adv-date-from" onchange="markStmtPresetActive('cb-adv-range-seg','');fetchCashboxAdvancesStatement();" />
+                    </div>
+                    <div>
+                      <label class="text-xs">إلى تاريخ</label>
+                      <input type="date" id="cb-adv-date-to" onchange="markStmtPresetActive('cb-adv-range-seg','');fetchCashboxAdvancesStatement();" />
+                    </div>
                   </div>
                 </div>
               </div>
+
+              <!-- Hero KPI Card -->
+              <div id="cb-adv-summary" class="sq-hero-card hidden">
+                <div class="sq-hero-top">
+                  <div>
+                    <div class="sq-hero-lbl" id="cb-adv-bal-lbl">صافي حركات القسم (الرصيد)</div>
+                    <div class="sq-hero-sub" id="cb-adv-hero-sub">—</div>
+                  </div>
+                  <div class="sq-hero-val" id="cb-adv-final">0</div>
+                </div>
+                <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl" id="cb-adv-opening-lbl">رصيد سابق</div>
+                    <div class="sq-hero-stat-val" id="cb-adv-opening">0</div>
+                  </div>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">المُستلَم / دائن</div>
+                    <div class="sq-hero-stat-val" id="cb-adv-credit">0</div>
+                  </div>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">المُسدَّد / مدين</div>
+                    <div class="sq-hero-stat-val" id="cb-adv-debit">0</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" id="cb-adv-search" placeholder="ابحث في البيان أو رقم السند..." oninput="renderCashboxAdvancesTable()" />
+              </div>
+              <div id="cb-adv-dir-pills" class="sq-pills-row"></div>
 
               <div class="table-wrap stmt-desktop-table">
                 <table>
@@ -9968,7 +10287,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v164</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v165</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -11755,8 +12074,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v164) -->
-  <script src="app.js?v=164" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v165) -->
+  <script src="app.js?v=165" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

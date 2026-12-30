@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v160 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v161 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 160;
-    const APP_VERSION_LABEL = 'v160';
+    const APP_VERSION_NUM = 161;
+    const APP_VERSION_LABEL = 'v161';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1907,6 +1907,7 @@
 
     function openAddNewItemPanel(returnToCatalog = false) {
       itemEditReturnToCatalog = Boolean(returnToCatalog);
+      if (typeof ensureItemCardSelectorsPopulated === 'function') ensureItemCardSelectorsPopulated();
       resetItemForm();
       if (document.getElementById('sec-cards')?.classList.contains('hidden')) {
         openSection('sec-cards', 'بطاقات التأسيس', true);
@@ -4105,7 +4106,6 @@
       setMandatory('trf-cash-to', '-- اختر الصندوق المستلم (إلزامي) --', trfCashToOpts);
       setMandatory('inv-branch', '-- اختر المستودع / الفرع (إلزامي) --', whOpts);
       setMandatory('adj-branch', '-- اختر المستودع / الفرع (إلزامي) --', whOpts);
-      setFilter('adj-log-branch', 'كافة المستودعات', whOpts);
       setMandatory('trf-stock-to', '-- اختر المستودع المستلم (إلزامي) --', trfStockToOpts);
       setMandatory('adj-ent-branch', '-- اختر الفرع (إلزامي) --', brOpts);
       setMandatory('cbadj-branch', '-- اختر الصندوق / الفرع (إلزامي) --', brOpts);
@@ -4145,6 +4145,7 @@
       if (typeof syncCashboxAccountsHubUI === 'function') syncCashboxAccountsHubUI();
       setFilter('rep-branch-filter', 'كافة الفروع (تقرير إجمالي)', brOpts);
       setFilter('inv-hist-branch', 'كافة الفروع', whOpts);
+      setFilter('adj-log-branch', 'كافة المستودعات', whOpts);
       const canMonStock = canViewAllStock();
       document.querySelectorAll('.stock-monitor-only').forEach(el => el.classList.toggle('hidden', !canMonStock));
       const stockMonWhOpts = canMonStock ? whOpts : '';
@@ -4195,9 +4196,19 @@
         if ([...invHistType.options].some(o => o.value === prev)) invHistType.value = prev;
       }
 
-      document.getElementById('item-category').innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
-      const unitOptsHtml = state.units.map(u => `<option value="${u.id}">${escapeHtmlText(u.name)}</option>`).join('');
-      document.getElementById('item-unit').innerHTML = unitOptsHtml;
+      const itemCatEl = document.getElementById('item-category');
+      if (itemCatEl) {
+        const prevCat = itemCatEl.value;
+        itemCatEl.innerHTML = (state.categories || []).map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
+        if (prevCat && [...itemCatEl.options].some(o => o.value === prevCat)) itemCatEl.value = prevCat;
+      }
+      const unitOptsHtml = (state.units || []).map(u => `<option value="${u.id}">${escapeHtmlText(u.name)}</option>`).join('');
+      const itemUnitEl = document.getElementById('item-unit');
+      if (itemUnitEl) {
+        const prevUnit = itemUnitEl.value;
+        itemUnitEl.innerHTML = unitOptsHtml;
+        if (prevUnit && [...itemUnitEl.options].some(o => o.value === prevUnit)) itemUnitEl.value = prevUnit;
+      }
       const majorUnitEl = document.getElementById('item-major-unit');
       if (majorUnitEl) {
         const prevMu = majorUnitEl.value;
@@ -16498,6 +16509,24 @@
     // =========================================================================
     const itemCardOptOpen = { pieces: false, major: false, margins: false, active: false };
 
+    function ensureItemCardSelectorsPopulated() {
+      const catEl = document.getElementById('item-category');
+      if (catEl && catEl.options.length === 0 && (state.categories || []).length > 0) {
+        catEl.innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
+      }
+      const unitOpts = (state.units || []).map(u => `<option value="${u.id}">${escapeHtmlText(u.name)}</option>`).join('');
+      const unitEl = document.getElementById('item-unit');
+      if (unitEl && unitEl.options.length === 0 && unitOpts) {
+        unitEl.innerHTML = unitOpts;
+      }
+      const muEl = document.getElementById('item-major-unit');
+      if (muEl && muEl.options.length <= 1 && unitOpts) {
+        const prevMu = muEl.value;
+        muEl.innerHTML = `<option value="">-- بدون وحدة كبرى --</option>` + unitOpts;
+        if (prevMu && [...muEl.options].some(o => o.value === prevMu)) muEl.value = prevMu;
+      }
+    }
+
     function setItemTypeTap(val) {
       const sel = document.getElementById('item-type');
       if (sel) sel.value = val;
@@ -16632,6 +16661,7 @@
       if (whSypLbl) whSypLbl.textContent = active ? 'سعر الجملة للكيلو (ل.س)' : 'سعر الجملة (ل.س)';
       if (retSypLbl) retSypLbl.textContent = active ? 'سعر المفرق للقطعة (ل.س)' : 'سعر المفرق (ل.س)';
       updateItemCardUsdHints();
+      if (fromUser && typeof syncItemCardVisualState === 'function') syncItemCardVisualState();
     }
 
     function updateItemCardUsdHints() {
@@ -16736,6 +16766,7 @@
         }
       }
       updateItemCardUsdHints();
+      if (typeof syncItemCardVisualState === 'function') syncItemCardVisualState();
     }
     function onItemTypeFormChange() {
       const isRaw = document.getElementById('item-type').value === 'raw';
@@ -16857,6 +16888,7 @@
     function editItem(id) {
       const it = state.items.find(i => i.id === id); if (!it) return;
       itemEditReturnToCatalog = true;
+      if (typeof ensureItemCardSelectorsPopulated === 'function') ensureItemCardSelectorsPopulated();
       document.getElementById('item-edit-id').value = it.id;
       document.getElementById('item-name').value = it.name;
       document.getElementById('item-type').value = it.item_type;

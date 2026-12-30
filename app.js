@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v153 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v154 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 153;
-    const APP_VERSION_LABEL = 'v153';
+    const APP_VERSION_NUM = 154;
+    const APP_VERSION_LABEL = 'v154';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -2197,6 +2197,7 @@
       if (panelId === 'wh-inventory') fetchStockReport();
       else if (panelId === 'wh-branch-items') renderBranchMinItemsTable();
       else if (panelId === 'wh-low-stock') fetchLowStockReport();
+      else if (panelId === 'wh-analytics' && typeof initAndFetchWarehouseAnalytics === 'function') initAndFetchWarehouseAnalytics();
       else if (panelId === 'wh-mfg') {
         ensureLazyLoaded('mfg');
         if (userProfile?.role === 'admin') openMfgView('log', true);
@@ -2217,6 +2218,18 @@
 
     function backToWarehouseMenu() {
       if (userProfile?.role === 'owner') { renderHomeUI(true); return; }
+      if (!document.getElementById('wh-analytics')?.classList.contains('hidden')) {
+        if (whAnalyticsOrigin === 'reports' && userProfile?.role === 'admin') {
+          whAnalyticsOrigin = 'warehouse';
+          openAdminReportsCategoryDirect('reports', true);
+          return;
+        }
+        if (whAnalyticsOrigin === 'owner') {
+          whAnalyticsOrigin = 'warehouse';
+          renderHomeUI(true);
+          return;
+        }
+      }
       if (!document.getElementById('wh-transfer')?.classList.contains('hidden') && activeTransferView !== 'menu') {
         openTransferView('menu', true);
         return;
@@ -4115,6 +4128,7 @@
       setFilter('inv-report-warehouse', 'كافة المستودعات', stockMonWhOpts, mainWhDefaultBr);
       setFilter('im-warehouse', 'كافة المستودعات', stockMonWhOpts, mainWhDefaultBr);
       setFilter('low-stock-warehouse', 'كافة الفروع (إجمالي الشركة)', stockMonLowOpts, mainWhDefaultBr);
+      setFilter('wa-warehouse', 'كافة المستودعات', stockMonLowOpts, mainWhDefaultBr);
       if (isMainWhFirstInit) stockMonitorDefaultedForUid = userProfile.id;
       setMandatory('req-from-branch', '-- اختر الفرع الطالب --', whNoHqOpts);
       const reqToList = isAdmin ? warehousesNoHq : warehousesNoHq.filter(b => Number(b.id) !== Number(userProfile?.branch_id));
@@ -8454,11 +8468,12 @@
       return null;
     }
 
-    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', customBodyHtml = '', footerNote = '', preferFooterNote = false, showSignatures = true, signatureLabels = null, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false, skipWarmCapture = false, isLoading = false, loadError = null }) {
+    function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', tableFootHtml = '', customBodyHtml = '', footerNote = '', preferFooterNote = false, showSignatures = true, signatureLabels = null, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false, skipWarmCapture = false, isLoading = false, loadError = null, editorial = false }) {
       const overlay = document.getElementById('pdf-preview-overlay');
       const sheet = document.getElementById('pdf-a4-sheet');
       const barTitle = document.getElementById('pdf-preview-bar-title');
       if (!overlay || !sheet) return;
+      sheet.classList.toggle('is-editorial', Boolean(editorial));
 
       const comp = getCompanyProfile();
       const pdfBranch = resolvePdfBranchContext(branchId, metaItems);
@@ -8550,6 +8565,7 @@
         ${customBodyHtml ? customBodyHtml : `<table>
           <thead><tr>${thHtml}</tr></thead>
           <tbody>${rowsHtml}</tbody>
+          ${tableFootHtml ? `<tfoot>${tableFootHtml}</tfoot>` : ''}
         </table>`}
         ${finalFooterText ? `<div class="footer-note">${escapeHtmlText(finalFooterText)}</div>` : ''}
         ${effShowSignatures ? `<div class="signatures">
@@ -8605,6 +8621,1274 @@
         setTimeout(updatePdfPreviewScale, 160);
       });
       if (!skipPush && wasHidden) pushNavHistory('pdf-preview');
+    }
+
+
+    // =========================================================================
+    // v154: STAGE 0 SHARED UI HELPERS (BiDi Isolation + Mobile Keyboard Guard)
+    // =========================================================================
+    (function initMobileKeyboardGuard() {
+      if (window.__v154KbGuardInit) return;
+      window.__v154KbGuardInit = true;
+      const vv = window.visualViewport;
+      if (vv) {
+        let baseH = Math.max(window.innerHeight || 0, vv.height || 0);
+        const check = () => {
+          const curH = vv.height || window.innerHeight || 0;
+          if (curH > baseH) baseH = curH;
+          const kbOpen = (baseH - curH) > 150;
+          document.body.classList.toggle('kb-open', kbOpen);
+        };
+        vv.addEventListener('resize', check);
+      }
+      document.addEventListener('focusin', (e) => {
+        if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !e.target.readOnly && window.innerWidth < 960) {
+          if (!window.visualViewport) document.body.classList.add('kb-open');
+        }
+      });
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const ae = document.activeElement;
+          if (!ae || !/^(INPUT|TEXTAREA)$/.test(ae.tagName)) document.body.classList.remove('kb-open');
+        }, 120);
+      });
+    })();
+
+    function sqBdi(val) {
+      return `<bdi class="sq-num">${escapeHtmlText(String(val ?? ''))}</bdi>`;
+    }
+
+    // =========================================================================
+    // v154: GLOBAL WAREHOUSE ANALYTICS & SALES SUITE (Square POS + Odoo)
+    // Tabs: Sales Summary | Velocity & Cover | Dead/Slow | ABC & Profit | Rebalance
+    // =========================================================================
+    let cachedWhAnalytics = null;
+    let whAnalyticsOrigin = 'warehouse'; // 'warehouse' | 'reports' | 'owner'
+    let whAnalyticsTab = 'sales';        // 'sales' | 'velocity' | 'dead' | 'abc' | 'rebalance'
+    let whAnalyticsSubFilter = 'all';
+    let whAnalyticsSort = 'sold_desc';
+    let whAnalyticsPreset = 'month';
+    let whAnalyticsTargetDays = 14;
+    let whAnalyticsExpanded = new Set();
+    let whAnalyticsInitialized = false;
+
+    const WA_PRESET_LABELS = {
+      today: 'اليوم',
+      '7d': 'آخر 7 أيام',
+      '30d': 'آخر 30 يوم',
+      month: 'هذا الشهر',
+      year: 'هذه السنة',
+      custom: 'فترة مخصصة'
+    };
+
+    const WA_SORT_MODES = [
+      { key: 'sold_desc', label: 'الأعلى مبيعاً ↓' },
+      { key: 'cover_asc', label: 'الأسرع نفاداً ↑' },
+      { key: 'stock_desc', label: 'الأعلى رصيداً ↓' },
+      { key: 'name_asc', label: 'الاسم (أ–ي)' }
+    ];
+
+    function openWarehouseAnalytics(origin = 'warehouse', skipPush = false) {
+      whAnalyticsOrigin = origin || 'warehouse';
+      if (document.getElementById('sec-warehouse')?.classList.contains('hidden')) {
+        openSection('sec-warehouse', 'تحليلات ومبيعات المخزن', true);
+      }
+      openWarehouseSubPanel('wh-analytics', 'تحليلات ومبيعات المخزن', skipPush);
+      if (origin === 'owner' && userProfile?.role === 'owner') {
+        setActiveBottomNav('low');
+      } else if (origin === 'reports' && userProfile?.role === 'admin') {
+        setActiveBottomNav('reports');
+      }
+    }
+
+    function populateWaCategoryFilter() {
+      const sel = document.getElementById('wa-category');
+      if (!sel) return;
+      const prev = sel.value || 'all';
+      const cats = [...(state.categories || [])].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+      sel.innerHTML = `<option value="all">كافة الأصناف</option>` + cats.map(c => `<option value="${c.id}">${escapeHtmlText(c.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function initAndFetchWarehouseAnalytics() {
+      const isFin = userProfile?.role === 'admin' || userProfile?.role === 'owner';
+      document.getElementById('wa-tab-btn-abc')?.classList.toggle('hidden', !isFin);
+      document.getElementById('wa-curr-wrap')?.classList.toggle('hidden', !isFin);
+      if (!isFin && whAnalyticsTab === 'abc') whAnalyticsTab = 'sales';
+
+      populateWaCategoryFilter();
+      const canMon = canViewAllStock();
+      document.getElementById('wa-chip-wh')?.classList.toggle('hidden', !canMon);
+      document.getElementById('wa-wh-wrap')?.classList.toggle('hidden', !canMon);
+
+      if (!whAnalyticsInitialized) {
+        whAnalyticsInitialized = true;
+        setWaDatePreset('month', false);
+      }
+      fetchWarehouseAnalytics();
+    }
+
+    function toggleWaFilterDrawer(forceState = null) {
+      const dr = document.getElementById('wa-filter-drawer');
+      const btn = document.getElementById('wa-chip-drawer-btn');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) {
+        btn.classList.toggle('is-active', open);
+        btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>';
+      }
+    }
+
+    function getWaDatePresetRange(preset) {
+      const now = new Date();
+      const to = getLocalIsoDate(now.toISOString());
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (preset === 'today') return { from: to, to };
+      if (preset === '7d') {
+        d.setDate(d.getDate() - 6);
+        return { from: getLocalIsoDate(d.toISOString()), to };
+      }
+      if (preset === '30d') {
+        d.setDate(d.getDate() - 29);
+        return { from: getLocalIsoDate(d.toISOString()), to };
+      }
+      if (preset === 'year') return { from: to.slice(0, 5) + '01-01', to };
+      return { from: to.slice(0, 8) + '01', to };
+    }
+
+    function setWaDatePreset(preset, doFetch = true) {
+      whAnalyticsPreset = preset;
+      const r = getWaDatePresetRange(preset);
+      const fromEl = document.getElementById('wa-date-from');
+      const toEl = document.getElementById('wa-date-to');
+      if (fromEl) fromEl.value = r.from;
+      if (toEl) toEl.value = r.to;
+      document.querySelectorAll('#wa-filter-drawer [data-wa-preset]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.waPreset === preset);
+      });
+      syncWaFilterBarChips();
+      if (doFetch) fetchWarehouseAnalytics();
+    }
+
+    function onWaDateInputChange() {
+      whAnalyticsPreset = 'custom';
+      document.querySelectorAll('#wa-filter-drawer [data-wa-preset]').forEach(b => b.classList.remove('is-active'));
+      syncWaFilterBarChips();
+      fetchWarehouseAnalytics();
+    }
+
+    function onWaTargetDaysChange() {
+      const v = Number(document.getElementById('wa-target-days')?.value || 14);
+      whAnalyticsTargetDays = Math.max(1, v);
+      renderWarehouseAnalytics();
+    }
+
+    function setWaQuickTargetDays(days) {
+      whAnalyticsTargetDays = Math.max(1, Number(days || 14));
+      const el = document.getElementById('wa-target-days');
+      if (el) el.value = String(whAnalyticsTargetDays);
+      renderWarehouseAnalytics();
+    }
+
+    function setWaQuickInactiveDays(days) {
+      const el = document.getElementById('wa-inactive-days');
+      if (el) el.value = String(days);
+      fetchWarehouseAnalytics();
+    }
+
+    function cycleWaSort() {
+      const idx = WA_SORT_MODES.findIndex(m => m.key === whAnalyticsSort);
+      const next = WA_SORT_MODES[(idx + 1) % WA_SORT_MODES.length];
+      whAnalyticsSort = next.key;
+      syncWaFilterBarChips();
+      renderWarehouseAnalytics();
+    }
+
+    function syncWaFilterBarChips() {
+      const pLbl = document.getElementById('wa-chip-period-lbl');
+      const fromVal = document.getElementById('wa-date-from')?.value || '';
+      const toVal = document.getElementById('wa-date-to')?.value || '';
+      if (pLbl) {
+        pLbl.textContent = whAnalyticsPreset === 'custom' && fromVal && toVal
+          ? `${fromVal.slice(5)} ← ${toVal.slice(5)}`
+          : (WA_PRESET_LABELS[whAnalyticsPreset] || 'هذا الشهر');
+      }
+      const whSel = document.getElementById('wa-warehouse');
+      const whLbl = document.getElementById('wa-chip-wh-lbl');
+      if (whSel && whLbl) {
+        const opt = whSel.options[whSel.selectedIndex];
+        whLbl.textContent = opt ? opt.textContent : 'كافة المستودعات';
+      }
+      const sLbl = document.getElementById('wa-chip-sort-lbl');
+      const sm = WA_SORT_MODES.find(m => m.key === whAnalyticsSort) || WA_SORT_MODES[0];
+      if (sLbl) sLbl.textContent = sm.label;
+    }
+
+    function switchWaTab(tab) {
+      const isFin = cachedWhAnalytics?.meta?.can_see_financials === true || userProfile?.role === 'admin' || userProfile?.role === 'owner';
+      if (tab === 'abc' && !isFin) tab = 'sales';
+      whAnalyticsTab = tab;
+      whAnalyticsSubFilter = (tab === 'dead') ? 'dead' : 'all';
+      document.querySelectorAll('#wa-tabs .sq-tab-btn').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.waTab === tab);
+      });
+      renderWarehouseAnalytics();
+    }
+
+    function setWaSubFilter(val) {
+      whAnalyticsSubFilter = val;
+      renderWarehouseAnalytics();
+    }
+
+    function toggleWaCardExpand(key) {
+      const k = String(key);
+      if (whAnalyticsExpanded.has(k)) whAnalyticsExpanded.delete(k);
+      else whAnalyticsExpanded.add(k);
+      const el = document.querySelector(`.sq-card[data-wa-key="${CSS.escape(k)}"]`);
+      if (el) el.classList.toggle('is-expanded', whAnalyticsExpanded.has(k));
+    }
+
+    async function fetchWarehouseAnalytics(forceToast = false) {
+      if (!sb || !userProfile) return;
+      const fromVal = document.getElementById('wa-date-from')?.value || getWaDatePresetRange('month').from;
+      const toVal = document.getElementById('wa-date-to')?.value || getWaDatePresetRange('month').to;
+      const whVal = canViewAllStock() ? (document.getElementById('wa-warehouse')?.value || 'all') : String(userProfile.branch_id || '');
+      const inactiveDays = Number(document.getElementById('wa-inactive-days')?.value || 15);
+      syncWaFilterBarChips();
+
+      const feedEl = document.getElementById('wa-mobile-feed');
+      const tbody = document.getElementById('wa-table-body');
+      if (feedEl) feedEl.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">جاري احتساب تحليلات المخزن...</div>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="10" class="text-muted" style="text-align:center;padding:18px;">جاري احتساب تحليلات المخزن...</td></tr>`;
+
+      try {
+        const { data, error } = await sb.rpc('rpc_get_warehouse_analytics', {
+          p_date_from: fromVal,
+          p_date_to: toVal,
+          p_branch_id: (whVal && whVal !== 'all') ? Number(whVal) : null,
+          p_inactive_days: inactiveDays
+        });
+        if (error) {
+          toast('خطأ في تحميل تحليلات المخزن: ' + error.message, 'error');
+          if (feedEl) feedEl.innerHTML = `<div class="card text-danger text-sm" style="text-align:center;padding:16px;">تعذر تحميل التقرير</div>`;
+          return;
+        }
+        cachedWhAnalytics = data;
+        renderWarehouseAnalytics();
+        if (forceToast) toast('تم تحديث تحليلات المخزن بنجاح ✓', 'success');
+      } catch (err) {
+        toast('حدث خطأ في الاتصال: ' + (err?.message || err), 'error');
+      }
+    }
+
+    function fmtWaMoney(usdVal) {
+      if (usdVal === null || usdVal === undefined) return '—';
+      const curr = document.getElementById('wa-currency')?.value || 'USD';
+      const rate = Math.max(1, Number(cachedWhAnalytics?.meta?.exchange_rate || state.settings?.exchange_rate || 15000));
+      const v = Number(usdVal || 0);
+      if (curr === 'SYP') {
+        const syp = Math.round(v * rate);
+        return `${syp < 0 ? '−' : ''}${fmt(Math.abs(syp), 0)} ل.س`;
+      }
+      return `${v < 0 ? '−' : ''}$${fmt(Math.abs(v), 2)}`;
+    }
+
+    function fmtWaQty(val, unit = '') {
+      const n = Number(val || 0);
+      const dec = Math.abs(n - Math.round(n)) < 0.0005 ? 0 : 2;
+      return `${fmt(n, dec)}${unit ? ' ' + unit : ''}`;
+    }
+
+    function getWaCoverMeta(days) {
+      if (days === null || days === undefined) return { key: 'none', label: 'بدون سحب', chipCls: '', accent: 'accent-slate', edCls: '' };
+      const d = Number(days);
+      if (d < 5) return { key: 'critical', label: `حرج (${fmt(d, 1)} يوم)`, chipCls: 'is-red', accent: 'accent-red', edCls: 'is-red' };
+      if (d < 15) return { key: 'warn', label: `تنبيه (${fmt(d, 1)} يوم)`, chipCls: 'is-amber', accent: 'accent-amber', edCls: 'is-amber' };
+      if (d <= 45) return { key: 'healthy', label: `متوازن (${fmt(d, 0)} يوم)`, chipCls: 'is-green', accent: 'accent-green', edCls: 'is-green' };
+      return { key: 'overstock', label: `فائض (${fmt(d, 0)} يوم)`, chipCls: 'is-sky', accent: 'accent-sky', edCls: 'is-sky' };
+    }
+
+    function computeWarehouseRebalanceRows(items, branches, targetDays = 14) {
+      const out = [];
+      const multiBranch = Array.isArray(branches) && branches.length > 1;
+      const safeTarget = Math.max(1, Number(targetDays || 14));
+      const surplusBufferDays = safeTarget + 5;
+
+      for (const it of items) {
+        const bList = Array.isArray(it.branch_breakdown) ? it.branch_breakdown : [];
+        if (multiBranch && bList.length > 0) {
+          const needs = [];
+          const donors = [];
+          for (const b of bList) {
+            const cur = Number(b.current_qty || 0);
+            const minQ = Number(b.min_qty || 0);
+            const vel = Number(b.daily_velocity || 0);
+            const targetQty = Math.max(minQ, vel * safeTarget);
+            const keepQty = Math.max(minQ * 1.25, vel * surplusBufferDays);
+            if (targetQty > 0 && cur < targetQty - 0.01) {
+              needs.push({
+                branch_id: b.branch_id,
+                branch_name: b.branch_name,
+                current_qty: cur,
+                daily_velocity: vel,
+                days_of_cover: b.days_of_cover,
+                need_qty: Math.ceil((targetQty - cur) * 100) / 100
+              });
+            } else if (cur > keepQty + 0.5) {
+              donors.push({
+                branch_id: b.branch_id,
+                branch_name: b.branch_name,
+                current_qty: cur,
+                days_of_cover: b.days_of_cover,
+                surplus_qty: Math.floor((cur - keepQty) * 100) / 100
+              });
+            }
+          }
+          donors.sort((a, b) => b.surplus_qty - a.surplus_qty);
+          needs.sort((a, b) => (a.days_of_cover ?? 9999) - (b.days_of_cover ?? 9999));
+
+          for (const nd of needs) {
+            let rem = nd.need_qty;
+            for (const dn of donors) {
+              if (rem <= 0.01) break;
+              if (dn.surplus_qty <= 0.01 || dn.branch_id === nd.branch_id) continue;
+              const mv = Math.min(rem, dn.surplus_qty);
+              if (mv >= 0.5 || mv >= rem * 0.5) {
+                const mvClean = Number(mv.toFixed(2));
+                out.push({
+                  key: `trf_${it.item_id}_${dn.branch_id}_${nd.branch_id}`,
+                  action_type: 'transfer',
+                  item_id: it.item_id,
+                  name: it.name,
+                  sku: it.sku,
+                  category_id: it.category_id,
+                  category_name: it.category_name,
+                  unit_name: it.unit_name,
+                  from_branch: dn.branch_name,
+                  to_branch: nd.branch_name,
+                  qty_suggested: mvClean,
+                  to_current_qty: nd.current_qty,
+                  to_cover_days: nd.days_of_cover,
+                  from_current_qty: dn.current_qty,
+                  from_cover_days: dn.days_of_cover,
+                  daily_velocity: nd.daily_velocity,
+                  branch_breakdown: bList
+                });
+                dn.surplus_qty = Number((dn.surplus_qty - mvClean).toFixed(2));
+                rem = Number((rem - mvClean).toFixed(2));
+              }
+            }
+            if (rem >= 0.5) {
+              out.push({
+                key: `buy_${it.item_id}_${nd.branch_id}`,
+                action_type: 'purchase',
+                item_id: it.item_id,
+                name: it.name,
+                sku: it.sku,
+                category_id: it.category_id,
+                category_name: it.category_name,
+                unit_name: it.unit_name,
+                from_branch: 'شراء خارجي',
+                to_branch: nd.branch_name,
+                qty_suggested: Math.ceil(rem),
+                to_current_qty: nd.current_qty,
+                to_cover_days: nd.days_of_cover,
+                from_current_qty: null,
+                from_cover_days: null,
+                daily_velocity: nd.daily_velocity,
+                branch_breakdown: bList
+              });
+            }
+          }
+        } else {
+          // Single branch scope
+          const cur = Number(it.current_qty || 0);
+          const minQ = Number(it.min_qty || 0);
+          const vel = Number(it.daily_velocity || 0);
+          const targetQty = Math.max(minQ, vel * safeTarget);
+          if (targetQty > 0 && cur < targetQty - 0.01) {
+            out.push({
+              key: `buy_${it.item_id}_single`,
+              action_type: 'purchase',
+              item_id: it.item_id,
+              name: it.name,
+              sku: it.sku,
+              category_id: it.category_id,
+              category_name: it.category_name,
+              unit_name: it.unit_name,
+              from_branch: 'طلب تزويد / شراء',
+              to_branch: (branches && branches[0]?.name) || 'الفرع',
+              qty_suggested: Math.ceil(targetQty - cur),
+              to_current_qty: cur,
+              to_cover_days: it.days_of_cover,
+              from_current_qty: null,
+              from_cover_days: null,
+              daily_velocity: vel,
+              branch_breakdown: bList
+            });
+          }
+        }
+      }
+      out.sort((a, b) => {
+        if (a.action_type !== b.action_type) return a.action_type === 'transfer' ? -1 : 1;
+        return (a.to_cover_days ?? 9999) - (b.to_cover_days ?? 9999);
+      });
+      return out;
+    }
+
+    function getFilteredWaDataset() {
+      const data = cachedWhAnalytics;
+      if (!data) return null;
+      const allItems = Array.isArray(data.items) ? data.items : [];
+      const q = (document.getElementById('wa-search')?.value || '').trim().toLowerCase();
+      const catId = document.getElementById('wa-category')?.value || 'all';
+      const base = allItems.filter(it => {
+        if (catId !== 'all' && String(it.category_id || '') !== String(catId)) return false;
+        if (!q) return true;
+        return String(it.name || '').toLowerCase().includes(q)
+          || String(it.sku || '').toLowerCase().includes(q)
+          || String(it.category_name || '').toLowerCase().includes(q);
+      });
+
+      const rebalAll = computeWarehouseRebalanceRows(base, data.meta?.branches || [], whAnalyticsTargetDays);
+      return { data, base, rebalAll };
+    }
+
+    function sortWaItems(rows) {
+      const arr = [...rows];
+      if (whAnalyticsSort === 'cover_asc') {
+        arr.sort((a, b) => (a.days_of_cover ?? 999999) - (b.days_of_cover ?? 999999) || (b.net_sold_qty - a.net_sold_qty));
+      } else if (whAnalyticsSort === 'stock_desc') {
+        arr.sort((a, b) => Number(b.current_qty || 0) - Number(a.current_qty || 0) || String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+      } else if (whAnalyticsSort === 'name_asc') {
+        arr.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+      } else {
+        arr.sort((a, b) => Number(b.net_sold_qty || 0) - Number(a.net_sold_qty || 0) || Number(b.current_qty || 0) - Number(a.current_qty || 0));
+      }
+      return arr;
+    }
+
+    function renderWaBranchBreakdownHtml(bList, unitName) {
+      if (!Array.isArray(bList) || !bList.length) return '';
+      return `<div class="sq-branch-grid">${bList.map(b => {
+        const cov = b.days_of_cover != null ? `${fmt(b.days_of_cover, 1)} يوم` : '—';
+        return `<div class="sq-branch-mini">
+          <div class="sq-branch-mini-name">${escapeHtmlText(b.branch_name || '')}</div>
+          <div class="sq-branch-mini-vals">
+            رصيد: ${sqBdi(fmtWaQty(b.current_qty, unitName))}<br/>
+            مباع: ${sqBdi(fmtWaQty(b.net_sold_qty, unitName))} • كفاية: ${sqBdi(cov)}
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+
+    function renderWarehouseAnalytics() {
+      const ds = getFilteredWaDataset();
+      if (!ds) return;
+      const { data, base, rebalAll } = ds;
+      const meta = data.meta || {};
+      const canSeeFin = meta.can_see_financials === true;
+      const branches = Array.isArray(meta.branches) ? meta.branches : [];
+      const scopeName = meta.branch_id ? getBranchName(meta.branch_id) : 'كافة المستودعات';
+
+      // Subtitle
+      const subEl = document.getElementById('wa-scope-subtitle');
+      if (subEl) {
+        subEl.innerHTML = `${escapeHtmlText(scopeName)} • ${sqBdi(meta.date_from || '')} إلى ${sqBdi(meta.date_to || '')} (${sqBdi(meta.period_days || 1)} يوم)`;
+      }
+
+      // Counts for tabs
+      const soldItems = base.filter(x => Number(x.net_sold_qty || 0) > 0);
+      const critItems = base.filter(x => x.days_of_cover != null && Number(x.days_of_cover) < 5);
+      const deadItems = base.filter(x => x.fsn_class === 'dead');
+      const slowItems = base.filter(x => x.fsn_class === 'slow');
+      const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = fmt(v, 0); };
+      setTxt('wa-cnt-sales', soldItems.length);
+      setTxt('wa-cnt-velocity', base.filter(x => Number(x.current_qty || 0) > 0 || Number(x.net_sold_qty || 0) > 0).length);
+      setTxt('wa-cnt-dead', deadItems.length);
+      setTxt('wa-cnt-abc', base.filter(x => x.abc_class === 'A').length);
+      setTxt('wa-cnt-rebalance', rebalAll.length);
+
+      // Hero KPI Card
+      const sumSold = base.reduce((s, x) => s + Number(x.sold_qty || 0), 0);
+      const sumRet = base.reduce((s, x) => s + Number(x.return_qty || 0), 0);
+      const sumNet = base.reduce((s, x) => s + Number(x.net_sold_qty || 0), 0);
+      const sumRev = canSeeFin ? base.reduce((s, x) => s + Number(x.revenue_usd || 0), 0) : null;
+      const sumGp = canSeeFin ? base.reduce((s, x) => s + Number(x.gross_profit_usd || 0), 0) : null;
+      const sumStockVal = canSeeFin ? base.reduce((s, x) => s + Number(x.stock_value_usd || 0), 0) : null;
+      const deadVal = canSeeFin ? deadItems.reduce((s, x) => s + Number(x.stock_value_usd || 0), 0) : null;
+
+      const heroLbl = document.getElementById('wa-hero-lbl');
+      const heroSub = document.getElementById('wa-hero-sub');
+      const heroVal = document.getElementById('wa-hero-val');
+      const heroGrid = document.getElementById('wa-hero-subgrid');
+
+      if (canSeeFin) {
+        if (heroLbl) heroLbl.textContent = 'صافي مبيعات المخزن ومجمل الربح';
+        if (heroSub) heroSub.innerHTML = `${sqBdi(fmt(soldItems.length, 0))} مادة متحركة • صافي الكمية: ${sqBdi(fmtWaQty(sumNet))}`;
+        if (heroVal) heroVal.innerHTML = sqBdi(fmtWaMoney(sumRev));
+        if (heroGrid) {
+          heroGrid.innerHTML = `
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مجمل الربح</div><div class="sq-hero-stat-val">${sqBdi(fmtWaMoney(sumGp))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">قيمة المخزون</div><div class="sq-hero-stat-val">${sqBdi(fmtWaMoney(sumStockVal))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">حرجة (&lt; 5 أيام)</div><div class="sq-hero-stat-val">${sqBdi(fmt(critItems.length, 0))} مادة</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مخزون راكد</div><div class="sq-hero-stat-val">${sqBdi(fmt(deadItems.length, 0))} (${sqBdi(fmtWaMoney(deadVal))})</div></div>`;
+        }
+      } else {
+        if (heroLbl) heroLbl.textContent = 'صافي الكميات المباعة في الفترة';
+        if (heroSub) heroSub.innerHTML = `${sqBdi(fmt(soldItems.length, 0))} مادة بيعت من أصل ${sqBdi(fmt(base.length, 0))} مادة`;
+        if (heroVal) heroVal.innerHTML = sqBdi(fmtWaQty(sumNet));
+        if (heroGrid) {
+          heroGrid.innerHTML = `
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">إجمالي المباع</div><div class="sq-hero-stat-val">${sqBdi(fmtWaQty(sumSold))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">المرتجعات</div><div class="sq-hero-stat-val">${sqBdi(fmtWaQty(sumRet))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">حرجة (&lt; 5 أيام)</div><div class="sq-hero-stat-val">${sqBdi(fmt(critItems.length, 0))} مادة</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مواد راكدة</div><div class="sq-hero-stat-val">${sqBdi(fmt(deadItems.length, 0))} مادة</div></div>`;
+        }
+      }
+
+      // Build tab-specific sub-pills & filtered rows
+      const pillsEl = document.getElementById('wa-sub-pills');
+      const feedEl = document.getElementById('wa-mobile-feed');
+      const thead = document.getElementById('wa-table-head');
+      const tbody = document.getElementById('wa-table-body');
+      const tfoot = document.getElementById('wa-table-foot');
+
+      const mkPill = (key, label, count, tone = '') => `
+        <button type="button" class="sq-pill ${tone} ${whAnalyticsSubFilter === key ? 'is-active' : ''}" onclick="setWaSubFilter('${key}')">
+          <span>${label}</span>${count !== null ? `<span class="sq-pill-cnt">(${fmt(count, 0)})</span>` : ''}
+        </button>`;
+
+      // ---------------- TAB 1: SALES SUMMARY ----------------
+      if (whAnalyticsTab === 'sales') {
+        const withRet = base.filter(x => Number(x.return_qty || 0) > 0);
+        const notSold = base.filter(x => Number(x.net_sold_qty || 0) <= 0);
+        if (pillsEl) {
+          pillsEl.innerHTML = [
+            mkPill('all', 'الكل', base.length),
+            mkPill('sold', 'بيعت فقط', soldItems.length),
+            mkPill('returned', 'بها مرتجع', withRet.length, 'tone-amber'),
+            mkPill('unsold', 'لم تُبَع', notSold.length)
+          ].join('');
+        }
+        let rows = base;
+        if (whAnalyticsSubFilter === 'sold') rows = soldItems;
+        else if (whAnalyticsSubFilter === 'returned') rows = withRet;
+        else if (whAnalyticsSubFilter === 'unsold') rows = notSold;
+        rows = sortWaItems(rows);
+
+        const totSold = rows.reduce((s, r) => s + Number(r.sold_qty || 0), 0);
+        const totRet = rows.reduce((s, r) => s + Number(r.return_qty || 0), 0);
+        const totNet = rows.reduce((s, r) => s + Number(r.net_sold_qty || 0), 0);
+        const totCur = rows.reduce((s, r) => s + Number(r.current_qty || 0), 0);
+        const totRev = canSeeFin ? rows.reduce((s, r) => s + Number(r.revenue_usd || 0), 0) : 0;
+
+        if (thead) {
+          thead.innerHTML = `<tr>
+            <th style="width:42px;text-align:center;">#</th>
+            <th>المادة</th>
+            <th>الصنف</th>
+            <th>الوحدة</th>
+            <th>المباع</th>
+            <th>المرتجع</th>
+            <th>صافي المباع</th>
+            <th>الفواتير</th>
+            <th>الرصيد الحالي</th>
+            ${canSeeFin ? '<th>صافي المبيعات</th>' : ''}
+            <th style="width:78px;text-align:center;">إجراء</th>
+          </tr>`;
+        }
+        if (tbody) {
+          tbody.innerHTML = rows.length ? rows.map((r, i) => `
+            <tr>
+              <td class="num" style="text-align:center;">${i + 1}</td>
+              <td class="font-bold">${escapeHtmlText(r.name)}</td>
+              <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
+              <td class="text-xs">${escapeHtmlText(r.unit_name || '—')}</td>
+              <td class="num">${fmtWaQty(r.sold_qty)}</td>
+              <td class="num" style="color:${Number(r.return_qty) > 0 ? '#b45309' : 'var(--muted)'};">${Number(r.return_qty) > 0 ? fmtWaQty(r.return_qty) : '—'}</td>
+              <td class="num font-bold" style="color:#0f766e;">${fmtWaQty(r.net_sold_qty)}</td>
+              <td class="num">${fmt(r.invoice_count, 0)}</td>
+              <td class="num font-bold">${fmtWaQty(r.current_qty)}</td>
+              ${canSeeFin ? `<td class="num font-bold">${fmtWaMoney(r.revenue_usd)}</td>` : ''}
+              <td style="text-align:center;"><button type="button" class="btn-outline btn-sm" onclick="openItemMovementPanel(${r.item_id})">حركة</button></td>
+            </tr>`).join('') : `<tr><td colspan="${canSeeFin ? 11 : 10}" class="text-muted" style="text-align:center;padding:18px;">لا توجد بيانات مطابقة</td></tr>`;
+        }
+        if (tfoot) {
+          tfoot.innerHTML = rows.length ? `<tr class="ed-total-row">
+            <td colspan="4" class="font-bold">الإجمالي (${fmt(rows.length, 0)} مادة)</td>
+            <td class="num font-bold">${fmtWaQty(totSold)}</td>
+            <td class="num font-bold">${fmtWaQty(totRet)}</td>
+            <td class="num font-bold">${fmtWaQty(totNet)}</td>
+            <td>—</td>
+            <td class="num font-bold">${fmtWaQty(totCur)}</td>
+            ${canSeeFin ? `<td class="num font-bold">${fmtWaMoney(totRev)}</td>` : ''}
+            <td></td>
+          </tr>` : '';
+        }
+        if (feedEl) {
+          feedEl.innerHTML = rows.length ? rows.map(r => {
+            const k = `s_${r.item_id}`;
+            const exp = whAnalyticsExpanded.has(k);
+            const acc = Number(r.net_sold_qty || 0) > 0 ? 'accent-green' : 'accent-slate';
+            return `<div class="sq-card ${acc} ${exp ? 'is-expanded' : ''}" data-wa-key="${k}" onclick="toggleWaCardExpand('${k}')">
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(r.name)}</div>
+                  <div class="sq-card-cat">${escapeHtmlText(r.category_name)}${r.unit_name ? ' • ' + escapeHtmlText(r.unit_name) : ''}</div>
+                </div>
+                <div class="sq-card-primary">
+                  <div class="sq-card-val">${sqBdi(fmtWaQty(r.net_sold_qty, r.unit_name))}</div>
+                  ${canSeeFin ? `<div class="text-xs text-muted">${sqBdi(fmtWaMoney(r.revenue_usd))}</div>` : `<div class="text-xs text-muted">صافي مباع</div>`}
+                </div>
+              </div>
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">
+                  <span class="sq-mchip">رصيد: ${sqBdi(fmtWaQty(r.current_qty))}</span>
+                  <span class="sq-mchip">${sqBdi(fmt(r.invoice_count, 0))} فاتورة</span>
+                  ${Number(r.return_qty || 0) > 0 ? `<span class="sq-mchip is-amber">مرتجع: ${sqBdi(fmtWaQty(r.return_qty))}</span>` : ''}
+                </div>
+                <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
+              </div>
+              <div class="sq-card-expand">
+                <div class="sq-metric-chips mb-2">
+                  <span class="sq-mchip">المباع: ${sqBdi(fmtWaQty(r.sold_qty))}</span>
+                  <span class="sq-mchip is-green">وارد الفترة: ${sqBdi(fmtWaQty(r.in_qty))}</span>
+                  <span class="sq-mchip is-amber">صادر الفترة: ${sqBdi(fmtWaQty(r.out_qty))}</span>
+                </div>
+                ${renderWaBranchBreakdownHtml(r.branch_breakdown, r.unit_name)}
+              </div>
+            </div>`;
+          }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد بيانات مطابقة</div>`;
+        }
+        return;
+      }
+
+      // ---------------- TAB 2: VELOCITY & DAYS OF COVER ----------------
+      if (whAnalyticsTab === 'velocity') {
+        const activeRows = base.filter(x => Number(x.current_qty || 0) > 0 || Number(x.net_sold_qty || 0) > 0);
+        const byCov = {
+          critical: activeRows.filter(x => x.days_of_cover != null && Number(x.days_of_cover) < 5),
+          warn: activeRows.filter(x => x.days_of_cover != null && Number(x.days_of_cover) >= 5 && Number(x.days_of_cover) < 15),
+          healthy: activeRows.filter(x => x.days_of_cover != null && Number(x.days_of_cover) >= 15 && Number(x.days_of_cover) <= 45),
+          overstock: activeRows.filter(x => x.days_of_cover != null && Number(x.days_of_cover) > 45)
+        };
+        if (pillsEl) {
+          pillsEl.innerHTML = [
+            mkPill('all', 'الكل', activeRows.length),
+            mkPill('critical', 'حرج < 5 أيام', byCov.critical.length, 'tone-red'),
+            mkPill('warn', 'تنبيه 5–14', byCov.warn.length, 'tone-amber'),
+            mkPill('healthy', 'متوازن', byCov.healthy.length),
+            mkPill('overstock', 'فائض > 45', byCov.overstock.length, 'tone-sky')
+          ].join('');
+        }
+        let rows = whAnalyticsSubFilter === 'all' ? activeRows : (byCov[whAnalyticsSubFilter] || activeRows);
+        rows = [...rows].sort((a, b) => (a.days_of_cover ?? 999999) - (b.days_of_cover ?? 999999));
+
+        if (thead) {
+          thead.innerHTML = `<tr>
+            <th style="width:42px;text-align:center;">#</th>
+            <th>المادة</th>
+            <th>الصنف</th>
+            <th>السحب اليومي</th>
+            <th>صافي المباع</th>
+            <th>الرصيد الحالي</th>
+            <th>الحد الأدنى</th>
+            <th>أيام التغطية</th>
+            <th style="width:78px;text-align:center;">إجراء</th>
+          </tr>`;
+        }
+        if (tbody) {
+          tbody.innerHTML = rows.length ? rows.map((r, i) => {
+            const cm = getWaCoverMeta(r.days_of_cover);
+            return `<tr>
+              <td class="num" style="text-align:center;">${i + 1}</td>
+              <td class="font-bold">${escapeHtmlText(r.name)}</td>
+              <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
+              <td class="num font-bold">${fmt(r.daily_velocity, 2)} / يوم</td>
+              <td class="num">${fmtWaQty(r.net_sold_qty, r.unit_name)}</td>
+              <td class="num font-bold">${fmtWaQty(r.current_qty, r.unit_name)}</td>
+              <td class="num text-muted">${Number(r.min_qty) > 0 ? fmtWaQty(r.min_qty) : '—'}</td>
+              <td><span class="sq-mchip ${cm.chipCls}">${escapeHtmlText(cm.label)}</span></td>
+              <td style="text-align:center;"><button type="button" class="btn-outline btn-sm" onclick="openItemMovementPanel(${r.item_id})">حركة</button></td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="9" class="text-muted" style="text-align:center;padding:18px;">لا توجد مواد مطابقة</td></tr>`;
+        }
+        if (tfoot) tfoot.innerHTML = '';
+        if (feedEl) {
+          feedEl.innerHTML = rows.length ? rows.map(r => {
+            const cm = getWaCoverMeta(r.days_of_cover);
+            const k = `v_${r.item_id}`;
+            const exp = whAnalyticsExpanded.has(k);
+            return `<div class="sq-card ${cm.accent} ${exp ? 'is-expanded' : ''}" data-wa-key="${k}" onclick="toggleWaCardExpand('${k}')">
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(r.name)}</div>
+                  <div class="sq-card-cat">${escapeHtmlText(r.category_name)}</div>
+                </div>
+                <div class="sq-card-primary">
+                  <span class="sq-mchip ${cm.chipCls}">${escapeHtmlText(cm.label)}</span>
+                </div>
+              </div>
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">
+                  <span class="sq-mchip">السحب: ${sqBdi(fmt(r.daily_velocity, 2))}/يوم</span>
+                  <span class="sq-mchip">الرصيد: ${sqBdi(fmtWaQty(r.current_qty, r.unit_name))}</span>
+                </div>
+                <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
+              </div>
+              <div class="sq-card-expand">
+                ${renderWaBranchBreakdownHtml(r.branch_breakdown, r.unit_name)}
+              </div>
+            </div>`;
+          }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد مواد مطابقة</div>`;
+        }
+        return;
+      }
+
+      // ---------------- TAB 3: DEAD & SLOW STOCK (FSN) ----------------
+      if (whAnalyticsTab === 'dead') {
+        const curInact = Number(meta.inactive_days || 15);
+        const fastItems = base.filter(x => x.fsn_class === 'fast');
+        if (pillsEl) {
+          pillsEl.innerHTML = [
+            mkPill('dead', 'راكد فقط', deadItems.length, 'tone-red'),
+            mkPill('slow', 'بطيء الحركة', slowItems.length, 'tone-amber'),
+            mkPill('fast', 'سريع الحركة', fastItems.length),
+            mkPill('all', 'الكل', base.length),
+            `<button type="button" class="sq-pill ${curInact === 15 ? 'is-active' : ''}" onclick="setWaQuickInactiveDays(15)">حد 15 يوم</button>`,
+            `<button type="button" class="sq-pill ${curInact === 30 ? 'is-active' : ''}" onclick="setWaQuickInactiveDays(30)">حد 30 يوم</button>`,
+            `<button type="button" class="sq-pill ${curInact === 60 ? 'is-active' : ''}" onclick="setWaQuickInactiveDays(60)">حد 60 يوم</button>`
+          ].join('');
+        }
+        let rows = base;
+        if (whAnalyticsSubFilter === 'dead') rows = deadItems;
+        else if (whAnalyticsSubFilter === 'slow') rows = slowItems;
+        else if (whAnalyticsSubFilter === 'fast') rows = fastItems;
+        rows = [...rows].sort((a, b) => Number(b.stock_value_usd ?? b.current_qty ?? 0) - Number(a.stock_value_usd ?? a.current_qty ?? 0));
+
+        const fsnBadge = (c) => {
+          if (c === 'dead') return '<span class="sq-mchip is-red">راكد</span>';
+          if (c === 'slow') return '<span class="sq-mchip is-amber">بطيء</span>';
+          if (c === 'fast') return '<span class="sq-mchip is-green">سريع</span>';
+          return '<span class="sq-mchip">صفري</span>';
+        };
+
+        if (thead) {
+          thead.innerHTML = `<tr>
+            <th style="width:42px;text-align:center;">#</th>
+            <th>المادة</th>
+            <th>الصنف</th>
+            <th>التصنيف</th>
+            <th>آخر بيع</th>
+            <th>أيام السكون</th>
+            <th>الرصيد المجمّد</th>
+            ${canSeeFin ? '<th>قيمة المجمّد</th>' : ''}
+            <th style="width:78px;text-align:center;">إجراء</th>
+          </tr>`;
+        }
+        if (tbody) {
+          tbody.innerHTML = rows.length ? rows.map((r, i) => `
+            <tr>
+              <td class="num" style="text-align:center;">${i + 1}</td>
+              <td class="font-bold">${escapeHtmlText(r.name)}</td>
+              <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
+              <td>${fsnBadge(r.fsn_class)}</td>
+              <td class="num text-xs">${r.last_sale_date || 'لم يُبَع بعد'}</td>
+              <td class="num font-bold">${r.days_since_last_sale != null ? fmt(r.days_since_last_sale, 0) + ' يوم' : '—'}</td>
+              <td class="num font-bold">${fmtWaQty(r.current_qty, r.unit_name)}</td>
+              ${canSeeFin ? `<td class="num font-bold" style="color:#b91c1c;">${fmtWaMoney(r.stock_value_usd)}</td>` : ''}
+              <td style="text-align:center;"><button type="button" class="btn-outline btn-sm" onclick="openItemMovementPanel(${r.item_id})">حركة</button></td>
+            </tr>`).join('') : `<tr><td colspan="${canSeeFin ? 9 : 8}" class="text-muted" style="text-align:center;padding:18px;">ممتاز — لا توجد مواد راكدة وفق المعيار المختار</td></tr>`;
+        }
+        if (tfoot) {
+          const sumFrozenVal = canSeeFin ? rows.reduce((s, r) => s + Number(r.stock_value_usd || 0), 0) : 0;
+          const sumFrozenQty = rows.reduce((s, r) => s + Number(r.current_qty || 0), 0);
+          tfoot.innerHTML = rows.length ? `<tr class="ed-total-row">
+            <td colspan="6" class="font-bold">الإجمالي (${fmt(rows.length, 0)} مادة)</td>
+            <td class="num font-bold">${fmtWaQty(sumFrozenQty)}</td>
+            ${canSeeFin ? `<td class="num font-bold">${fmtWaMoney(sumFrozenVal)}</td>` : ''}
+            <td></td>
+          </tr>` : '';
+        }
+        if (feedEl) {
+          feedEl.innerHTML = rows.length ? rows.map(r => {
+            const k = `d_${r.item_id}`;
+            const exp = whAnalyticsExpanded.has(k);
+            const acc = r.fsn_class === 'dead' ? 'accent-red' : (r.fsn_class === 'slow' ? 'accent-amber' : 'accent-green');
+            return `<div class="sq-card ${acc} ${exp ? 'is-expanded' : ''}" data-wa-key="${k}" onclick="toggleWaCardExpand('${k}')">
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(r.name)}</div>
+                  <div class="sq-card-cat">${escapeHtmlText(r.category_name)} • آخر بيع: ${sqBdi(r.last_sale_date || 'لم يُبَع')}</div>
+                </div>
+                <div class="sq-card-primary">
+                  ${fsnBadge(r.fsn_class)}
+                  ${canSeeFin ? `<div class="text-xs font-bold mt-1" style="color:#b91c1c;">${sqBdi(fmtWaMoney(r.stock_value_usd))}</div>` : ''}
+                </div>
+              </div>
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">
+                  <span class="sq-mchip">رصيد: ${sqBdi(fmtWaQty(r.current_qty, r.unit_name))}</span>
+                  <span class="sq-mchip">سكون: ${sqBdi(r.days_since_last_sale != null ? fmt(r.days_since_last_sale, 0) + ' يوم' : 'بدون مبيع')}</span>
+                </div>
+                <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
+              </div>
+              <div class="sq-card-expand">
+                ${renderWaBranchBreakdownHtml(r.branch_breakdown, r.unit_name)}
+              </div>
+            </div>`;
+          }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">ممتاز — لا توجد مواد راكدة وفق المعيار المختار</div>`;
+        }
+        return;
+      }
+
+      // ---------------- TAB 4: ABC & PROFITABILITY (ADMIN / OWNER ONLY) ----------------
+      if (whAnalyticsTab === 'abc' && canSeeFin) {
+        const clsA = base.filter(x => x.abc_class === 'A');
+        const clsB = base.filter(x => x.abc_class === 'B');
+        const clsC = base.filter(x => x.abc_class === 'C');
+        if (pillsEl) {
+          pillsEl.innerHTML = [
+            mkPill('all', 'الكل', base.length),
+            mkPill('A', 'فئة A (الأهم 80%)', clsA.length),
+            mkPill('B', 'فئة B (15%)', clsB.length, 'tone-sky'),
+            mkPill('C', 'فئة C (5%)', clsC.length, 'tone-amber')
+          ].join('');
+        }
+        let rows = base;
+        if (whAnalyticsSubFilter === 'A') rows = clsA;
+        else if (whAnalyticsSubFilter === 'B') rows = clsB;
+        else if (whAnalyticsSubFilter === 'C') rows = clsC;
+        rows = [...rows].sort((a, b) => Number(b.revenue_usd || 0) - Number(a.revenue_usd || 0));
+
+        const abcBadge = (c) => {
+          if (c === 'A') return '<span class="sq-mchip is-green">فئة A</span>';
+          if (c === 'B') return '<span class="sq-mchip is-sky">فئة B</span>';
+          return '<span class="sq-mchip is-amber">فئة C</span>';
+        };
+
+        if (thead) {
+          thead.innerHTML = `<tr>
+            <th style="width:42px;text-align:center;">#</th>
+            <th>المادة</th>
+            <th>الصنف</th>
+            <th>ABC</th>
+            <th>المساهمة %</th>
+            <th>صافي المبيعات</th>
+            <th>التكلفة</th>
+            <th>مجمل الربح</th>
+            <th>الهامش %</th>
+            <th>الدوران</th>
+            <th>GMROI</th>
+          </tr>`;
+        }
+        if (tbody) {
+          tbody.innerHTML = rows.length ? rows.map((r, i) => `
+            <tr>
+              <td class="num" style="text-align:center;">${i + 1}</td>
+              <td class="font-bold">${escapeHtmlText(r.name)}</td>
+              <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
+              <td>${abcBadge(r.abc_class)}</td>
+              <td class="num">${r.abc_share_pct != null ? fmt(r.abc_share_pct, 1) + '%' : '—'}</td>
+              <td class="num font-bold">${fmtWaMoney(r.revenue_usd)}</td>
+              <td class="num text-muted">${fmtWaMoney(r.cogs_usd)}</td>
+              <td class="num font-bold" style="color:${Number(r.gross_profit_usd || 0) >= 0 ? '#15803d' : '#b91c1c'};">${fmtWaMoney(r.gross_profit_usd)}</td>
+              <td class="num">${r.margin_pct != null ? fmt(r.margin_pct, 1) + '%' : '—'}</td>
+              <td class="num">${r.period_turnover != null ? fmt(r.period_turnover, 2) + '×' : '—'}</td>
+              <td class="num font-bold">${r.gmroi != null ? '$' + fmt(r.gmroi, 2) : '—'}</td>
+            </tr>`).join('') : `<tr><td colspan="11" class="text-muted" style="text-align:center;padding:18px;">لا توجد بيانات مالية للفترة</td></tr>`;
+        }
+        if (tfoot) {
+          const tRev = rows.reduce((s, r) => s + Number(r.revenue_usd || 0), 0);
+          const tCogs = rows.reduce((s, r) => s + Number(r.cogs_usd || 0), 0);
+          const tGp = rows.reduce((s, r) => s + Number(r.gross_profit_usd || 0), 0);
+          const tMgn = tRev > 0 ? (tGp / tRev) * 100 : null;
+          tfoot.innerHTML = rows.length ? `<tr class="ed-total-row">
+            <td colspan="5" class="font-bold">الإجمالي (${fmt(rows.length, 0)} مادة)</td>
+            <td class="num font-bold">${fmtWaMoney(tRev)}</td>
+            <td class="num font-bold">${fmtWaMoney(tCogs)}</td>
+            <td class="num font-bold">${fmtWaMoney(tGp)}</td>
+            <td class="num font-bold">${tMgn != null ? fmt(tMgn, 1) + '%' : '—'}</td>
+            <td colspan="2"></td>
+          </tr>` : '';
+        }
+        if (feedEl) {
+          feedEl.innerHTML = rows.length ? rows.map(r => {
+            const k = `a_${r.item_id}`;
+            const exp = whAnalyticsExpanded.has(k);
+            const acc = r.abc_class === 'A' ? 'accent-green' : (r.abc_class === 'B' ? 'accent-sky' : 'accent-amber');
+            return `<div class="sq-card ${acc} ${exp ? 'is-expanded' : ''}" data-wa-key="${k}" onclick="toggleWaCardExpand('${k}')">
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(r.name)}</div>
+                  <div class="sq-card-cat">${escapeHtmlText(r.category_name)} • مساهمة: ${sqBdi(r.abc_share_pct != null ? fmt(r.abc_share_pct, 1) + '%' : '0%')}</div>
+                </div>
+                <div class="sq-card-primary">
+                  <div class="sq-card-val">${sqBdi(fmtWaMoney(r.gross_profit_usd))}</div>
+                  <div class="text-xs text-muted">هامش ${sqBdi(r.margin_pct != null ? fmt(r.margin_pct, 1) + '%' : '—')}</div>
+                </div>
+              </div>
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">
+                  ${abcBadge(r.abc_class)}
+                  <span class="sq-mchip">مبيعات: ${sqBdi(fmtWaMoney(r.revenue_usd))}</span>
+                  ${r.gmroi != null ? `<span class="sq-mchip is-purple">GMROI: ${sqBdi('$' + fmt(r.gmroi, 2))}</span>` : ''}
+                </div>
+                <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
+              </div>
+              <div class="sq-card-expand">
+                <div class="sq-metric-chips mb-2">
+                  <span class="sq-mchip">التكلفة: ${sqBdi(fmtWaMoney(r.cogs_usd))}</span>
+                  <span class="sq-mchip">قيمة المخزون: ${sqBdi(fmtWaMoney(r.stock_value_usd))}</span>
+                  <span class="sq-mchip">دوران الفترة: ${sqBdi(r.period_turnover != null ? fmt(r.period_turnover, 2) + '×' : '—')}</span>
+                </div>
+                ${renderWaBranchBreakdownHtml(r.branch_breakdown, r.unit_name)}
+              </div>
+            </div>`;
+          }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد بيانات مالية للفترة</div>`;
+        }
+        return;
+      }
+
+      // ---------------- TAB 5: REBALANCING & REORDER SUGGESTIONS ----------------
+      const trfRows = rebalAll.filter(x => x.action_type === 'transfer');
+      const buyRows = rebalAll.filter(x => x.action_type === 'purchase');
+      if (pillsEl) {
+        pillsEl.innerHTML = [
+          mkPill('all', 'كل المقترحات', rebalAll.length),
+          mkPill('transfer', 'تحويل داخلي', trfRows.length, 'tone-sky'),
+          mkPill('purchase', 'طلب شراء', buyRows.length, 'tone-amber'),
+          `<button type="button" class="sq-pill ${whAnalyticsTargetDays === 7 ? 'is-active' : ''}" onclick="setWaQuickTargetDays(7)">تغطية 7 أيام</button>`,
+          `<button type="button" class="sq-pill ${whAnalyticsTargetDays === 14 ? 'is-active' : ''}" onclick="setWaQuickTargetDays(14)">تغطية 14 يوم</button>`,
+          `<button type="button" class="sq-pill ${whAnalyticsTargetDays === 30 ? 'is-active' : ''}" onclick="setWaQuickTargetDays(30)">تغطية 30 يوم</button>`
+        ].join('');
+      }
+      let rRows = rebalAll;
+      if (whAnalyticsSubFilter === 'transfer') rRows = trfRows;
+      else if (whAnalyticsSubFilter === 'purchase') rRows = buyRows;
+
+      if (thead) {
+        thead.innerHTML = `<tr>
+          <th style="width:42px;text-align:center;">#</th>
+          <th>الإجراء المقترح</th>
+          <th>المادة</th>
+          <th>الصنف</th>
+          <th>المصدر</th>
+          <th>المستودع المحتاج</th>
+          <th>الرصيد الحالي</th>
+          <th>الكفاية الحالية</th>
+          <th>الكمية المقترحة</th>
+        </tr>`;
+      }
+      if (tbody) {
+        tbody.innerHTML = rRows.length ? rRows.map((r, i) => `
+          <tr>
+            <td class="num" style="text-align:center;">${i + 1}</td>
+            <td>${r.action_type === 'transfer' ? '<span class="sq-mchip is-sky">تحويل داخلي</span>' : '<span class="sq-mchip is-amber">طلب شراء</span>'}</td>
+            <td class="font-bold">${escapeHtmlText(r.name)}</td>
+            <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
+            <td class="font-bold">${escapeHtmlText(r.from_branch)}</td>
+            <td class="font-bold">${escapeHtmlText(r.to_branch)}</td>
+            <td class="num">${fmtWaQty(r.to_current_qty, r.unit_name)}</td>
+            <td class="num">${r.to_cover_days != null ? fmt(r.to_cover_days, 1) + ' يوم' : 'تحت الحد الأدنى'}</td>
+            <td class="num font-bold" style="color:#0f766e;">${fmtWaQty(r.qty_suggested, r.unit_name)}</td>
+          </tr>`).join('') : `<tr><td colspan="9" class="text-muted" style="text-align:center;padding:18px;">ممتاز — جميع المستودعات مغطاة حالياً لمدة ${fmt(whAnalyticsTargetDays, 0)} يوماً</td></tr>`;
+      }
+      if (tfoot) tfoot.innerHTML = '';
+      if (feedEl) {
+        feedEl.innerHTML = rRows.length ? rRows.map(r => {
+          const isTrf = r.action_type === 'transfer';
+          const k = `r_${r.key}`;
+          const exp = whAnalyticsExpanded.has(k);
+          return `<div class="sq-card ${isTrf ? 'accent-sky' : 'accent-amber'} ${exp ? 'is-expanded' : ''}" data-wa-key="${k}" onclick="toggleWaCardExpand('${k}')">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.name)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.category_name)} • ${isTrf ? `من <strong>${escapeHtmlText(r.from_branch)}</strong> ← إلى <strong>${escapeHtmlText(r.to_branch)}</strong>` : `لصالح <strong>${escapeHtmlText(r.to_branch)}</strong>`}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val">${sqBdi(fmtWaQty(r.qty_suggested, r.unit_name))}</div>
+                <div class="text-xs text-muted">${isTrf ? 'كمية التحويل' : 'كمية الطلب'}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                <span class="sq-mchip ${isTrf ? 'is-sky' : 'is-amber'}">${isTrf ? 'تحويل داخلي' : 'طلب شراء'}</span>
+                <span class="sq-mchip">رصيد الفرع: ${sqBdi(fmtWaQty(r.to_current_qty))}</span>
+                <span class="sq-mchip is-red">كفاية: ${sqBdi(r.to_cover_days != null ? fmt(r.to_cover_days, 1) + ' يوم' : 'تحت الأدنى')}</span>
+              </div>
+              <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
+            </div>
+            <div class="sq-card-expand">
+              ${renderWaBranchBreakdownHtml(r.branch_breakdown, r.unit_name)}
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">ممتاز — جميع المستودعات مغطاة حالياً لمدة ${fmt(whAnalyticsTargetDays, 0)} يوماً</div>`;
+      }
+    }
+
+    // ---------------- EDITORIAL A4 PDF & WHATSAPP EXPORT ----------------
+    function exportWarehouseAnalyticsPdf() {
+      const ds = getFilteredWaDataset();
+      if (!ds) { toast('لا توجد بيانات للتصدير', 'error'); return; }
+      const { data, base, rebalAll } = ds;
+      const meta = data.meta || {};
+      const canSeeFin = meta.can_see_financials === true;
+      const scopeName = meta.branch_id ? getBranchName(meta.branch_id) : 'كافة المستودعات';
+      const catSel = document.getElementById('wa-category');
+      const catLbl = catSel?.options[catSel.selectedIndex]?.textContent || 'كافة الأصناف';
+      const metaItems = [
+        { label: 'المستودع', value: scopeName },
+        { label: 'الفترة', value: `${meta.date_from || ''} إلى ${meta.date_to || ''} (${meta.period_days || 1} يوم)` },
+        { label: 'الصنف', value: catLbl }
+      ];
+
+      let reportTitle = 'تقرير المبيعات التجميعية للمخزن';
+      let summaryBoxes = [];
+      let headers = [];
+      let rowsHtml = '';
+      let tableFootHtml = '';
+
+      if (whAnalyticsTab === 'sales') {
+        let rows = base;
+        if (whAnalyticsSubFilter === 'sold') rows = base.filter(x => Number(x.net_sold_qty || 0) > 0);
+        else if (whAnalyticsSubFilter === 'returned') rows = base.filter(x => Number(x.return_qty || 0) > 0);
+        else if (whAnalyticsSubFilter === 'unsold') rows = base.filter(x => Number(x.net_sold_qty || 0) <= 0);
+        rows = sortWaItems(rows);
+        const totSold = rows.reduce((s, r) => s + Number(r.sold_qty || 0), 0);
+        const totRet = rows.reduce((s, r) => s + Number(r.return_qty || 0), 0);
+        const totNet = rows.reduce((s, r) => s + Number(r.net_sold_qty || 0), 0);
+        const totCur = rows.reduce((s, r) => s + Number(r.current_qty || 0), 0);
+        const totRev = canSeeFin ? rows.reduce((s, r) => s + Number(r.revenue_usd || 0), 0) : 0;
+
+        summaryBoxes = [
+          { label: 'عدد المواد', value: fmt(rows.length, 0), num: true },
+          { label: 'إجمالي المباع', value: fmtWaQty(totSold), num: true },
+          { label: 'المرتجعات', value: fmtWaQty(totRet), num: true },
+          { label: 'صافي المباع', value: fmtWaQty(totNet), num: true, accent: true }
+        ];
+        if (canSeeFin) summaryBoxes.push({ label: 'صافي المبيعات', value: fmtWaMoney(totRev), accent: true });
+        headers = ['#', 'المادة', 'الصنف', 'الوحدة', 'المباع', 'المرتجع', 'صافي المباع', 'الفواتير', 'الرصيد الحالي'];
+        if (canSeeFin) headers.push('صافي المبيعات');
+        rowsHtml = rows.map((r, i) => `<tr>
+          <td class="num">${i + 1}</td>
+          <td class="bold">${escapeHtmlText(r.name)}</td>
+          <td>${escapeHtmlText(r.category_name)}</td>
+          <td>${escapeHtmlText(r.unit_name || '—')}</td>
+          <td class="num">${fmtWaQty(r.sold_qty)}</td>
+          <td class="num">${Number(r.return_qty) > 0 ? fmtWaQty(r.return_qty) : '—'}</td>
+          <td class="num bold">${fmtWaQty(r.net_sold_qty)}</td>
+          <td class="num">${fmt(r.invoice_count, 0)}</td>
+          <td class="num">${fmtWaQty(r.current_qty)}</td>
+          ${canSeeFin ? `<td class="num bold">${fmtWaMoney(r.revenue_usd)}</td>` : ''}
+        </tr>`).join('');
+        tableFootHtml = `<tr class="ed-total-row">
+          <td colspan="4">الإجمالي (${fmt(rows.length, 0)} مادة)</td>
+          <td class="num">${fmtWaQty(totSold)}</td>
+          <td class="num">${fmtWaQty(totRet)}</td>
+          <td class="num">${fmtWaQty(totNet)}</td>
+          <td>—</td>
+          <td class="num">${fmtWaQty(totCur)}</td>
+          ${canSeeFin ? `<td class="num">${fmtWaMoney(totRev)}</td>` : ''}
+        </tr>`;
+      } else if (whAnalyticsTab === 'velocity') {
+        reportTitle = 'تقرير معدل السحب وأيام التغطية للمخزن';
+        let rows = base.filter(x => Number(x.current_qty || 0) > 0 || Number(x.net_sold_qty || 0) > 0);
+        if (whAnalyticsSubFilter === 'critical') rows = rows.filter(x => x.days_of_cover != null && Number(x.days_of_cover) < 5);
+        else if (whAnalyticsSubFilter === 'warn') rows = rows.filter(x => x.days_of_cover != null && Number(x.days_of_cover) >= 5 && Number(x.days_of_cover) < 15);
+        else if (whAnalyticsSubFilter === 'healthy') rows = rows.filter(x => x.days_of_cover != null && Number(x.days_of_cover) >= 15 && Number(x.days_of_cover) <= 45);
+        else if (whAnalyticsSubFilter === 'overstock') rows = rows.filter(x => x.days_of_cover != null && Number(x.days_of_cover) > 45);
+        rows.sort((a, b) => (a.days_of_cover ?? 999999) - (b.days_of_cover ?? 999999));
+
+        summaryBoxes = [
+          { label: 'مواد محلّلة', value: fmt(rows.length, 0), num: true },
+          { label: 'حرجة (< 5 أيام)', value: fmt(rows.filter(x => x.days_of_cover != null && x.days_of_cover < 5).length, 0), num: true, accent: true },
+          { label: 'تنبيه (5–14 يوم)', value: fmt(rows.filter(x => x.days_of_cover != null && x.days_of_cover >= 5 && x.days_of_cover < 15).length, 0), num: true },
+          { label: 'فائض (> 45 يوم)', value: fmt(rows.filter(x => x.days_of_cover != null && x.days_of_cover > 45).length, 0), num: true }
+        ];
+        headers = ['#', 'المادة', 'الصنف', 'السحب اليومي', 'صافي المباع', 'الرصيد الحالي', 'الحد الأدنى', 'التغطية'];
+        rowsHtml = rows.map((r, i) => {
+          const cm = getWaCoverMeta(r.days_of_cover);
+          return `<tr>
+            <td class="num">${i + 1}</td>
+            <td class="bold">${escapeHtmlText(r.name)}</td>
+            <td>${escapeHtmlText(r.category_name)}</td>
+            <td class="num">${fmt(r.daily_velocity, 2)}</td>
+            <td class="num">${fmtWaQty(r.net_sold_qty, r.unit_name)}</td>
+            <td class="num bold">${fmtWaQty(r.current_qty, r.unit_name)}</td>
+            <td class="num">${Number(r.min_qty) > 0 ? fmtWaQty(r.min_qty) : '—'}</td>
+            <td><span class="ed-pill ${cm.edCls}">${escapeHtmlText(cm.label)}</span></td>
+          </tr>`;
+        }).join('');
+      } else if (whAnalyticsTab === 'dead') {
+        reportTitle = `تقرير المخزون الراكد والبطيء (حد ${meta.inactive_days || 15} يوماً)`;
+        let rows = base;
+        if (whAnalyticsSubFilter === 'dead') rows = base.filter(x => x.fsn_class === 'dead');
+        else if (whAnalyticsSubFilter === 'slow') rows = base.filter(x => x.fsn_class === 'slow');
+        else if (whAnalyticsSubFilter === 'fast') rows = base.filter(x => x.fsn_class === 'fast');
+        rows = [...rows].sort((a, b) => Number(b.stock_value_usd ?? b.current_qty ?? 0) - Number(a.stock_value_usd ?? a.current_qty ?? 0));
+        const sumQty = rows.reduce((s, r) => s + Number(r.current_qty || 0), 0);
+        const sumVal = canSeeFin ? rows.reduce((s, r) => s + Number(r.stock_value_usd || 0), 0) : 0;
+
+        summaryBoxes = [
+          { label: 'عدد المواد', value: fmt(rows.length, 0), num: true },
+          { label: 'إجمالي الكمية المجمّدة', value: fmtWaQty(sumQty), num: true, accent: true }
+        ];
+        if (canSeeFin) summaryBoxes.push({ label: 'قيمة المخزون المجمّد', value: fmtWaMoney(sumVal), accent: true });
+        headers = ['#', 'المادة', 'الصنف', 'الحالة', 'آخر بيع', 'أيام السكون', 'الرصيد المجمّد'];
+        if (canSeeFin) headers.push('قيمة المجمّد');
+        const lblFsn = { dead: 'راكد', slow: 'بطيء', fast: 'سريع', zero: 'صفري' };
+        rowsHtml = rows.map((r, i) => `<tr>
+          <td class="num">${i + 1}</td>
+          <td class="bold">${escapeHtmlText(r.name)}</td>
+          <td>${escapeHtmlText(r.category_name)}</td>
+          <td><span class="ed-pill ${r.fsn_class === 'dead' ? 'is-red' : (r.fsn_class === 'slow' ? 'is-amber' : 'is-green')}">${lblFsn[r.fsn_class] || r.fsn_class}</span></td>
+          <td class="num">${r.last_sale_date || 'لم يُبَع'}</td>
+          <td class="num">${r.days_since_last_sale != null ? fmt(r.days_since_last_sale, 0) : '—'}</td>
+          <td class="num bold">${fmtWaQty(r.current_qty, r.unit_name)}</td>
+          ${canSeeFin ? `<td class="num bold">${fmtWaMoney(r.stock_value_usd)}</td>` : ''}
+        </tr>`).join('');
+        tableFootHtml = `<tr class="ed-total-row">
+          <td colspan="6">الإجمالي (${fmt(rows.length, 0)} مادة)</td>
+          <td class="num">${fmtWaQty(sumQty)}</td>
+          ${canSeeFin ? `<td class="num">${fmtWaMoney(sumVal)}</td>` : ''}
+        </tr>`;
+      } else if (whAnalyticsTab === 'abc' && canSeeFin) {
+        reportTitle = 'تحليل باريتو (ABC) وربحية المخزون (GMROI)';
+        let rows = base;
+        if (['A', 'B', 'C'].includes(whAnalyticsSubFilter)) rows = base.filter(x => x.abc_class === whAnalyticsSubFilter);
+        rows = [...rows].sort((a, b) => Number(b.revenue_usd || 0) - Number(a.revenue_usd || 0));
+        const tRev = rows.reduce((s, r) => s + Number(r.revenue_usd || 0), 0);
+        const tCogs = rows.reduce((s, r) => s + Number(r.cogs_usd || 0), 0);
+        const tGp = rows.reduce((s, r) => s + Number(r.gross_profit_usd || 0), 0);
+        const tMgn = tRev > 0 ? (tGp / tRev) * 100 : null;
+
+        summaryBoxes = [
+          { label: 'صافي المبيعات', value: fmtWaMoney(tRev) },
+          { label: 'تكلفة البضاعة', value: fmtWaMoney(tCogs) },
+          { label: 'مجمل الربح', value: fmtWaMoney(tGp), accent: true },
+          { label: 'هامش الربح', value: tMgn != null ? fmt(tMgn, 1) + '%' : '—', num: true }
+        ];
+        headers = ['#', 'المادة', 'الصنف', 'ABC', 'المساهمة %', 'المبيعات', 'التكلفة', 'مجمل الربح', 'الهامش %', 'GMROI'];
+        rowsHtml = rows.map((r, i) => `<tr>
+          <td class="num">${i + 1}</td>
+          <td class="bold">${escapeHtmlText(r.name)}</td>
+          <td>${escapeHtmlText(r.category_name)}</td>
+          <td><span class="ed-pill ${r.abc_class === 'A' ? 'is-green' : (r.abc_class === 'B' ? 'is-sky' : 'is-amber')}">${r.abc_class || 'C'}</span></td>
+          <td class="num">${r.abc_share_pct != null ? fmt(r.abc_share_pct, 1) + '%' : '—'}</td>
+          <td class="num">${fmtWaMoney(r.revenue_usd)}</td>
+          <td class="num">${fmtWaMoney(r.cogs_usd)}</td>
+          <td class="num bold">${fmtWaMoney(r.gross_profit_usd)}</td>
+          <td class="num">${r.margin_pct != null ? fmt(r.margin_pct, 1) + '%' : '—'}</td>
+          <td class="num">${r.gmroi != null ? '$' + fmt(r.gmroi, 2) : '—'}</td>
+        </tr>`).join('');
+        tableFootHtml = `<tr class="ed-total-row">
+          <td colspan="5">الإجمالي (${fmt(rows.length, 0)} مادة)</td>
+          <td class="num">${fmtWaMoney(tRev)}</td>
+          <td class="num">${fmtWaMoney(tCogs)}</td>
+          <td class="num">${fmtWaMoney(tGp)}</td>
+          <td class="num">${tMgn != null ? fmt(tMgn, 1) + '%' : '—'}</td>
+          <td></td>
+        </tr>`;
+      } else {
+        reportTitle = `مقترح إعادة التوزيع والطلب (تغطية ${whAnalyticsTargetDays} يوماً)`;
+        let rRows = rebalAll;
+        if (whAnalyticsSubFilter === 'transfer') rRows = rebalAll.filter(x => x.action_type === 'transfer');
+        else if (whAnalyticsSubFilter === 'purchase') rRows = rebalAll.filter(x => x.action_type === 'purchase');
+        summaryBoxes = [
+          { label: 'إجمالي المقترحات', value: fmt(rRows.length, 0), num: true },
+          { label: 'تحويلات داخلية', value: fmt(rRows.filter(x => x.action_type === 'transfer').length, 0), num: true, accent: true },
+          { label: 'طلبات شراء خارجية', value: fmt(rRows.filter(x => x.action_type === 'purchase').length, 0), num: true },
+          { label: 'التغطية المستهدفة', value: `${whAnalyticsTargetDays} يوم` }
+        ];
+        headers = ['#', 'الإجراء', 'المادة', 'الصنف', 'المصدر', 'المستودع المحتاج', 'الرصيد', 'الكفاية', 'الكمية المقترحة'];
+        rowsHtml = rRows.map((r, i) => `<tr>
+          <td class="num">${i + 1}</td>
+          <td><span class="ed-pill ${r.action_type === 'transfer' ? 'is-sky' : 'is-amber'}">${r.action_type === 'transfer' ? 'تحويل داخلي' : 'طلب شراء'}</span></td>
+          <td class="bold">${escapeHtmlText(r.name)}</td>
+          <td>${escapeHtmlText(r.category_name)}</td>
+          <td>${escapeHtmlText(r.from_branch)}</td>
+          <td class="bold">${escapeHtmlText(r.to_branch)}</td>
+          <td class="num">${fmtWaQty(r.to_current_qty, r.unit_name)}</td>
+          <td class="num">${r.to_cover_days != null ? fmt(r.to_cover_days, 1) + ' يوم' : 'تحت الأدنى'}</td>
+          <td class="num bold">${fmtWaQty(r.qty_suggested, r.unit_name)}</td>
+        </tr>`).join('');
+      }
+
+      if (!rowsHtml) {
+        toast('لا توجد صفوف في هذا التبويب للتصدير', 'info');
+        return;
+      }
+
+      openStyledPrintPdf({
+        reportTitle,
+        metaItems,
+        summaryBoxes,
+        headers,
+        rowsHtml,
+        tableFootHtml,
+        branchId: meta.branch_id || null,
+        editorial: true,
+        showSignatures: true
+      });
+    }
+
+    function exportWarehouseAnalyticsExcel() {
+      const ds = getFilteredWaDataset();
+      if (!ds) { toast('لا توجد بيانات للتصدير', 'error'); return; }
+      const { data, base, rebalAll } = ds;
+      const meta = data.meta || {};
+      const canSeeFin = meta.can_see_financials === true;
+      const tag = `${meta.date_from || ''}_${meta.date_to || ''}`;
+
+      if (whAnalyticsTab === 'rebalance') {
+        if (!rebalAll.length) { toast('لا توجد مقترحات للتصدير', 'info'); return; }
+        downloadSheet(rebalAll.map(r => ({
+          'الإجراء': r.action_type === 'transfer' ? 'تحويل داخلي' : 'طلب شراء',
+          'المادة': r.name,
+          'الصنف': r.category_name,
+          'الوحدة': r.unit_name,
+          'المصدر': r.from_branch,
+          'المستودع المحتاج': r.to_branch,
+          'الرصيد الحالي': Number(r.to_current_qty || 0),
+          'أيام التغطية': r.to_cover_days != null ? Number(r.to_cover_days) : '',
+          'الكمية المقترحة': Number(r.qty_suggested || 0)
+        })), 'Rebalance', `warehouse_rebalance_${tag}.xlsx`);
+        return;
+      }
+
+      const rows = sortWaItems(base);
+      downloadSheet(rows.map(r => {
+        const obj = {
+          'المادة': r.name,
+          'الصنف': r.category_name,
+          'الوحدة': r.unit_name,
+          'المباع': Number(r.sold_qty || 0),
+          'المرتجع': Number(r.return_qty || 0),
+          'صافي المباع': Number(r.net_sold_qty || 0),
+          'عدد الفواتير': Number(r.invoice_count || 0),
+          'الوارد': Number(r.in_qty || 0),
+          'الصادر': Number(r.out_qty || 0),
+          'الرصيد الحالي': Number(r.current_qty || 0),
+          'السحب اليومي': Number(r.daily_velocity || 0),
+          'أيام التغطية': r.days_of_cover != null ? Number(r.days_of_cover) : '',
+          'آخر بيع': r.last_sale_date || '',
+          'تصنيف الحركة': r.fsn_class || ''
+        };
+        if (canSeeFin) {
+          obj['فئة ABC'] = r.abc_class || '';
+          obj['المساهمة %'] = r.abc_share_pct != null ? Number(r.abc_share_pct) : '';
+          obj['صافي المبيعات ($)'] = Number(r.revenue_usd || 0);
+          obj['التكلفة ($)'] = Number(r.cogs_usd || 0);
+          obj['مجمل الربح ($)'] = Number(r.gross_profit_usd || 0);
+          obj['هامش الربح %'] = r.margin_pct != null ? Number(r.margin_pct) : '';
+          obj['قيمة المخزون ($)'] = Number(r.stock_value_usd || 0);
+          obj['GMROI'] = r.gmroi != null ? Number(r.gmroi) : '';
+        }
+        return obj;
+      }), 'WarehouseAnalytics', `warehouse_analytics_${tag}.xlsx`);
     }
 
     // =========================================================================
@@ -24485,6 +25769,7 @@ ${reasons.join(' • ')}
       document.getElementById('own-tile-liquidity')?.classList.toggle('hidden', !canFin);
       document.getElementById('own-tile-price-audit')?.classList.toggle('hidden', !p.price_audit);
       document.getElementById('own-tile-low-stock')?.classList.toggle('hidden', !p.low_stock);
+      document.getElementById('own-tile-wh-analytics')?.classList.toggle('hidden', !(p.exec_summary || p.liquidity || p.low_stock));
 
       document.getElementById('bnav-own-exec')?.classList.toggle('hidden', !canFin);
       document.getElementById('bnav-own-liquidity')?.classList.toggle('hidden', !canFin);

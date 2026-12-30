@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v153 -->
+<!-- POS SMART HTML Version: v154 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -2045,6 +2045,601 @@
       }
     }
 
+    /* =====================================================================
+       v154: STAGE 0 — SHARED SQUARE POS + ODOO DESIGN SYSTEM FOUNDATION
+       + EDITORIAL A4 PRINT ENGINE (Na'na'i Mint/Teal Identity + Dark Mode)
+    ===================================================================== */
+    .sq-bdi, bdi.sq-num {
+      unicode-bidi: isolate;
+      direction: ltr;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+    }
+    .sq-bdi-rtl {
+      unicode-bidi: isolate;
+      direction: rtl;
+    }
+
+    /* One-Tap Segmented Tabs Bar (Square POS style) */
+    .sq-tabs {
+      display: flex;
+      gap: 6px;
+      background: #e9f4f1;
+      border: 1px solid #cbe4dd;
+      border-radius: 14px;
+      padding: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 10px;
+    }
+    .sq-tabs::-webkit-scrollbar { display: none; }
+    .sq-tab-btn {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      min-height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #164e4a;
+      font-family: inherit;
+      font-size: 12.8px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .sq-tab-btn.is-active {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+    }
+    .sq-tab-cnt {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.12);
+      color: #0f5250;
+    }
+    .sq-tab-btn.is-active .sq-tab-cnt {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* Odoo Smart Compact Filter Bar */
+    .od-filter-bar {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #d6e6e1);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 60, 56, 0.04);
+    }
+    .od-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .od-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid #c9e2db;
+      background: #f3faf8;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .od-filter-chip.is-active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .od-filter-chip .act-ico { width: 14px; height: 14px; }
+    .od-filter-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border, #d6e6e1);
+    }
+
+    /* Horizontal Scrollable Filter Pills with Live Counters */
+    .sq-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 1px 6px;
+      margin-bottom: 8px;
+    }
+    .sq-pills-row::-webkit-scrollbar { display: none; }
+    .sq-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border, #cfe2dc);
+      background: var(--card, #ffffff);
+      color: var(--text, #172f42);
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .sq-pill.is-active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.24);
+    }
+    .sq-pill.tone-red.is-active { background: #dc2626; border-color: #dc2626; }
+    .sq-pill.tone-amber.is-active { background: #d97706; border-color: #d97706; }
+    .sq-pill.tone-sky.is-active { background: #0284c7; border-color: #0284c7; }
+    .sq-pill-cnt {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    /* Hero KPI Summary Card (Na'na'i Deep Mint Gradient) */
+    .sq-hero-card {
+      background: linear-gradient(135deg, #0b534e 0%, #0f766e 52%, #0e7490 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 18px rgba(11, 83, 78, 0.22);
+    }
+    .sq-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sq-hero-lbl {
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+    .sq-hero-sub {
+      font-size: 11.2px;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+    .sq-hero-val {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .sq-hero-subgrid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (max-width: 640px) {
+      .sq-hero-subgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .sq-hero-stat {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 11px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+    .sq-hero-stat-lbl {
+      font-size: 11px;
+      opacity: 0.88;
+      margin-bottom: 2px;
+    }
+    .sq-hero-stat-val {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    /* Progressive Disclosure Optional Chips (Shared for Stages 1-6) */
+    .sq-opt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 8px 0;
+    }
+    .sq-opt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px dashed #8bc7ba;
+      background: #f4fbf9;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sq-opt-chip.is-open {
+      border-style: solid;
+      border-color: #0f766e;
+      background: #e2f5f0;
+    }
+
+    /* Dual Responsive Layout (Odoo 2-col >= 960px, Square 1-col Mobile) */
+    .od-dual-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 960px) {
+      .od-dual-layout {
+        grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr);
+        align-items: start;
+      }
+      .od-side-col {
+        position: sticky;
+        top: 12px;
+      }
+    }
+
+    /* Sticky Bottom Action Bar (auto-hidden when Android keyboard is open) */
+    .sq-sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 66px;
+      z-index: 95;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1.5px solid var(--border, #d6e6e1);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 -4px 16px rgba(15, 40, 45, 0.08);
+    }
+    body.kb-open .sq-sticky-bar { display: none !important; }
+    @media (min-width: 960px) {
+      .sq-sticky-bar { position: static; margin-top: 10px; border-radius: 14px; border: 1px solid var(--border, #d6e6e1); box-shadow: none; }
+    }
+
+    /* Square Two-Line Activity/Item Feed Cards with Tap-to-Expand */
+    .sq-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sq-card {
+      position: relative;
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #d6e6e1);
+      border-right: 4px solid #0f766e;
+      border-radius: 13px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .sq-card.accent-red { border-right-color: #dc2626; }
+    .sq-card.accent-amber { border-right-color: #d97706; }
+    .sq-card.accent-green { border-right-color: #0d9488; }
+    .sq-card.accent-sky { border-right-color: #0284c7; }
+    .sq-card.accent-slate { border-right-color: #64748b; }
+    .sq-card-row1 {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sq-card-title {
+      font-size: 13.8px;
+      font-weight: 800;
+      color: var(--text, #172f42);
+      line-height: 1.3;
+    }
+    .sq-card-cat {
+      font-size: 11.4px;
+      color: var(--muted, #64748b);
+      margin-top: 2px;
+    }
+    .sq-card-primary {
+      text-align: left;
+      flex-shrink: 0;
+    }
+    .sq-card-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f5250;
+      line-height: 1.2;
+    }
+    .sq-card-row2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(15, 118, 110, 0.08);
+      font-size: 11.8px;
+    }
+    .sq-metric-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .sq-mchip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: #f1f7f5;
+      color: #1e3a3a;
+      font-size: 11.2px;
+      font-weight: 700;
+    }
+    .sq-mchip.is-red { background: #fee2e2; color: #b91c1c; }
+    .sq-mchip.is-amber { background: #fef3c7; color: #92400e; }
+    .sq-mchip.is-green { background: #dcfce7; color: #166534; }
+    .sq-mchip.is-sky { background: #e0f2fe; color: #075985; }
+    .sq-mchip.is-purple { background: #ede9fe; color: #5b21b6; }
+    .sq-card-expand {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border, #d6e6e1);
+      font-size: 12px;
+    }
+    .sq-card.is-expanded .sq-card-expand { display: block; }
+    .sq-branch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .sq-branch-mini {
+      background: #f6fbf9;
+      border: 1px solid #d9ebe5;
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+    .sq-branch-mini-name {
+      font-size: 11.2px;
+      font-weight: 800;
+      color: #0f5250;
+      margin-bottom: 2px;
+    }
+    .sq-branch-mini-vals {
+      font-size: 11px;
+      color: var(--muted, #475569);
+      line-height: 1.45;
+    }
+
+    /* Responsive switch: Mobile Cards (<820px) vs Odoo Straight Table (>=820px) */
+    .wa-mobile-only { display: block; }
+    .wa-desktop-only { display: none; }
+    @media (min-width: 820px) {
+      .wa-mobile-only { display: none; }
+      .wa-desktop-only { display: block; }
+    }
+
+    /* Dark Mode Harmony for Stage 0 + Warehouse Analytics */
+    body.dark-mode .sq-tabs {
+      background: #102624;
+      border-color: #214a44;
+    }
+    body.dark-mode .sq-tab-btn { color: #a7d7cf; }
+    body.dark-mode .sq-tab-cnt { background: rgba(94, 234, 212, 0.14); color: #99f6e4; }
+    body.dark-mode .od-filter-chip {
+      background: #142d2a;
+      border-color: #24514b;
+      color: #b7e4dc;
+    }
+    body.dark-mode .od-filter-chip.is-active {
+      background: #0d9488;
+      border-color: #0d9488;
+      color: #ffffff;
+    }
+    body.dark-mode .sq-pill {
+      background: #132528;
+      border-color: #234548;
+      color: #d8ece9;
+    }
+    body.dark-mode .sq-card-val { color: #5eead4; }
+    body.dark-mode .sq-mchip { background: #163033; color: #cfe8e4; }
+    body.dark-mode .sq-mchip.is-red { background: rgba(220, 38, 38, 0.22); color: #fca5a5; }
+    body.dark-mode .sq-mchip.is-amber { background: rgba(217, 119, 6, 0.22); color: #fcd34d; }
+    body.dark-mode .sq-mchip.is-green { background: rgba(22, 163, 74, 0.22); color: #86efac; }
+    body.dark-mode .sq-mchip.is-sky { background: rgba(2, 132, 199, 0.22); color: #7dd3fc; }
+    body.dark-mode .sq-mchip.is-purple { background: rgba(124, 58, 237, 0.24); color: #c4b5fd; }
+    body.dark-mode .sq-branch-mini { background: #102427; border-color: #214548; }
+    body.dark-mode .sq-branch-mini-name { color: #5eead4; }
+    body.dark-mode .sq-opt-chip { background: #122a28; border-color: #2a635b; color: #99f6e4; }
+    body.dark-mode .sq-sticky-bar { background: rgba(15, 29, 32, 0.96); border-top-color: #234548; }
+
+    /* =====================================================================
+       EDITORIAL A4 PRINT / PDF ENGINE (#pdf-a4-sheet.is-editorial)
+       100% White Isolated • Ink-Saving Horizontal Rules • Balanced Header
+    ===================================================================== */
+    #pdf-a4-sheet.is-editorial {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-family: 'Cairo', 'Tajawal', sans-serif !important;
+    }
+    #pdf-a4-sheet.is-editorial .pdf-header {
+      background: #ffffff !important;
+      border: none !important;
+      border-bottom: 2px solid #0f766e !important;
+      border-radius: 0 !important;
+      padding: 0 0 10px 0 !important;
+      margin-bottom: 10px !important;
+      box-shadow: none !important;
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: space-between !important;
+      gap: 14px !important;
+    }
+    #pdf-a4-sheet.is-editorial .company-name {
+      color: #0f172a !important;
+      font-size: 18px !important;
+      font-weight: 800 !important;
+      margin: 0 0 2px 0 !important;
+    }
+    #pdf-a4-sheet.is-editorial .pdf-branch-tag {
+      background: #f0fdfa !important;
+      color: #0f766e !important;
+      border: 1px solid #99f6e4 !important;
+      font-size: 11px !important;
+      padding: 1px 7px !important;
+      border-radius: 999px !important;
+      margin-right: 6px !important;
+    }
+    #pdf-a4-sheet.is-editorial .company-sub {
+      color: #475569 !important;
+      font-size: 10.5px !important;
+    }
+    #pdf-a4-sheet.is-editorial .report-title {
+      display: inline-block !important;
+      background: none !important;
+      color: #0f766e !important;
+      padding: 0 !important;
+      margin-top: 4px !important;
+      font-size: 14.5px !important;
+      font-weight: 800 !important;
+      border: none !important;
+    }
+    #pdf-a4-sheet.is-editorial .print-stamp {
+      text-align: left !important;
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 8px !important;
+      padding: 6px 10px !important;
+      font-size: 10.5px !important;
+      color: #334155 !important;
+      white-space: nowrap !important;
+    }
+    #pdf-a4-sheet.is-editorial .meta-bar {
+      background: #ffffff !important;
+      border: none !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      border-radius: 0 !important;
+      padding: 4px 0 8px 0 !important;
+      margin-bottom: 10px !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px 18px !important;
+      font-size: 11.2px !important;
+      color: #334155 !important;
+    }
+    #pdf-a4-sheet.is-editorial .meta-lbl { color: #64748b !important; }
+    #pdf-a4-sheet.is-editorial .summary-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+      gap: 8px !important;
+      margin-bottom: 12px !important;
+    }
+    #pdf-a4-sheet.is-editorial .sum-box {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 8px !important;
+      padding: 7px 10px !important;
+      box-shadow: none !important;
+    }
+    #pdf-a4-sheet.is-editorial .sum-box.sum-accent {
+      background: #f0fdfa !important;
+      border-color: #99f6e4 !important;
+    }
+    #pdf-a4-sheet.is-editorial .sum-lbl {
+      color: #475569 !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+    }
+    #pdf-a4-sheet.is-editorial .sum-val {
+      color: #0f172a !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      margin-top: 2px !important;
+    }
+    #pdf-a4-sheet.is-editorial table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      margin-top: 4px !important;
+      font-size: 11.2px !important;
+    }
+    #pdf-a4-sheet.is-editorial thead th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: none !important;
+      border-top: 1px solid #cbd5e1 !important;
+      border-bottom: 1.8px solid #0f766e !important;
+      padding: 7px 6px !important;
+      font-weight: 800 !important;
+      text-align: right !important;
+    }
+    #pdf-a4-sheet.is-editorial tbody td {
+      border: none !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      padding: 6px 6px !important;
+      color: #0f172a !important;
+      background: #ffffff !important;
+    }
+    #pdf-a4-sheet.is-editorial tbody tr:nth-child(even) td {
+      background: #fafcfd !important;
+    }
+    #pdf-a4-sheet.is-editorial tfoot td,
+    #pdf-a4-sheet.is-editorial tr.ed-total-row td {
+      background: #f0fdfa !important;
+      border-top: 1.8px solid #0f766e !important;
+      border-bottom: 1.5px solid #0f766e !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      padding: 7px 6px !important;
+    }
+    #pdf-a4-sheet.is-editorial .ed-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+    #pdf-a4-sheet.is-editorial .ed-pill.is-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    #pdf-a4-sheet.is-editorial .ed-pill.is-amber { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    #pdf-a4-sheet.is-editorial .ed-pill.is-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    #pdf-a4-sheet.is-editorial .ed-pill.is-sky { background: #f0f9ff; border-color: #bae6fd; color: #075985; }
+    #pdf-a4-sheet.is-editorial .footer-note {
+      border-top: 1px solid #e2e8f0 !important;
+      margin-top: 14px !important;
+      padding-top: 7px !important;
+      color: #64748b !important;
+      font-size: 10.5px !important;
+      background: transparent !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2092,7 +2687,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v153 ' + errList.join(' || ');
+          lastReport = 'POS SMART v154 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -2738,9 +3333,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v153" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v154" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v153</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v154</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -3038,6 +3633,18 @@
     </svg></div>
             <div class="tile-title">رقابة الأسعار والحسومات</div>
             <div class="tile-sub">تعديلات الأسعار • حسومات السداد • الديون المعدومة</div>
+          </button>
+
+          <button type="button" id="own-tile-wh-analytics" class="tile-btn" onclick="openWarehouseAnalytics('owner')">
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M8 39H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
+      <rect x="10" y="25" width="7" height="14" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="20.5" y="18" width="7" height="21" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="31" y="12" width="7" height="27" rx="2" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.4"/>
+      <path d="M12 19L23 12L34 8M30 8H34V12" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">تحليلات ومبيعات المخزن</div>
+            <div class="tile-sub">المبيعات التجميعية • الدوران • ABC • الراكد</div>
           </button>
 
           <button type="button" id="own-tile-low-stock" class="tile-btn" onclick="openOwnerLowStock()">
@@ -4613,6 +5220,18 @@
             <div class="tile-sub">كشف حركة مادة والرصيد المدوّر</div>
           </button>
 
+          <button type="button" id="wh-tile-analytics" class="tile-btn" onclick="openWarehouseAnalytics('warehouse')">
+            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M8 39H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
+      <rect x="10" y="25" width="7" height="14" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="20.5" y="18" width="7" height="21" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="31" y="12" width="7" height="27" rx="2" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.4"/>
+      <path d="M12 19L23 12L34 8M30 8H34V12" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">تحليلات ومبيعات المخزن</div>
+            <div class="tile-sub">الكميات المباعة • الدوران • الراكد • التحويل</div>
+          </button>
+
           <button type="button" id="wh-tile-low-stock" class="tile-btn" onclick="openWarehouseSubPanel('wh-low-stock', 'تقرير المواد المنخفضة')">
             <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-wh-tile">0</span>
             <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -5503,6 +6122,151 @@
             <div id="req-tab-out-wrap" class="hidden"></div>
           </div>
         </div>
+          <!-- Sub-panel (v154): Global Warehouse Analytics & Sales Suite (Square POS + Odoo + Editorial A4) -->
+          <div id="wh-analytics" class="sub-panel hidden">
+            <div class="card" style="padding:12px 13px;">
+              <!-- Header + Editorial PDF & Excel Actions -->
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">تحليلات ومبيعات المخزن</div>
+                  <div id="wa-scope-subtitle" class="text-xs text-muted">جاري التحميل...</div>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-primary btn-sm" onclick="exportWarehouseAnalyticsPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="exportWarehouseAnalyticsExcel()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchWarehouseAnalytics(true)" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+                </div>
+              </div>
+
+              <!-- Odoo Smart Compact Filter Bar (1 row + collapsible drawer) -->
+              <div class="od-filter-bar">
+                <div class="od-filter-row">
+                  <button type="button" id="wa-chip-period" class="od-filter-chip is-active" onclick="toggleWaFilterDrawer()">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="wa-chip-period-lbl">هذا الشهر</span>
+                  </button>
+                  <button type="button" id="wa-chip-wh" class="od-filter-chip stock-monitor-only" onclick="toggleWaFilterDrawer()">
+                    <span id="wa-chip-wh-lbl">كافة المستودعات</span>
+                  </button>
+                  <button type="button" id="wa-chip-sort" class="od-filter-chip" onclick="cycleWaSort()">
+                    <span id="wa-chip-sort-lbl">الأعلى مبيعاً ↓</span>
+                  </button>
+                  <button type="button" id="wa-chip-drawer-btn" class="od-filter-chip" onclick="toggleWaFilterDrawer()">
+                    <span>تصفية ▾</span>
+                  </button>
+                </div>
+
+                <div id="wa-filter-drawer" class="od-filter-drawer hidden">
+                  <div class="sq-pills-row" style="margin-bottom:8px;">
+                    <button type="button" class="sq-pill" data-wa-preset="today" onclick="setWaDatePreset('today')">اليوم</button>
+                    <button type="button" class="sq-pill" data-wa-preset="7d" onclick="setWaDatePreset('7d')">آخر 7 أيام</button>
+                    <button type="button" class="sq-pill" data-wa-preset="30d" onclick="setWaDatePreset('30d')">آخر 30 يوم</button>
+                    <button type="button" class="sq-pill is-active" data-wa-preset="month" onclick="setWaDatePreset('month')">هذا الشهر</button>
+                    <button type="button" class="sq-pill" data-wa-preset="year" onclick="setWaDatePreset('year')">هذه السنة</button>
+                  </div>
+                  <div class="grid grid-2 mb-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">من تاريخ</label>
+                      <input type="date" id="wa-date-from" onchange="onWaDateInputChange()" />
+                    </div>
+                    <div>
+                      <label class="text-xs">إلى تاريخ</label>
+                      <input type="date" id="wa-date-to" onchange="onWaDateInputChange()" />
+                    </div>
+                  </div>
+                  <div class="grid grid-2 mb-2" style="gap:8px;">
+                    <div id="wa-wh-wrap" class="stock-monitor-only">
+                      <label class="text-xs">المستودع / الفرع</label>
+                      <select id="wa-warehouse" onchange="fetchWarehouseAnalytics()"></select>
+                    </div>
+                    <div>
+                      <label class="text-xs">الصنف</label>
+                      <select id="wa-category" onchange="renderWarehouseAnalytics()"></select>
+                    </div>
+                  </div>
+                  <div class="grid grid-3" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">حدّ الركود (أيام بلا بيع)</label>
+                      <select id="wa-inactive-days" onchange="fetchWarehouseAnalytics()">
+                        <option value="7">7 أيام</option>
+                        <option value="15" selected>15 يوماً</option>
+                        <option value="30">30 يوماً</option>
+                        <option value="60">60 يوماً</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-xs">تغطية مقترح الطلب</label>
+                      <select id="wa-target-days" onchange="onWaTargetDaysChange()">
+                        <option value="7">7 أيام</option>
+                        <option value="14" selected>14 يوماً</option>
+                        <option value="30">30 يوماً</option>
+                      </select>
+                    </div>
+                    <div id="wa-curr-wrap" class="hidden">
+                      <label class="text-xs">عملة القيم المالية</label>
+                      <select id="wa-currency" onchange="renderWarehouseAnalytics()">
+                        <option value="USD" selected>دولار ($)</option>
+                        <option value="SYP">ليرة سورية (ل.س)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hero Summary KPI Card -->
+              <div id="wa-hero-card" class="sq-hero-card">
+                <div class="sq-hero-top">
+                  <div>
+                    <div class="sq-hero-lbl" id="wa-hero-lbl">صافي الكميات المباعة في الفترة</div>
+                    <div class="sq-hero-sub" id="wa-hero-sub">—</div>
+                  </div>
+                  <div class="sq-hero-val" id="wa-hero-val">—</div>
+                </div>
+                <div class="sq-hero-subgrid" id="wa-hero-subgrid"></div>
+              </div>
+
+              <!-- 5 One-Tap Analytics Tabs -->
+              <div id="wa-tabs" class="sq-tabs">
+                <button type="button" class="sq-tab-btn is-active" data-wa-tab="sales" onclick="switchWaTab('sales')">
+                  <span>المبيعات التجميعية</span>
+                  <span class="sq-tab-cnt" id="wa-cnt-sales">0</span>
+                </button>
+                <button type="button" class="sq-tab-btn" data-wa-tab="velocity" onclick="switchWaTab('velocity')">
+                  <span>الدوران والتغطية</span>
+                  <span class="sq-tab-cnt" id="wa-cnt-velocity">0</span>
+                </button>
+                <button type="button" class="sq-tab-btn" data-wa-tab="dead" onclick="switchWaTab('dead')">
+                  <span>الراكد والبطيء</span>
+                  <span class="sq-tab-cnt" id="wa-cnt-dead">0</span>
+                </button>
+                <button type="button" id="wa-tab-btn-abc" class="sq-tab-btn hidden" data-wa-tab="abc" onclick="switchWaTab('abc')">
+                  <span>تصنيف ABC والربحية</span>
+                  <span class="sq-tab-cnt" id="wa-cnt-abc">0</span>
+                </button>
+                <button type="button" class="sq-tab-btn" data-wa-tab="rebalance" onclick="switchWaTab('rebalance')">
+                  <span>مقترح التحويل والطلب</span>
+                  <span class="sq-tab-cnt" id="wa-cnt-rebalance">0</span>
+                </button>
+              </div>
+
+              <!-- Instant Search + Dynamic Context Filter Pills -->
+              <div class="mb-2">
+                <input type="text" id="wa-search" placeholder="ابحث باسم المادة أو الرمز أو الصنف..." oninput="renderWarehouseAnalytics()" />
+              </div>
+              <div id="wa-sub-pills" class="sq-pills-row"></div>
+
+              <!-- Responsive Output: Mobile 2-Line Expandable Cards + Desktop Straight Odoo Table -->
+              <div id="wa-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div id="wa-desktop-table-wrap" class="table-wrap wa-desktop-only">
+                <table>
+                  <thead id="wa-table-head"></thead>
+                  <tbody id="wa-table-body"></tbody>
+                  <tfoot id="wa-table-foot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
 
@@ -6251,6 +7015,18 @@
       </svg></div>
               <div class="tile-title">التحليل المالي</div>
               <div class="tile-sub">السيولة • الربحية • الدوران • الانكشاف</div>
+            </button>
+
+            <button type="button" id="rep-tile-wh-analytics" class="tile-btn" onclick="openWarehouseAnalytics('reports')">
+              <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M8 39H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
+      <rect x="10" y="25" width="7" height="14" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="20.5" y="18" width="7" height="21" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="31" y="12" width="7" height="27" rx="2" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.4"/>
+      <path d="M12 19L23 12L34 8M30 8H34V12" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+              <div class="tile-title">تحليلات ومبيعات المخزن</div>
+              <div class="tile-sub">المبيعات التجميعية • الدوران • ABC • التحويل</div>
             </button>
 
             <button type="button" class="tile-btn" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
@@ -8017,7 +8793,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v153</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v154</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -9878,8 +10654,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v153) -->
-  <script src="app.js?v=153" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v154) -->
+  <script src="app.js?v=154" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

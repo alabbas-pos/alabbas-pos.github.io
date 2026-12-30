@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v157 -->
+<!-- POS SMART HTML Version: v158 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -2858,6 +2858,191 @@
       }
     }
 
+    /* =====================================================================
+       v158: WAREHOUSE OPERATIONS SUITE (Square POS + Odoo Dual Layout)
+       Applies to Transfer, Requisitions, Manufacturing & Stock Adjustments
+    ===================================================================== */
+    .sq-input-zone {
+      background: #edf7f4;
+      border: 1.5px dashed #8bc7ba;
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .sq-input-zone input:not([type="checkbox"]),
+    .sq-input-zone select {
+      background: #ffffff;
+    }
+    .sq-impact-card {
+      background: var(--card, #ffffff);
+      border: 1.5px solid #bfe0d7;
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+    .sq-impact-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(15, 118, 110, 0.1);
+    }
+    .sq-impact-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--secondary, #172f42);
+    }
+    .sq-impact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .sq-impact-box {
+      background: #f4faf8;
+      border: 1px solid #d5ebe4;
+      border-radius: 10px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+    .sq-impact-box.is-accent {
+      background: #e3f5ef;
+      border-color: #88ccb9;
+    }
+    .sq-impact-lbl {
+      font-size: 11px;
+      color: var(--muted, #64748b);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .sq-impact-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f5250;
+    }
+    .sq-impact-route {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: #f7fbfa;
+      border: 1px solid #dcece7;
+      font-size: 11.8px;
+      font-weight: 700;
+      color: #164e4a;
+      text-align: center;
+    }
+    .sq-reason-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .sq-reason-chip {
+      padding: 5px 10px;
+      min-height: 30px;
+      border-radius: 999px;
+      border: 1px solid #c3e0d8;
+      background: #f3faf8;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+    .sq-reason-chip.is-active,
+    .sq-reason-chip:hover {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .sq-sticky-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .sq-sticky-main {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f5250;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sq-sticky-sub {
+      font-size: 11px;
+      color: var(--muted, #64748b);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sq-sticky-acts {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .sq-eye-btn {
+      width: 42px;
+      height: 42px;
+      min-height: 42px;
+      padding: 0;
+      border-radius: 11px;
+      border: 1.5px solid #b5dad0;
+      background: #f1faf7;
+      color: #0f5250;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sq-eye-btn .act-ico { width: 18px; height: 18px; margin: 0; }
+    .sq-has-sticky-bar {
+      padding-bottom: 72px !important;
+    }
+    @media (min-width: 960px) {
+      .sq-has-sticky-bar { padding-bottom: 14px !important; }
+    }
+    /* Dark Mode harmony for v158 */
+    body.dark-mode .sq-input-zone {
+      background: #102624;
+      border-color: #24574e;
+    }
+    body.dark-mode .sq-input-zone input:not([type="checkbox"]),
+    body.dark-mode .sq-input-zone select {
+      background: #142c2e;
+    }
+    body.dark-mode .sq-impact-card {
+      background: #112326;
+      border-color: #234d49;
+    }
+    body.dark-mode .sq-impact-box {
+      background: #152b2e;
+      border-color: #23494a;
+    }
+    body.dark-mode .sq-impact-box.is-accent {
+      background: #113530;
+      border-color: #1c6b60;
+    }
+    body.dark-mode .sq-impact-val,
+    body.dark-mode .sq-sticky-main { color: #5eead4; }
+    body.dark-mode .sq-impact-route {
+      background: #13282a;
+      border-color: #214547;
+      color: #99f6e4;
+    }
+    body.dark-mode .sq-reason-chip {
+      background: #142c2a;
+      border-color: #255750;
+      color: #b7e4dc;
+    }
+    body.dark-mode .sq-eye-btn {
+      background: #142f2d;
+      border-color: #265c55;
+      color: #99f6e4;
+    }
+
   </style>
 </head>
 <body>
@@ -2905,7 +3090,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v157 ' + errList.join(' || ');
+          lastReport = 'POS SMART v158 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -3551,9 +3736,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v157" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v158" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v157</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v158</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5783,117 +5968,170 @@
             </button>
           </div>
 
-          <div class="card hidden" id="mfg-form-card">
-            <div class="card-title"><span>سند تصنيع جديد (إنتاج مادة من مواد أولية وتجارية ونصف مُصنّعة)</span></div>
-            <div id="mfg-admin-notice" class="hidden" style="background:var(--warning-bg);color:var(--warning);padding:10px;border-radius:8px;margin-bottom:12px;font-weight:700;">
+          <div class="card hidden sq-has-sticky-bar" id="mfg-form-card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">سند تصنيع جديد</div>
+                <div class="text-xs text-muted">إنتاج مادة من مواد أولية وتجارية ونصف مُصنّعة</div>
+              </div>
+            </div>
+            <div id="mfg-admin-notice" class="hidden" style="background:var(--warning-bg);color:var(--warning);padding:10px;border-radius:10px;margin-bottom:12px;font-weight:700;">
               تنفيذ سندات التصنيع يتم من حسابات الفروع. يمكنك هنا مراجعة وتدقيق كافة السندات وتصديرها.
             </div>
             <div id="mfg-form-area">
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>تاريخ التصنيع</label>
-                  <input type="date" id="mfg-date" />
-                </div>
-                <div>
-                  <label>الكمية المُنتجة</label>
-                  <input type="number" id="mfg-output-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." oninput="recalcMfgCost()" />
-                </div>
-              </div>
-              <input type="hidden" id="mfg-output-item" value="" />
-              <div id="sp-mfgOut-root" class="mb-2">
-                <label>المنتج المُصنّع</label>
-                  <button type="button" id="sp-mfgOut-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('mfgOut')">
-                    <span class="item-pick-trigger-left"><span>🔍 اختر المنتج المُصنّع...</span></span>
-                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
-                  </button>
-                  <div id="sp-mfgOut-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('mfgOut')">
-                    <div class="inv-selected-chip-main">
-                      <div class="inv-selected-chip-name" id="sp-mfgOut-chip-name">—</div>
-                      <div class="inv-selected-chip-meta" id="sp-mfgOut-chip-meta">—</div>
+              <div class="od-dual-layout">
+                <div class="od-main-col">
+                  <!-- Output Product & Qty -->
+                  <input type="hidden" id="mfg-output-item" value="" />
+                  <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
+                    <div id="sp-mfgOut-root">
+                      <label class="text-xs">المنتج المُصنّع</label>
+                      <button type="button" id="sp-mfgOut-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('mfgOut')">
+                        <span class="item-pick-trigger-left"><span>اختر المنتج المُصنّع...</span></span>
+                        <span class="item-pick-trigger-badge">تصفح</span>
+                      </button>
+                      <div id="sp-mfgOut-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('mfgOut')">
+                        <div class="inv-selected-chip-main">
+                          <div class="inv-selected-chip-name" id="sp-mfgOut-chip-name">—</div>
+                          <div class="inv-selected-chip-meta" id="sp-mfgOut-chip-meta">—</div>
+                        </div>
+                        <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('mfgOut')">تغيير</button>
+                      </div>
                     </div>
-                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('mfgOut')">تغيير</button>
-                  </div>
-                </div>
-
-              <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1.5px dashed #99d1bf;margin-bottom:12px;">
-                <div class="font-bold text-sm mb-2">المواد المسحوبة للتصنيع (أولية • تجارية • نصف مُصنّعة)</div>
-                <input type="hidden" id="mfg-in-item" value="" />
-                <div id="sp-mfgIn-root" class="mb-2">
-                  <label>اختر المادة المسحوبة</label>
-                  <button type="button" id="sp-mfgIn-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('mfgIn')">
-                    <span class="item-pick-trigger-left"><span>🔍 اختر مادة للتصنيع...</span></span>
-                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
-                  </button>
-                  <div id="sp-mfgIn-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('mfgIn')">
-                    <div class="inv-selected-chip-main">
-                      <div class="inv-selected-chip-name" id="sp-mfgIn-chip-name">—</div>
-                      <div class="inv-selected-chip-meta" id="sp-mfgIn-chip-meta">—</div>
+                    <div>
+                      <label class="text-xs">الكمية المُنتجة</label>
+                      <input type="number" id="mfg-output-qty" step="any" min="0.0001" dir="ltr" placeholder="0" oninput="recalcMfgCost()" />
                     </div>
-                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('mfgIn')">تغيير</button>
+                  </div>
+
+                  <!-- Raw / Commercial Inputs Zone -->
+                  <div class="sq-input-zone">
+                    <div class="font-bold text-sm mb-2">المواد المسحوبة للتصنيع</div>
+                    <input type="hidden" id="mfg-in-item" value="" />
+                    <div id="sp-mfgIn-root" class="mb-2">
+                      <button type="button" id="sp-mfgIn-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('mfgIn')">
+                        <span class="item-pick-trigger-left"><span>اختر المادة المسحوبة للتصنيع...</span></span>
+                        <span class="item-pick-trigger-badge">انتقاء مادة</span>
+                      </button>
+                      <div id="sp-mfgIn-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('mfgIn')">
+                        <div class="inv-selected-chip-main">
+                          <div class="inv-selected-chip-name" id="sp-mfgIn-chip-name">—</div>
+                          <div class="inv-selected-chip-meta" id="sp-mfgIn-chip-meta">—</div>
+                        </div>
+                        <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('mfgIn')">تغيير</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-2 items-center" style="gap:8px;">
+                      <div>
+                        <label class="text-xs">الكمية المسحوبة <span id="mfg-in-stock-hint" class="text-xs text-muted"></span></label>
+                        <input type="number" id="mfg-in-qty" step="any" min="0.0001" dir="ltr" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addMfgInputLine();}" />
+                      </div>
+                      <div style="display:flex;align-items:flex-end;">
+                        <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:42px;" onclick="addMfgInputLine()">+ إضافة للتصنيع</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Inputs List (Mobile Cards + Desktop Table) -->
+                  <div id="mfg-inputs-mobile-body" class="sq-feed wa-mobile-only mb-2"></div>
+                  <div class="table-wrap wa-desktop-only mb-2">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>المادة المسحوبة</th>
+                          <th>المتوفر</th>
+                          <th>الكمية المسحوبة</th>
+                          <th class="admin-only">التكلفة ($)</th>
+                          <th class="admin-only">الإجمالي ($)</th>
+                          <th style="width:72px;text-align:center;">حذف</th>
+                        </tr>
+                      </thead>
+                      <tbody id="mfg-inputs-body">
+                        <tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <!-- Progressive Disclosure Chips: Date & Notes -->
+                  <div class="sq-opt-chips">
+                    <button type="button" id="mfg-date-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('mfg-date-wrap', 'mfg-date-chip')">
+                      <span id="mfg-date-chip-lbl">التاريخ: اليوم</span>
+                    </button>
+                    <button type="button" id="mfg-note-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('mfg-note-wrap', 'mfg-note-chip')">
+                      <span>+ ملاحظات التصنيع</span>
+                    </button>
+                  </div>
+                  <div id="mfg-date-wrap" class="hidden mb-2">
+                    <label class="text-xs">تاريخ التصنيع</label>
+                    <input type="date" id="mfg-date" onchange="syncMfgOptionalChips()" />
+                  </div>
+                  <div id="mfg-note-wrap" class="hidden mb-2">
+                    <label class="text-xs">ملاحظات التصنيع</label>
+                    <input type="text" id="mfg-notes" placeholder="رقم الوجبة أو ملاحظات..." oninput="syncMfgOptionalChips()" />
                   </div>
                 </div>
-                <div class="grid grid-2 items-center">
-                  <div>
-                    <label>الكمية <span id="mfg-in-stock-hint" class="text-xs text-muted"></span></label>
-                    <input type="number" id="mfg-in-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." onkeydown="if(event.key==='Enter'){event.preventDefault();addMfgInputLine();}" style="background:#ffffff;" />
+
+                <!-- Side Column: Live Production Summary + Sticky Action Bar -->
+                <div class="od-side-col">
+                  <div class="sq-impact-card">
+                    <div class="sq-impact-head">
+                      <span class="sq-impact-title">ملخص وجبة التصنيع</span>
+                      <span class="sq-mchip is-green" id="mfg-sum-badge">0 مكوّنات</span>
+                    </div>
+                    <div class="sq-impact-grid">
+                      <div class="sq-impact-box is-accent">
+                        <div class="sq-impact-lbl">الكمية المُنتجة</div>
+                        <div class="sq-impact-val" id="mfg-sum-out-qty">0</div>
+                      </div>
+                      <div class="sq-impact-box">
+                        <div class="sq-impact-lbl">إجمالي المسحوب</div>
+                        <div class="sq-impact-val" id="mfg-sum-in-qty">0</div>
+                      </div>
+                    </div>
+                    <div class="sq-impact-route" id="mfg-sum-out-name">اختر المنتج المُصنّع وأضف المكوّنات</div>
                   </div>
-                  <div style="display:flex;align-items:flex-end;">
-                    <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addMfgInputLine()">+ إضافة للتصنيع</button>
+
+                  <div id="mfg-cost-stats" class="grid grid-3 mb-2 admin-only" style="gap:7px;">
+                    <div class="stat-box" style="padding:8px;">
+                      <div class="stat-label">تكلفة الوجبة ($)</div>
+                      <div class="stat-val num" id="mfg-total-usd" style="font-size:14px;">$0.000</div>
+                    </div>
+                    <div class="stat-box" style="padding:8px;background:var(--primary-light);border-color:var(--primary);">
+                      <div class="stat-label" style="color:var(--primary-dark);">تكلفة الوحدة ($)</div>
+                      <div class="stat-val num" style="color:var(--primary-dark);font-size:14px;" id="mfg-unit-usd">$0.000</div>
+                    </div>
+                    <div class="stat-box" style="padding:8px;">
+                      <div class="stat-label">تكلفة الوحدة (ل.س)</div>
+                      <div class="stat-val" id="mfg-unit-syp" style="font-size:13.5px;"><span class="num">0</span> ل.س</div>
+                    </div>
+                  </div>
+
+                  <div class="sq-sticky-bar">
+                    <div class="sq-sticky-meta">
+                      <div class="sq-sticky-main" id="mfg-sticky-main">0 مكوّنات</div>
+                      <div class="sq-sticky-sub" id="mfg-sticky-sub">سند تصنيع وإنتاج</div>
+                    </div>
+                    <div class="sq-sticky-acts">
+                      <button type="button" class="sq-eye-btn" onclick="previewDraftMfgPdf()" title="معاينة PDF"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button type="button" id="btn-post-mfg" class="btn-primary" onclick="submitManufacturing()">ترحيل التصنيع</button>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              <div class="table-wrap mb-2">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>المادة المسحوبة</th>
-                      <th>المتوفر</th>
-                      <th>الكمية المسحوبة</th>
-                      <th class="admin-only">التكلفة ($)</th>
-                      <th class="admin-only">الإجمالي ($)</th>
-                      <th>حذف</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mfg-inputs-body">
-                    <tr><td colspan="6" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div id="mfg-cost-stats" class="grid grid-3 mb-2 admin-only">
-                <div class="stat-box">
-                  <div class="stat-label">إجمالي تكلفة الوجبة ($)</div>
-                  <div class="stat-val num" id="mfg-total-usd">$0.000</div>
-                </div>
-                <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-                  <div class="stat-label" style="color:var(--primary-dark);">تكلفة الوحدة ($)</div>
-                  <div class="stat-val num" style="color:var(--primary-dark);" id="mfg-unit-usd">$0.000</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">تكلفة الوحدة (ل.س)</div>
-                  <div class="stat-val" id="mfg-unit-syp"><span class="num">0</span> ل.س</div>
-                </div>
-              </div>
-
-              <div class="mb-2">
-                <label>ملاحظات التصنيع</label>
-                <input type="text" id="mfg-notes" placeholder="رقم الوجبة أو ملاحظات..." />
-              </div>
-
-              <div class="inv-footer-actions">
-                <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftMfgPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
-                <button type="button" id="btn-post-mfg" class="btn-primary" style="flex:1;" onclick="submitManufacturing()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V9l7 4V9l7 4V6l6-2v16H2z"/></svg> ترحيل سند التصنيع</button>
               </div>
             </div>
           </div>
 
-          <div class="card hidden" id="mfg-log-card">
-            <div class="card-title">
-              <span>سجل سندات التصنيع</span>
-              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('mfg')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
+          <div class="card hidden" id="mfg-log-card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">سجل سندات التصنيع</div>
+                <div class="text-xs text-muted">مراجعة السندات وتصدير PDF أو الإلغاء العكسي</div>
+              </div>
+              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('mfg')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
             </div>
-            <div class="table-wrap">
+            <div id="mfg-log-pills" class="sq-pills-row"></div>
+            <div id="mfg-orders-mobile-feed" class="sq-feed wa-mobile-only"></div>
+            <div class="table-wrap wa-desktop-only">
               <table>
                 <thead>
                   <tr>
@@ -5941,91 +6179,134 @@
             </button>
           </div>
 
-          <div class="card hidden" id="wh-trf-form-card">
-            <div class="card-title">
-              <span>تحويل بضاعة إلى مستودع فرع آخر</span>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="badge badge-info">مسودة محفوظة تلقائياً</span>
-                <button type="button" class="btn-danger btn-sm" onclick="discardStockTransferDraft()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> حذف كامل التحويل</button>
+          <div class="card hidden sq-has-sticky-bar" id="wh-trf-form-card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">أمر تحويل بضاعة</div>
+                <div class="text-xs text-muted">مسودة محفوظة تلقائياً • بضاعة بالطريق حتى الاستلام</div>
               </div>
+              <button type="button" class="btn-danger btn-sm" onclick="discardStockTransferDraft()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> تفريغ</button>
             </div>
             <div id="trf-resend-banner" class="hidden mb-2" style="background:#fef3c7;border:1.5px solid #d97706;color:#92400e;border-radius:10px;padding:9px 12px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <div id="trf-resend-banner-text" style="font-weight:700;line-height:1.5;"></div>
-              <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:3px 9px;font-size:11.5px;border-color:#d97706;color:#92400e;" onclick="clearResendTransferBanner()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> إلغاء الربط</button>
+              <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:3px 9px;font-size:11.5px;border-color:#d97706;color:#92400e;" onclick="clearResendTransferBanner()">إلغاء الربط</button>
             </div>
-            <div class="grid grid-2 mb-2">
-              <div>
-                <label>من مستودع (المُرسل)</label>
-                <select id="trf-stock-from" onchange="saveTransferDraft();filterTrfItems(true);"></select>
-              </div>
-              <div>
-                <label>إلى مستودع (المُستلم)</label>
-                <select id="trf-stock-to" onchange="saveTransferDraft()"></select>
-              </div>
-            </div>
-            <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1.5px dashed #99d1bf;margin-bottom:12px;">
-              <input type="hidden" id="trf-item-select" value="" />
-              <div id="sp-trf-root" class="mb-2">
-                <label>اختر المادة للتحويل</label>
-                  <button type="button" id="sp-trf-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('trf')">
-                    <span class="item-pick-trigger-left"><span>🔍 اختر مادة للتحويل...</span></span>
-                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
-                  </button>
-                  <div id="sp-trf-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('trf')">
-                    <div class="inv-selected-chip-main">
-                      <div class="inv-selected-chip-name" id="sp-trf-chip-name">—</div>
-                      <div class="inv-selected-chip-meta" id="sp-trf-chip-meta">—</div>
-                    </div>
-                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('trf')">تغيير</button>
+
+            <div class="od-dual-layout">
+              <div class="od-main-col">
+                <div class="grid grid-2 mb-2" style="gap:8px;">
+                  <div>
+                    <label class="text-xs">من مستودع (المُرسل)</label>
+                    <select id="trf-stock-from" onchange="saveTransferDraft();filterTrfItems(true);syncTransferSummaryUI();"></select>
+                  </div>
+                  <div>
+                    <label class="text-xs">إلى مستودع (المُستلم)</label>
+                    <select id="trf-stock-to" onchange="saveTransferDraft();syncTransferSummaryUI();"></select>
                   </div>
                 </div>
-              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
-                <div>
-                  <label>الكمية <span id="trf-item-stock-hint" class="text-xs text-muted"></span></label>
-                  <input type="number" id="trf-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTransferLine();}" style="background:#ffffff;" />
+
+                <div class="sq-input-zone">
+                  <input type="hidden" id="trf-item-select" value="" />
+                  <div id="sp-trf-root" class="mb-2">
+                    <button type="button" id="sp-trf-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('trf')">
+                      <span class="item-pick-trigger-left"><span>اختر المادة للتحويل...</span></span>
+                      <span class="item-pick-trigger-badge">انتقاء مادة</span>
+                    </button>
+                    <div id="sp-trf-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('trf')">
+                      <div class="inv-selected-chip-main">
+                        <div class="inv-selected-chip-name" id="sp-trf-chip-name">—</div>
+                        <div class="inv-selected-chip-meta" id="sp-trf-chip-meta">—</div>
+                      </div>
+                      <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('trf')">تغيير</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
+                    <div>
+                      <label class="text-xs">الكمية <span id="trf-item-stock-hint" class="text-xs text-muted"></span></label>
+                      <input type="number" id="trf-item-qty" step="any" min="0.0001" dir="ltr" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addTransferLine();}" />
+                    </div>
+                    <div>
+                      <label class="text-xs">ملاحظة التعبئة <span class="text-xs text-muted">(اختياري)</span></label>
+                      <input type="text" id="trf-item-note" maxlength="250" placeholder="مثال: 2 كيس 25 + 1 كيس 10..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTransferLine();}" />
+                    </div>
+                  </div>
+                  <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:42px;" onclick="addTransferLine()">+ إضافة للتحويل</button>
                 </div>
-                <div>
-                  <label>ملاحظة المادة <span class="text-xs text-muted">(اختياري)</span></label>
-                  <input type="text" id="trf-item-note" maxlength="250" placeholder="مثال: 2 كيس 25 + 1 كيس 10..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTransferLine();}" style="background:#ffffff;" />
+
+                <div class="table-wrap mb-2 wa-desktop-only">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th style="width:46px;text-align:center;">#</th>
+                        <th>المادة</th>
+                        <th style="width:130px;">الكمية (قابلة للتعديل)</th>
+                        <th>ملاحظة المادة / التعبئة</th>
+                        <th style="width:68px;text-align:center;">حذف</th>
+                      </tr>
+                    </thead>
+                    <tbody id="trf-lines-body">
+                      <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="trf-lines-mobile-body" class="sq-feed wa-mobile-only mb-2"></div>
+
+                <!-- Progressive Disclosure: Transfer Note -->
+                <div class="sq-opt-chips">
+                  <button type="button" id="trf-note-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('trf-note-wrap', 'trf-note-chip')">
+                    <span>+ ملاحظات الإرسالية</span>
+                  </button>
+                </div>
+                <div id="trf-note-wrap" class="hidden mb-2">
+                  <label class="text-xs">ملاحظات الإرسالية</label>
+                  <input type="text" id="trf-stock-notes" placeholder="ملاحظات للسائق أو المستودع المستلم..." oninput="saveTransferDraft();syncTransferSummaryUI();" />
                 </div>
               </div>
-              <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addTransferLine()">+ إضافة للتحويل</button>
-            </div>
 
-            <div class="table-wrap mb-2 inv-desktop-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th style="width:46px;text-align:center;">#</th>
-                    <th>المادة</th>
-                    <th style="width:130px;">الكمية (قابلة للتعديل)</th>
-                    <th>ملاحظة المادة / التعبئة</th>
-                    <th style="width:68px;text-align:center;">حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="trf-lines-body">
-                  <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div id="trf-lines-mobile-body" class="inv-mobile-list mb-2"></div>
+              <div class="od-side-col">
+                <div class="sq-impact-card">
+                  <div class="sq-impact-head">
+                    <span class="sq-impact-title">ملخص إرسالية التحويل</span>
+                    <span class="sq-mchip is-sky" id="trf-sum-badge">0 أصناف</span>
+                  </div>
+                  <div class="sq-impact-grid">
+                    <div class="sq-impact-box">
+                      <div class="sq-impact-lbl">عدد المواد</div>
+                      <div class="sq-impact-val" id="trf-sum-count">0</div>
+                    </div>
+                    <div class="sq-impact-box is-accent">
+                      <div class="sq-impact-lbl">إجمالي الكميات</div>
+                      <div class="sq-impact-val" id="trf-sum-qty">0</div>
+                    </div>
+                  </div>
+                  <div class="sq-impact-route" id="trf-sum-route">—</div>
+                </div>
 
-            <div class="mb-2">
-              <label>ملاحظات الإرسالية</label>
-              <input type="text" id="trf-stock-notes" placeholder="ملاحظات..." oninput="saveTransferDraft()" />
-            </div>
-            <div class="inv-footer-actions">
-              <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftStockTransferPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
-              <button type="button" id="btn-post-trf" class="btn-primary" style="flex:1;" onclick="submitStockTransfer()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> إرسال البضاعة</button>
+                <div class="sq-sticky-bar">
+                  <div class="sq-sticky-meta">
+                    <div class="sq-sticky-main" id="trf-sticky-main">0 أصناف</div>
+                    <div class="sq-sticky-sub" id="trf-sticky-sub">إرسالية تحويل مخزني</div>
+                  </div>
+                  <div class="sq-sticky-acts">
+                    <button type="button" class="sq-eye-btn" onclick="previewDraftStockTransferPdf()" title="معاينة PDF"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button type="button" id="btn-post-trf" class="btn-primary" onclick="submitStockTransfer()">إرسال البضاعة</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="card hidden" id="wh-trf-log-card">
-            <div class="card-title">
-              <span>تحويلات البضاعة بالطريق والمستلمة</span>
-              <button type="button" id="btn-toggle-hidden-trf" class="btn-outline btn-sm hidden" onclick="toggleShowHiddenRejectedTransfers()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> المرفوضات المخفية (0)</button>
+          <div class="card hidden" id="wh-trf-log-card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">سجل تحويلات البضاعة</div>
+                <div class="text-xs text-muted">بالطريق للاستلام • المستلمة • المرفوضة</div>
+              </div>
+              <button type="button" id="btn-toggle-hidden-trf" class="btn-outline btn-sm hidden" onclick="toggleShowHiddenRejectedTransfers()">المرفوضات المخفية (0)</button>
             </div>
-            <div class="table-wrap">
+            <div id="trf-log-pills" class="sq-pills-row"></div>
+            <div id="stock-transfers-mobile-feed" class="sq-feed wa-mobile-only"></div>
+            <div class="table-wrap wa-desktop-only">
               <table>
                 <thead>
                   <tr><th>الرقم</th><th>من</th><th>إلى</th><th>الأصناف</th><th>الحالة</th><th>التفاصيل</th><th>إجراء</th></tr>
@@ -6038,118 +6319,159 @@
 
         <!-- Sub-panel: Admin Stock Adjustments / Opening Balances -->
         <div id="wh-adjust" class="sub-panel hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>تسوية مخزنية / رصيد افتتاحي لبضاعة (للمحاسب الرئيسي)</span>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="badge badge-info">مسودة محفوظة تلقائياً</span>
-                <button type="button" class="btn-danger btn-sm" onclick="discardAdjustmentDraft()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> حذف كامل التسوية</button>
-              </div>
-            </div>
-            <div class="grid grid-4 mb-2">
+          <div class="card sq-has-sticky-bar" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
               <div>
-                <label>تاريخ التسوية / الجرد</label>
-                <input type="date" id="adj-date" onchange="saveAdjustmentDraft()" />
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">التسويات المخزنية والأرصدة الافتتاحية</div>
+                <div class="text-xs text-muted">مسودة محفوظة تلقائياً • للمحاسب الرئيسي</div>
               </div>
-              <div>
-                <label>المستودع / الفرع</label>
-                <select id="adj-branch" onchange="saveAdjustmentDraft();syncSmartItemPicker('adj', true);onAdjItemSelect();"></select>
-              </div>
-              <div>
-                <label>نوع الحركة</label>
-                <select id="adj-type" onchange="onAdjTypeChange()">
-                  <option value="in">إدخال / زيادة مخزنية (+)</option>
-                  <option value="out">إخراج / عجز مخزني (-)</option>
-                </select>
-              </div>
-              <div>
-                <label>الحساب المقابل</label>
-                <select id="adj-impact" onchange="saveAdjustmentDraft()">
-                  <option value="capital">رأس المال (رصيد افتتاحي أول المدة)</option>
-                  <option value="expense">مصاريف / فروقات جرد</option>
-                  <option value="revenue">إيرادات / زيادات جرد</option>
-                </select>
-              </div>
+              <button type="button" class="btn-danger btn-sm" onclick="discardAdjustmentDraft()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> تفريغ</button>
             </div>
 
-            <!-- Add Adjustment Item Bar -->
-            <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1.5px dashed #99d1bf;margin-bottom:12px;">
-              <input type="hidden" id="adj-item" value="" />
-              <div id="sp-adj-root" class="mb-2">
-                <label>اختر المادة للتسوية / الافتتاحي</label>
-                  <button type="button" id="sp-adj-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('adj')">
-                    <span class="item-pick-trigger-left"><span>🔍 اختر مادة للتسوية / الافتتاحي...</span></span>
-                    <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
-                  </button>
-                  <div id="sp-adj-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('adj')">
-                    <div class="inv-selected-chip-main">
-                      <div class="inv-selected-chip-name" id="sp-adj-chip-name">—</div>
-                      <div class="inv-selected-chip-meta" id="sp-adj-chip-meta">—</div>
+            <!-- One-Tap Movement Type Tabs (synced with #adj-type) -->
+            <div class="sq-tabs">
+              <button type="button" id="adj-tab-in" class="sq-tab-btn is-active" onclick="setAdjTypeTap('in')">إدخال / زيادة مخزنية (+)</button>
+              <button type="button" id="adj-tab-out" class="sq-tab-btn" onclick="setAdjTypeTap('out')">إخراج / عجز أو تالف (−)</button>
+            </div>
+            <select id="adj-type" class="hidden" onchange="onAdjTypeChange()">
+              <option value="in">إدخال / زيادة مخزنية (+)</option>
+              <option value="out">إخراج / عجز مخزني (-)</option>
+            </select>
+            <select id="adj-impact" class="hidden" onchange="saveAdjustmentDraft();syncAdjSummaryUI();">
+              <option value="capital">رأس المال (رصيد افتتاحي أول المدة)</option>
+              <option value="expense">مصاريف / فروقات جرد</option>
+              <option value="revenue">إيرادات / زيادات جرد</option>
+            </select>
+
+            <div class="od-dual-layout">
+              <div class="od-main-col">
+                <div class="mb-2">
+                  <label class="text-xs">المستودع / الفرع</label>
+                  <select id="adj-branch" onchange="saveAdjustmentDraft();syncSmartItemPicker('adj', true);onAdjItemSelect();syncAdjSummaryUI();"></select>
+                </div>
+
+                <!-- One-Tap Counter Account Pills -->
+                <div class="sq-pills-row mb-2" id="adj-impact-pills">
+                  <button type="button" class="sq-pill is-active" data-adj-imp="capital" onclick="setAdjImpactTap('capital')">رأس المال (افتتاحي)</button>
+                  <button type="button" class="sq-pill" data-adj-imp="revenue" onclick="setAdjImpactTap('revenue')">إيرادات / زيادات جرد</button>
+                  <button type="button" class="sq-pill" data-adj-imp="expense" onclick="setAdjImpactTap('expense')">مصاريف / فروقات جرد</button>
+                </div>
+
+                <!-- Add Adjustment Item Zone -->
+                <div class="sq-input-zone">
+                  <input type="hidden" id="adj-item" value="" />
+                  <div id="sp-adj-root" class="mb-2">
+                    <button type="button" id="sp-adj-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('adj')">
+                      <span class="item-pick-trigger-left"><span>اختر المادة للتسوية / الافتتاحي...</span></span>
+                      <span class="item-pick-trigger-badge">انتقاء مادة</span>
+                    </button>
+                    <div id="sp-adj-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('adj')">
+                      <div class="inv-selected-chip-main">
+                        <div class="inv-selected-chip-name" id="sp-adj-chip-name">—</div>
+                        <div class="inv-selected-chip-meta" id="sp-adj-chip-meta">—</div>
+                      </div>
+                      <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('adj')">تغيير</button>
                     </div>
-                    <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('adj')">تغيير</button>
+                  </div>
+                  <div class="grid grid-3 items-center" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">الكمية <span id="adj-item-stock-hint" class="text-xs text-muted"></span></label>
+                      <input type="number" id="adj-qty" step="any" min="0.0001" dir="ltr" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addAdjustmentLine();}" />
+                    </div>
+                    <div>
+                      <label class="text-xs">تكلفة الوحدة ($)</label>
+                      <input type="number" id="adj-cost" step="any" min="0" dir="ltr" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addAdjustmentLine();}" />
+                    </div>
+                    <div style="display:flex;align-items:flex-end;gap:6px;">
+                      <button type="button" id="btn-add-adj-line" class="btn-primary btn-sm" style="flex:1;min-height:42px;" onclick="addAdjustmentLine()">+ إضافة للتسوية</button>
+                      <button type="button" id="btn-cancel-adj-edit" class="btn-outline btn-sm hidden" style="min-height:42px;padding:0 12px;" onclick="cancelEditAdjustmentLine()">إلغاء</button>
+                    </div>
                   </div>
                 </div>
-              <div class="grid grid-3 items-center">
-                <div>
-                  <label>الكمية <span id="adj-item-stock-hint" class="text-xs text-muted"></span></label>
-                  <input type="number" id="adj-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAdjustmentLine();}" style="background:#ffffff;" />
+
+                <div class="table-wrap mb-2 wa-desktop-only">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th style="width:46px;text-align:center;">#</th>
+                        <th>المادة</th>
+                        <th>الكمية</th>
+                        <th>التكلفة ($)</th>
+                        <th>الإجمالي ($)</th>
+                        <th style="width:112px;text-align:center;">إجراء</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adj-lines-body">
+                      <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
+                    </tbody>
+                  </table>
                 </div>
-                <div>
-                  <label>تكلفة الوحدة ($ USD)</label>
-                  <input type="number" id="adj-cost" step="any" min="0" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addAdjustmentLine();}" style="background:#ffffff;" />
+                <div id="adj-lines-mobile-body" class="sq-feed wa-mobile-only mb-2"></div>
+
+                <!-- Ready Reason Chips + Input -->
+                <div class="mb-2">
+                  <label class="text-xs">السبب / البيان (إلزامي)</label>
+                  <div class="sq-reason-chips">
+                    <button type="button" class="sq-reason-chip" onclick="pickAdjReasonChip('رصيد افتتاحي أول المدة')">رصيد افتتاحي</button>
+                    <button type="button" class="sq-reason-chip" onclick="pickAdjReasonChip('تسوية جرد دوري')">جرد دوري</button>
+                    <button type="button" class="sq-reason-chip" onclick="pickAdjReasonChip('تالف مباشر')">تالف مباشر</button>
+                    <button type="button" class="sq-reason-chip" onclick="pickAdjReasonChip('فرق وزن / تعبئة')">فرق وزن</button>
+                    <button type="button" class="sq-reason-chip" onclick="pickAdjReasonChip('تصحيح خطأ إدخال')">تصحيح إدخال</button>
+                  </div>
+                  <input type="text" id="adj-reason" placeholder="اختر سبباً أعلاه أو اكتب بياناً..." oninput="saveAdjustmentDraft();syncAdjSummaryUI();" />
                 </div>
-                <div style="display:flex;align-items:flex-end;gap:6px;">
-                  <button type="button" id="btn-add-adj-line" class="btn-primary btn-sm" style="flex:1;min-height:44px;" onclick="addAdjustmentLine()">+ إضافة للتسوية</button>
-                  <button type="button" id="btn-cancel-adj-edit" class="btn-outline btn-sm hidden" style="min-height:44px;padding:0 12px;" onclick="cancelEditAdjustmentLine()">إلغاء</button>
+
+                <!-- Progressive Disclosure: Date Chip -->
+                <div class="sq-opt-chips">
+                  <button type="button" id="adj-date-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('adj-date-wrap', 'adj-date-chip')">
+                    <span id="adj-date-chip-lbl">التاريخ: اليوم</span>
+                  </button>
+                </div>
+                <div id="adj-date-wrap" class="hidden mb-2">
+                  <label class="text-xs">تاريخ التسوية / الجرد</label>
+                  <input type="date" id="adj-date" onchange="saveAdjustmentDraft();syncAdjSummaryUI();" />
                 </div>
               </div>
-            </div>
 
-            <div class="table-wrap mb-2 inv-desktop-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th style="width:46px;text-align:center;">#</th>
-                    <th>المادة</th>
-                    <th>الكمية</th>
-                    <th>التكلفة ($)</th>
-                    <th>الإجمالي ($)</th>
-                    <th style="width:112px;text-align:center;">إجراء</th>
-                  </tr>
-                </thead>
-                <tbody id="adj-lines-body">
-                  <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div id="adj-lines-mobile-body" class="inv-mobile-list mb-2"></div>
+              <!-- Side Column: Live Financial Impact Card + Sticky Bar -->
+              <div class="od-side-col">
+                <div class="sq-impact-card">
+                  <div class="sq-impact-head">
+                    <span class="sq-impact-title">الأثر المخزني والمحاسبي</span>
+                    <span class="sq-mchip is-green" id="adj-sum-type-pill">إدخال (+)</span>
+                  </div>
+                  <div class="sq-impact-grid">
+                    <div class="sq-impact-box">
+                      <div class="sq-impact-lbl">عدد المواد</div>
+                      <div class="sq-impact-val num" id="adj-count">0</div>
+                    </div>
+                    <div class="sq-impact-box is-accent">
+                      <div class="sq-impact-lbl">القيمة الإجمالية ($)</div>
+                      <div class="sq-impact-val num" id="adj-total-usd">$0.000</div>
+                    </div>
+                  </div>
+                  <div class="sq-impact-route" id="adj-sum-meta">رأس المال (رصيد افتتاحي أول المدة)</div>
+                </div>
 
-            <div class="grid grid-2 mb-2">
-              <div class="stat-box">
-                <div class="stat-label">عدد المواد في التسوية</div>
-                <div class="stat-val num" id="adj-count">0</div>
+                <div class="sq-sticky-bar">
+                  <div class="sq-sticky-meta">
+                    <div class="sq-sticky-main" id="adj-sticky-main">$0.000</div>
+                    <div class="sq-sticky-sub" id="adj-sticky-sub">0 مواد • تسوية مخزنية</div>
+                  </div>
+                  <div class="sq-sticky-acts">
+                    <button type="button" class="sq-eye-btn" onclick="previewDraftStockAdjustmentPdf()" title="معاينة PDF"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button type="button" id="btn-post-adj" class="btn-primary" onclick="submitAdjustment()">ترحيل التسوية</button>
+                  </div>
+                </div>
               </div>
-              <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-                <div class="stat-label" style="color:var(--primary-dark);">إجمالي قيمة التسوية ($ USD)</div>
-                <div class="stat-val num" style="color:var(--primary-dark);" id="adj-total-usd">$0.000</div>
-              </div>
-            </div>
-
-            <div class="mb-2">
-              <label>السبب / البيان (إلزامي)</label>
-              <input type="text" id="adj-reason" placeholder="مثال: رصيد افتتاحي 2026..." oninput="saveAdjustmentDraft()" />
-            </div>
-            <div class="inv-footer-actions">
-              <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:122px;" onclick="previewDraftStockAdjustmentPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
-              <button type="button" id="btn-post-adj" class="btn-primary" style="flex:1;" onclick="submitAdjustment()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7h6l-3-7z"/><path d="M19 7l-3 7h6l-3-7z"/><path d="M8 21h8"/></svg> ترحيل التسوية المخزنية</button>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-title">
-              <span>📋 سجل التسويات المخزنية والأرصدة الافتتاحية</span>
-            </div>
-            <div class="table-wrap">
+          <div class="card" style="padding:12px 13px;">
+            <div class="font-bold mb-2" style="font-size:15.5px;color:var(--secondary);">سجل التسويات المخزنية والأرصدة الافتتاحية</div>
+            <div id="adj-log-pills" class="sq-pills-row"></div>
+            <div id="stock-adj-mobile-feed" class="sq-feed wa-mobile-only"></div>
+            <div class="table-wrap wa-desktop-only">
               <table>
                 <thead>
                   <tr>
@@ -6380,92 +6702,136 @@
             </button>
           </div>
 
-          <div class="card hidden" id="req-form-card">
-            <div class="card-title">
-              <span id="req-form-title">📋 طلبية مواد جديدة من مستودع</span>
+          <div class="card hidden sq-has-sticky-bar" id="req-form-card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" id="req-form-title" style="font-size:15.5px;color:var(--secondary);">طلبية مواد جديدة من مستودع</div>
+                <div class="text-xs text-muted">اختر المواد أو اسحب نواقص الفرع بضغطة واحدة</div>
+              </div>
               <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" class="btn-secondary btn-sm" onclick="fillStockRequestFromBranchShortages()" title="سحب جميع المواد التي وصلت للحد الأدنى في فرعك تلقائياً">⚡ سحب نواقص فرعي</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="fillStockRequestFromBranchShortages()" title="سحب جميع المواد التي وصلت للحد الأدنى في فرعك تلقائياً">سحب نواقص فرعي</button>
                 <button type="button" id="btn-cancel-req-edit" class="btn-outline btn-sm hidden" onclick="resetStockRequestForm()">إلغاء التعديل</button>
               </div>
             </div>
             <input type="hidden" id="req-edit-id" value="" />
-            <div class="grid grid-2 mb-2">
-              <div class="admin-only">
-                <label>الفرع الطالب</label>
-                <select id="req-from-branch" onchange="syncSmartItemPicker('req', true)"></select>
-              </div>
-              <div>
-                <label>المستودع المستهدف (المُجهِّز)</label>
-                <select id="req-to-branch"></select>
-              </div>
-            </div>
 
-            <div style="background:#eaf5f1;padding:12px;border-radius:10px;border:1.5px dashed #99d1bf;margin-bottom:12px;">
-              <input type="hidden" id="req-item-select" value="" />
-              <div id="sp-req-root" class="mb-2">
-                <label>اختر المادة المطلوبة</label>
-                <button type="button" id="sp-req-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('req')">
-                  <span class="item-pick-trigger-left"><span>🔍 اختر مادة لإضافتها للطلبية...</span></span>
-                  <span class="item-pick-trigger-badge"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> تصفح</span>
-                </button>
-                <div id="sp-req-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('req')">
-                  <div class="inv-selected-chip-main">
-                    <div class="inv-selected-chip-name" id="sp-req-chip-name">—</div>
-                    <div class="inv-selected-chip-meta" id="sp-req-chip-meta">—</div>
+            <div class="od-dual-layout">
+              <div class="od-main-col">
+                <div class="grid grid-2 mb-2" style="gap:8px;">
+                  <div class="admin-only">
+                    <label class="text-xs">الفرع الطالب</label>
+                    <select id="req-from-branch" onchange="syncSmartItemPicker('req', true);syncReqSummaryUI();"></select>
                   </div>
-                  <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('req')">تغيير</button>
+                  <div>
+                    <label class="text-xs">المستودع المستهدف (المُجهِّز)</label>
+                    <select id="req-to-branch" onchange="syncReqSummaryUI();"></select>
+                  </div>
+                </div>
+
+                <div class="sq-input-zone">
+                  <input type="hidden" id="req-item-select" value="" />
+                  <div id="sp-req-root" class="mb-2">
+                    <button type="button" id="sp-req-trigger" class="item-pick-trigger" onclick="openItemPickerSheet('req')">
+                      <span class="item-pick-trigger-left"><span>اختر مادة لإضافتها للطلبية...</span></span>
+                      <span class="item-pick-trigger-badge">انتقاء مادة</span>
+                    </button>
+                    <div id="sp-req-chip" class="inv-selected-chip is-clickable hidden" onclick="openItemPickerSheet('req')">
+                      <div class="inv-selected-chip-main">
+                        <div class="inv-selected-chip-name" id="sp-req-chip-name">—</div>
+                        <div class="inv-selected-chip-meta" id="sp-req-chip-meta">—</div>
+                      </div>
+                      <button type="button" class="inv-selected-chip-btn" onclick="event.stopPropagation();openItemPickerSheet('req')">تغيير</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
+                    <div>
+                      <label class="text-xs">الكمية المطلوبة</label>
+                      <input type="number" id="req-item-qty" step="any" min="0.0001" dir="ltr" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addStockRequestLine();}" />
+                    </div>
+                    <div>
+                      <label class="text-xs">ملاحظة التعبئة <span class="text-xs text-muted">(اختياري)</span></label>
+                      <input type="text" id="req-item-note" maxlength="250" placeholder="مثال: 2 كيس 25 + 1 كيس 10..." onkeydown="if(event.key==='Enter'){event.preventDefault();addStockRequestLine();}" />
+                    </div>
+                  </div>
+                  <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:42px;" onclick="addStockRequestLine()">+ إضافة للطلبية</button>
+                </div>
+
+                <div class="table-wrap mb-2 wa-desktop-only">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th style="width:46px;text-align:center;">#</th>
+                        <th>المادة</th>
+                        <th style="width:130px;">الكمية المطلوبة</th>
+                        <th>ملاحظة المادة / التعبئة</th>
+                        <th style="width:68px;text-align:center;">حذف</th>
+                      </tr>
+                    </thead>
+                    <tbody id="req-lines-body">
+                      <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="req-lines-mobile-body" class="sq-feed wa-mobile-only mb-2"></div>
+
+                <!-- Progressive Disclosure: Request Notes -->
+                <div class="sq-opt-chips">
+                  <button type="button" id="req-note-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('req-note-wrap', 'req-note-chip')">
+                    <span>+ ملاحظات الطلبية</span>
+                  </button>
+                </div>
+                <div id="req-note-wrap" class="hidden mb-2">
+                  <label class="text-xs">ملاحظات الطلبية (اختياري)</label>
+                  <input type="text" id="req-notes" placeholder="مثال: مستعجل لدوام المساء..." oninput="syncReqSummaryUI()" />
                 </div>
               </div>
-              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
-                <div>
-                  <label>الكمية المطلوبة</label>
-                  <input type="number" id="req-item-qty" step="any" min="0.0001" placeholder="أدخل الكمية..." onkeydown="if(event.key==='Enter'){event.preventDefault();addStockRequestLine();}" style="background:#ffffff;" />
+
+              <div class="od-side-col">
+                <div class="sq-impact-card">
+                  <div class="sq-impact-head">
+                    <span class="sq-impact-title">ملخص الطلبية</span>
+                    <span class="sq-mchip is-green" id="req-sum-badge">0 أصناف</span>
+                  </div>
+                  <div class="sq-impact-grid">
+                    <div class="sq-impact-box">
+                      <div class="sq-impact-lbl">عدد المواد</div>
+                      <div class="sq-impact-val" id="req-sum-count">0</div>
+                    </div>
+                    <div class="sq-impact-box is-accent">
+                      <div class="sq-impact-lbl">إجمالي المطلوب</div>
+                      <div class="sq-impact-val" id="req-sum-qty">0</div>
+                    </div>
+                  </div>
+                  <div class="sq-impact-route" id="req-sum-route">—</div>
                 </div>
-                <div>
-                  <label>ملاحظة المادة <span class="text-xs text-muted">(اختياري)</span></label>
-                  <input type="text" id="req-item-note" maxlength="250" placeholder="مثال: 2 كيس 25 + 1 كيس 10..." onkeydown="if(event.key==='Enter'){event.preventDefault();addStockRequestLine();}" style="background:#ffffff;" />
+
+                <div class="sq-sticky-bar">
+                  <div class="sq-sticky-meta">
+                    <div class="sq-sticky-main" id="req-sticky-main">0 أصناف</div>
+                    <div class="sq-sticky-sub" id="req-sticky-sub">طلبية مواد داخلية</div>
+                  </div>
+                  <div class="sq-sticky-acts">
+                    <button type="button" class="sq-eye-btn" onclick="previewDraftStockRequestPdf()" title="معاينة PDF"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button type="button" id="btn-save-req" class="btn-primary" onclick="submitStockRequest()">إرسال الطلبية</button>
+                  </div>
                 </div>
               </div>
-              <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:44px;" onclick="addStockRequestLine()">+ إضافة للطلبية</button>
-            </div>
-
-            <div class="table-wrap mb-2 inv-desktop-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th style="width:46px;text-align:center;">#</th>
-                    <th>المادة</th>
-                    <th style="width:130px;">الكمية المطلوبة</th>
-                    <th>ملاحظة المادة / التعبئة</th>
-                    <th style="width:68px;text-align:center;">حذف</th>
-                  </tr>
-                </thead>
-                <tbody id="req-lines-body">
-                  <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div id="req-lines-mobile-body" class="inv-mobile-list mb-2"></div>
-
-            <div class="mb-2">
-              <label>ملاحظات الطلبية (اختياري)</label>
-              <input type="text" id="req-notes" placeholder="مثال: مستعجل لدوام المساء..." />
-            </div>
-            <div class="inv-footer-actions">
-              <button type="button" class="btn-secondary" style="flex:0 0 auto;min-width:124px;" onclick="previewDraftStockRequestPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة PDF</button>
-              <button type="button" id="btn-save-req" class="btn-primary" style="flex:1;" onclick="submitStockRequest()">📤 إرسال الطلبية للمستودع المستهدف</button>
             </div>
           </div>
 
-          <div class="card hidden" id="req-log-card">
-            <div class="card-title">
-              <span>📦 متابعة وتجهيز الطلبيات</span>
+          <div class="card hidden" id="req-log-card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">متابعة وتجهيز الطلبيات</div>
+                <div class="text-xs text-muted">الطلبيات الواردة للتجهيز وطلباتي الصادرة</div>
+              </div>
               <button type="button" class="btn-outline btn-sm" onclick="fetchStockRequests(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
             </div>
-            <div class="stmt-seg-bar seg-2 mb-2">
-              <button type="button" id="btn-req-tab-in" class="stmt-seg-btn is-active" onclick="switchStockRequestTab('in')">📥 الواردة للتجهيز (<span id="req-in-pending-cnt">0</span>)</button>
-              <button type="button" id="btn-req-tab-out" class="stmt-seg-btn" onclick="switchStockRequestTab('out')">📤 طلباتي الصادرة (<span id="req-out-pending-cnt">0</span>)</button>
+            <div class="sq-tabs">
+              <button type="button" id="btn-req-tab-in" class="sq-tab-btn is-active" onclick="switchStockRequestTab('in')"><span>الواردة للتجهيز</span><span class="sq-tab-cnt" id="req-in-pending-cnt">0</span></button>
+              <button type="button" id="btn-req-tab-out" class="sq-tab-btn" onclick="switchStockRequestTab('out')"><span>طلباتي الصادرة</span><span class="sq-tab-cnt" id="req-out-pending-cnt">0</span></button>
             </div>
+            <div id="req-status-pills" class="sq-pills-row"></div>
             <div id="req-tab-in-wrap"></div>
             <div id="req-tab-out-wrap" class="hidden"></div>
           </div>
@@ -9154,7 +9520,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v157</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v158</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -11015,8 +11381,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v157) -->
-  <script src="app.js?v=157" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v158) -->
+  <script src="app.js?v=158" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

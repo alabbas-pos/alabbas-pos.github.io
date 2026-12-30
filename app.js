@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v157 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v158 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 157;
-    const APP_VERSION_LABEL = 'v157';
+    const APP_VERSION_NUM = 158;
+    const APP_VERSION_LABEL = 'v158';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -2132,6 +2132,7 @@
       } else if (mode === 'new') {
         setSubScreenTitle('أمر تحويل بضاعة جديد');
         filterTrfItems(true);
+        syncTransferSummaryUI();
       } else {
         setSubScreenTitle('سجل تحويلات البضاعة');
         renderTransfersTables();
@@ -13831,30 +13832,190 @@
       onMfgInSelect();
       renderMfgInputs();
     }
+
+    // =========================================================================
+    // v158: WAREHOUSE OPERATIONS UI HELPERS (Progressive Chips, Live Summaries,
+    //       Status Filter Pills & Mobile Two-Line Cards)
+    // =========================================================================
+    let trfLogStatusFilter = 'all';
+    let mfgLogStatusFilter = 'all';
+    let adjLogStatusFilter = 'all';
+    let reqLogStatusFilter = 'all';
+
+    function toggleWhOptionalField(wrapId, chipId, forceOpen = null) {
+      const wrap = document.getElementById(wrapId);
+      const chip = document.getElementById(chipId);
+      if (!wrap) return;
+      const open = forceOpen === null ? wrap.classList.contains('hidden') : Boolean(forceOpen);
+      wrap.classList.toggle('hidden', !open);
+      if (chip) chip.classList.toggle('is-open', open);
+    }
+
+    function syncMfgOptionalChips() {
+      const todayIso = getLocalIsoDate(new Date().toISOString());
+      const dVal = document.getElementById('mfg-date')?.value || todayIso;
+      const dLbl = document.getElementById('mfg-date-chip-lbl');
+      if (dLbl) dLbl.textContent = dVal === todayIso ? 'التاريخ: اليوم' : `التاريخ: ${dVal}`;
+      const hasNote = Boolean((document.getElementById('mfg-notes')?.value || '').trim());
+      if (hasNote) toggleWhOptionalField('mfg-note-wrap', 'mfg-note-chip', true);
+    }
+
+    function syncTransferSummaryUI() {
+      const cnt = (trfLines || []).length;
+      const totQty = (trfLines || []).reduce((s, l) => s + Number(l.qty || 0), 0);
+      const fromEl = document.getElementById('trf-stock-from');
+      const toEl = document.getElementById('trf-stock-to');
+      const fromTxt = fromEl?.options[fromEl.selectedIndex]?.textContent || 'المُرسل';
+      const toTxt = toEl?.options[toEl.selectedIndex]?.textContent || 'المُستلم';
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setT('trf-sum-badge', `${fmt(cnt, 0)} أصناف`);
+      setT('trf-sum-count', fmt(cnt, 0));
+      setT('trf-sum-qty', fmt(totQty, 3));
+      setT('trf-sum-route', `${fromTxt}  ←  ${toTxt}`);
+      setT('trf-sticky-main', cnt ? `${fmt(cnt, 0)} مواد • ${fmt(totQty, 2)}` : '0 أصناف');
+      setT('trf-sticky-sub', `إلى ${toTxt}`);
+      const hasNote = Boolean((document.getElementById('trf-stock-notes')?.value || '').trim());
+      if (hasNote) toggleWhOptionalField('trf-note-wrap', 'trf-note-chip', true);
+    }
+
+    function syncReqSummaryUI() {
+      const cnt = (reqDraftLines || []).length;
+      const totQty = (reqDraftLines || []).reduce((s, l) => s + Number(l.requested_qty || 0), 0);
+      const toEl = document.getElementById('req-to-branch');
+      const toTxt = toEl?.options[toEl.selectedIndex]?.textContent || 'المستودع المستهدف';
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setT('req-sum-badge', `${fmt(cnt, 0)} أصناف`);
+      setT('req-sum-count', fmt(cnt, 0));
+      setT('req-sum-qty', fmt(totQty, 3));
+      setT('req-sum-route', `المستودع المُجهِّز: ${toTxt}`);
+      setT('req-sticky-main', cnt ? `${fmt(cnt, 0)} مواد • ${fmt(totQty, 2)}` : '0 أصناف');
+      setT('req-sticky-sub', toTxt);
+      const hasNote = Boolean((document.getElementById('req-notes')?.value || '').trim());
+      if (hasNote) toggleWhOptionalField('req-note-wrap', 'req-note-chip', true);
+    }
+
+    function setAdjTypeTap(val) {
+      const sel = document.getElementById('adj-type');
+      if (sel) sel.value = val === 'out' ? 'out' : 'in';
+      onAdjTypeChange();
+    }
+
+    function setAdjImpactTap(val) {
+      const sel = document.getElementById('adj-impact');
+      if (sel && ['capital', 'expense', 'revenue'].includes(val)) sel.value = val;
+      saveAdjustmentDraft();
+      syncAdjSummaryUI();
+    }
+
+    function pickAdjReasonChip(text) {
+      const el = document.getElementById('adj-reason');
+      if (el) el.value = text;
+      saveAdjustmentDraft();
+      syncAdjSummaryUI();
+    }
+
+    function syncAdjSummaryUI() {
+      const adjType = document.getElementById('adj-type')?.value || 'in';
+      const impVal = document.getElementById('adj-impact')?.value || 'capital';
+      const todayIso = getLocalIsoDate(new Date().toISOString());
+      const dVal = document.getElementById('adj-date')?.value || todayIso;
+      document.getElementById('adj-tab-in')?.classList.toggle('is-active', adjType === 'in');
+      document.getElementById('adj-tab-out')?.classList.toggle('is-active', adjType === 'out');
+      document.querySelectorAll('#adj-impact-pills [data-adj-imp]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.adjImp === impVal);
+      });
+      const pill = document.getElementById('adj-sum-type-pill');
+      if (pill) {
+        pill.textContent = adjType === 'in' ? 'إدخال (+)' : 'إخراج (−)';
+        pill.className = `sq-mchip ${adjType === 'in' ? 'is-green' : 'is-red'}`;
+      }
+      const impLabels = { capital: 'رأس المال (رصيد افتتاحي أول المدة)', expense: 'مصاريف / فروقات جرد', revenue: 'إيرادات / زيادات جرد' };
+      const metaEl = document.getElementById('adj-sum-meta');
+      if (metaEl) metaEl.textContent = impLabels[impVal] || impVal;
+      const dLbl = document.getElementById('adj-date-chip-lbl');
+      if (dLbl) dLbl.textContent = dVal === todayIso ? 'التاريخ: اليوم' : `التاريخ: ${dVal}`;
+      const tot = (adjLines || []).reduce((s, l) => s + (Number(l.qty || 0) * Number(l.cost_usd || 0)), 0);
+      const cnt = (adjLines || []).length;
+      const stMain = document.getElementById('adj-sticky-main');
+      const stSub = document.getElementById('adj-sticky-sub');
+      if (stMain) stMain.textContent = `$${fmt(tot, 3)}`;
+      if (stSub) stSub.textContent = `${fmt(cnt, 0)} مواد • ${adjType === 'in' ? 'إدخال (+)' : 'إخراج (−)'}`;
+      const curReason = (document.getElementById('adj-reason')?.value || '').trim();
+      document.querySelectorAll('#wh-adjust .sq-reason-chip').forEach(ch => {
+        ch.classList.toggle('is-active', curReason && ch.textContent.trim() && curReason.includes(ch.textContent.trim()));
+      });
+    }
+
+    function setTrfLogStatusFilter(st) { trfLogStatusFilter = st || 'all'; renderTransfersTables(); }
+    function setMfgLogStatusFilter(st) { mfgLogStatusFilter = st || 'all'; renderMfgOrdersTable(); }
+    function setAdjLogStatusFilter(st) { adjLogStatusFilter = st || 'all'; renderStockAdjustmentsTable(); }
+    function setReqLogStatusFilter(st) { reqLogStatusFilter = st || 'all'; renderStockRequestsLists(); }
+
     function renderMfgInputs() {
       const tbody = document.getElementById('mfg-inputs-body');
+      const mobBox = document.getElementById('mfg-inputs-mobile-body');
       const isAdmin = userProfile?.role === 'admin';
-      tbody.innerHTML = mfgInputs.length ? mfgInputs.map((l, idx) => `
-        <tr>
-          <td class="font-bold">${escapeHtmlText(l.name)}</td>
-          <td class="num">${fmt(getStockQty(userProfile?.branch_id, l.item_id), 3)}</td>
-          <td class="num font-bold">${fmt(l.qty, 3)}</td>
-          <td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(l.unit_cost_usd, 4)}</td>
-          <td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(l.qty * l.unit_cost_usd, 4)}</td>
-          <td><button type="button" class="btn-danger btn-sm" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button></td>
-        </tr>`).join('') : `<tr><td colspan="${isAdmin ? 6 : 4}" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>`;
+      if (tbody) {
+        tbody.innerHTML = mfgInputs.length ? mfgInputs.map((l, idx) => `
+          <tr>
+            <td class="font-bold">${escapeHtmlText(l.name)}</td>
+            <td class="num">${fmt(getStockQty(userProfile?.branch_id, l.item_id), 3)}</td>
+            <td class="num font-bold">${fmt(l.qty, 3)}</td>
+            <td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(l.unit_cost_usd, 4)}</td>
+            <td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(l.qty * l.unit_cost_usd, 4)}</td>
+            <td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button></td>
+          </tr>`).join('') : `<tr><td colspan="${isAdmin ? 6 : 4}" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>`;
+      }
+      if (mobBox) {
+        mobBox.innerHTML = mfgInputs.length ? mfgInputs.map((l, idx) => {
+          const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
+          const u = itObj ? getUnitName(itObj.unit_id) : '';
+          const avail = getStockQty(userProfile?.branch_id, l.item_id);
+          return `<div class="sq-card accent-green" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(l.name)}</div>
+                <div class="sq-card-cat">المتوفر: ${sqQtyHtml(avail, u)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val">${sqQtyHtml(l.qty, u)}</div>
+                ${isAdmin ? `<div class="text-xs text-muted">${sqBdi('$' + fmt(l.qty * l.unit_cost_usd, 3))}</div>` : ''}
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips"><span class="sq-mchip">مكوّن #${idx + 1}</span></div>
+              <button type="button" class="btn-danger btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">أضف المواد المستهلكة في التصنيع</div>`;
+      }
       syncSmartItemPicker('mfgIn', true);
       onMfgInSelect();
       recalcMfgCost();
     }
     function recalcMfgCost() {
       const totalUsd = mfgInputs.reduce((s, l) => s + (l.qty * l.unit_cost_usd), 0);
-      const outQty = Number(document.getElementById('mfg-output-qty').value || 0);
+      const totalInQty = mfgInputs.reduce((s, l) => s + Number(l.qty || 0), 0);
+      const outQty = Number(document.getElementById('mfg-output-qty')?.value || 0);
+      const outItemId = Number(document.getElementById('mfg-output-item')?.value || 0);
+      const outIt = outItemId ? (state.items || []).find(i => Number(i.id) === outItemId) : null;
+      const outUnit = outIt ? getUnitName(outIt.unit_id) : '';
       const unitUsd = outQty > 0 ? (totalUsd / outQty) : 0;
-      const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
-      document.getElementById('mfg-total-usd').textContent = `$${fmt(totalUsd, 4)}`;
-      document.getElementById('mfg-unit-usd').textContent = `$${fmt(unitUsd, 4)}`;
-      document.getElementById('mfg-unit-syp').innerHTML = fmtSypHtml(roundSyp(unitUsd * rate), 0);
+      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setT('mfg-total-usd', `$${fmt(totalUsd, 4)}`);
+      setT('mfg-unit-usd', `$${fmt(unitUsd, 4)}`);
+      const sypEl = document.getElementById('mfg-unit-syp');
+      if (sypEl) sypEl.innerHTML = fmtSypHtml(roundSyp(unitUsd * rate), 0);
+      setT('mfg-sum-badge', `${fmt(mfgInputs.length, 0)} مكوّنات`);
+      const outQtyEl = document.getElementById('mfg-sum-out-qty');
+      if (outQtyEl) outQtyEl.innerHTML = sqQtyHtml(outQty, outUnit);
+      const inQtyEl = document.getElementById('mfg-sum-in-qty');
+      if (inQtyEl) inQtyEl.innerHTML = sqQtyHtml(totalInQty);
+      setT('mfg-sum-out-name', outIt ? `المنتج التام: ${outIt.name}` : 'اختر المنتج المُصنّع وأضف المكوّنات');
+      setT('mfg-sticky-main', outIt && outQty > 0 ? `${fmt(outQty, 2)} ${outUnit} • ${outIt.name}` : `${fmt(mfgInputs.length, 0)} مكوّنات`);
+      setT('mfg-sticky-sub', `${fmt(mfgInputs.length, 0)} مواد مسحوبة • إجمالي ${fmt(totalInQty, 2)}`);
+      syncMfgOptionalChips();
     }
     async function submitManufacturing() {
       if (submitLocks.mfg) return;
@@ -14117,6 +14278,7 @@
           </div>`).join('');
       }
       filterTrfItems(true);
+      syncTransferSummaryUI();
     }
     async function loadRejectedTransferForEdit(transferId) {
       const t = (state.transfers || []).find(x => Number(x.id) === Number(transferId));
@@ -14355,6 +14517,7 @@
       document.getElementById('btn-req-tab-out')?.classList.toggle('is-active', activeStockRequestTab === 'out');
       document.getElementById('req-tab-in-wrap')?.classList.toggle('hidden', activeStockRequestTab !== 'in');
       document.getElementById('req-tab-out-wrap')?.classList.toggle('hidden', activeStockRequestTab !== 'out');
+      renderStockRequestsLists();
     }
 
     function addStockRequestLine() {
@@ -14425,6 +14588,7 @@
       if (!reqDraftLines.length) {
         tbody.innerHTML = `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مضافة للطلبية بعد</td></tr>`;
         mobileBox.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">لا توجد مواد مضافة للطلبية بعد</div>`;
+        syncReqSummaryUI();
         return;
       }
       tbody.innerHTML = reqDraftLines.map((l, i) => `
@@ -14445,9 +14609,10 @@
             </div>
           </div>
           <div style="margin-top:6px;">
-            <input type="text" maxlength="250" value="${escapeHtmlText(l.item_note || '')}" placeholder="📝 ملاحظة التعبئة / الأحجام (اختياري)..." oninput="updateStockRequestDraftNote(${i}, this.value)" style="min-height:34px;padding:4px 9px;font-size:12.5px;background:#ffffff;" />
+            <input type="text" maxlength="250" value="${escapeHtmlText(l.item_note || '')}" placeholder="ملاحظة التعبئة / الأحجام (اختياري)..." oninput="updateStockRequestDraftNote(${i}, this.value)" style="min-height:34px;padding:4px 9px;font-size:12.5px;" />
           </div>
         </div>`).join('');
+      syncReqSummaryUI();
     }
 
     function fillStockRequestFromBranchShortages() {
@@ -14771,15 +14936,32 @@
       const myBr = Number(userProfile?.branch_id || 0);
       const isAdmin = userProfile?.role === 'admin';
 
-      const incoming = cachedStockRequests.filter(r => isAdmin || Number(r.to_branch_id) === myBr);
-      const outgoing = cachedStockRequests.filter(r => isAdmin || Number(r.from_branch_id) === myBr);
+      const rawIncoming = cachedStockRequests.filter(r => isAdmin || Number(r.to_branch_id) === myBr);
+      const rawOutgoing = cachedStockRequests.filter(r => isAdmin || Number(r.from_branch_id) === myBr);
 
-      const inPendingCnt = incoming.filter(r => r.status === 'pending').length;
-      const outPendingCnt = outgoing.filter(r => r.status === 'pending').length;
+      const inPendingCnt = rawIncoming.filter(r => r.status === 'pending').length;
+      const outPendingCnt = rawOutgoing.filter(r => r.status === 'pending').length;
       const inCntEl = document.getElementById('req-in-pending-cnt');
       const outCntEl = document.getElementById('req-out-pending-cnt');
       if (inCntEl) inCntEl.textContent = fmt(inPendingCnt, 0);
       if (outCntEl) outCntEl.textContent = fmt(outPendingCnt, 0);
+
+      const activeRaw = activeStockRequestTab === 'out' ? rawOutgoing : rawIncoming;
+      const pillsEl = document.getElementById('req-status-pills');
+      if (pillsEl) {
+        const cPend = activeRaw.filter(r => r.status === 'pending').length;
+        const cFul = activeRaw.filter(r => r.status === 'fulfilled').length;
+        const cCan = activeRaw.filter(r => r.status === 'cancelled').length;
+        const mkP = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${reqLogStatusFilter === k ? 'is-active' : ''}" onclick="setReqLogStatusFilter('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+        pillsEl.innerHTML = [
+          mkP('all', 'الكل', activeRaw.length),
+          mkP('pending', 'بانتظار التجهيز', cPend, 'tone-amber'),
+          mkP('fulfilled', 'تم التجهيز', cFul),
+          mkP('cancelled', 'ملغاة', cCan, 'tone-red')
+        ].join('');
+      }
+      const incoming = reqLogStatusFilter === 'all' ? rawIncoming : rawIncoming.filter(r => r.status === reqLogStatusFilter);
+      const outgoing = reqLogStatusFilter === 'all' ? rawOutgoing : rawOutgoing.filter(r => r.status === reqLogStatusFilter);
 
       const renderStatusBadge = (r) => {
         if (r.status === 'pending') return '<span class="badge badge-info">⏳ بانتظار التجهيز</span>';
@@ -15066,6 +15248,11 @@
       if (trfObj.notes) footerParts.push(`ملاحظات الإرسالية: ${trfObj.notes}`);
       if (trfObj.reject_reason) footerParts.push(`سبب الرفض: ${trfObj.reject_reason}`);
 
+      const trfFootHtml = (lines || []).length ? `<tr class="ed-total-row">
+        <td colspan="4">الإجمالي (${fmt((lines || []).length, 0)} مادة)</td>
+        <td class="num">${fmt(totalQty, 3)}</td>
+        <td></td>
+      </tr>` : '';
       openStyledPrintPdf({
         reportTitle: isDraft ? 'مسودة إرسالية تحويل مخزني' : `إرسالية تحويل مخزني — ${docNo}`,
         branchId: trfObj.from_branch_id ? Number(trfObj.from_branch_id) : null,
@@ -15073,6 +15260,8 @@
         summaryBoxes,
         headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية', 'ملاحظة / التعبئة'],
         rowsHtml,
+        tableFootHtml: trfFootHtml,
+        editorial: true,
         footerNote: footerParts.join(' • '),
         showSignatures: true,
         signatureLabels: ['توقيع المُرسِل (المستودع المُرسل)', 'توقيع المُستلِم (المستودع المستلم)']
@@ -15486,6 +15675,12 @@
       if (reqObj.notes) footerParts.push(`ملاحظات: ${reqObj.notes}`);
       if (reqObj.cancel_reason) footerParts.push(`سبب الإلغاء: ${reqObj.cancel_reason}`);
 
+      const reqFootHtml = (lines || []).length ? `<tr class="ed-total-row">
+        <td colspan="4">الإجمالي (${fmt((lines || []).length, 0)} مادة)</td>
+        <td class="num">${fmt(totalReqQty, 3)}</td>
+        ${showFulfilledCol ? `<td class="num">${fmt(totalFulQty, 3)}</td>` : ''}
+        <td></td>
+      </tr>` : '';
       openStyledPrintPdf({
         reportTitle: isDraft ? 'مسودة طلبية مواد داخلية' : `طلبية مواد داخلية — ${docNo}`,
         branchId: reqObj.from_branch_id ? Number(reqObj.from_branch_id) : null,
@@ -15495,6 +15690,8 @@
           ? ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية المطلوبة', 'الكمية المُرسَلة', 'ملاحظة / التعبئة']
           : ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية المطلوبة', 'ملاحظة / التعبئة'],
         rowsHtml,
+        tableFootHtml: reqFootHtml,
+        editorial: true,
         footerNote: footerParts.join(' • '),
         showSignatures: true,
         signatureLabels: ['توقيع الفرع الطالب', 'توقيع المستودع المُجهِّز']
@@ -15642,6 +15839,16 @@
       if (ordObj.notes) footerParts.push(`ملاحظات: ${ordObj.notes}`);
       if (ordObj.void_reason) footerParts.push(`سبب الإلغاء: ${ordObj.void_reason}`);
 
+      const mfgTotInQty = (inputs || []).reduce((s, inp) => s + Number(inp.qty || 0), 0);
+      const mfgTotCost = (inputs || []).reduce((s, inp) => {
+        const it = (state.items || []).find(x => Number(x.id) === Number(inp.item_id));
+        return s + (Number(inp.qty || 0) * Number(inp.unit_cost_usd ?? it?.avg_cost_usd ?? 0));
+      }, 0);
+      const mfgFootHtml = (inputs || []).length ? `<tr class="ed-total-row">
+        <td colspan="4">الإجمالي (${fmt((inputs || []).length, 0)} مكوّن)</td>
+        <td class="num">${fmt(mfgTotInQty, 3)}</td>
+        ${isAdmin ? `<td>—</td><td class="num">$${fmt(ordObj.total_cost_usd || mfgTotCost, 3)}</td>` : ''}
+      </tr>` : '';
       openStyledPrintPdf({
         reportTitle: isDraft ? 'مسودة سند تصنيع وإنتاج' : `سند تصنيع وإنتاج — ${docNo}`,
         branchId: ordObj.branch_id ? Number(ordObj.branch_id) : null,
@@ -15656,6 +15863,8 @@
           ? ['#', 'المادة المسحوبة', 'الصنف', 'الوحدة', 'الكمية المسحوبة', 'التكلفة ($)', 'الإجمالي ($)']
           : ['#', 'المادة المسحوبة', 'الصنف', 'الوحدة', 'الكمية المسحوبة'],
         rowsHtml,
+        tableFootHtml: mfgFootHtml,
+        editorial: true,
         footerNote: footerParts.join(' • '),
         showSignatures: true,
         signatureLabels: ['توقيع مسؤول التصنيع / الفرع', 'اعتماد الإدارة']
@@ -15814,6 +16023,7 @@
         costEl.placeholder = adjType === 'out' ? 'تلقائي (متوسط المستودع)' : '0';
       }
       renderAdjustmentLines();
+      syncAdjSummaryUI();
       if (!skipSave) saveAdjustmentDraft();
     }
     function syncAdjEditButtonUI() {
@@ -15970,6 +16180,7 @@
       const tot = adjLines.reduce((s, l) => s + (l.qty * l.cost_usd), 0);
       document.getElementById('adj-count').textContent = adjLines.length;
       document.getElementById('adj-total-usd').textContent = `$${fmt(tot, 3)}`;
+      syncAdjSummaryUI();
       const editSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
       const delSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
       if (!adjLines.length) {
@@ -25599,12 +25810,61 @@ ${reasons.join(' • ')}
 
     function renderMfgOrdersTable() {
       const tbody = document.getElementById('mfg-orders-body');
-      if (!tbody) return;
+      const mobFeed = document.getElementById('mfg-orders-mobile-feed');
+      if (!tbody && !mobFeed) return;
       const isAdmin = userProfile.role === 'admin';
-      tbody.innerHTML = (state.mfgOrders || []).map(o => {
-        const canVoid = o.status === 'posted' && (isAdmin || o.branch_id === userProfile.branch_id);
-        return `<tr class="${isAdmin ? 'tr-br-accent ' + getBranchColorClass(o.branch_id) : ''}"><td class="${isAdmin ? 'num font-bold' : 'font-bold text-xs'}">${escapeHtmlText(formatFriendlyDocNo(o.doc_no, 'manufacturing', ''))}</td><td class="text-xs num">${formatDocDateTime(o.doc_date, o.created_at)}</td><td class="${isAdmin ? '' : 'hidden'}">${renderBranchBadge(o.branch_id)}</td><td class="font-bold">${escapeHtmlText(getItemName(o.output_item_id))}</td><td class="num">${fmt(o.output_qty, 3)}</td><td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(o.unit_cost_usd, 4)}</td><td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(o.total_cost_usd, 4)}</td><td>${o.status === 'posted' ? '<span class="badge badge-success">مرحّل</span>' : '<span class="badge badge-danger">ملغى</span>'}</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-secondary btn-sm" onclick="openMfgOrderPdfDirect(${o.id})" title="سند التصنيع PDF / واتساب">${uiIcon('file')} PDF</button>${canVoid ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(o.doc_no)}" onclick="voidManufacturingOrder(${o.id}, this.dataset.doc)">${isAdmin ? 'إلغاء عكسي' : 'إلغاء'}</button>` : ''}</div></td></tr>`;
-      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد سندات تصنيع</td></tr>`;
+      const allOrds = state.mfgOrders || [];
+      const pillsEl = document.getElementById('mfg-log-pills');
+      if (pillsEl) {
+        const cPost = allOrds.filter(o => o.status === 'posted').length;
+        const cVoid = allOrds.filter(o => o.status !== 'posted').length;
+        const mk = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${mfgLogStatusFilter === k ? 'is-active' : ''}" onclick="setMfgLogStatusFilter('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+        pillsEl.innerHTML = [
+          mk('all', 'الكل', allOrds.length),
+          mk('posted', 'مرحّل', cPost),
+          mk('void', 'ملغى', cVoid, 'tone-red')
+        ].join('');
+      }
+      const list = mfgLogStatusFilter === 'all'
+        ? allOrds
+        : allOrds.filter(o => mfgLogStatusFilter === 'posted' ? o.status === 'posted' : o.status !== 'posted');
+
+      if (tbody) {
+        tbody.innerHTML = list.map(o => {
+          const canVoid = o.status === 'posted' && (isAdmin || o.branch_id === userProfile.branch_id);
+          return `<tr class="${isAdmin ? 'tr-br-accent ' + getBranchColorClass(o.branch_id) : ''}" style="cursor:pointer;" onclick="openMfgOrderPdfDirect(${o.id})"><td class="${isAdmin ? 'num font-bold' : 'font-bold text-xs'}">${escapeHtmlText(formatFriendlyDocNo(o.doc_no, 'manufacturing', ''))}</td><td class="text-xs num">${formatDocDateTime(o.doc_date, o.created_at)}</td><td class="${isAdmin ? '' : 'hidden'}">${renderBranchBadge(o.branch_id)}</td><td class="font-bold">${escapeHtmlText(getItemName(o.output_item_id))}</td><td class="num">${fmt(o.output_qty, 3)}</td><td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(o.unit_cost_usd, 4)}</td><td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(o.total_cost_usd, 4)}</td><td>${o.status === 'posted' ? '<span class="sq-mchip is-green">مرحّل</span>' : '<span class="sq-mchip is-red">ملغى</span>'}</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation();openMfgOrderPdfDirect(${o.id})" title="سند التصنيع PDF / واتساب">${uiIcon('file')} PDF</button>${canVoid ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(o.doc_no)}" onclick="event.stopPropagation();voidManufacturingOrder(${o.id}, this.dataset.doc)">${isAdmin ? 'إلغاء عكسي' : 'إلغاء'}</button>` : ''}</div></td></tr>`;
+        }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;padding:18px;">لا توجد سندات تصنيع مطابقة</td></tr>`;
+      }
+      if (mobFeed) {
+        mobFeed.innerHTML = list.length ? list.map(o => {
+          const canVoid = o.status === 'posted' && (isAdmin || o.branch_id === userProfile.branch_id);
+          const itObj = (state.items || []).find(i => Number(i.id) === Number(o.output_item_id));
+          const u = itObj ? getUnitName(itObj.unit_id) : '';
+          const docDisp = formatFriendlyDocNo(o.doc_no, 'manufacturing', '');
+          return `<div class="sq-card ${o.status === 'posted' ? 'accent-green' : 'accent-red'}" onclick="openMfgOrderPdfDirect(${o.id})">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(getItemName(o.output_item_id))}</div>
+                <div class="sq-card-cat">${escapeHtmlText(docDisp)} • ${formatDocDateTime(o.doc_date, o.created_at)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val">${sqQtyHtml(o.output_qty, u)}</div>
+                ${isAdmin && Number(o.total_cost_usd || 0) > 0 ? `<div class="text-xs text-muted">${sqBdi('$' + fmt(o.total_cost_usd, 3))}</div>` : ''}
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                <span class="sq-mchip ${o.status === 'posted' ? 'is-green' : 'is-red'}">${o.status === 'posted' ? 'مرحّل' : 'ملغى'}</span>
+                ${isAdmin ? renderBranchBadge(o.branch_id) : ''}
+              </div>
+              <div class="flex gap-1">
+                <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openMfgOrderPdfDirect(${o.id})">PDF</button>
+                ${canVoid ? `<button type="button" class="btn-danger btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" data-doc="${escapeHtmlText(o.doc_no)}" onclick="event.stopPropagation();voidManufacturingOrder(${o.id}, this.dataset.doc)">${isAdmin ? 'عكس' : 'إلغاء'}</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد سندات تصنيع مطابقة</div>`;
+      }
     }
 
     function renderTransfersTables() {
@@ -25687,7 +25947,61 @@ ${reasons.join(' • ')}
         const visibleStock = showHiddenRejectedTransfers
           ? allStock
           : allStock.filter(t => !(t.status === 'rejected' && hiddenSet.has(Number(t.id))));
-        stTrfBody.innerHTML = renderTrf(visibleStock, false);
+        const trfPills = document.getElementById('trf-log-pills');
+        if (trfPills) {
+          const cTr = visibleStock.filter(t => t.status === 'in_transit').length;
+          const cRec = visibleStock.filter(t => t.status === 'received').length;
+          const cRej = visibleStock.filter(t => t.status === 'rejected').length;
+          const mk = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${trfLogStatusFilter === k ? 'is-active' : ''}" onclick="setTrfLogStatusFilter('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+          trfPills.innerHTML = [
+            mk('all', 'الكل', visibleStock.length),
+            mk('in_transit', 'بالطريق', cTr, 'tone-amber'),
+            mk('received', 'مستلَم', cRec),
+            mk('rejected', 'مرفوض', cRej, 'tone-red')
+          ].join('');
+        }
+        const filteredStock = trfLogStatusFilter === 'all' ? visibleStock : visibleStock.filter(t => t.status === trfLogStatusFilter);
+        stTrfBody.innerHTML = renderTrf(filteredStock, false);
+        const stMobFeed = document.getElementById('stock-transfers-mobile-feed');
+        if (stMobFeed) {
+          stMobFeed.innerHTML = filteredStock.length ? filteredStock.map(t => {
+            const isPending = t.status === 'in_transit';
+            const isRejected = t.status === 'rejected';
+            const isHiddenRow = isRejected && hiddenSet.has(Number(t.id));
+            const myBrId = Number(userProfile?.branch_id || 0);
+            const canResolve = isPending && (isAdmin || Number(t.to_branch_id) === myBrId);
+            const isUnackedRejMine = isRejected && !t.sender_ack_at && Number(t.from_branch_id) === myBrId;
+            const canEditRejected = isRejected && (isAdmin || Number(t.from_branch_id) === myBrId);
+            const itemsCnt = (t.transfer_items || []).length;
+            const totQ = (t.transfer_items || []).reduce((s, li) => s + Number(li.qty || 0), 0);
+            const acc = isPending ? 'accent-amber' : (t.status === 'received' ? 'accent-green' : 'accent-red');
+            const stChip = isPending ? '<span class="sq-mchip is-amber">بالطريق</span>' : (t.status === 'received' ? '<span class="sq-mchip is-green">مستلَم</span>' : '<span class="sq-mchip is-red">مرفوض</span>');
+            let actBtns = `<button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openTransferPdfDirect(${t.id})">PDF</button>`;
+            if (canResolve) {
+              actBtns = `<button type="button" class="btn-success btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();resolveTransfer(${t.id},'receive')">استلام</button><button type="button" class="btn-danger btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();resolveTransfer(${t.id},'reject')">رفض</button>`;
+            } else if (canEditRejected) {
+              const ackB = isUnackedRejMine ? `<button type="button" class="btn-success btn-sm" style="padding:3px 8px;min-height:28px;font-size:11px;" onclick="event.stopPropagation();ackRejectedAlert('transfer', ${t.id})">اطلاع</button>` : '';
+              actBtns = `${ackB}<button type="button" class="btn-warning btn-sm" style="padding:3px 8px;min-height:28px;font-size:11px;" onclick="event.stopPropagation();loadRejectedTransferForEdit(${t.id})">إعادة إرسال</button>`;
+            }
+            return `<div class="sq-card ${acc}" style="${isHiddenRow ? 'opacity:0.65;' : ''}" onclick="openTransferPdfDirect(${t.id})">
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(getBranchName(t.from_branch_id))} ← ${escapeHtmlText(getBranchName(t.to_branch_id))}</div>
+                  <div class="sq-card-cat">${escapeHtmlText(t.doc_no || '#' + t.id)} • ${formatDocDateTime(t.transfer_date, t.sent_at || t.created_at)}</div>
+                </div>
+                <div class="sq-card-primary">
+                  <div class="sq-card-val">${sqBdi(fmt(itemsCnt, 0))} أصناف</div>
+                  <div class="text-xs text-muted">كمية: ${sqBdi(fmt(totQ, 2))}</div>
+                </div>
+              </div>
+              ${isRejected && t.reject_reason ? `<div class="text-xs" style="color:#b91c1c;margin-top:4px;">سبب الرفض: ${escapeHtmlText(t.reject_reason)}</div>` : ''}
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">${stChip}</div>
+                <div class="flex gap-1">${actBtns}</div>
+              </div>
+            </div>`;
+          }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد تحويلات مطابقة</div>`;
+        }
       }
     }
 
@@ -26371,15 +26685,21 @@ ${reasons.join(' • ')}
       ];
 
       const summaryBoxes = [
-        { label: 'عدد المواد', value: isLoading ? '...' : fmt((lines || []).length, 0), isNum: true },
-        { label: 'إجمالي الكميات', value: isLoading ? '...' : fmt(totalQty, 3), isNum: true },
-        { label: 'إجمالي القيمة ($ USD)', value: `$${fmt(totalUsd, 3)}`, isNum: true, accent: true },
+        { label: 'عدد المواد', value: isLoading ? '...' : fmt((lines || []).length, 0), num: true },
+        { label: 'إجمالي الكميات', value: isLoading ? '...' : fmt(totalQty, 3), num: true },
+        { label: 'إجمالي القيمة ($ USD)', value: `$${fmt(totalUsd, 3)}`, num: true, accent: true },
         { label: `المعادل بالليرة (${fmt(rate, 0)})`, value: fmtSypText(eqSyp, 0) }
       ];
 
       const footerParts = [];
       if (adjObj.reason) footerParts.push(`السبب / البيان: ${adjObj.reason}`);
       if (adjObj.void_reason) footerParts.push(`سبب الإلغاء العكسي: ${adjObj.void_reason}`);
+      const adjFootHtml = (!isLoading && !loadError && (lines || []).length) ? `<tr class="ed-total-row">
+        <td colspan="4">الإجمالي (${fmt((lines || []).length, 0)} مادة)</td>
+        <td class="num">${fmt(totalQty, 3)}</td>
+        <td>—</td>
+        <td class="num">$${fmt(totalUsd, 3)}</td>
+      </tr>` : '';
 
       openStyledPrintPdf({
         reportTitle: adjObj.impact_target === 'capital'
@@ -26390,6 +26710,8 @@ ${reasons.join(' • ')}
         summaryBoxes,
         headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'الكمية', 'تكلفة الوحدة ($)', 'الإجمالي ($)'],
         rowsHtml,
+        tableFootHtml: adjFootHtml,
+        editorial: true,
         footerNote: footerParts.join(' • '),
         showSignatures: true,
         skipPush: opts.skipPush === true,
@@ -26453,27 +26775,76 @@ ${reasons.join(' • ')}
 
     function renderStockAdjustmentsTable() {
       const adjBody = document.getElementById('stock-adj-list-body');
-      if (!adjBody) return;
+      const mobFeed = document.getElementById('stock-adj-mobile-feed');
+      if (!adjBody && !mobFeed) return;
       const isAdmin = userProfile.role === 'admin';
-      adjBody.innerHTML = (state.stockAdjustments || []).map(a => {
-        const canRev = isAdmin && a.status === 'posted';
-        return `
-          <tr class="tr-br-accent ${getBranchColorClass(a.branch_id)}" style="cursor:pointer;${a.status !== 'posted' ? 'opacity:0.68;' : ''}" onclick="openStockAdjustmentPreview(${a.id})">
-            <td class="num font-bold">${escapeHtmlText(a.doc_no)}</td>
-            <td class="text-xs num">${formatDocDateTime(a.doc_date, a.created_at)}</td>
-            <td>${renderBranchBadge(a.branch_id)}</td>
-            <td>${a.adj_type === 'in' ? '<span class="badge badge-success">إدخال (+)</span>' : '<span class="badge badge-danger">إخراج (-)</span>'}</td>
-            <td class="num font-bold">$${fmt(a.total_cost_usd, 3)}</td>
-            <td class="text-xs">${escapeHtmlText(a.reason)}${a.void_reason ? ' (إلغاء: ' + escapeHtmlText(a.void_reason) + ')' : ''}</td>
-            <td>${a.status === 'posted' ? '<span class="badge badge-success">مرحّلة</span>' : '<span class="badge badge-danger">ملغاة عكسياً</span>'}</td>
-            <td>
-              <div class="flex items-center gap-1 flex-wrap" style="justify-content:flex-end;">
-                <button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openStockAdjustmentPreview(${a.id})">${uiIcon('eye')} معاينة</button>
-                ${canRev ? `<button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();reverseStockAdjustment(${a.id}, '${escapeHtmlText(a.doc_no)}')">${uiIcon('undo')} إلغاء عكسي</button>` : ''}
+      const allAdj = state.stockAdjustments || [];
+      const pillsEl = document.getElementById('adj-log-pills');
+      if (pillsEl) {
+        const cIn = allAdj.filter(a => a.adj_type === 'in').length;
+        const cOut = allAdj.filter(a => a.adj_type === 'out').length;
+        const cVoid = allAdj.filter(a => a.status !== 'posted').length;
+        const mk = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${adjLogStatusFilter === k ? 'is-active' : ''}" onclick="setAdjLogStatusFilter('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+        pillsEl.innerHTML = [
+          mk('all', 'الكل', allAdj.length),
+          mk('in', 'إدخال (+)', cIn),
+          mk('out', 'إخراج (−)', cOut, 'tone-amber'),
+          mk('void', 'ملغاة', cVoid, 'tone-red')
+        ].join('');
+      }
+      const list = adjLogStatusFilter === 'all'
+        ? allAdj
+        : allAdj.filter(a => adjLogStatusFilter === 'void' ? a.status !== 'posted' : a.adj_type === adjLogStatusFilter);
+
+      if (adjBody) {
+        adjBody.innerHTML = list.map(a => {
+          const canRev = isAdmin && a.status === 'posted';
+          return `
+            <tr class="tr-br-accent ${getBranchColorClass(a.branch_id)}" style="cursor:pointer;${a.status !== 'posted' ? 'opacity:0.68;' : ''}" onclick="openStockAdjustmentPreview(${a.id})">
+              <td class="num font-bold">${escapeHtmlText(a.doc_no)}</td>
+              <td class="text-xs num">${formatDocDateTime(a.doc_date, a.created_at)}</td>
+              <td>${renderBranchBadge(a.branch_id)}</td>
+              <td>${a.adj_type === 'in' ? '<span class="sq-mchip is-green">إدخال (+)</span>' : '<span class="sq-mchip is-red">إخراج (−)</span>'}</td>
+              <td class="num font-bold">$${fmt(a.total_cost_usd, 3)}</td>
+              <td class="text-xs">${escapeHtmlText(a.reason)}${a.void_reason ? ' (إلغاء: ' + escapeHtmlText(a.void_reason) + ')' : ''}</td>
+              <td>${a.status === 'posted' ? '<span class="sq-mchip is-green">مرحّلة</span>' : '<span class="sq-mchip is-red">ملغاة عكسياً</span>'}</td>
+              <td>
+                <div class="flex items-center gap-1 flex-wrap" style="justify-content:flex-end;">
+                  <button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openStockAdjustmentPreview(${a.id})">${uiIcon('eye')} معاينة</button>
+                  ${canRev ? `<button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();reverseStockAdjustment(${a.id}, '${escapeHtmlText(a.doc_no)}')">${uiIcon('undo')} إلغاء عكسي</button>` : ''}
+                </div>
+              </td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;padding:18px;">لا توجد تسويات مخزنية مطابقة</td></tr>`;
+      }
+      if (mobFeed) {
+        mobFeed.innerHTML = list.length ? list.map(a => {
+          const canRev = isAdmin && a.status === 'posted';
+          const isIn = a.adj_type === 'in';
+          return `<div class="sq-card ${a.status !== 'posted' ? 'accent-slate' : (isIn ? 'accent-green' : 'accent-red')}" style="${a.status !== 'posted' ? 'opacity:0.7;' : ''}" onclick="openStockAdjustmentPreview(${a.id})">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(a.reason || a.doc_no)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(a.doc_no)} • ${formatDocDateTime(a.doc_date, a.created_at)}</div>
               </div>
-            </td>
-          </tr>`;
-      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد تسويات مخزنية مسجلة</td></tr>`;
+              <div class="sq-card-primary">
+                <div class="sq-card-val">${sqBdi('$' + fmt(a.total_cost_usd, 3))}</div>
+                <div class="text-xs text-muted">${escapeHtmlText(getBranchName(a.branch_id))}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                <span class="sq-mchip ${isIn ? 'is-green' : 'is-red'}">${isIn ? 'إدخال (+)' : 'إخراج (−)'}</span>
+                <span class="sq-mchip ${a.status === 'posted' ? 'is-green' : 'is-red'}">${a.status === 'posted' ? 'مرحّلة' : 'ملغاة'}</span>
+              </div>
+              <div class="flex gap-1">
+                <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openStockAdjustmentPreview(${a.id})">PDF</button>
+                ${canRev ? `<button type="button" class="btn-danger btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();reverseStockAdjustment(${a.id}, '${escapeHtmlText(a.doc_no)}')">عكس</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد تسويات مخزنية مطابقة</div>`;
+      }
     }
 
     function renderAllTables(forceAll = false) {

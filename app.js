@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v155 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v156 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 155;
-    const APP_VERSION_LABEL = 'v155';
+    const APP_VERSION_NUM = 156;
+    const APP_VERSION_LABEL = 'v156';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -7470,9 +7470,40 @@
     }
     let activeDetailInvoice = null;
     let activeDetailLines = [];
-    async function openInvoiceDetailModal(invoiceId) {
-      const inv = invoiceHistoryRows.find(x => x.id === invoiceId) || state.invoices.find(x => x.id === invoiceId);
-      if (!inv) return;
+    async function openInvoiceDetailModal(invoiceId, opts = {}) {
+      const numId = Number(invoiceId || 0);
+      const rawDoc = String(opts?.docNo || '').trim().toUpperCase();
+      let inv = (numId > 0)
+        ? (invoiceHistoryRows.find(x => Number(x.id) === numId) || (state.invoices || []).find(x => Number(x.id) === numId))
+        : null;
+      if (!inv && rawDoc) {
+        inv = invoiceHistoryRows.find(x => String(x.doc_no || '').toUpperCase() === rawDoc)
+          || (state.invoices || []).find(x => String(x.doc_no || '').toUpperCase() === rawDoc);
+      }
+      if (!inv && sb && (numId > 0 || rawDoc)) {
+        try {
+          let q = sb.from('invoices').select(INVOICES_LIST_COLS);
+          q = numId > 0 ? q.eq('id', numId) : q.eq('doc_no', rawDoc);
+          const { data: fetchedInv, error: fetchErr } = await q.maybeSingle();
+          if (fetchErr) {
+            toast('تعذر فتح الفاتورة: ' + fetchErr.message, 'error');
+            return;
+          }
+          if (fetchedInv) {
+            inv = fetchedInv;
+            if (!invoiceHistoryRows.some(x => Number(x.id) === Number(inv.id))) {
+              invoiceHistoryRows.push(inv);
+            }
+          }
+        } catch (err) {
+          toast('تعذر جلب بيانات الفاتورة من الخادم', 'error');
+          return;
+        }
+      }
+      if (!inv) {
+        toast('لم يتم العثور على الفاتورة أو لا تملك صلاحية عرضها', 'warning');
+        return;
+      }
       activeDetailInvoice = inv;
       activeDetailLines = [];
       exportActiveInvoicePdf({ loading: true });
@@ -9476,9 +9507,9 @@
               <td class="num" style="text-align:center;">${i + 1}</td>
               <td class="font-bold">${escapeHtmlText(r.name)}</td>
               <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
-              <td class="num font-bold">${fmt(r.daily_velocity, 2)} / يوم</td>
-              <td class="num">${fmtWaQty(r.net_sold_qty, r.unit_name)}</td>
-              <td class="num font-bold">${fmtWaQty(r.current_qty, r.unit_name)}</td>
+              <td class="td-qty-rtl font-bold">${sqBdi(fmt(r.daily_velocity, 2))} / يوم</td>
+              <td class="td-qty-rtl">${sqQtyHtml(r.net_sold_qty, r.unit_name)}</td>
+              <td class="td-qty-rtl font-bold">${sqQtyHtml(r.current_qty, r.unit_name)}</td>
               <td class="num text-muted">${Number(r.min_qty) > 0 ? fmtWaQty(r.min_qty) : '—'}</td>
               <td><span class="sq-mchip ${cm.chipCls}">${escapeHtmlText(cm.label)}</span></td>
               <td style="text-align:center;"><button type="button" class="btn-outline btn-sm" onclick="openItemMovementPanel(${r.item_id})">حركة</button></td>
@@ -9566,8 +9597,8 @@
               <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
               <td>${fsnBadge(r.fsn_class)}</td>
               <td class="num text-xs">${r.last_sale_date || 'لم يُبَع بعد'}</td>
-              <td class="num font-bold">${r.days_since_last_sale != null ? fmt(r.days_since_last_sale, 0) + ' يوم' : '—'}</td>
-              <td class="num font-bold">${fmtWaQty(r.current_qty, r.unit_name)}</td>
+              <td class="td-qty-rtl font-bold">${r.days_since_last_sale != null ? sqBdi(fmt(r.days_since_last_sale, 0)) + ' يوم' : '—'}</td>
+              <td class="td-qty-rtl font-bold">${sqQtyHtml(r.current_qty, r.unit_name)}</td>
               ${canSeeFin ? `<td class="num font-bold" style="color:#b91c1c;">${fmtWaMoney(r.stock_value_usd)}</td>` : ''}
               <td style="text-align:center;"><button type="button" class="btn-outline btn-sm" onclick="openItemMovementPanel(${r.item_id})">حركة</button></td>
             </tr>`).join('') : `<tr><td colspan="${canSeeFin ? 9 : 8}" class="text-muted" style="text-align:center;padding:18px;">ممتاز — لا توجد مواد راكدة وفق المعيار المختار</td></tr>`;
@@ -9761,9 +9792,9 @@
             <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
             <td class="font-bold">${escapeHtmlText(r.from_branch)}</td>
             <td class="font-bold">${escapeHtmlText(r.to_branch)}</td>
-            <td class="num">${fmtWaQty(r.to_current_qty, r.unit_name)}</td>
-            <td class="num">${r.to_cover_days != null ? fmt(r.to_cover_days, 1) + ' يوم' : 'تحت الحد الأدنى'}</td>
-            <td class="num font-bold" style="color:#0f766e;">${fmtWaQty(r.qty_suggested, r.unit_name)}</td>
+            <td class="td-qty-rtl">${sqQtyHtml(r.to_current_qty, r.unit_name)}</td>
+            <td class="td-qty-rtl">${r.to_cover_days != null ? sqBdi(fmt(r.to_cover_days, 1)) + ' يوم' : 'تحت الحد الأدنى'}</td>
+            <td class="td-qty-rtl font-bold" style="color:#0f766e;">${sqQtyHtml(r.qty_suggested, r.unit_name)}</td>
           </tr>`).join('') : `<tr><td colspan="9" class="text-muted" style="text-align:center;padding:18px;">ممتاز — جميع المستودعات مغطاة حالياً لمدة ${fmt(whAnalyticsTargetDays, 0)} يوماً</td></tr>`;
       }
       if (tfoot) tfoot.innerHTML = '';
@@ -12773,7 +12804,7 @@
               <td>${currBadge}</td>
               <td>${retCell}</td>
               <td>${whCell}</td>
-              <td class="num font-bold">${sqQtyHtml(r.qty, r.unit_name || '')}</td>
+              <td class="td-qty-rtl font-bold">${sqQtyHtml(r.qty, r.unit_name || '')}</td>
             </tr>`;
         }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;padding:18px;">لا توجد مواد مطابقة</td></tr>`;
         document.querySelectorAll('#items-list-body .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canManage));
@@ -13502,13 +13533,29 @@
       renderItemMovementTable();
     }
 
-    function openItemMovementSourceDoc(sourceType, sourceId) {
+    function resolveItemMovementDocTarget(r) {
+      const st = String(r?.source_type || '');
+      const sid = Number(r?.source_id || 0);
+      const code = extractRealDocCode(r?.doc_no, r?.notes);
+      const invPrefixes = new Set(['SL', 'SR', 'PU', 'PUR', 'PR', 'PRR', 'PRT', 'PT', 'RP']);
+      if (st === 'invoice' || (code && invPrefixes.has(code.prefix))) {
+        const docNo = (code && invPrefixes.has(code.prefix)) ? code.raw.toUpperCase() : String(r?.doc_no || '').trim().toUpperCase();
+        if (sid > 0 || docNo) return { kind: 'invoice', id: sid, docNo };
+      }
+      if (st.startsWith('transfer') || (code && code.prefix === 'TRF')) {
+        const docNo = (code && code.prefix === 'TRF') ? code.raw.toUpperCase() : String(r?.doc_no || '').trim().toUpperCase();
+        if (sid > 0 || docNo) return { kind: 'transfer', id: sid, docNo };
+      }
+      return null;
+    }
+
+    async function openItemMovementSourceDoc(kind, sourceId, docNo = '') {
       const id = Number(sourceId || 0);
-      if (!id) return;
-      if (sourceType === 'invoice' && typeof openInvoiceDetailModal === 'function') {
-        openInvoiceDetailModal(id);
-      } else if (String(sourceType || '').startsWith('transfer') && typeof openTransferDetailModal === 'function') {
-        openTransferDetailModal(id);
+      const cleanDoc = String(docNo || '').trim().toUpperCase();
+      if (kind === 'invoice' && typeof openInvoiceDetailModal === 'function') {
+        await openInvoiceDetailModal(id, { docNo: cleanDoc });
+      } else if (kind === 'transfer' && typeof openTransferDetailModal === 'function') {
+        await openTransferDetailModal(id, cleanDoc);
       }
     }
 
@@ -13627,9 +13674,10 @@
           const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
           const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
           const typeDisp = getItemMoveSourceBadgeText(r);
-          const canOpenDoc = (r.source_type === 'invoice' || String(r.source_type || '').startsWith('transfer')) && Number(r.source_id || 0) > 0;
+          const docTarget = resolveItemMovementDocTarget(r);
+          const openCall = docTarget ? `openItemMovementSourceDoc('${docTarget.kind}', ${docTarget.id}, '${escapeHtmlText(docTarget.docNo)}')` : '';
           return `
-        <tr class="${showWhPrefix && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}" ${canOpenDoc ? `style="cursor:pointer;" onclick="openItemMovementSourceDoc('${r.source_type}', ${Number(r.source_id)})"` : ''}>
+        <tr class="${showWhPrefix && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}" ${openCall ? `style="cursor:pointer;" onclick="${openCall}"` : ''}>
           <td class="text-xs num">${formatDocDateTime(r.entry_date, r.created_at)}</td>
           <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
           <td><span class="sq-mchip is-sky">${escapeHtmlText(typeDisp)}</span></td>
@@ -13649,9 +13697,11 @@
           const qtyHtml = isIn
             ? `<bdi class="sq-num">+${fmt(r.qty_in, 3)}</bdi>${uName ? ' ' + escapeHtmlText(uName) : ''}`
             : (isOut ? `<bdi class="sq-num">−${fmt(r.qty_out, 3)}</bdi>${uName ? ' ' + escapeHtmlText(uName) : ''}` : '<bdi class="sq-num">0</bdi>');
-          const canOpenDoc = (r.source_type === 'invoice' || String(r.source_type || '').startsWith('transfer')) && Number(r.source_id || 0) > 0;
+          const docTarget = resolveItemMovementDocTarget(r);
+          const canOpenDoc = Boolean(docTarget);
+          const openCall = docTarget ? `openItemMovementSourceDoc('${docTarget.kind}', ${docTarget.id}, '${escapeHtmlText(docTarget.docNo)}')` : '';
           return `
-            <div class="sq-card ${isIn ? 'accent-green' : (isOut ? 'accent-red' : 'accent-slate')}" ${canOpenDoc ? `onclick="openItemMovementSourceDoc('${r.source_type}', ${Number(r.source_id)})"` : 'style="cursor:default;"'}>
+            <div class="sq-card ${isIn ? 'accent-green' : (isOut ? 'accent-red' : 'accent-slate')}" ${openCall ? `onclick="${openCall}"` : 'style="cursor:default;"'}>
               <div class="sq-card-row1">
                 <div>
                   <div class="sq-card-title">${escapeHtmlText(noteDisp)}</div>
@@ -14880,8 +14930,40 @@
     }
 
     let activeDetailTrfLines = [];
-    function openTransferDetailModal(transferId) {
-      const t = state.transfers.find(x => x.id === transferId); if (!t) return;
+    async function openTransferDetailModal(transferId, docNo = '') {
+      const numId = Number(transferId || 0);
+      const rawDoc = String(docNo || '').trim().toUpperCase();
+      let t = (numId > 0)
+        ? (state.transfers || []).find(x => Number(x.id) === numId)
+        : null;
+      if (!t && rawDoc) {
+        t = (state.transfers || []).find(x => String(x.doc_no || '').toUpperCase() === rawDoc);
+      }
+      if (!t && sb && (numId > 0 || rawDoc)) {
+        try {
+          let q = sb.from('transfers').select(TRANSFERS_SAFE_COLS);
+          q = numId > 0 ? q.eq('id', numId) : q.eq('doc_no', rawDoc);
+          const { data: fetchedTrf, error: trfErr } = await q.maybeSingle();
+          if (trfErr) {
+            toast('تعذر فتح سند التحويل: ' + trfErr.message, 'error');
+            return;
+          }
+          if (fetchedTrf) {
+            t = fetchedTrf;
+            if (!Array.isArray(state.transfers)) state.transfers = [];
+            if (!state.transfers.some(x => Number(x.id) === Number(t.id))) {
+              state.transfers.push(t);
+            }
+          }
+        } catch {
+          toast('تعذر جلب بيانات التحويل من الخادم', 'error');
+          return;
+        }
+      }
+      if (!t) {
+        toast('لم يتم العثور على سند التحويل أو لا تملك صلاحية عرضه', 'warning');
+        return;
+      }
       activeDetailTrfId = Number(t.id);
       const isAdmin = userProfile?.role === 'admin';
       document.getElementById('trfd-title').textContent = `تحويل مخزني ${t.doc_no || t.id}`;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v155 -->
+<!-- POS SMART HTML Version: v156 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -2171,15 +2171,15 @@
       flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 12px;
-      min-height: 34px;
+      gap: 4px;
+      padding: 5px 11px;
+      min-height: 31px;
       border-radius: 999px;
       border: 1px solid var(--border, #cfe2dc);
       background: var(--card, #ffffff);
       color: var(--text, #172f42);
       font-family: inherit;
-      font-size: 12.2px;
+      font-size: 11.8px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -2437,10 +2437,10 @@
       line-height: 1.45;
     }
 
-    /* Responsive switch: Mobile Cards (<820px) vs Odoo Straight Table (>=820px) */
+    /* Responsive switch: Mobile Cards (<=768px) vs Odoo Straight Table (>=769px) */
     .wa-mobile-only { display: block; }
     .wa-desktop-only { display: none; }
-    @media (min-width: 820px) {
+    @media (min-width: 769px) {
       .wa-mobile-only { display: none; }
       .wa-desktop-only { display: block; }
     }
@@ -2795,6 +2795,58 @@
     body.dark-mode .sq-chip-clear-btn { background: rgba(220,38,38,0.2); border-color: rgba(248,113,113,0.4); color: #fca5a5; }
     body.dark-mode .sq-tx-open-pill { background: #13312e; border-color: #255a53; color: #99f6e4; }
 
+    /* =====================================================================
+       v156: GLOBAL TABLE ALIGNMENT FIX (Fixes .num inline-block on <td>/<th>)
+       Restores proper display: table-cell across all desktop & PDF tables
+    ===================================================================== */
+    @media (min-width: 769px) {
+      table th,
+      table td {
+        vertical-align: middle;
+      }
+      table th.num,
+      table td.num {
+        display: table-cell !important;
+        vertical-align: middle !important;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      table th.num.center,
+      table td.num.center {
+        text-align: center !important;
+      }
+    }
+    /* Always guarantee table-cell inside explicit desktop tables and A4 PDF sheets */
+    .wa-desktop-only table th.num,
+    .wa-desktop-only table td.num,
+    .stmt-desktop-table table th.num,
+    .stmt-desktop-table table td.num,
+    #pdf-a4-sheet table th.num,
+    #pdf-a4-sheet table td.num {
+      display: table-cell !important;
+      vertical-align: middle !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .td-qty-rtl {
+      direction: rtl !important;
+      unicode-bidi: isolate;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    /* Mobile feed harmony for Item Movement & Warehouse cards */
+    @media (max-width: 768px) {
+      #im-mobile-feed.stmt-mobile-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .sq-card-title {
+        word-break: break-word;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2842,7 +2894,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v155 ' + errList.join(' || ');
+          lastReport = 'POS SMART v156 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -3488,9 +3540,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v155" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v156" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v155</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v156</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5500,17 +5552,14 @@
                   </button>
                 </div>
                 <div id="inv-rep-filter-drawer" class="od-filter-drawer hidden">
-                  <div class="grid grid-3" style="gap:8px;">
+                  <select id="inv-report-category" class="hidden" onchange="renderStockReportView()">
+                    <option value="all">الكل</option>
+                  </select>
+                  <div class="grid grid-2" style="gap:8px;">
                     <div class="stock-monitor-only">
                       <label class="text-xs">المستودع</label>
                       <select id="inv-report-warehouse" onchange="fetchStockReport()">
                         <option value="all">كافة المستودعات</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label class="text-xs">الصنف</label>
-                      <select id="inv-report-category" onchange="fetchStockReport()">
-                        <option value="all">الكل</option>
                       </select>
                     </div>
                     <div>
@@ -6462,15 +6511,10 @@
                       <input type="date" id="wa-date-to" onchange="onWaDateInputChange()" />
                     </div>
                   </div>
-                  <div class="grid grid-2 mb-2" style="gap:8px;">
-                    <div id="wa-wh-wrap" class="stock-monitor-only">
-                      <label class="text-xs">المستودع / الفرع</label>
-                      <select id="wa-warehouse" onchange="fetchWarehouseAnalytics()"></select>
-                    </div>
-                    <div>
-                      <label class="text-xs">الصنف</label>
-                      <select id="wa-category" onchange="renderWarehouseAnalytics()"></select>
-                    </div>
+                  <select id="wa-category" class="hidden" onchange="renderWarehouseAnalytics()"></select>
+                  <div id="wa-wh-wrap" class="stock-monitor-only mb-2">
+                    <label class="text-xs">المستودع / الفرع</label>
+                    <select id="wa-warehouse" onchange="fetchWarehouseAnalytics()"></select>
                   </div>
                   <div class="grid grid-3" style="gap:8px;">
                     <div>
@@ -9099,7 +9143,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v155</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v156</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -10960,8 +11004,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v155) -->
-  <script src="app.js?v=155" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v156) -->
+  <script src="app.js?v=156" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

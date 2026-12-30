@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v154 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v155 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 154;
-    const APP_VERSION_LABEL = 'v154';
+    const APP_VERSION_NUM = 155;
+    const APP_VERSION_LABEL = 'v155';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -4590,8 +4590,12 @@
       adj:    { catId: 'all', open: false, filtered: [] },
       mfgIn:  { catId: 'all', open: false, filtered: [] },
       mfgOut: { catId: 'all', open: false, filtered: [] },
-      im:     { catId: 'all', open: false, filtered: [] },
-      plc:    { catId: 'all', open: false, filtered: [] }
+      im:          { catId: 'all', open: false, filtered: [] },
+      plc:         { catId: 'all', open: false, filtered: [] },
+      waFilter:    { catId: 'all', open: false, filtered: [] },
+      invFilter:   { catId: 'all', open: false, filtered: [] },
+      lowFilter:   { catId: 'all', open: false, filtered: [] },
+      brMinFilter: { catId: 'all', open: false, filtered: [] }
     };
     let activeItemPickerKey = null;
 
@@ -4869,6 +4873,121 @@
             return `<div class="inv-pick-price">${priceHtml}</div>${tagHtml}`;
           },
           onToggle: (itemId) => toggleItemInCustomPriceList(itemId)
+        };
+      }
+      if (key === 'waFilter') {
+        const waMap = new Map((cachedWhAnalytics?.items || []).map(r => [Number(r.item_id), r]));
+        return {
+          title: 'انتقاء مادة لتصفية التحليلات',
+          hiddenId: 'wa-item-filter',
+          triggerId: 'sp-waFilter-trigger',
+          chipId: 'sp-waFilter-chip',
+          chipNameId: 'sp-waFilter-chip-name',
+          chipMetaId: 'sp-waFilter-chip-meta',
+          focusAfterId: null,
+          getItems: () => {
+            const ids = new Set(waMap.keys());
+            return ids.size ? (state.items || []).filter(it => ids.has(Number(it.id))) : (state.items || []);
+          },
+          getRightHtml: (item) => {
+            const rec = waMap.get(Number(item.id));
+            const u = getUnitName(item.unit_id);
+            const sold = Number(rec?.net_sold_qty || 0);
+            const cur = Number(rec?.current_qty || 0);
+            return `<span class="inv-pick-stock ${sold > 0 ? 'st-ok' : 'st-neutral'}">مباع: ${sqQtyHtml(sold, u)}</span><span class="inv-pick-stock st-neutral" style="margin-top:2px;">رصيد: ${sqQtyHtml(cur, u)}</span>`;
+          },
+          getChipMeta: (item) => {
+            const rec = waMap.get(Number(item.id));
+            const u = getUnitName(item.unit_id);
+            return `${getCategoryNameById(item.category_id)} • مباع: ${fmtWaQty(rec?.net_sold_qty || 0, u)} • رصيد: ${fmtWaQty(rec?.current_qty || 0, u)}`;
+          },
+          onSelect: () => { if (typeof renderWarehouseAnalytics === 'function') renderWarehouseAnalytics(); },
+          onClear:  () => { if (typeof renderWarehouseAnalytics === 'function') renderWarehouseAnalytics(); }
+        };
+      }
+      if (key === 'invFilter') {
+        const stMap = new Map((cachedStockAsOf?.rows || []).map(r => [Number(r.item_id), r]));
+        return {
+          title: 'انتقاء مادة من موجودات المخزن',
+          hiddenId: 'inv-item-filter',
+          triggerId: 'sp-invFilter-trigger',
+          chipId: 'sp-invFilter-chip',
+          chipNameId: 'sp-invFilter-chip-name',
+          chipMetaId: 'sp-invFilter-chip-meta',
+          focusAfterId: null,
+          getItems: () => {
+            const ids = new Set(stMap.keys());
+            return ids.size ? (state.items || []).filter(it => ids.has(Number(it.id))) : (state.items || []);
+          },
+          getRightHtml: (item) => {
+            const rec = stMap.get(Number(item.id));
+            const q = Number(rec?.qty || 0);
+            const u = rec?.unit_name || getUnitName(item.unit_id);
+            return `<span class="inv-pick-stock ${q > 0 ? 'st-ok' : 'st-out'}">الرصيد: ${sqQtyHtml(q, u)}</span>`;
+          },
+          getChipMeta: (item) => {
+            const rec = stMap.get(Number(item.id));
+            const u = rec?.unit_name || getUnitName(item.unit_id);
+            return `${getCategoryNameById(item.category_id)} • الرصيد: ${fmtWaQty(rec?.qty || 0, u)}`;
+          },
+          onSelect: () => { if (typeof renderStockReportView === 'function') renderStockReportView(); },
+          onClear:  () => { if (typeof renderStockReportView === 'function') renderStockReportView(); }
+        };
+      }
+      if (key === 'lowFilter') {
+        const lowMap = new Map((cachedLowStockReport?.rows || []).map(r => [Number(r.item_id), r]));
+        return {
+          title: 'انتقاء مادة من النواقص',
+          hiddenId: 'low-item-filter',
+          triggerId: 'sp-lowFilter-trigger',
+          chipId: 'sp-lowFilter-chip',
+          chipNameId: 'sp-lowFilter-chip-name',
+          chipMetaId: 'sp-lowFilter-chip-meta',
+          focusAfterId: null,
+          getItems: () => {
+            const ids = new Set(lowMap.keys());
+            return ids.size ? (state.items || []).filter(it => ids.has(Number(it.id))) : [];
+          },
+          getRightHtml: (item) => {
+            const rec = lowMap.get(Number(item.id));
+            const q = Number(rec?.qty || 0);
+            const u = rec?.unit_name || getUnitName(item.unit_id);
+            return `<span class="inv-pick-stock ${q <= 0 ? 'st-out' : 'st-low'}">رصيد: ${sqQtyHtml(q, u)}</span>`;
+          },
+          getChipMeta: (item) => {
+            const rec = lowMap.get(Number(item.id));
+            const u = rec?.unit_name || getUnitName(item.unit_id);
+            return `${getCategoryNameById(item.category_id)} • الرصيد: ${fmtWaQty(rec?.qty || 0, u)} • النقص: ${fmtWaQty(rec?.shortage_qty || 0, u)}`;
+          },
+          onSelect: () => { if (typeof renderLowStockTable === 'function') renderLowStockTable(); },
+          onClear:  () => { if (typeof renderLowStockTable === 'function') renderLowStockTable(); }
+        };
+      }
+      if (key === 'brMinFilter') {
+        const brId = userProfile?.branch_id;
+        return {
+          title: 'انتقاء مادة لتحديد حدّها الأدنى',
+          hiddenId: 'br-min-item-filter',
+          triggerId: 'sp-brMinFilter-trigger',
+          chipId: 'sp-brMinFilter-chip',
+          chipNameId: 'sp-brMinFilter-chip-name',
+          chipMetaId: 'sp-brMinFilter-chip-meta',
+          focusAfterId: null,
+          getItems: () => (state.items || []).filter(it => it.is_active),
+          getRightHtml: (item) => {
+            const cur = getStockQty(brId, item.id);
+            const minQ = getBranchMinQty(brId, item.id);
+            const u = getUnitName(item.unit_id);
+            return `<span class="inv-pick-stock ${minQ > 0 && cur <= minQ ? 'st-out' : 'st-ok'}">رصيد: ${sqQtyHtml(cur, u)}</span>${minQ > 0 ? `<span class="inv-pick-stock st-neutral" style="margin-top:2px;">الحد: ${sqQtyHtml(minQ, u)}</span>` : ''}`;
+          },
+          getChipMeta: (item) => {
+            const cur = getStockQty(brId, item.id);
+            const minQ = getBranchMinQty(brId, item.id);
+            const u = getUnitName(item.unit_id);
+            return `${getCategoryNameById(item.category_id)} • الرصيد: ${fmtWaQty(cur, u)} • الحد الأدنى: ${minQ > 0 ? fmtWaQty(minQ, u) : 'غير محدد'}`;
+          },
+          onSelect: () => { if (typeof renderBranchMinItemsTable === 'function') renderBranchMinItemsTable(); },
+          onClear:  () => { if (typeof renderBranchMinItemsTable === 'function') renderBranchMinItemsTable(); }
         };
       }
       const getImStock = (itemId) => {
@@ -5278,6 +5397,7 @@
       if (hid) hid.value = '';
       renderSmartPickerChip(key);
       if (activeItemPickerKey === key) renderItemPickerSheet();
+      if (typeof cfg.onClear === 'function') cfg.onClear();
     }
     function syncSmartItemPicker(key, preserveSelected = true) {
       if (!SMART_PICKER_STATE[key]) return;
@@ -8657,6 +8777,26 @@
     function sqBdi(val) {
       return `<bdi class="sq-num">${escapeHtmlText(String(val ?? ''))}</bdi>`;
     }
+    // v155: Proper RTL-safe number + Arabic unit formatter (number isolated in <bdi>, unit stays natural RTL: "455.66 كغ")
+    function sqQtyHtml(val, unit = '') {
+      const n = Number(val || 0);
+      const dec = Math.abs(n - Math.round(n)) < 0.0005 ? 0 : 2;
+      const numStr = fmt(n, dec);
+      return unit ? `<bdi class="sq-num">${escapeHtmlText(numStr)}</bdi> ${escapeHtmlText(unit)}` : `<bdi class="sq-num">${escapeHtmlText(numStr)}</bdi>`;
+    }
+    function sqMoneyHtml(usdVal) {
+      if (usdVal === null || usdVal === undefined) return '—';
+      const curr = document.getElementById('wa-currency')?.value || 'USD';
+      const rate = Math.max(1, Number(cachedWhAnalytics?.meta?.exchange_rate || state.settings?.exchange_rate || 15000));
+      const v = Number(usdVal || 0);
+      if (curr === 'SYP') {
+        const syp = Math.round(v * rate);
+        const sStr = `${syp < 0 ? '−' : ''}${fmt(Math.abs(syp), 0)}`;
+        return `<bdi class="sq-num">${escapeHtmlText(sStr)}</bdi> ل.س`;
+      }
+      const uStr = `${v < 0 ? '−' : ''}$${fmt(Math.abs(v), 2)}`;
+      return `<bdi class="sq-num">${escapeHtmlText(uStr)}</bdi>`;
+    }
 
     // =========================================================================
     // v154: GLOBAL WAREHOUSE ANALYTICS & SALES SUITE (Square POS + Odoo)
@@ -8875,6 +9015,7 @@
           return;
         }
         cachedWhAnalytics = data;
+        syncSmartItemPicker('waFilter', true);
         renderWarehouseAnalytics();
         if (forceToast) toast('تم تحديث تحليلات المخزن بنجاح ✓', 'success');
       } catch (err) {
@@ -9037,22 +9178,50 @@
       return out;
     }
 
+    function selectWaCategoryPill(catId) {
+      const sel = document.getElementById('wa-category');
+      if (sel) sel.value = String(catId || 'all');
+      renderWarehouseAnalytics();
+    }
+
+    function renderWaCategoryPills(allItems) {
+      const wrap = document.getElementById('wa-cat-pills');
+      if (!wrap) return;
+      const curCat = document.getElementById('wa-category')?.value || 'all';
+      const counts = new Map();
+      (allItems || []).forEach(it => {
+        const cid = String(it.category_id || '0');
+        counts.set(cid, (counts.get(cid) || 0) + 1);
+      });
+      const cats = (state.categories || [])
+        .filter(c => counts.has(String(c.id)))
+        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+      if (cats.length <= 1) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = [
+        `<button type="button" class="sq-pill ${curCat === 'all' ? 'is-active' : ''}" onclick="selectWaCategoryPill('all')"><span>كل الأصناف</span><span class="sq-pill-cnt">(${fmt(allItems.length, 0)})</span></button>`,
+        ...cats.map(c => `<button type="button" class="sq-pill ${String(curCat) === String(c.id) ? 'is-active' : ''}" onclick="selectWaCategoryPill('${c.id}')"><span>${escapeHtmlText(c.name)}</span><span class="sq-pill-cnt">(${fmt(counts.get(String(c.id)) || 0, 0)})</span></button>`)
+      ].join('');
+    }
+
     function getFilteredWaDataset() {
       const data = cachedWhAnalytics;
       if (!data) return null;
       const allItems = Array.isArray(data.items) ? data.items : [];
-      const q = (document.getElementById('wa-search')?.value || '').trim().toLowerCase();
+      const pickedItemId = Number(document.getElementById('wa-item-filter')?.value || 0);
       const catId = document.getElementById('wa-category')?.value || 'all';
       const base = allItems.filter(it => {
+        if (pickedItemId > 0 && Number(it.item_id) !== pickedItemId) return false;
         if (catId !== 'all' && String(it.category_id || '') !== String(catId)) return false;
-        if (!q) return true;
-        return String(it.name || '').toLowerCase().includes(q)
-          || String(it.sku || '').toLowerCase().includes(q)
-          || String(it.category_name || '').toLowerCase().includes(q);
+        return true;
       });
 
       const rebalAll = computeWarehouseRebalanceRows(base, data.meta?.branches || [], whAnalyticsTargetDays);
-      return { data, base, rebalAll };
+      return { data, allItems, base, rebalAll };
     }
 
     function sortWaItems(rows) {
@@ -9076,8 +9245,8 @@
         return `<div class="sq-branch-mini">
           <div class="sq-branch-mini-name">${escapeHtmlText(b.branch_name || '')}</div>
           <div class="sq-branch-mini-vals">
-            رصيد: ${sqBdi(fmtWaQty(b.current_qty, unitName))}<br/>
-            مباع: ${sqBdi(fmtWaQty(b.net_sold_qty, unitName))} • كفاية: ${sqBdi(cov)}
+            رصيد: ${sqQtyHtml(b.current_qty, unitName)}<br/>
+            مباع: ${sqQtyHtml(b.net_sold_qty, unitName)} • كفاية: ${b.days_of_cover != null ? sqBdi(fmt(b.days_of_cover, 1)) + ' يوم' : '—'}
           </div>
         </div>`;
       }).join('')}</div>`;
@@ -9086,7 +9255,8 @@
     function renderWarehouseAnalytics() {
       const ds = getFilteredWaDataset();
       if (!ds) return;
-      const { data, base, rebalAll } = ds;
+      const { data, allItems, base, rebalAll } = ds;
+      renderWaCategoryPills(allItems);
       const meta = data.meta || {};
       const canSeeFin = meta.can_see_financials === true;
       const branches = Array.isArray(meta.branches) ? meta.branches : [];
@@ -9126,24 +9296,24 @@
 
       if (canSeeFin) {
         if (heroLbl) heroLbl.textContent = 'صافي مبيعات المخزن ومجمل الربح';
-        if (heroSub) heroSub.innerHTML = `${sqBdi(fmt(soldItems.length, 0))} مادة متحركة • صافي الكمية: ${sqBdi(fmtWaQty(sumNet))}`;
-        if (heroVal) heroVal.innerHTML = sqBdi(fmtWaMoney(sumRev));
+        if (heroSub) heroSub.innerHTML = `${sqBdi(fmt(soldItems.length, 0))} مادة متحركة • صافي الكمية: ${sqQtyHtml(sumNet)}`;
+        if (heroVal) heroVal.innerHTML = sqMoneyHtml(sumRev);
         if (heroGrid) {
           heroGrid.innerHTML = `
-            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مجمل الربح</div><div class="sq-hero-stat-val">${sqBdi(fmtWaMoney(sumGp))}</div></div>
-            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">قيمة المخزون</div><div class="sq-hero-stat-val">${sqBdi(fmtWaMoney(sumStockVal))}</div></div>
-            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">حرجة (&lt; 5 أيام)</div><div class="sq-hero-stat-val">${sqBdi(fmt(critItems.length, 0))} مادة</div></div>
-            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مخزون راكد</div><div class="sq-hero-stat-val">${sqBdi(fmt(deadItems.length, 0))} (${sqBdi(fmtWaMoney(deadVal))})</div></div>`;
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مجمل الربح</div><div class="sq-hero-stat-val">${sqMoneyHtml(sumGp)}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">قيمة المخزون</div><div class="sq-hero-stat-val">${sqMoneyHtml(sumStockVal)}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">حرجة (أقل من 5 أيام)</div><div class="sq-hero-stat-val">${sqBdi(fmt(critItems.length, 0))} مادة</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مخزون راكد</div><div class="sq-hero-stat-val">${sqBdi(fmt(deadItems.length, 0))} (${sqMoneyHtml(deadVal)})</div></div>`;
         }
       } else {
         if (heroLbl) heroLbl.textContent = 'صافي الكميات المباعة في الفترة';
         if (heroSub) heroSub.innerHTML = `${sqBdi(fmt(soldItems.length, 0))} مادة بيعت من أصل ${sqBdi(fmt(base.length, 0))} مادة`;
-        if (heroVal) heroVal.innerHTML = sqBdi(fmtWaQty(sumNet));
+        if (heroVal) heroVal.innerHTML = sqQtyHtml(sumNet);
         if (heroGrid) {
           heroGrid.innerHTML = `
-            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">إجمالي المباع</div><div class="sq-hero-stat-val">${sqBdi(fmtWaQty(sumSold))}</div></div>
-            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">المرتجعات</div><div class="sq-hero-stat-val">${sqBdi(fmtWaQty(sumRet))}</div></div>
-            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">حرجة (&lt; 5 أيام)</div><div class="sq-hero-stat-val">${sqBdi(fmt(critItems.length, 0))} مادة</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">إجمالي المباع</div><div class="sq-hero-stat-val">${sqQtyHtml(sumSold)}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">المرتجعات</div><div class="sq-hero-stat-val">${sqQtyHtml(sumRet)}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">حرجة (أقل من 5 أيام)</div><div class="sq-hero-stat-val">${sqBdi(fmt(critItems.length, 0))} مادة</div></div>
             <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مواد راكدة</div><div class="sq-hero-stat-val">${sqBdi(fmt(deadItems.length, 0))} مادة</div></div>`;
         }
       }
@@ -9239,8 +9409,8 @@
                   <div class="sq-card-cat">${escapeHtmlText(r.category_name)}${r.unit_name ? ' • ' + escapeHtmlText(r.unit_name) : ''}</div>
                 </div>
                 <div class="sq-card-primary">
-                  <div class="sq-card-val">${sqBdi(fmtWaQty(r.net_sold_qty, r.unit_name))}</div>
-                  ${canSeeFin ? `<div class="text-xs text-muted">${sqBdi(fmtWaMoney(r.revenue_usd))}</div>` : `<div class="text-xs text-muted">صافي مباع</div>`}
+                  <div class="sq-card-val">${sqQtyHtml(r.net_sold_qty, r.unit_name)}</div>
+                  ${canSeeFin ? `<div class="text-xs text-muted">${sqMoneyHtml(r.revenue_usd)}</div>` : `<div class="text-xs text-muted">صافي مباع</div>`}
                 </div>
               </div>
               <div class="sq-card-row2">
@@ -9277,10 +9447,10 @@
         if (pillsEl) {
           pillsEl.innerHTML = [
             mkPill('all', 'الكل', activeRows.length),
-            mkPill('critical', 'حرج < 5 أيام', byCov.critical.length, 'tone-red'),
-            mkPill('warn', 'تنبيه 5–14', byCov.warn.length, 'tone-amber'),
+            mkPill('critical', 'حرج (أقل من 5 أيام)', byCov.critical.length, 'tone-red'),
+            mkPill('warn', 'تنبيه (5–14 يوم)', byCov.warn.length, 'tone-amber'),
             mkPill('healthy', 'متوازن', byCov.healthy.length),
-            mkPill('overstock', 'فائض > 45', byCov.overstock.length, 'tone-sky')
+            mkPill('overstock', 'فائض (أكثر من 45 يوم)', byCov.overstock.length, 'tone-sky')
           ].join('');
         }
         let rows = whAnalyticsSubFilter === 'all' ? activeRows : (byCov[whAnalyticsSubFilter] || activeRows);
@@ -9334,7 +9504,7 @@
               <div class="sq-card-row2">
                 <div class="sq-metric-chips">
                   <span class="sq-mchip">السحب: ${sqBdi(fmt(r.daily_velocity, 2))}/يوم</span>
-                  <span class="sq-mchip">الرصيد: ${sqBdi(fmtWaQty(r.current_qty, r.unit_name))}</span>
+                  <span class="sq-mchip">الرصيد: ${sqQtyHtml(r.current_qty, r.unit_name)}</span>
                 </div>
                 <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
               </div>
@@ -9425,13 +9595,13 @@
                 </div>
                 <div class="sq-card-primary">
                   ${fsnBadge(r.fsn_class)}
-                  ${canSeeFin ? `<div class="text-xs font-bold mt-1" style="color:#b91c1c;">${sqBdi(fmtWaMoney(r.stock_value_usd))}</div>` : ''}
+                  ${canSeeFin ? `<div class="text-xs font-bold mt-1" style="color:#b91c1c;">${sqMoneyHtml(r.stock_value_usd)}</div>` : ''}
                 </div>
               </div>
               <div class="sq-card-row2">
                 <div class="sq-metric-chips">
-                  <span class="sq-mchip">رصيد: ${sqBdi(fmtWaQty(r.current_qty, r.unit_name))}</span>
-                  <span class="sq-mchip">سكون: ${sqBdi(r.days_since_last_sale != null ? fmt(r.days_since_last_sale, 0) + ' يوم' : 'بدون مبيع')}</span>
+                  <span class="sq-mchip">رصيد: ${sqQtyHtml(r.current_qty, r.unit_name)}</span>
+                  <span class="sq-mchip">سكون: ${r.days_since_last_sale != null ? sqBdi(fmt(r.days_since_last_sale, 0)) + ' يوم' : 'بدون مبيع'}</span>
                 </div>
                 <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
               </div>
@@ -9526,22 +9696,22 @@
                   <div class="sq-card-cat">${escapeHtmlText(r.category_name)} • مساهمة: ${sqBdi(r.abc_share_pct != null ? fmt(r.abc_share_pct, 1) + '%' : '0%')}</div>
                 </div>
                 <div class="sq-card-primary">
-                  <div class="sq-card-val">${sqBdi(fmtWaMoney(r.gross_profit_usd))}</div>
+                  <div class="sq-card-val">${sqMoneyHtml(r.gross_profit_usd)}</div>
                   <div class="text-xs text-muted">هامش ${sqBdi(r.margin_pct != null ? fmt(r.margin_pct, 1) + '%' : '—')}</div>
                 </div>
               </div>
               <div class="sq-card-row2">
                 <div class="sq-metric-chips">
                   ${abcBadge(r.abc_class)}
-                  <span class="sq-mchip">مبيعات: ${sqBdi(fmtWaMoney(r.revenue_usd))}</span>
+                  <span class="sq-mchip">مبيعات: ${sqMoneyHtml(r.revenue_usd)}</span>
                   ${r.gmroi != null ? `<span class="sq-mchip is-purple">GMROI: ${sqBdi('$' + fmt(r.gmroi, 2))}</span>` : ''}
                 </div>
                 <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
               </div>
               <div class="sq-card-expand">
                 <div class="sq-metric-chips mb-2">
-                  <span class="sq-mchip">التكلفة: ${sqBdi(fmtWaMoney(r.cogs_usd))}</span>
-                  <span class="sq-mchip">قيمة المخزون: ${sqBdi(fmtWaMoney(r.stock_value_usd))}</span>
+                  <span class="sq-mchip">التكلفة: ${sqMoneyHtml(r.cogs_usd)}</span>
+                  <span class="sq-mchip">قيمة المخزون: ${sqMoneyHtml(r.stock_value_usd)}</span>
                   <span class="sq-mchip">دوران الفترة: ${sqBdi(r.period_turnover != null ? fmt(r.period_turnover, 2) + '×' : '—')}</span>
                 </div>
                 ${renderWaBranchBreakdownHtml(r.branch_breakdown, r.unit_name)}
@@ -9609,15 +9779,15 @@
                 <div class="sq-card-cat">${escapeHtmlText(r.category_name)} • ${isTrf ? `من <strong>${escapeHtmlText(r.from_branch)}</strong> ← إلى <strong>${escapeHtmlText(r.to_branch)}</strong>` : `لصالح <strong>${escapeHtmlText(r.to_branch)}</strong>`}</div>
               </div>
               <div class="sq-card-primary">
-                <div class="sq-card-val">${sqBdi(fmtWaQty(r.qty_suggested, r.unit_name))}</div>
+                <div class="sq-card-val">${sqQtyHtml(r.qty_suggested, r.unit_name)}</div>
                 <div class="text-xs text-muted">${isTrf ? 'كمية التحويل' : 'كمية الطلب'}</div>
               </div>
             </div>
             <div class="sq-card-row2">
               <div class="sq-metric-chips">
                 <span class="sq-mchip ${isTrf ? 'is-sky' : 'is-amber'}">${isTrf ? 'تحويل داخلي' : 'طلب شراء'}</span>
-                <span class="sq-mchip">رصيد الفرع: ${sqBdi(fmtWaQty(r.to_current_qty))}</span>
-                <span class="sq-mchip is-red">كفاية: ${sqBdi(r.to_cover_days != null ? fmt(r.to_cover_days, 1) + ' يوم' : 'تحت الأدنى')}</span>
+                <span class="sq-mchip">رصيد الفرع: ${sqQtyHtml(r.to_current_qty)}</span>
+                <span class="sq-mchip is-red">كفاية: ${r.to_cover_days != null ? sqBdi(fmt(r.to_cover_days, 1)) + ' يوم' : 'تحت الأدنى'}</span>
               </div>
               <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
             </div>
@@ -9704,9 +9874,9 @@
 
         summaryBoxes = [
           { label: 'مواد محلّلة', value: fmt(rows.length, 0), num: true },
-          { label: 'حرجة (< 5 أيام)', value: fmt(rows.filter(x => x.days_of_cover != null && x.days_of_cover < 5).length, 0), num: true, accent: true },
+          { label: 'حرجة (أقل من 5 أيام)', value: fmt(rows.filter(x => x.days_of_cover != null && x.days_of_cover < 5).length, 0), num: true, accent: true },
           { label: 'تنبيه (5–14 يوم)', value: fmt(rows.filter(x => x.days_of_cover != null && x.days_of_cover >= 5 && x.days_of_cover < 15).length, 0), num: true },
-          { label: 'فائض (> 45 يوم)', value: fmt(rows.filter(x => x.days_of_cover != null && x.days_of_cover > 45).length, 0), num: true }
+          { label: 'فائض (أكثر من 45 يوم)', value: fmt(rows.filter(x => x.days_of_cover != null && x.days_of_cover > 45).length, 0), num: true }
         ];
         headers = ['#', 'المادة', 'الصنف', 'السحب اليومي', 'صافي المباع', 'الرصيد الحالي', 'الحد الأدنى', 'التغطية'];
         rowsHtml = rows.map((r, i) => {
@@ -12406,54 +12576,246 @@
     // =========================================================================
     // 3. WAREHOUSE, STOCK AS OF, ITEM MOVEMENT, MFG, TRANSFERS & ADJUSTMENTS
     // =========================================================================
+    // =========================================================================
+    // v155: WAREHOUSE REPORTS UPGRADE (Square POS + Odoo + Editorial A4)
+    // Covers: Inventory Stock, Branch Min Qty, Low Stock, and Item Movement
+    // =========================================================================
+    let invRepStatusFilter = 'all'; // 'all' | 'in_stock' | 'zero' | 'commercial' | 'manufactured' | 'raw'
+    let invRepExpanded = new Set();
+    let lowExpanded = new Set();
+    let imTypeFilter = 'all'; // 'all' | 'sale' | 'purchase' | 'transfer' | 'mfg' | 'adjust'
+
     function onInventoryDateChange() { fetchStockReport(); }
     function renderItemsTable() { fetchStockReport(); }
 
+    function toggleInvRepFilterDrawer(forceState = null) {
+      const dr = document.getElementById('inv-rep-filter-drawer');
+      const btn = document.getElementById('inv-rep-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) {
+        btn.classList.toggle('is-active', open);
+        btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>';
+      }
+    }
+
+    function selectInvRepCategoryPill(catId) {
+      const sel = document.getElementById('inv-report-category');
+      if (sel) sel.value = String(catId || 'all');
+      renderStockReportView();
+    }
+
+    function selectInvRepStatusPill(st) {
+      invRepStatusFilter = st || 'all';
+      renderStockReportView();
+    }
+
+    function toggleInvRepCardExpand(itemId) {
+      const k = String(itemId);
+      if (invRepExpanded.has(k)) invRepExpanded.delete(k);
+      else invRepExpanded.add(k);
+      const el = document.querySelector(`#inv-mobile-feed .sq-card[data-inv-key="${CSS.escape(k)}"]`);
+      if (el) el.classList.toggle('is-expanded', invRepExpanded.has(k));
+    }
+
     async function fetchStockReport() {
       const tbody = document.getElementById('items-list-body');
-      if (!tbody) return;
-      const canManage = userProfile.role === 'admin' || userProfile.role === 'purchasing';
+      const feedEl = document.getElementById('inv-mobile-feed');
+      if (!tbody && !feedEl) return;
       const canSeeAllWh = canViewAllStock();
       const dateVal = document.getElementById('inv-report-date')?.value || getLocalIsoDate(new Date().toISOString());
       const whVal = canSeeAllWh ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile.branch_id);
-      const catVal = document.getElementById('inv-report-category')?.value || 'all';
-      const q = (document.getElementById('items-table-search')?.value || '').trim().toLowerCase();
+
+      if (feedEl) feedEl.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">جاري تحميل موجودات المخزن...</div>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;padding:18px;">جاري تحميل موجودات المخزن...</td></tr>`;
 
       const { data, error } = await sb.rpc('rpc_get_stock_as_of', {
         p_as_of_date: dateVal,
         p_branch_id: whVal === 'all' ? null : Number(whVal),
-        p_category_id: catVal === 'all' ? null : Number(catVal)
+        p_category_id: null
       });
       if (error) { toast('خطأ في جلب الجرد: ' + error.message, 'error'); return; }
       cachedStockAsOf = data;
+      syncSmartItemPicker('invFilter', true);
+      renderStockReportView();
+    }
 
-      const typeBadges = { commercial: '<span class="badge badge-info">تجارية</span>', raw: '<span class="badge badge-warning">أولية</span>', manufactured: '<span class="badge badge-success">مُصنّع</span>' };
-      const rows = (data.rows || []).filter(r => {
-        if (q && !r.name.toLowerCase().includes(q) && !(r.category_name || '').toLowerCase().includes(q)) return false;
-        if (whVal !== 'all' && Number(r.qty || 0) <= 0) return false;
+    function renderStockReportView() {
+      const tbody = document.getElementById('items-list-body');
+      const feedEl = document.getElementById('inv-mobile-feed');
+      if (!cachedStockAsOf) return;
+
+      const canManage = userProfile.role === 'admin' || userProfile.role === 'purchasing';
+      const canSeeAllWh = canViewAllStock();
+      const dateVal = document.getElementById('inv-report-date')?.value || getLocalIsoDate(new Date().toISOString());
+      const todayIso = getLocalIsoDate(new Date().toISOString());
+      const whVal = canSeeAllWh ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile.branch_id);
+      const catVal = document.getElementById('inv-report-category')?.value || 'all';
+      const pickedItemId = Number(document.getElementById('inv-item-filter')?.value || 0);
+
+      const whSel = document.getElementById('inv-report-warehouse');
+      const whName = whVal === 'all' ? 'كافة المستودعات' : (getBranchName(Number(whVal)) || whSel?.options[whSel.selectedIndex]?.textContent || 'المستودع');
+      const whChipLbl = document.getElementById('inv-rep-chip-wh-lbl');
+      if (whChipLbl) whChipLbl.textContent = whName;
+      const dChipLbl = document.getElementById('inv-rep-chip-date-lbl');
+      if (dChipLbl) dChipLbl.textContent = dateVal === todayIso ? 'تاريخ اليوم' : dateVal;
+      const subEl = document.getElementById('inv-rep-subtitle');
+      if (subEl) subEl.innerHTML = `${escapeHtmlText(whName)} • جرد حتى ${sqBdi(dateVal)}`;
+
+      const allRaw = Array.isArray(cachedStockAsOf.rows) ? cachedStockAsOf.rows : [];
+      const scopeBase = allRaw.filter(r => {
+        if (pickedItemId > 0 && Number(r.item_id) !== pickedItemId) return false;
+        if (whVal !== 'all' && invRepStatusFilter !== 'zero' && Number(r.qty || 0) <= 0) return false;
         return true;
       });
+
+      const catWrap = document.getElementById('inv-cat-pills');
+      if (catWrap) {
+        const cMap = new Map();
+        scopeBase.forEach(r => {
+          const cid = String(r.category_id || '0');
+          cMap.set(cid, (cMap.get(cid) || 0) + 1);
+        });
+        const cats = (state.categories || [])
+          .filter(c => cMap.has(String(c.id)))
+          .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+        if (cats.length <= 1) {
+          catWrap.innerHTML = '';
+          catWrap.classList.add('hidden');
+        } else {
+          catWrap.classList.remove('hidden');
+          catWrap.innerHTML = [
+            `<button type="button" class="sq-pill ${catVal === 'all' ? 'is-active' : ''}" onclick="selectInvRepCategoryPill('all')"><span>كل الأصناف</span><span class="sq-pill-cnt">(${fmt(scopeBase.length, 0)})</span></button>`,
+            ...cats.map(c => `<button type="button" class="sq-pill ${String(catVal) === String(c.id) ? 'is-active' : ''}" onclick="selectInvRepCategoryPill('${c.id}')"><span>${escapeHtmlText(c.name)}</span><span class="sq-pill-cnt">(${fmt(cMap.get(String(c.id)) || 0, 0)})</span></button>`)
+          ].join('');
+        }
+      }
+
+      const catFiltered = scopeBase.filter(r => catVal === 'all' || String(r.category_id || '') === String(catVal));
+      const allInCatForZero = allRaw.filter(r => (pickedItemId <= 0 || Number(r.item_id) === pickedItemId) && (catVal === 'all' || String(r.category_id || '') === String(catVal)));
+      const inStockList = catFiltered.filter(r => Number(r.qty || 0) > 0);
+      const zeroList = allInCatForZero.filter(r => Number(r.qty || 0) <= 0);
+      const commList = catFiltered.filter(r => r.item_type === 'commercial');
+      const mfgList = catFiltered.filter(r => r.item_type === 'manufactured');
+      const rawList = catFiltered.filter(r => r.item_type === 'raw');
+
+      const stWrap = document.getElementById('inv-status-pills');
+      if (stWrap) {
+        const mkSt = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${invRepStatusFilter === k ? 'is-active' : ''}" onclick="selectInvRepStatusPill('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+        stWrap.innerHTML = [
+          mkSt('all', 'الكل', catFiltered.length),
+          mkSt('in_stock', 'متوفر', inStockList.length),
+          mkSt('zero', 'نفد / صفري', zeroList.length, 'tone-red'),
+          ...(commList.length ? [mkSt('commercial', 'تجارية', commList.length, 'tone-sky')] : []),
+          ...(mfgList.length ? [mkSt('manufactured', 'مُصنّع', mfgList.length)] : []),
+          ...(rawList.length ? [mkSt('raw', 'أولية', rawList.length, 'tone-amber')] : [])
+        ].join('');
+      }
+
+      let rows = catFiltered;
+      if (invRepStatusFilter === 'in_stock') rows = inStockList;
+      else if (invRepStatusFilter === 'zero') rows = zeroList;
+      else if (invRepStatusFilter === 'commercial') rows = commList;
+      else if (invRepStatusFilter === 'manufactured') rows = mfgList;
+      else if (invRepStatusFilter === 'raw') rows = rawList;
+
       lastFilteredStockRows = rows;
 
-      tbody.innerHTML = rows.map(r => {
-        const pRet = getItemEffectivePrices(r, 'retail');
-        const pWh = getItemEffectivePrices(r, 'wholesale');
-        const currBadge = r.item_type === 'raw' ? '<span class="badge badge-gray">-</span>' : (r.price_currency === 'SYP' ? '<span class="badge badge-warning">🔒 ل.س ثابت</span>' : '<span class="badge badge-info">💲 جملة $ / مفرق ل.س</span>');
-        const retCell = r.item_type === 'raw' ? '—' : `<div class="font-bold">${fmtSypHtml(pRet.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
-        const whCell = r.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
-        return `
-          <tr style="cursor:pointer;" onclick="openItemMovementPanel(${r.item_id})">
-            <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(r.name)}</span></td>
-            <td>${typeBadges[r.item_type] || r.item_type}</td>
-            <td>${r.category_name}</td>
-            <td class="num admin-or-purch">${r.avg_cost_usd !== null ? '$' + fmt(r.avg_cost_usd, 4) : '—'}</td>
-            <td>${currBadge}</td>
-            <td>${retCell}</td>
-            <td>${whCell}</td>
-            <td class="num font-bold">${fmt(r.qty, 3)}</td>
-          </tr>`;
-      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
-      document.querySelectorAll('#items-list-body .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canManage));
+      const totQty = rows.reduce((s, r) => s + Number(r.qty || 0), 0);
+      const totValUsd = canManage ? rows.reduce((s, r) => s + Number(r.value_usd || 0), 0) : null;
+      const inCnt = rows.filter(r => Number(r.qty || 0) > 0).length;
+      const outCnt = rows.filter(r => Number(r.qty || 0) <= 0).length;
+      const hLbl = document.getElementById('inv-rep-hero-lbl');
+      const hSub = document.getElementById('inv-rep-hero-sub');
+      const hVal = document.getElementById('inv-rep-hero-val');
+      const hGrid = document.getElementById('inv-rep-hero-subgrid');
+      if (canManage) {
+        if (hLbl) hLbl.textContent = 'إجمالي قيمة المخزون المعروض';
+        if (hSub) hSub.innerHTML = `${sqBdi(fmt(rows.length, 0))} مادة • إجمالي الكميات: ${sqQtyHtml(totQty)}`;
+        if (hVal) hVal.innerHTML = `<bdi class="sq-num">$${fmt(totValUsd || 0, 2)}</bdi>`;
+        if (hGrid) {
+          hGrid.innerHTML = `
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">عدد المواد</div><div class="sq-hero-stat-val">${sqBdi(fmt(rows.length, 0))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">متوفرة</div><div class="sq-hero-stat-val">${sqBdi(fmt(inCnt, 0))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">صفرية / نافدة</div><div class="sq-hero-stat-val">${sqBdi(fmt(outCnt, 0))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">إجمالي الكمية</div><div class="sq-hero-stat-val">${sqQtyHtml(totQty)}</div></div>`;
+        }
+      } else {
+        if (hLbl) hLbl.textContent = 'موجودات المخزن الحالية';
+        if (hSub) hSub.innerHTML = `${escapeHtmlText(whName)} • بتاريخ ${sqBdi(dateVal)}`;
+        if (hVal) hVal.innerHTML = `${sqBdi(fmt(rows.length, 0))} <span style="font-size:13px;font-weight:700;">مادة</span>`;
+        if (hGrid) {
+          hGrid.innerHTML = `
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">إجمالي الكميات</div><div class="sq-hero-stat-val">${sqQtyHtml(totQty)}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">مواد متوفرة</div><div class="sq-hero-stat-val">${sqBdi(fmt(inCnt, 0))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">صفرية</div><div class="sq-hero-stat-val">${sqBdi(fmt(outCnt, 0))}</div></div>
+            <div class="sq-hero-stat"><div class="sq-hero-stat-lbl">سعر الصرف</div><div class="sq-hero-stat-val">${sqBdi(fmt(state.settings?.exchange_rate || 15000, 0))} ل.س</div></div>`;
+        }
+      }
+
+      const typeBadges = { commercial: '<span class="badge badge-info">تجارية</span>', raw: '<span class="badge badge-warning">أولية</span>', manufactured: '<span class="badge badge-success">مُصنّع</span>' };
+      const typeNames = { commercial: 'تجارية', raw: 'أولية', manufactured: 'مُصنّع' };
+
+      if (tbody) {
+        tbody.innerHTML = rows.map(r => {
+          const pRet = getItemEffectivePrices(r, 'retail');
+          const pWh = getItemEffectivePrices(r, 'wholesale');
+          const currBadge = r.item_type === 'raw' ? '<span class="badge badge-gray">—</span>' : (r.price_currency === 'SYP' ? '<span class="badge badge-warning">ل.س ثابت</span>' : '<span class="badge badge-info">جملة $ / مفرق ل.س</span>');
+          const retCell = r.item_type === 'raw' ? '—' : `<div class="font-bold">${fmtSypHtml(pRet.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pRet.usd, 3)}</div>`;
+          const whCell = r.item_type === 'raw' ? '—' : `<div class="font-bold" style="color:#b45309;">${fmtSypHtml(pWh.syp, 0)}</div><div class="text-xs text-muted num">$${fmt(pWh.usd, 3)}</div>`;
+          return `
+            <tr style="cursor:pointer;" onclick="openItemMovementPanel(${r.item_id})">
+              <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(r.name)}</span></td>
+              <td class="text-xs text-muted">${escapeHtmlText(r.category_name || '—')}</td>
+              <td>${typeBadges[r.item_type] || escapeHtmlText(r.item_type || '')}</td>
+              <td class="num admin-or-purch">${r.avg_cost_usd !== null ? '$' + fmt(r.avg_cost_usd, 4) : '—'}</td>
+              <td>${currBadge}</td>
+              <td>${retCell}</td>
+              <td>${whCell}</td>
+              <td class="num font-bold">${sqQtyHtml(r.qty, r.unit_name || '')}</td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;padding:18px;">لا توجد مواد مطابقة</td></tr>`;
+        document.querySelectorAll('#items-list-body .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canManage));
+      }
+
+      if (feedEl) {
+        feedEl.innerHTML = rows.length ? rows.map(r => {
+          const pRet = getItemEffectivePrices(r, 'retail');
+          const pWh = getItemEffectivePrices(r, 'wholesale');
+          const qty = Number(r.qty || 0);
+          const u = r.unit_name || '';
+          const k = String(r.item_id);
+          const exp = invRepExpanded.has(k);
+          const acc = qty <= 0 ? 'accent-red' : (r.item_type === 'raw' ? 'accent-amber' : 'accent-green');
+          const isRaw = r.item_type === 'raw';
+          return `<div class="sq-card ${acc} ${exp ? 'is-expanded' : ''}" data-inv-key="${k}" onclick="toggleInvRepCardExpand('${k}')">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.name)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.category_name || 'بدون صنف')}${u ? ' • ' + escapeHtmlText(u) : ''} • ${typeNames[r.item_type] || ''}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="${qty <= 0 ? 'color:#b91c1c;' : ''}">${sqQtyHtml(qty, u)}</div>
+                ${canManage && r.value_usd != null ? `<div class="text-xs text-muted">${sqBdi('$' + fmt(r.value_usd, 2))}</div>` : `<div class="text-xs text-muted">الرصيد</div>`}
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                ${isRaw ? '<span class="sq-mchip is-amber">مادة أولية</span>' : `<span class="sq-mchip">مفرق: ${sqBdi(fmt(pRet.syp, 0))} ل.س</span><span class="sq-mchip is-amber">جملة: ${sqBdi(fmt(pWh.syp, 0))} ل.س</span>`}
+                ${canManage && r.avg_cost_usd != null ? `<span class="sq-mchip is-sky">متوسط: ${sqBdi('$' + fmt(r.avg_cost_usd, 4))}</span>` : ''}
+              </div>
+              <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>
+            </div>
+            <div class="sq-card-expand">
+              <div class="sq-metric-chips">
+                ${!isRaw ? `<span class="sq-mchip">مفرق ($): ${sqBdi('$' + fmt(pRet.usd, 3))}</span><span class="sq-mchip">جملة ($): ${sqBdi('$' + fmt(pWh.usd, 3))}</span><span class="sq-mchip">${r.price_currency === 'SYP' ? 'تسعير ليرة ثابتة' : 'جملة $ / مفرق ل.س'}</span>` : ''}
+                ${canManage && r.value_usd != null ? `<span class="sq-mchip is-green">القيمة الإجمالية: ${sqBdi('$' + fmt(r.value_usd, 3))}</span>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد مواد مطابقة</div>`;
+      }
     }
 
     function exportStockReportPdf() {
@@ -12467,90 +12829,178 @@
         const pRet = getItemEffectivePrices(r, 'retail');
         const pWh = getItemEffectivePrices(r, 'wholesale');
         if (canManage) {
-          return `<tr><td class="center num">${i + 1}</td><td class="bold">${escapeHtmlText(r.name)}</td><td>${escapeHtmlText(r.category_name)}</td><td>${escapeHtmlText(r.unit_name)}</td><td class="num">$${fmt(r.avg_cost_usd, 4)}</td><td class="num bold">${fmt(pRet.syp, 0)}</td><td class="num bold">${fmt(pWh.syp, 0)}</td><td class="num bold">${fmt(r.qty, 3)}</td><td class="num bold">$${fmt(r.value_usd, 3)}</td></tr>`;
+          return `<tr><td class="num">${i + 1}</td><td class="bold">${escapeHtmlText(r.name)}</td><td>${escapeHtmlText(r.category_name || '—')}</td><td>${escapeHtmlText(r.unit_name || '—')}</td><td class="num">$${fmt(r.avg_cost_usd, 4)}</td><td class="num">${r.item_type === 'raw' ? '—' : fmt(pRet.syp, 0)}</td><td class="num">${r.item_type === 'raw' ? '—' : fmt(pWh.syp, 0)}</td><td class="num bold">${fmt(r.qty, 3)}</td><td class="num bold">$${fmt(r.value_usd, 3)}</td></tr>`;
         }
-        return `<tr><td class="center num">${i + 1}</td><td class="bold">${escapeHtmlText(r.name)}</td><td>${escapeHtmlText(r.category_name)}</td><td>${escapeHtmlText(r.unit_name)}</td><td class="num bold">${fmt(pRet.syp, 0)}</td><td class="num bold">${fmt(pWh.syp, 0)}</td><td class="num bold">${fmt(r.qty, 3)}</td></tr>`;
+        return `<tr><td class="num">${i + 1}</td><td class="bold">${escapeHtmlText(r.name)}</td><td>${escapeHtmlText(r.category_name || '—')}</td><td>${escapeHtmlText(r.unit_name || '—')}</td><td class="num">${r.item_type === 'raw' ? '—' : fmt(pRet.syp, 0)}</td><td class="num">${r.item_type === 'raw' ? '—' : fmt(pWh.syp, 0)}</td><td class="num bold">${fmt(r.qty, 3)}</td></tr>`;
       }).join('');
-      const totVal = cachedStockAsOf?.total_value_usd;
+      const totQty = lastFilteredStockRows.reduce((s, r) => s + Number(r.qty || 0), 0);
+      const totVal = canManage ? lastFilteredStockRows.reduce((s, r) => s + Number(r.value_usd || 0), 0) : null;
+      const tableFootHtml = canManage
+        ? `<tr class="ed-total-row"><td colspan="7">الإجمالي (${fmt(lastFilteredStockRows.length, 0)} مادة)</td><td class="num">${fmt(totQty, 3)}</td><td class="num">$${fmt(totVal || 0, 3)}</td></tr>`
+        : `<tr class="ed-total-row"><td colspan="6">الإجمالي (${fmt(lastFilteredStockRows.length, 0)} مادة)</td><td class="num">${fmt(totQty, 3)}</td></tr>`;
       const stockWhVal = canViewAllStock() ? (document.getElementById('inv-report-warehouse')?.value || 'all') : String(userProfile.branch_id);
       openStyledPrintPdf({
         reportTitle: `تقرير جرد المخزون التاريخي حتى ${dateVal}`,
         branchId: stockWhVal === 'all' ? null : Number(stockWhVal),
         metaItems: [
-          { label: 'المستودع', value: canManage ? ((document.getElementById('inv-report-warehouse')?.value || 'all') === 'all' ? 'كافة المستودعات' : getBranchName(Number(document.getElementById('inv-report-warehouse').value))) : getBranchName(userProfile.branch_id) },
+          { label: 'المستودع', value: stockWhVal === 'all' ? 'كافة المستودعات' : getBranchName(Number(stockWhVal)) },
           { label: 'تاريخ الجرد', value: dateVal },
           { label: 'سعر الصرف', value: `${fmt(state.settings.exchange_rate, 0)} ل.س` }
         ],
         summaryBoxes: [
           { label: 'عدد المواد', value: fmt(lastFilteredStockRows.length, 0), num: true },
+          { label: 'إجمالي الكميات', value: fmt(totQty, 3), num: true },
           ...(canManage && totVal !== null ? [{ label: 'إجمالي قيمة المخزون ($)', value: `$${fmt(totVal, 3)}`, num: true, accent: true }] : [])
         ],
-        headers, rowsHtml,
+        headers, rowsHtml, tableFootHtml,
+        editorial: true,
         footerNote: 'تقرير جرد مخزون صادر عن ' + getCompanyName()
       });
     }
 
     // =========================================================================
-    // BRANCH MIN STOCK SETTINGS & LOW STOCK REPORT
+    // BRANCH MIN STOCK SETTINGS & LOW STOCK REPORT (Square POS + Odoo + Editorial A4)
     // =========================================================================
+    function selectBrMinStatusPill(mode) {
+      const sel = document.getElementById('br-min-filter');
+      if (sel) sel.value = mode || 'all';
+      renderBranchMinItemsTable();
+    }
+
+    function selectBrMinCategoryPill(catId) {
+      const sel = document.getElementById('br-min-category');
+      if (sel) sel.value = String(catId || 'all');
+      renderBranchMinItemsTable();
+    }
+
     function renderBranchMinItemsTable() {
       const tbody = document.getElementById('br-min-items-body');
-      if (!tbody || userProfile?.role !== 'branch') return;
+      const feedEl = document.getElementById('br-min-mobile-feed');
+      if ((!tbody && !feedEl) || userProfile?.role !== 'branch') return;
+      syncSmartItemPicker('brMinFilter', true);
+
       const brId = userProfile.branch_id;
-      const q = (document.getElementById('br-min-search')?.value || '').trim().toLowerCase();
+      const pickedItemId = Number(document.getElementById('br-min-item-filter')?.value || 0);
       const catVal = document.getElementById('br-min-category')?.value || 'all';
       const fMode = document.getElementById('br-min-filter')?.value || 'all';
       const catMap = new Map(state.categories.map(c => [Number(c.id), c.name]));
       const unitMap = new Map(state.units.map(u => [Number(u.id), u.name]));
 
-      const list = state.items.filter(it => {
-        if (!it.is_active) return false;
-        if (catVal !== 'all' && String(it.category_id) !== String(catVal)) return false;
-        const catName = catMap.get(Number(it.category_id)) || '';
-        if (q && !it.name.toLowerCase().includes(q) && !catName.toLowerCase().includes(q)) return false;
+      const activeItems = state.items.filter(it => it.is_active && (pickedItemId <= 0 || Number(it.id) === pickedItemId));
+      const catFiltered = activeItems.filter(it => catVal === 'all' || String(it.category_id || '') === String(catVal));
+      const configuredList = catFiltered.filter(it => getBranchMinQty(brId, it.id) > 0);
+      const lowList = catFiltered.filter(it => {
         const minQ = getBranchMinQty(brId, it.id);
-        const curQ = getStockQty(brId, it.id);
-        if (fMode === 'configured' && minQ <= 0) return false;
-        if (fMode === 'low' && !(minQ > 0 && curQ <= minQ)) return false;
-        return true;
+        return minQ > 0 && getStockQty(brId, it.id) <= minQ;
       });
 
-      tbody.innerHTML = list.map(it => {
-        const curQ = getStockQty(brId, it.id);
-        const minQ = getBranchMinQty(brId, it.id);
-        const catName = catMap.get(Number(it.category_id)) || '-';
-        const unitName = unitMap.get(Number(it.unit_id)) || '-';
-        let stBadge = '<span class="badge badge-gray">غير مفعّل</span>';
-        if (minQ > 0) {
-          if (curQ <= 0) stBadge = '<span class="badge badge-danger">نفد</span>';
-          else if (curQ <= minQ) stBadge = '<span class="badge badge-warning">منخفض</span>';
-          else stBadge = '<span class="badge badge-success">آمن ✓</span>';
+      const stWrap = document.getElementById('br-min-status-pills');
+      if (stWrap) {
+        const mk = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${fMode === k ? 'is-active' : ''}" onclick="selectBrMinStatusPill('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+        stWrap.innerHTML = [
+          mk('all', 'كافة المواد', catFiltered.length),
+          mk('configured', 'محدّد لها حد أدنى', configuredList.length, 'tone-sky'),
+          mk('low', 'منخفضة حالياً', lowList.length, 'tone-red')
+        ].join('');
+      }
+
+      const catWrap = document.getElementById('br-min-cat-pills');
+      if (catWrap) {
+        const cMap = new Map();
+        activeItems.forEach(it => {
+          const cid = String(it.category_id || '0');
+          cMap.set(cid, (cMap.get(cid) || 0) + 1);
+        });
+        const cats = (state.categories || []).filter(c => cMap.has(String(c.id))).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+        if (cats.length <= 1) {
+          catWrap.innerHTML = '';
+          catWrap.classList.add('hidden');
+        } else {
+          catWrap.classList.remove('hidden');
+          catWrap.innerHTML = [
+            `<button type="button" class="sq-pill ${catVal === 'all' ? 'is-active' : ''}" onclick="selectBrMinCategoryPill('all')"><span>كل الأصناف</span><span class="sq-pill-cnt">(${fmt(activeItems.length, 0)})</span></button>`,
+            ...cats.map(c => `<button type="button" class="sq-pill ${String(catVal) === String(c.id) ? 'is-active' : ''}" onclick="selectBrMinCategoryPill('${c.id}')"><span>${escapeHtmlText(c.name)}</span><span class="sq-pill-cnt">(${fmt(cMap.get(String(c.id)) || 0, 0)})</span></button>`)
+          ].join('');
         }
-        return `
-          <tr>
-            <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(it.name)}</span></td>
-            <td>${escapeHtmlText(catName)}</td>
-            <td>${escapeHtmlText(unitName)}</td>
-            <td class="num font-bold" style="${minQ > 0 && curQ <= minQ ? 'color:#b91c1c;' : ''}">${fmt(curQ, 3)}</td>
-            <td>
-              <input type="number" id="br-min-in-${it.id}" value="${minQ > 0 ? minQ : ''}" placeholder="0" step="any" min="0"
-                style="min-height:36px;padding:4px 8px;font-size:13.5px;width:96px;display:inline-block;" dir="ltr" />
-            </td>
-            <td>${stBadge}</td>
-            <td>
-              <button type="button" class="btn-primary btn-sm" id="btn-save-min-${it.id}" onclick="saveBranchMinStock(${it.id})">${uiIcon('save')} حفظ</button>
-            </td>
-          </tr>`;
-      }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
+      }
+
+      let list = catFiltered;
+      if (fMode === 'configured') list = configuredList;
+      else if (fMode === 'low') list = lowList;
+
+      if (tbody) {
+        tbody.innerHTML = list.map(it => {
+          const curQ = getStockQty(brId, it.id);
+          const minQ = getBranchMinQty(brId, it.id);
+          const catName = catMap.get(Number(it.category_id)) || '—';
+          const unitName = unitMap.get(Number(it.unit_id)) || '—';
+          let stBadge = '<span class="badge badge-gray">غير مفعّل</span>';
+          if (minQ > 0) {
+            if (curQ <= 0) stBadge = '<span class="badge badge-danger">نفد</span>';
+            else if (curQ <= minQ) stBadge = '<span class="badge badge-warning">منخفض</span>';
+            else stBadge = '<span class="badge badge-success">آمن ✓</span>';
+          }
+          return `
+            <tr>
+              <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(it.name)}</span></td>
+              <td>${escapeHtmlText(catName)}</td>
+              <td>${escapeHtmlText(unitName)}</td>
+              <td class="num font-bold" style="${minQ > 0 && curQ <= minQ ? 'color:#b91c1c;' : ''}">${fmt(curQ, 3)}</td>
+              <td>
+                <input type="number" id="br-min-in-${it.id}" value="${minQ > 0 ? minQ : ''}" placeholder="0" step="any" min="0"
+                  style="min-height:36px;padding:4px 8px;font-size:13.5px;width:96px;display:inline-block;" dir="ltr" />
+              </td>
+              <td>${stBadge}</td>
+              <td>
+                <button type="button" class="btn-primary btn-sm" id="btn-save-min-${it.id}" onclick="saveBranchMinStock(${it.id}, 'desk')">${uiIcon('save')} حفظ</button>
+              </td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;padding:18px;">لا توجد مواد مطابقة</td></tr>`;
+      }
+
+      if (feedEl) {
+        feedEl.innerHTML = list.length ? list.map(it => {
+          const curQ = getStockQty(brId, it.id);
+          const minQ = getBranchMinQty(brId, it.id);
+          const catName = catMap.get(Number(it.category_id)) || 'بدون صنف';
+          const unitName = unitMap.get(Number(it.unit_id)) || '';
+          let stChip = '<span class="sq-mchip">غير مفعّل</span>';
+          let acc = 'accent-slate';
+          if (minQ > 0) {
+            if (curQ <= 0) { stChip = '<span class="sq-mchip is-red">نفد تماماً</span>'; acc = 'accent-red'; }
+            else if (curQ <= minQ) { stChip = '<span class="sq-mchip is-amber">منخفض</span>'; acc = 'accent-amber'; }
+            else { stChip = '<span class="sq-mchip is-green">آمن ✓</span>'; acc = 'accent-green'; }
+          }
+          return `<div class="sq-card ${acc}" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(it.name)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(catName)}${unitName ? ' • ' + escapeHtmlText(unitName) : ''}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="${minQ > 0 && curQ <= minQ ? 'color:#b91c1c;' : ''}">${sqQtyHtml(curQ, unitName)}</div>
+                ${stChip}
+              </div>
+            </div>
+            <div class="sq-min-edit-row">
+              <span class="text-xs text-muted" style="white-space:nowrap;">الحد الأدنى:</span>
+              <input type="number" id="br-min-mob-in-${it.id}" value="${minQ > 0 ? minQ : ''}" placeholder="0 (غير مفعّل)" step="any" min="0" dir="ltr" />
+              <button type="button" class="btn-primary btn-sm" id="btn-save-min-mob-${it.id}" onclick="saveBranchMinStock(${it.id}, 'mob')">${uiIcon('save')} حفظ</button>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد مواد مطابقة</div>`;
+      }
     }
 
-    async function saveBranchMinStock(itemId) {
+    async function saveBranchMinStock(itemId, src = 'desk') {
       if (userProfile?.role !== 'branch') {
         toast('تحديد الحد الأدنى متاح لنقاط البيع (الفروع) فقط', 'error');
         return;
       }
-      const inputEl = document.getElementById(`br-min-in-${itemId}`);
-      const btn = document.getElementById(`btn-save-min-${itemId}`);
+      const inputEl = document.getElementById(src === 'mob' ? `br-min-mob-in-${itemId}` : `br-min-in-${itemId}`)
+        || document.getElementById(`br-min-in-${itemId}`)
+        || document.getElementById(`br-min-mob-in-${itemId}`);
+      const btn = document.getElementById(src === 'mob' ? `btn-save-min-mob-${itemId}` : `btn-save-min-${itemId}`);
       const rawVal = inputEl ? inputEl.value.trim() : '';
       const minVal = rawVal === '' ? 0 : Number(rawVal);
       if (!Number.isFinite(minVal) || minVal < 0) {
@@ -12567,7 +13017,6 @@
           toast('خطأ في الحفظ: ' + error.message, 'error');
           return;
         }
-        // Update local state.branchStock immediately
         const brId = userProfile.branch_id;
         const existing = state.branchStock.find(s => Number(s.branch_id) === Number(brId) && Number(s.item_id) === Number(itemId));
         if (existing) {
@@ -12584,14 +13033,48 @@
       }
     }
 
+    function toggleLowFilterDrawer(forceState = null) {
+      const dr = document.getElementById('low-filter-drawer');
+      const btn = document.getElementById('low-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) {
+        btn.classList.toggle('is-active', open);
+        btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>';
+      }
+    }
+
+    function selectLowActionPill(act) {
+      const sel = document.getElementById('low-stock-action');
+      if (sel) sel.value = act || 'all';
+      renderLowStockTable();
+    }
+
+    function selectLowCategoryPill(catId) {
+      const sel = document.getElementById('low-stock-category');
+      if (sel) sel.value = String(catId || 'all');
+      renderLowStockTable();
+    }
+
+    function toggleLowCardExpand(key) {
+      const k = String(key);
+      if (lowExpanded.has(k)) lowExpanded.delete(k);
+      else lowExpanded.add(k);
+      const el = document.querySelector(`#low-mobile-feed .sq-card[data-low-key="${CSS.escape(k)}"]`);
+      if (el) el.classList.toggle('is-expanded', lowExpanded.has(k));
+    }
+
     async function fetchLowStockReport() {
       const tbody = document.getElementById('low-stock-list-body');
-      if (!tbody) return;
+      const feedEl = document.getElementById('low-mobile-feed');
+      if (!tbody && !feedEl) return;
       const canFilterAll = canViewAllStock();
       const whVal = canFilterAll ? (document.getElementById('low-stock-warehouse')?.value || 'all') : String(userProfile?.branch_id || '');
       const pBranchId = (canFilterAll && whVal === 'all') ? null : Number(whVal);
 
-      tbody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري فحص المواد المنخفضة...</td></tr>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري فحص المواد المنخفضة...</td></tr>`;
+      if (feedEl) feedEl.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">جاري فحص المواد المنخفضة...</div>`;
       const [rpcRes, stockRes] = await Promise.all([
         sb.rpc('rpc_get_low_stock_report', { p_branch_id: pBranchId }),
         canFilterAll ? fetchAllRows(() => sb.from('branch_stock').select(BRANCH_STOCK_SAFE_COLS).order('branch_id').order('item_id')) : Promise.resolve({ data: null })
@@ -12618,6 +13101,7 @@
           updateLowStockAlertBadges(Number(cachedLowStockReport.count || 0));
         }
       }
+      syncSmartItemPicker('lowFilter', true);
       renderLowStockTable();
     }
 
@@ -12633,7 +13117,6 @@
       return isOut ? 'نفدت بالفرع • طلب شراء' : 'طلب شراء';
     }
 
-    // Build crisp per-branch rows (net shortage & net available surplus above min_qty) for UI, PDF & Excel
     function getLowStockBranchBreakdown(itemId, isCompanyMode, excludeBranchId = null) {
       const activeWhMap = new Map(state.branches.filter(b => b.is_active && b.is_warehouse).map(b => [Number(b.id), b]));
       const entries = [];
@@ -12689,12 +13172,11 @@
       }
       return `<div class="low-br-list">${entries.map(e => {
         if (e.kind === 'short') {
-          const ico = e.qty <= 0 ? '🔴' : '🔴';
           const deltaLbl = e.qty <= 0 ? `نفدت • ناقص ${fmt(e.delta, 3)}` : `ناقص ${fmt(e.delta, 3)}`;
           return `<div class="low-br-row br-short">
             <div class="low-br-info">
-              <span class="low-br-name">${ico} ${escapeHtmlText(e.branch_name)}</span>
-              <span class="low-br-nums">الرصيد <span class="num">${fmt(e.qty, 3)}</span> / الحد <span class="num">${fmt(e.min_qty, 3)}</span></span>
+              <span class="low-br-name">${escapeHtmlText(e.branch_name)}</span>
+              <span class="low-br-nums">الرصيد ${sqBdi(fmt(e.qty, 3))} / الحد ${sqBdi(fmt(e.min_qty, 3))}</span>
             </div>
             <span class="low-br-delta">${deltaLbl}</span>
           </div>`;
@@ -12702,28 +13184,28 @@
         if (e.kind === 'limit') {
           return `<div class="low-br-row br-limit">
             <div class="low-br-info">
-              <span class="low-br-name">🟠 ${escapeHtmlText(e.branch_name)}</span>
-              <span class="low-br-nums">الرصيد <span class="num">${fmt(e.qty, 3)}</span> / الحد <span class="num">${fmt(e.min_qty, 3)}</span></span>
+              <span class="low-br-name">${escapeHtmlText(e.branch_name)}</span>
+              <span class="low-br-nums">الرصيد ${sqBdi(fmt(e.qty, 3))} / الحد ${sqBdi(fmt(e.min_qty, 3))}</span>
             </div>
             <span class="low-br-delta">وصل للحد</span>
           </div>`;
         }
         if (e.kind === 'surplus') {
           const subTxt = e.min_qty > 0
-            ? `الرصيد <span class="num">${fmt(e.qty, 3)}</span> / الحد <span class="num">${fmt(e.min_qty, 3)}</span>`
-            : `الرصيد <span class="num">${fmt(e.qty, 3)}</span>`;
+            ? `الرصيد ${sqBdi(fmt(e.qty, 3))} / الحد ${sqBdi(fmt(e.min_qty, 3))}`
+            : `الرصيد ${sqBdi(fmt(e.qty, 3))}`;
           return `<div class="low-br-row br-surplus">
             <div class="low-br-info">
-              <span class="low-br-name">🟢 ${escapeHtmlText(e.branch_name)}</span>
+              <span class="low-br-name">${escapeHtmlText(e.branch_name)}</span>
               <span class="low-br-nums">${subTxt}</span>
             </div>
-            <span class="low-br-delta">فائض <span class="num">+${fmt(e.delta, 3)}</span></span>
+            <span class="low-br-delta">فائض ${sqBdi('+' + fmt(e.delta, 3))}</span>
           </div>`;
         }
         return `<div class="low-br-row br-neutral">
           <div class="low-br-info">
-            <span class="low-br-name">⚪ ${escapeHtmlText(e.branch_name)}</span>
-            <span class="low-br-nums">الرصيد <span class="num">${fmt(e.qty, 3)}</span> / الحد <span class="num">${fmt(e.min_qty, 3)}</span></span>
+            <span class="low-br-name">${escapeHtmlText(e.branch_name)}</span>
+            <span class="low-br-nums">الرصيد ${sqBdi(fmt(e.qty, 3))} / الحد ${sqBdi(fmt(e.min_qty, 3))}</span>
           </div>
           <span class="low-br-delta">بلا فائض</span>
         </div>`;
@@ -12743,11 +13225,18 @@
 
     function renderLowStockTable() {
       const tbody = document.getElementById('low-stock-list-body');
-      if (!tbody) return;
+      const feedEl = document.getElementById('low-mobile-feed');
+      if (!tbody && !feedEl) return;
       const canFilterAll = canViewAllStock();
       const isOwner = userProfile?.role === 'owner';
       const whVal = canFilterAll ? (document.getElementById('low-stock-warehouse')?.value || 'all') : String(userProfile?.branch_id || '');
       const isCompanyMode = canFilterAll && (cachedLowStockReport?.mode === 'company' || whVal === 'all');
+      const scopeName = isCompanyMode ? 'كافة الفروع (إجمالي الشركة)' : getBranchName(Number(whVal));
+
+      const whChip = document.getElementById('low-chip-wh-lbl');
+      if (whChip) whChip.textContent = scopeName;
+      const subEl = document.getElementById('low-scope-subtitle');
+      if (subEl) subEl.textContent = `${scopeName} • طلبات الشراء والتحويل الداخلي`;
 
       document.querySelectorAll('#wh-low-stock .admin-or-purch').forEach(el => {
         el.classList.toggle('hidden', userProfile?.role !== 'admin' && userProfile?.role !== 'purchasing');
@@ -12766,20 +13255,54 @@
       if (thMin) thMin.textContent = isCompanyMode ? 'حد الشركة' : 'الحد الأدنى';
       if (thShort) thShort.textContent = isCompanyMode ? 'النقص / المطلوب' : 'نقص الفرع';
       if (thOther) thOther.textContent = isCompanyMode ? 'توزيع الفروع (النقص والفائض المتاح)' : 'متوفر بباقي المستودعات';
-      if (warnLbl) warnLbl.textContent = canFilterAll ? '🟠 طلب شراء (تحت الحد)' : '🟠 تحت الحد الأدنى';
+      if (warnLbl) warnLbl.textContent = canFilterAll ? 'طلب شراء' : 'تحت الحد الأدنى';
 
       const catVal = document.getElementById('low-stock-category')?.value || 'all';
       const actionVal = canFilterAll ? (document.getElementById('low-stock-action')?.value || 'all') : 'all';
-      const q = (document.getElementById('low-stock-search')?.value || '').trim().toLowerCase();
-      const allRows = cachedLowStockReport?.rows || [];
+      const pickedItemId = Number(document.getElementById('low-item-filter')?.value || 0);
+      const allRows = (cachedLowStockReport?.rows || []).filter(r => pickedItemId <= 0 || Number(r.item_id) === pickedItemId);
+
+      const actWrap = document.getElementById('low-action-pills');
+      if (actWrap) {
+        if (canFilterAll) {
+          actWrap.classList.remove('hidden');
+          const pCnt = allRows.filter(r => (r.action_type || 'purchase') === 'purchase').length;
+          const tCnt = allRows.filter(r => r.action_type === 'transfer').length;
+          const mkA = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${actionVal === k ? 'is-active' : ''}" onclick="selectLowActionPill('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+          actWrap.innerHTML = [
+            mkA('all', 'كل الإجراءات', allRows.length),
+            mkA('purchase', 'طلبات شراء', pCnt, 'tone-amber'),
+            mkA('transfer', 'تحويلات داخلية', tCnt, 'tone-sky')
+          ].join('');
+        } else {
+          actWrap.innerHTML = '';
+          actWrap.classList.add('hidden');
+        }
+      }
+
+      const catWrap = document.getElementById('low-cat-pills');
+      if (catWrap) {
+        const cMap = new Map();
+        allRows.forEach(r => {
+          const cid = String(r.category_id || '0');
+          cMap.set(cid, (cMap.get(cid) || 0) + 1);
+        });
+        const cats = (state.categories || []).filter(c => cMap.has(String(c.id))).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+        if (cats.length <= 1) {
+          catWrap.innerHTML = '';
+          catWrap.classList.add('hidden');
+        } else {
+          catWrap.classList.remove('hidden');
+          catWrap.innerHTML = [
+            `<button type="button" class="sq-pill ${catVal === 'all' ? 'is-active' : ''}" onclick="selectLowCategoryPill('all')"><span>كل الأصناف</span><span class="sq-pill-cnt">(${fmt(allRows.length, 0)})</span></button>`,
+            ...cats.map(c => `<button type="button" class="sq-pill ${String(catVal) === String(c.id) ? 'is-active' : ''}" onclick="selectLowCategoryPill('${c.id}')"><span>${escapeHtmlText(c.name)}</span><span class="sq-pill-cnt">(${fmt(cMap.get(String(c.id)) || 0, 0)})</span></button>`)
+          ].join('');
+        }
+      }
 
       const rows = allRows.filter(r => {
         if (catVal !== 'all' && String(r.category_id) !== String(catVal)) return false;
         if (actionVal !== 'all' && (r.action_type || 'purchase') !== actionVal) return false;
-        if (q) {
-          const hay = [r.item_name, r.branch_name, r.category_name, r.low_branches_detail, r.surplus_branches_detail, r.other_warehouses_detail].filter(Boolean).join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
         return true;
       });
       lastFilteredLowStockRows = rows;
@@ -12796,42 +13319,74 @@
       const trfEl = document.getElementById('low-kpi-transfer');
       if (trfEl) trfEl.textContent = fmt(transferCnt, 0);
 
-      tbody.innerHTML = rows.map(r => {
-        const isOut = r.severity === 'out' || Number(r.qty) <= 0;
-        const isTransfer = canFilterAll && r.action_type === 'transfer';
+      if (tbody) {
+        tbody.innerHTML = rows.map(r => {
+          const isOut = r.severity === 'out' || Number(r.qty) <= 0;
+          const isTransfer = canFilterAll && r.action_type === 'transfer';
 
-        let badgeHtml = '';
-        if (!canFilterAll) {
-          badgeHtml = isOut ? '<span class="badge badge-danger">نفدت</span>' : '<span class="badge badge-warning">منخفضة</span>';
-        } else if (isCompanyMode) {
-          if (isOut) badgeHtml = '<span class="badge badge-danger">🔴 نفدت • شراء عاجل</span>';
-          else if (isTransfer) badgeHtml = '<span class="badge badge-info">🔵 تحويل داخلي</span>';
-          else badgeHtml = '<span class="badge badge-warning">🟠 طلب شراء</span>';
-        } else {
-          if (isTransfer) badgeHtml = `${isOut ? '<span class="badge badge-danger">نفدت</span> ' : ''}<span class="badge badge-info">🔵 تحويل داخلي</span>`;
-          else badgeHtml = isOut ? '<span class="badge badge-danger">🔴 نفدت • طلب شراء</span>' : '<span class="badge badge-warning">🟠 طلب شراء</span>';
-        }
+          let badgeHtml = '';
+          if (!canFilterAll) {
+            badgeHtml = isOut ? '<span class="sq-mchip is-red">نفدت</span>' : '<span class="sq-mchip is-amber">منخفضة</span>';
+          } else if (isCompanyMode) {
+            if (isOut) badgeHtml = '<span class="sq-mchip is-red">نفدت • شراء عاجل</span>';
+            else if (isTransfer) badgeHtml = '<span class="sq-mchip is-sky">تحويل داخلي</span>';
+            else badgeHtml = '<span class="sq-mchip is-amber">طلب شراء</span>';
+          } else {
+            if (isTransfer) badgeHtml = `${isOut ? '<span class="sq-mchip is-red">نفدت</span> ' : ''}<span class="sq-mchip is-sky">تحويل داخلي</span>`;
+            else badgeHtml = isOut ? '<span class="sq-mchip is-red">نفدت • طلب شراء</span>' : '<span class="sq-mchip is-amber">طلب شراء</span>';
+          }
 
-        const otherCellHtml = canFilterAll ? renderLowStockBreakdownHtml(r, isCompanyMode) : '—';
-        const rowBg = isOut ? 'background:#fef2f2;' : (isTransfer ? 'background:#f0f9ff;' : '');
-        const qtyColor = isOut ? '#b91c1c' : (isTransfer ? '#0369a1' : '#b45309');
-        const shortColor = isTransfer ? '#0369a1' : '#b91c1c';
-        return `
-          <tr style="${isOwner ? '' : 'cursor:pointer;'}${rowBg}" ${isOwner ? '' : `onclick="openItemMovementPanel(${r.item_id})"`}>
-            <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(r.item_name || '')}</span></td>
-            <td>${escapeHtmlText(r.category_name || '-')}</td>
-            <td>${escapeHtmlText(r.unit_name || '-')}</td>
-            <td class="num font-bold" style="color:${qtyColor};">${fmt(r.qty, 3)}</td>
-            <td class="num font-bold">${fmt(r.min_qty, 3)}</td>
-            <td class="num font-bold" style="color:${shortColor};">${fmt(r.shortage_qty, 3)}</td>
-            <td class="stock-monitor-only low-br-cell">${otherCellHtml}</td>
-            <td>${badgeHtml}</td>
-          </tr>`;
-      }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة حالياً ✓</td></tr>`;
+          const otherCellHtml = canFilterAll ? renderLowStockBreakdownHtml(r, isCompanyMode) : '—';
+          const qtyColor = isOut ? '#b91c1c' : (isTransfer ? '#0369a1' : '#b45309');
+          const shortColor = isTransfer ? '#0369a1' : '#b91c1c';
+          return `
+            <tr style="${isOwner ? '' : 'cursor:pointer;'}" ${isOwner ? '' : `onclick="openItemMovementPanel(${r.item_id})"`}>
+              <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(r.item_name || '')}</span></td>
+              <td class="text-xs text-muted">${escapeHtmlText(r.category_name || '—')}</td>
+              <td class="text-xs">${escapeHtmlText(r.unit_name || '—')}</td>
+              <td class="num font-bold" style="color:${qtyColor};">${fmt(r.qty, 3)}</td>
+              <td class="num font-bold">${fmt(r.min_qty, 3)}</td>
+              <td class="num font-bold" style="color:${shortColor};">${fmt(r.shortage_qty, 3)}</td>
+              <td class="stock-monitor-only low-br-cell">${otherCellHtml}</td>
+              <td>${badgeHtml}</td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;padding:18px;">ممتاز — لا توجد مواد منخفضة مطابقة حالياً ✓</td></tr>`;
+        document.querySelectorAll('#low-stock-list-body .stock-monitor-only').forEach(el => el.classList.toggle('hidden', !canFilterAll));
+      }
 
-      document.querySelectorAll('#low-stock-list-body .stock-monitor-only').forEach(el => el.classList.toggle('hidden', !canFilterAll));
-      const tbl = document.getElementById('low-stock-table');
-      if (tbl) applyMobileTableLabels(tbl);
+      if (feedEl) {
+        feedEl.innerHTML = rows.length ? rows.map(r => {
+          const isOut = r.severity === 'out' || Number(r.qty) <= 0;
+          const isTransfer = canFilterAll && r.action_type === 'transfer';
+          const u = r.unit_name || '';
+          const k = `${r.item_id}_${r.branch_id || 'co'}`;
+          const exp = lowExpanded.has(k);
+          const acc = isOut ? 'accent-red' : (isTransfer ? 'accent-sky' : 'accent-amber');
+          const actChip = isOut
+            ? `<span class="sq-mchip is-red">${isTransfer ? 'نفدت • تحويل' : 'نفدت تماماً'}</span>`
+            : (isTransfer ? '<span class="sq-mchip is-sky">تحويل داخلي</span>' : `<span class="sq-mchip is-amber">${canFilterAll ? 'طلب شراء' : 'منخفضة'}</span>`);
+          return `<div class="sq-card ${acc} ${exp ? 'is-expanded' : ''}" data-low-key="${k}" onclick="toggleLowCardExpand('${k}')">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.item_name || '')}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.category_name || 'بدون صنف')}${u ? ' • ' + escapeHtmlText(u) : ''}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:${isOut ? '#b91c1c' : '#b45309'};">${sqQtyHtml(r.qty, u)}</div>
+                <div class="text-xs text-muted">الحد: ${sqQtyHtml(r.min_qty)}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                ${actChip}
+                <span class="sq-mchip is-red">نقص: ${sqQtyHtml(r.shortage_qty, u)}</span>
+              </div>
+              ${isOwner ? '' : `<button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openItemMovementPanel(${r.item_id})">حركة</button>`}
+            </div>
+            ${canFilterAll ? `<div class="sq-card-expand">${renderLowStockBreakdownHtml(r, isCompanyMode)}</div>` : ''}
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">ممتاز — لا توجد مواد منخفضة مطابقة حالياً ✓</div>`;
+      }
     }
 
     function exportLowStockPdf() {
@@ -12855,15 +13410,16 @@
 
       const rowsHtml = lastFilteredLowStockRows.map((r, i) => {
         const isOut = r.severity === 'out' || Number(r.qty) <= 0;
+        const isTrf = canFilterAll && r.action_type === 'transfer';
         const stTxt = formatLowActionText(r, isCompanyMode, canFilterAll);
-        const rowCls = isOut ? 'class="row-return"' : '';
+        const pillCls = isOut ? 'is-red' : (isTrf ? 'is-sky' : 'is-amber');
         if (canFilterAll) {
           const linesHtml = formatLowStockBreakdownLines(r, isCompanyMode)
             .map(line => `<div style="margin:2px 0;">${escapeHtmlText(line)}</div>`)
             .join('');
-          return `<tr ${rowCls}><td class="center num">${i + 1}</td><td class="bold">${escapeHtmlText(r.item_name)}</td><td>${escapeHtmlText(r.category_name)}</td><td>${escapeHtmlText(r.unit_name)}</td><td class="num bold">${fmt(r.qty, 3)}</td><td class="num">${fmt(r.min_qty, 3)}</td><td class="num bold">${fmt(r.shortage_qty, 3)}</td><td style="font-size:11px;text-align:right;line-height:1.5;">${linesHtml}</td><td class="bold">${escapeHtmlText(stTxt)}</td></tr>`;
+          return `<tr><td class="num">${i + 1}</td><td class="bold">${escapeHtmlText(r.item_name)}</td><td>${escapeHtmlText(r.category_name)}</td><td>${escapeHtmlText(r.unit_name)}</td><td class="num bold">${fmt(r.qty, 3)}</td><td class="num">${fmt(r.min_qty, 3)}</td><td class="num bold">${fmt(r.shortage_qty, 3)}</td><td style="font-size:10.5px;text-align:right;line-height:1.45;">${linesHtml}</td><td><span class="ed-pill ${pillCls}">${escapeHtmlText(stTxt)}</span></td></tr>`;
         }
-        return `<tr ${rowCls}><td class="center num">${i + 1}</td><td class="bold">${escapeHtmlText(r.item_name)}</td><td>${escapeHtmlText(r.category_name)}</td><td>${escapeHtmlText(r.unit_name)}</td><td class="num bold">${fmt(r.qty, 3)}</td><td class="num">${fmt(r.min_qty, 3)}</td><td class="num bold">${fmt(r.shortage_qty, 3)}</td><td class="bold">${escapeHtmlText(stTxt)}</td></tr>`;
+        return `<tr><td class="num">${i + 1}</td><td class="bold">${escapeHtmlText(r.item_name)}</td><td>${escapeHtmlText(r.category_name)}</td><td>${escapeHtmlText(r.unit_name)}</td><td class="num bold">${fmt(r.qty, 3)}</td><td class="num">${fmt(r.min_qty, 3)}</td><td class="num bold">${fmt(r.shortage_qty, 3)}</td><td><span class="ed-pill ${pillCls}">${escapeHtmlText(stTxt)}</span></td></tr>`;
       }).join('');
 
       const summaryBoxes = canFilterAll
@@ -12871,11 +13427,11 @@
             { label: 'إجمالي التنبيهات', value: fmt(lastFilteredLowStockRows.length, 0), num: true },
             { label: 'طلبات الشراء', value: fmt(purchCnt, 0), num: true, accent: true },
             { label: 'تحويلات داخلية', value: fmt(trfCnt, 0), num: true },
-            { label: 'مواد نافدة (≤ 0)', value: fmt(outCnt, 0), num: true }
+            { label: 'مواد نافدة (صفر)', value: fmt(outCnt, 0), num: true }
           ]
         : [
             { label: 'إجمالي المواد المنخفضة', value: fmt(lastFilteredLowStockRows.length, 0), num: true },
-            { label: 'مواد نافدة (رصيد ≤ 0)', value: fmt(outCnt, 0), num: true },
+            { label: 'مواد نافدة (صفر)', value: fmt(outCnt, 0), num: true },
             { label: 'تحت الحد الأدنى', value: fmt(Math.max(0, lastFilteredLowStockRows.length - outCnt), 0), num: true, accent: true }
           ];
 
@@ -12890,11 +13446,72 @@
         summaryBoxes,
         headers,
         rowsHtml,
+        editorial: true,
         footerNote: 'تقرير نواقص وطلبات تزويد صادر عن ' + getCompanyName()
       });
     }
 
-    // Item Movement Card (RPC-backed)
+    // =========================================================================
+    // ITEM MOVEMENT CARD (RPC-backed — Square POS + Odoo + Editorial A4)
+    // =========================================================================
+    function toggleImFilterDrawer(forceState = null) {
+      const dr = document.getElementById('im-filter-drawer');
+      const btn = document.getElementById('im-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) {
+        btn.classList.toggle('is-active', open);
+        btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>';
+      }
+    }
+
+    function syncImFilterBarChips() {
+      const activeBtn = document.querySelector('#im-range-seg .stmt-seg-btn.is-active');
+      const pLbl = document.getElementById('im-chip-period-lbl');
+      const dFrom = document.getElementById('im-date-from')?.value || '';
+      const dTo = document.getElementById('im-date-to')?.value || '';
+      if (pLbl) {
+        if (activeBtn) pLbl.textContent = activeBtn.textContent.trim();
+        else if (dFrom || dTo) pLbl.textContent = `${dFrom ? dFrom.slice(5) : '...'} ← ${dTo ? dTo.slice(5) : '...'}`;
+        else pLbl.textContent = 'الكل';
+      }
+      const whSel = document.getElementById('im-warehouse');
+      const whLbl = document.getElementById('im-chip-wh-lbl');
+      if (whSel && whLbl) {
+        const opt = whSel.options[whSel.selectedIndex];
+        whLbl.textContent = opt ? opt.textContent : 'كافة المستودعات';
+      }
+    }
+
+    function classifyImRowType(r) {
+      const st = String(r.source_type || '');
+      if (st === 'invoice') {
+        const txt = `${r.doc_no || ''} ${r.notes || ''}`;
+        if (/\b(?:PU(?:R)?|PR|PRR|PRT|PT|RP)-\d+|شراء|مشتريات/i.test(txt)) return 'purchase';
+        return 'sale';
+      }
+      if (st.startsWith('transfer')) return 'transfer';
+      if (st === 'manufacturing') return 'mfg';
+      if (st === 'stock_adjustment' || st === 'reversal') return 'adjust';
+      return 'other';
+    }
+
+    function selectImTypePill(t) {
+      imTypeFilter = t || 'all';
+      renderItemMovementTable();
+    }
+
+    function openItemMovementSourceDoc(sourceType, sourceId) {
+      const id = Number(sourceId || 0);
+      if (!id) return;
+      if (sourceType === 'invoice' && typeof openInvoiceDetailModal === 'function') {
+        openInvoiceDetailModal(id);
+      } else if (String(sourceType || '').startsWith('transfer') && typeof openTransferDetailModal === 'function') {
+        openTransferDetailModal(id);
+      }
+    }
+
     function filterItemMovementItems(autoFetch = true) {
       syncSmartItemPicker('im', true);
       if (autoFetch) fetchItemMovement();
@@ -12905,6 +13522,7 @@
       }
       openWarehouseSubPanel('wh-movement', 'بطاقة وحركة مادة');
       syncSmartItemPicker('im', true);
+      syncImFilterBarChips();
       if (itemId) {
         closeSmartPickerResults('im');
         document.getElementById('im-item-select').value = String(itemId);
@@ -12917,6 +13535,7 @@
       document.getElementById('im-date-from').value = r.from;
       document.getElementById('im-date-to').value = r.to;
       markStmtPresetActive('im-range-seg', mode);
+      syncImFilterBarChips();
       fetchItemMovement();
     }
     async function fetchItemMovement() {
@@ -12924,8 +13543,11 @@
       const tbody = document.getElementById('im-table-body');
       const feedEl = document.getElementById('im-mobile-feed');
       const sumEl = document.getElementById('im-summary');
+      const pillsEl = document.getElementById('im-type-pills');
+      syncImFilterBarChips();
       if (!itemId) {
         sumEl?.classList.add('hidden');
+        pillsEl?.classList.add('hidden');
         if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-muted" style="text-align:center;">اختر مادة لعرض حركتها</td></tr>`;
         if (feedEl) feedEl.innerHTML = `<div class="stmt-feed-empty">اختر مادة لعرض حركتها</div>`;
         return;
@@ -12942,14 +13564,18 @@
         p_date_from: dateFrom, p_date_to: dateTo
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      imTypeFilter = 'all';
       cachedItemMovement = { ...data, branchId: whVal === 'all' ? null : Number(whVal), isAllWh: whVal === 'all', scopeName: whVal === 'all' ? 'كافة المستودعات' : getBranchName(Number(whVal)) };
-      sumEl.classList.remove('hidden');
-      document.getElementById('im-opening').textContent = fmt(data.opening_qty, 3);
+      sumEl?.classList.remove('hidden');
+      const uName = data.unit_name || '';
+      const subScopeEl = document.getElementById('im-scope-sub');
+      if (subScopeEl) subScopeEl.textContent = `${data.item_name || ''} • ${cachedItemMovement.scopeName}`;
+      document.getElementById('im-opening').innerHTML = sqQtyHtml(data.opening_qty, '');
       const imInEl = document.getElementById('im-in-sum');
       const imOutEl = document.getElementById('im-out-sum');
-      if (imInEl) imInEl.textContent = fmt(data.total_in, 3);
-      if (imOutEl) imOutEl.textContent = fmt(data.total_out, 3);
-      document.getElementById('im-final').textContent = `${fmt(data.ending_qty, 3)} ${data.unit_name || ''}`;
+      if (imInEl) imInEl.innerHTML = sqBdi('+' + fmt(data.total_in, 3));
+      if (imOutEl) imOutEl.innerHTML = sqBdi('−' + fmt(data.total_out, 3));
+      document.getElementById('im-final').innerHTML = sqQtyHtml(data.ending_qty, uName);
 
       renderItemMovementTable();
     }
@@ -12961,13 +13587,39 @@
       const friendly = isNonAdminFriendlyUI();
       const showWhPrefix = data.isAllWh === true;
       const uName = data.unit_name || '';
-      const displayRows = getSortedStatementRows(data.rows || [], 'item');
+      const rawRows = data.rows || [];
+
+      const pillsEl = document.getElementById('im-type-pills');
+      if (pillsEl) {
+        if (rawRows.length > 0) {
+          pillsEl.classList.remove('hidden');
+          const cSale = rawRows.filter(r => classifyImRowType(r) === 'sale').length;
+          const cPurch = rawRows.filter(r => classifyImRowType(r) === 'purchase').length;
+          const cTrf = rawRows.filter(r => classifyImRowType(r) === 'transfer').length;
+          const cMfg = rawRows.filter(r => classifyImRowType(r) === 'mfg').length;
+          const cAdj = rawRows.filter(r => classifyImRowType(r) === 'adjust').length;
+          const mk = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${imTypeFilter === k ? 'is-active' : ''}" onclick="selectImTypePill('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+          pillsEl.innerHTML = [
+            mk('all', 'الكل', rawRows.length),
+            ...(cSale ? [mk('sale', 'مبيعات', cSale)] : []),
+            ...(cPurch ? [mk('purchase', 'مشتريات', cPurch, 'tone-sky')] : []),
+            ...(cTrf ? [mk('transfer', 'تحويلات', cTrf, 'tone-amber')] : []),
+            ...(cMfg ? [mk('mfg', 'تصنيع', cMfg)] : []),
+            ...(cAdj ? [mk('adjust', 'تسويات / عكس', cAdj, 'tone-red')] : [])
+          ].join('');
+        } else {
+          pillsEl.classList.add('hidden');
+        }
+      }
+
+      const filteredRows = imTypeFilter === 'all' ? rawRows : rawRows.filter(r => classifyImRowType(r) === imTypeFilter);
+      const displayRows = getSortedStatementRows(filteredRows, 'item');
       renderCappedTableRows({
         tbodyId: 'im-table-body',
         mobileFeedId: 'im-mobile-feed',
         rows: displayRows,
         colspan: 7,
-        emptyText: 'لا توجد حركات لهذه المادة',
+        emptyText: 'لا توجد حركات مطابقة لهذه المادة',
         expandKey: 'item_movement',
         newestFirst: stmtSortOrder.item === 'desc',
         renderRow: r => {
@@ -12975,14 +13627,15 @@
           const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
           const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
           const typeDisp = getItemMoveSourceBadgeText(r);
+          const canOpenDoc = (r.source_type === 'invoice' || String(r.source_type || '').startsWith('transfer')) && Number(r.source_id || 0) > 0;
           return `
-        <tr class="${showWhPrefix && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}">
+        <tr class="${showWhPrefix && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}" ${canOpenDoc ? `style="cursor:pointer;" onclick="openItemMovementSourceDoc('${r.source_type}', ${Number(r.source_id)})"` : ''}>
           <td class="text-xs num">${formatDocDateTime(r.entry_date, r.created_at)}</td>
           <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
-          <td><span class="badge badge-info">${escapeHtmlText(typeDisp)}</span></td>
+          <td><span class="sq-mchip is-sky">${escapeHtmlText(typeDisp)}</span></td>
           <td class="text-xs">${showWhPrefix && r.branch_name ? renderBranchBadge(null, r.branch_name) + ' ' : ''}${escapeHtmlText(noteDisp)}</td>
-          <td class="num font-bold" style="color:#15803d;">${r.qty_in > 0 ? fmt(r.qty_in, 3) : '—'}</td>
-          <td class="num font-bold" style="color:#b91c1c;">${r.qty_out > 0 ? fmt(r.qty_out, 3) : '—'}</td>
+          <td class="num font-bold" style="color:#15803d;">${r.qty_in > 0 ? '+' + fmt(r.qty_in, 3) : '—'}</td>
+          <td class="num font-bold" style="color:#b91c1c;">${r.qty_out > 0 ? '−' + fmt(r.qty_out, 3) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance_qty, 3)}</td>
         </tr>`;
         },
@@ -12993,45 +13646,66 @@
           const typeDisp = getItemMoveSourceBadgeText(r);
           const isIn = Number(r.qty_in || 0) > 0;
           const isOut = Number(r.qty_out || 0) > 0;
-          const qtyText = isIn
-            ? `+${fmt(r.qty_in, 3)}${uName ? ' ' + uName : ''}`
-            : (isOut ? `-${fmt(r.qty_out, 3)}${uName ? ' ' + uName : ''}` : '0');
+          const qtyHtml = isIn
+            ? `<bdi class="sq-num">+${fmt(r.qty_in, 3)}</bdi>${uName ? ' ' + escapeHtmlText(uName) : ''}`
+            : (isOut ? `<bdi class="sq-num">−${fmt(r.qty_out, 3)}</bdi>${uName ? ' ' + escapeHtmlText(uName) : ''}` : '<bdi class="sq-num">0</bdi>');
+          const canOpenDoc = (r.source_type === 'invoice' || String(r.source_type || '').startsWith('transfer')) && Number(r.source_id || 0) > 0;
           return `
-            <div class="stmt-tx-card ${isIn ? 'tx-credit' : (isOut ? 'tx-debit' : '')}">
-              <div class="stmt-tx-top">
-                <div class="stmt-tx-main">
-                  <div class="stmt-tx-title">${escapeHtmlText(noteDisp)}</div>
-                  <div class="stmt-tx-tags">
-                    <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
-                    <span class="badge badge-info">${escapeHtmlText(typeDisp)}</span>
-                    ${showWhPrefix && r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}
-                  </div>
+            <div class="sq-card ${isIn ? 'accent-green' : (isOut ? 'accent-red' : 'accent-slate')}" ${canOpenDoc ? `onclick="openItemMovementSourceDoc('${r.source_type}', ${Number(r.source_id)})"` : 'style="cursor:default;"'}>
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(noteDisp)}</div>
+                  <div class="sq-card-cat">${escapeHtmlText(docDisp)} • ${formatDocDateTime(r.entry_date, r.created_at)}</div>
                 </div>
-                <div class="stmt-tx-amt-col">
-                  <span class="stmt-tx-amt num ${isIn ? 'is-credit' : (isOut ? 'is-debit' : '')}">${qtyText}</span>
-                  <span class="stmt-tx-amt-lbl">${isIn ? 'وارد' : (isOut ? 'صادر' : '')}</span>
+                <div class="sq-card-primary">
+                  <div class="sq-card-val" style="color:${isIn ? '#15803d' : (isOut ? '#b91c1c' : 'var(--text)')};">${qtyHtml}</div>
+                  <div class="text-xs text-muted">الرصيد: ${sqQtyHtml(r.balance_qty, uName)}</div>
                 </div>
               </div>
-              <div class="stmt-tx-foot">
-                <span class="text-xs text-muted">${formatDocDateTime(r.entry_date, r.created_at)}</span>
-                <span class="stmt-tx-bal">الرصيد: <span class="num">${fmt(r.balance_qty, 3)}</span>${uName ? ' ' + escapeHtmlText(uName) : ''}</span>
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">
+                  <span class="sq-mchip ${isIn ? 'is-green' : (isOut ? 'is-red' : '')}">${escapeHtmlText(typeDisp)}</span>
+                  ${showWhPrefix && r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}
+                </div>
+                ${canOpenDoc ? `<span class="sq-tx-open-pill">المستند ◂</span>` : ''}
               </div>
             </div>`;
         }
       });
     }
+
     function exportItemMovementPdf() {
       if (!cachedItemMovement || !(cachedItemMovement.rows || []).length) { toast('لا توجد حركات للتصدير', 'error'); return; }
       const d = cachedItemMovement;
       const showWhCol = d.isAllWh === true;
-      const pdfRows = getSortedStatementRows(d.rows, 'item');
-      const rowsHtml = pdfRows.map((r, i) => {
+      const rawAsc = [...(d.rows || [])];
+      if (rawAsc.length > 1 && String(rawAsc[0].entry_date || '') > String(rawAsc[rawAsc.length - 1].entry_date || '')) {
+        rawAsc.reverse();
+      }
+      const colCountBeforeNums = showWhCol ? 5 : 4;
+      const openingRowHtml = `<tr style="background:#f8fafc;">
+        <td class="num">—</td>
+        <td>—</td>
+        <td>—</td>
+        ${showWhCol ? '<td>—</td>' : ''}
+        <td class="bold">رصيد سابق مدوّر</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num bold">${fmt(d.opening_qty, 3)}</td>
+      </tr>`;
+      const bodyRowsHtml = rawAsc.map((r, i) => {
         const imHint = r.source_type === 'invoice' ? { isPurchaseReturn: Number(r.qty_out || 0) > 0 && Number(r.qty_in || 0) === 0 } : {};
         const docDisp = formatFriendlyDocNo(r.doc_no, r.source_type, r.notes, imHint);
         const noteDisp = formatFriendlyMemo(r.notes, r.source_type, r.doc_no, 'stock', imHint);
         return `
-        <tr><td class="center num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showWhCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td>${escapeHtmlText(noteDisp)}</td><td class="num bold">${r.qty_in > 0 ? fmt(r.qty_in, 3) : '—'}</td><td class="num bold">${r.qty_out > 0 ? fmt(r.qty_out, 3) : '—'}</td><td class="num bold">${fmt(r.balance_qty, 3)}</td></tr>`;
+        <tr><td class="num">${i + 1}</td><td class="num">${escapeHtmlText(formatDocDateTime(r.entry_date, r.created_at, { html: false }))}</td><td class="bold">${escapeHtmlText(docDisp)}</td>${showWhCol ? `<td>${escapeHtmlText(r.branch_name || '')}</td>` : ''}<td>${escapeHtmlText(noteDisp)}</td><td class="num bold">${r.qty_in > 0 ? fmt(r.qty_in, 3) : '—'}</td><td class="num bold">${r.qty_out > 0 ? fmt(r.qty_out, 3) : '—'}</td><td class="num bold">${fmt(r.balance_qty, 3)}</td></tr>`;
       }).join('');
+      const tableFootHtml = `<tr class="ed-total-row">
+        <td colspan="${colCountBeforeNums}">الإجمالي والرصيد النهائي (${fmt(rawAsc.length, 0)} حركة)</td>
+        <td class="num">+${fmt(d.total_in, 3)}</td>
+        <td class="num">−${fmt(d.total_out, 3)}</td>
+        <td class="num">${fmt(d.ending_qty, 3)} ${escapeHtmlText(d.unit_name || '')}</td>
+      </tr>`;
       const headers = showWhCol
         ? ['#', 'التاريخ', 'المرجع', 'المستودع', 'البيان', 'وارد', 'صادر', 'الرصيد']
         : ['#', 'التاريخ', 'المرجع', 'البيان', 'وارد', 'صادر', 'الرصيد'];
@@ -13040,17 +13714,21 @@
         branchId: d.branchId || null,
         metaItems: [
           { label: 'المادة', value: d.item_name },
-          { label: 'المستودع', value: d.scopeName || '-' },
-          { label: 'الوحدة', value: d.unit_name || '-' },
-          { label: 'الترتيب', value: getStmtSortLabel('item') }
+          { label: 'المستودع', value: d.scopeName || '—' },
+          { label: 'الوحدة', value: d.unit_name || '—' },
+          { label: 'الترتيب', value: 'تصاعدي (من الأقدم للأحدث)' }
         ],
         summaryBoxes: [
           { label: 'رصيد سابق', value: fmt(d.opening_qty, 3), num: true },
-          { label: 'وارد / صادر', value: `+${fmt(d.total_in, 3)} / -${fmt(d.total_out, 3)}` },
-          { label: 'الرصيد النهائي', value: `${fmt(d.ending_qty, 3)} ${d.unit_name || ''}`, num: true, accent: true }
+          { label: 'إجمالي الوارد', value: `+${fmt(d.total_in, 3)}`, num: true },
+          { label: 'إجمالي الصادر', value: `−${fmt(d.total_out, 3)}`, num: true },
+          { label: 'الرصيد النهائي', value: `${fmt(d.ending_qty, 3)} ${d.unit_name || ''}`, accent: true }
         ],
         headers,
-        rowsHtml, footerNote: getCompanyName()
+        rowsHtml: openingRowHtml + bodyRowsHtml,
+        tableFootHtml,
+        editorial: true,
+        footerNote: getCompanyName()
       });
     }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v154 -->
+<!-- POS SMART HTML Version: v155 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -2640,6 +2640,161 @@
       background: transparent !important;
     }
 
+    /* =====================================================================
+       v155: UNIFIED SMART ITEM FILTER PICKER + WAREHOUSE CARDS POLISH
+    ===================================================================== */
+    .sq-item-filter-wrap {
+      margin-bottom: 8px;
+    }
+    .sq-item-filter-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      min-height: 42px;
+      border-radius: 12px;
+      border: 1.5px dashed #8bc7ba;
+      background: var(--card, #ffffff);
+      color: var(--text, #172f42);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .sq-item-filter-btn:hover {
+      border-color: #0f766e;
+      background: #f4fbf9;
+    }
+    .sq-item-filter-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .sq-item-filter-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e6f4ef;
+      color: #0f5250;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .sq-item-filter-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1.5px solid #0f766e;
+      background: #e9f7f3;
+      cursor: pointer;
+    }
+    .sq-item-filter-chip-main {
+      min-width: 0;
+      flex: 1;
+    }
+    .sq-item-filter-chip-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f5250;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sq-item-filter-chip-meta {
+      font-size: 11.2px;
+      color: #366963;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sq-item-filter-chip-acts {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .sq-chip-clear-btn {
+      padding: 4px 9px;
+      min-height: 30px;
+      border-radius: 8px;
+      border: 1px solid #f5b4b4;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sq-chip-change-btn {
+      padding: 4px 9px;
+      min-height: 30px;
+      border-radius: 8px;
+      border: 1px solid #99d5c9;
+      background: #ffffff;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sq-min-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(15, 118, 110, 0.09);
+    }
+    .sq-min-edit-row input {
+      flex: 1;
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 13.5px;
+      border-radius: 9px;
+    }
+    .sq-tx-open-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid #b5ded4;
+      background: #f0faf7;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 11.2px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    body.dark-mode .sq-item-filter-btn {
+      background: #122427;
+      border-color: #295c55;
+      color: #d8ece9;
+    }
+    body.dark-mode .sq-item-filter-badge {
+      background: #173a36;
+      color: #99f6e4;
+    }
+    body.dark-mode .sq-item-filter-chip {
+      background: #112f2b;
+      border-color: #14b8a6;
+    }
+    body.dark-mode .sq-item-filter-chip-name { color: #5eead4; }
+    body.dark-mode .sq-item-filter-chip-meta { color: #99d6cd; }
+    body.dark-mode .sq-chip-change-btn { background: #163734; border-color: #2a635b; color: #ccfbf1; }
+    body.dark-mode .sq-chip-clear-btn { background: rgba(220,38,38,0.2); border-color: rgba(248,113,113,0.4); color: #fca5a5; }
+    body.dark-mode .sq-tx-open-pill { background: #13312e; border-color: #255a53; color: #99f6e4; }
+
   </style>
 </head>
 <body>
@@ -2687,7 +2842,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v154 ' + errList.join(' || ');
+          lastReport = 'POS SMART v155 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -3333,9 +3488,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v154" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v155" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v154</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v155</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5317,54 +5472,112 @@
 
           <!-- Sub-panel: Inventory Stock Report -->
           <div id="wh-inventory" class="sub-panel hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>تقرير موجودات المخزن والأسعار</span>
-              <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" class="btn-secondary btn-sm" onclick="exportStockReportPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
-                <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('inventory')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير الجرد Excel</button>
+            <div class="card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">موجودات المخزن والأسعار</div>
+                  <div id="inv-rep-subtitle" class="text-xs text-muted">جرد المخزون والأسعار المحدّثة</div>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-primary btn-sm" onclick="exportStockReportPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('inventory')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchStockReport()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+                </div>
               </div>
-            </div>
-            <div class="grid grid-3 mb-2">
-              <div class="stock-monitor-only">
-                <label>المستودع</label>
-                <select id="inv-report-warehouse" onchange="renderItemsTable()">
-                  <option value="all">الكل</option>
-                </select>
+
+              <!-- Odoo Smart Compact Filter Bar -->
+              <div class="od-filter-bar">
+                <div class="od-filter-row">
+                  <button type="button" id="inv-rep-chip-wh" class="od-filter-chip is-active stock-monitor-only" onclick="toggleInvRepFilterDrawer()">
+                    <span id="inv-rep-chip-wh-lbl">كافة المستودعات</span>
+                  </button>
+                  <button type="button" id="inv-rep-chip-date" class="od-filter-chip" onclick="toggleInvRepFilterDrawer()">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="inv-rep-chip-date-lbl">تاريخ اليوم</span>
+                  </button>
+                  <button type="button" id="inv-rep-chip-drawer" class="od-filter-chip" onclick="toggleInvRepFilterDrawer()">
+                    <span>تصفية ▾</span>
+                  </button>
+                </div>
+                <div id="inv-rep-filter-drawer" class="od-filter-drawer hidden">
+                  <div class="grid grid-3" style="gap:8px;">
+                    <div class="stock-monitor-only">
+                      <label class="text-xs">المستودع</label>
+                      <select id="inv-report-warehouse" onchange="fetchStockReport()">
+                        <option value="all">كافة المستودعات</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-xs">الصنف</label>
+                      <select id="inv-report-category" onchange="fetchStockReport()">
+                        <option value="all">الكل</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-xs">تاريخ الجرد</label>
+                      <input type="date" id="inv-report-date" onchange="onInventoryDateChange()" />
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <label>الصنف</label>
-                <select id="inv-report-category" onchange="renderItemsTable()">
-                  <option value="all">الكل</option>
-                </select>
+
+              <!-- Hero Summary KPI Card -->
+              <div id="inv-rep-hero" class="sq-hero-card">
+                <div class="sq-hero-top">
+                  <div>
+                    <div class="sq-hero-lbl" id="inv-rep-hero-lbl">ملخص موجودات المخزن</div>
+                    <div class="sq-hero-sub" id="inv-rep-hero-sub">—</div>
+                  </div>
+                  <div class="sq-hero-val" id="inv-rep-hero-val">—</div>
+                </div>
+                <div class="sq-hero-subgrid" id="inv-rep-hero-subgrid"></div>
               </div>
-              <div>
-                <label>التاريخ</label>
-                <input type="date" id="inv-report-date" onchange="onInventoryDateChange()" />
+
+              <!-- Unified Smart Item Filter Picker + Category & Stock Pills -->
+              <input type="hidden" id="inv-item-filter" value="" />
+              <div class="sq-item-filter-wrap">
+                <button type="button" id="sp-invFilter-trigger" class="sq-item-filter-btn" onclick="openItemPickerSheet('invFilter')">
+                  <span class="sq-item-filter-btn-left">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>انتقاء مادة محددة (الكل)...</span>
+                  </span>
+                  <span class="sq-item-filter-badge">انتقاء مادة</span>
+                </button>
+                <div id="sp-invFilter-chip" class="sq-item-filter-chip hidden" onclick="openItemPickerSheet('invFilter')">
+                  <div class="sq-item-filter-chip-main">
+                    <div class="sq-item-filter-chip-name" id="sp-invFilter-chip-name">—</div>
+                    <div class="sq-item-filter-chip-meta" id="sp-invFilter-chip-meta">—</div>
+                  </div>
+                  <div class="sq-item-filter-chip-acts">
+                    <button type="button" class="sq-chip-change-btn" onclick="event.stopPropagation();openItemPickerSheet('invFilter')">تغيير</button>
+                    <button type="button" class="sq-chip-clear-btn" onclick="event.stopPropagation();clearSmartPickerSelection('invFilter')">× الكل</button>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div class="mb-2">
-              <input type="text" id="items-table-search" placeholder="🔍 ابحث عن مادة بالاسم أو الصنف..." oninput="renderItemsTable()" />
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>المادة</th>
-                    <th>النوع</th>
-                    <th>التصنيف</th>
-                    <th class="admin-or-purch">المتوسط المرجّح ($)</th>
-                    <th>التسعير</th>
-                    <th>سعر المفرق</th>
-                    <th>سعر الجملة</th>
-                    <th>الرصيد المتوفر</th>
-                  </tr>
-                </thead>
-                <tbody id="items-list-body"></tbody>
-              </table>
+              <div id="inv-cat-pills" class="sq-pills-row"></div>
+              <div id="inv-status-pills" class="sq-pills-row"></div>
+
+              <!-- Mobile 2-Line Expandable Cards + Desktop Straight Odoo Table -->
+              <div id="inv-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div class="table-wrap wa-desktop-only">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>المادة</th>
+                      <th>الصنف</th>
+                      <th>النوع</th>
+                      <th class="admin-or-purch">المتوسط المرجّح ($)</th>
+                      <th>التسعير</th>
+                      <th>سعر المفرق</th>
+                      <th>سعر الجملة</th>
+                      <th>الرصيد المتوفر</th>
+                    </tr>
+                  </thead>
+                  <tbody id="items-list-body"></tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
 
         <!-- Sub-panel: Item Movement Card (كشف حركة مادة) -->
         <div id="wh-movement" class="sub-panel hidden">
@@ -5394,50 +5607,72 @@
                   </div>
                 </div>
 
-            <div class="stmt-controls-wrap">
-              <div class="stock-monitor-only">
-                <label>المستودع / الفرع</label>
-                <select id="im-warehouse" onchange="syncSmartItemPicker('im', true);fetchItemMovement();" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+            <!-- Odoo Smart Compact Filter Bar (v155) -->
+            <div class="od-filter-bar">
+              <div class="od-filter-row">
+                <button type="button" id="im-chip-period" class="od-filter-chip is-active" onclick="toggleImFilterDrawer()">
+                  <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span id="im-chip-period-lbl">الكل</span>
+                </button>
+                <button type="button" id="im-chip-wh" class="od-filter-chip stock-monitor-only" onclick="toggleImFilterDrawer()">
+                  <span id="im-chip-wh-lbl">كافة المستودعات</span>
+                </button>
+                <button type="button" id="btn-im-sort-toggle" class="od-filter-chip" onclick="toggleStmtSortOrder('item')" title="تبديل ترتيب العرض">⬇️ الأحدث أولاً</button>
+                <button type="button" id="im-chip-drawer" class="od-filter-chip" onclick="toggleImFilterDrawer()">
+                  <span>تصفية ▾</span>
+                </button>
               </div>
-              <div class="stmt-date-grid">
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="im-date-from" onchange="markStmtPresetActive('im-range-seg','');fetchItemMovement();" />
+              <div id="im-filter-drawer" class="od-filter-drawer hidden">
+                <div id="im-range-seg" class="stmt-seg-bar seg-4 mb-2">
+                  <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setItemMovementRange('today')">اليوم</button>
+                  <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setItemMovementRange('week')">7 أيام</button>
+                  <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setItemMovementRange('month')">الشهر</button>
+                  <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setItemMovementRange('all')">الكل</button>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="im-date-to" onchange="markStmtPresetActive('im-range-seg','');fetchItemMovement();" />
+                <div class="grid grid-2 mb-2" style="gap:8px;">
+                  <div>
+                    <label class="text-xs">من تاريخ</label>
+                    <input type="date" id="im-date-from" onchange="markStmtPresetActive('im-range-seg','');syncImFilterBarChips();fetchItemMovement();" />
+                  </div>
+                  <div>
+                    <label class="text-xs">إلى تاريخ</label>
+                    <input type="date" id="im-date-to" onchange="markStmtPresetActive('im-range-seg','');syncImFilterBarChips();fetchItemMovement();" />
+                  </div>
+                </div>
+                <div class="stock-monitor-only">
+                  <label class="text-xs">المستودع / الفرع</label>
+                  <select id="im-warehouse" onchange="syncSmartItemPicker('im', true);syncImFilterBarChips();fetchItemMovement();" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
                 </div>
               </div>
-              <div id="im-range-seg" class="stmt-seg-bar seg-4">
-                <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setItemMovementRange('today')">اليوم</button>
-                <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setItemMovementRange('week')">7 أيام</button>
-                <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setItemMovementRange('month')">الشهر</button>
-                <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setItemMovementRange('all')">الكل</button>
-              </div>
-              <button type="button" id="btn-im-sort-toggle" class="stmt-chip-btn" style="width:100%;" onclick="toggleStmtSortOrder('item')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
             </div>
 
-            <div id="im-summary" class="stmt-hero-box hidden">
-              <div class="stmt-hero-top">
-                <span class="stmt-hero-lbl" id="im-final-lbl">الرصيد النهائي</span>
-                <span class="stmt-hero-val num" id="im-final">0</span>
+            <!-- Hero KPI Summary Card -->
+            <div id="im-summary" class="sq-hero-card hidden">
+              <div class="sq-hero-top">
+                <div>
+                  <div class="sq-hero-lbl" id="im-final-lbl">الرصيد النهائي</div>
+                  <div class="sq-hero-sub" id="im-scope-sub">—</div>
+                </div>
+                <div class="sq-hero-val" id="im-final">0</div>
               </div>
-              <div class="stmt-hero-metrics">
-                <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl" id="im-opening-lbl">رصيد سابق</span>
-                  <span class="stmt-metric-val num" id="im-opening">0</span>
+              <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div class="sq-hero-stat">
+                  <div class="sq-hero-stat-lbl" id="im-opening-lbl">رصيد سابق</div>
+                  <div class="sq-hero-stat-val" id="im-opening">0</div>
                 </div>
-                <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl">وارد (+)</span>
-                  <span class="stmt-metric-val is-credit num" id="im-in-sum">0</span>
+                <div class="sq-hero-stat">
+                  <div class="sq-hero-stat-lbl">وارد (+)</div>
+                  <div class="sq-hero-stat-val" id="im-in-sum">0</div>
                 </div>
-                <div class="stmt-metric-col">
-                  <span class="stmt-metric-lbl">صادر (-)</span>
-                  <span class="stmt-metric-val is-debit num" id="im-out-sum">0</span>
+                <div class="sq-hero-stat">
+                  <div class="sq-hero-stat-lbl">صادر (−)</div>
+                  <div class="sq-hero-stat-val" id="im-out-sum">0</div>
                 </div>
               </div>
             </div>
+
+            <!-- Horizontal Movement-Type Filter Pills (v155) -->
+            <div id="im-type-pills" class="sq-pills-row hidden"></div>
 
             <div class="table-wrap stmt-desktop-table">
               <table>
@@ -5878,32 +6113,47 @@
 
         <!-- Sub-panel: Branch Items Min Stock Manager (لنقاط البيع فقط) -->
         <div id="wh-branch-items" class="sub-panel hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>📦 المواد — تحديد الحد الأدنى لفرعك</span>
+          <div class="card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">المواد — تحديد الحد الأدنى لفرعك</div>
+                <div class="text-xs text-muted">اختر المادة أو الصنف وعدّل الحد الأدنى للتنبيه التلقائي</div>
+              </div>
               <button type="button" class="btn-outline btn-sm" onclick="openWarehouseSubPanel('wh-low-stock', 'تقرير المواد المنخفضة')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> عرض المنخفضة</button>
             </div>
-            <div class="grid grid-3 mb-2" style="gap:8px;">
-              <div>
-                <label>بحث بالاسم</label>
-                <input type="text" id="br-min-search" placeholder="🔍 ابحث عن مادة..." oninput="renderBranchMinItemsTable()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+
+            <select id="br-min-category" class="hidden" onchange="renderBranchMinItemsTable()"><option value="all">الكل</option></select>
+            <select id="br-min-filter" class="hidden" onchange="renderBranchMinItemsTable()">
+              <option value="all">كافة المواد</option>
+              <option value="configured">المواد المحدّد لها حد أدنى فقط</option>
+              <option value="low">المواد المنخفضة حالياً فقط</option>
+            </select>
+
+              <input type="hidden" id="br-min-item-filter" value="" />
+              <div class="sq-item-filter-wrap">
+                <button type="button" id="sp-brMinFilter-trigger" class="sq-item-filter-btn" onclick="openItemPickerSheet('brMinFilter')">
+                  <span class="sq-item-filter-btn-left">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>انتقاء مادة لتعديل حدّها الأدنى (الكل)...</span>
+                  </span>
+                  <span class="sq-item-filter-badge">انتقاء مادة</span>
+                </button>
+                <div id="sp-brMinFilter-chip" class="sq-item-filter-chip hidden" onclick="openItemPickerSheet('brMinFilter')">
+                  <div class="sq-item-filter-chip-main">
+                    <div class="sq-item-filter-chip-name" id="sp-brMinFilter-chip-name">—</div>
+                    <div class="sq-item-filter-chip-meta" id="sp-brMinFilter-chip-meta">—</div>
+                  </div>
+                  <div class="sq-item-filter-chip-acts">
+                    <button type="button" class="sq-chip-change-btn" onclick="event.stopPropagation();openItemPickerSheet('brMinFilter')">تغيير</button>
+                    <button type="button" class="sq-chip-clear-btn" onclick="event.stopPropagation();clearSmartPickerSelection('brMinFilter')">× الكل</button>
+                  </div>
+                </div>
               </div>
-              <div>
-                <label>الصنف</label>
-                <select id="br-min-category" onchange="renderBranchMinItemsTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">الكل</option>
-                </select>
-              </div>
-              <div>
-                <label>عرض</label>
-                <select id="br-min-filter" onchange="renderBranchMinItemsTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">كافة المواد</option>
-                  <option value="configured">المواد المحدّد لها حد أدنى فقط</option>
-                  <option value="low">المواد المنخفضة حالياً فقط</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-wrap">
+            <div id="br-min-status-pills" class="sq-pills-row"></div>
+            <div id="br-min-cat-pills" class="sq-pills-row"></div>
+
+            <div id="br-min-mobile-feed" class="sq-feed wa-mobile-only"></div>
+            <div class="table-wrap wa-desktop-only">
               <table>
                 <thead>
                   <tr>
@@ -5926,64 +6176,102 @@
 
         <!-- Sub-panel: Low Stock Report (للفروع والمشتريات والإدارة) -->
         <div id="wh-low-stock" class="sub-panel hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>⚠️ تقرير المواد المنخفضة (طلبية الشراء والتحويل الداخلي)</span>
+          <div class="card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">تقرير المواد المنخفضة والنواقص</div>
+                <div id="low-scope-subtitle" class="text-xs text-muted">طلبات الشراء والتحويل الداخلي</div>
+              </div>
               <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" class="btn-outline btn-sm" onclick="fetchLowStockReport()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="exportLowStockPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
-                <button type="button" class="btn-excel btn-sm admin-or-purch" onclick="exportTableExcel('low_stock')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
+                <button type="button" class="btn-primary btn-sm" onclick="exportLowStockPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                <button type="button" class="btn-excel btn-sm admin-or-purch" onclick="exportTableExcel('low_stock')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                <button type="button" class="btn-outline btn-sm" onclick="fetchLowStockReport()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
               </div>
             </div>
 
-            <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
-              <div class="stock-monitor-only">
-                <label>المستودع / الفرع</label>
-                <select id="low-stock-warehouse" onchange="fetchLowStockReport()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">كافة الفروع (إجمالي الشركة)</option>
-                </select>
+            <!-- Odoo Smart Compact Filter Bar -->
+            <div class="od-filter-bar stock-monitor-only">
+              <div class="od-filter-row">
+                <button type="button" id="low-chip-wh" class="od-filter-chip is-active" onclick="toggleLowFilterDrawer()">
+                  <span id="low-chip-wh-lbl">كافة الفروع (إجمالي الشركة)</span>
+                </button>
+                <button type="button" id="low-chip-drawer" class="od-filter-chip" onclick="toggleLowFilterDrawer()">
+                  <span>تصفية ▾</span>
+                </button>
               </div>
-              <div class="stock-monitor-only">
-                <label>نوع الإجراء</label>
-                <select id="low-stock-action" onchange="renderLowStockTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">الكل (شراء + تحويل داخلي)</option>
-                  <option value="purchase">🛒 طلبات الشراء فقط</option>
-                  <option value="transfer">🚚 تحويلات داخلية فقط</option>
-                </select>
+              <div id="low-filter-drawer" class="od-filter-drawer hidden">
+                <div class="grid grid-2" style="gap:8px;">
+                  <div>
+                    <label class="text-xs">المستودع / الفرع</label>
+                    <select id="low-stock-warehouse" onchange="fetchLowStockReport()">
+                      <option value="all">كافة الفروع (إجمالي الشركة)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs">نوع الإجراء</label>
+                    <select id="low-stock-action" onchange="renderLowStockTable()">
+                      <option value="all">الكل (شراء + تحويل داخلي)</option>
+                      <option value="purchase">طلبات الشراء فقط</option>
+                      <option value="transfer">تحويلات داخلية فقط</option>
+                    </select>
+                  </div>
+                </div>
               </div>
-              <div>
-                <label>الصنف</label>
-                <select id="low-stock-category" onchange="renderLowStockTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">الكل</option>
-                </select>
+            </div>
+            <select id="low-stock-category" class="hidden" onchange="renderLowStockTable()"><option value="all">الكل</option></select>
+
+            <!-- Hero Summary KPI Card (preserves all existing KPI IDs) -->
+            <div class="sq-hero-card">
+              <div class="sq-hero-top">
+                <div>
+                  <div class="sq-hero-lbl">إجمالي تنبيهات النواقص</div>
+                  <div class="sq-hero-sub" id="low-hero-sub">مواد وصلت للحد الأدنى أو نفدت</div>
+                </div>
+                <div class="sq-hero-val"><bdi class="sq-num" id="low-kpi-total">0</bdi> <span style="font-size:13px;font-weight:700;">مادة</span></div>
               </div>
-              <div>
-                <label>بحث سريع</label>
-                <input type="text" id="low-stock-search" placeholder="🔍 ابحث بالمادة أو الفرع..." oninput="renderLowStockTable()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div class="sq-hero-stat">
+                  <div class="sq-hero-stat-lbl">نفدت تماماً</div>
+                  <div class="sq-hero-stat-val"><bdi class="sq-num" id="low-kpi-out">0</bdi></div>
+                </div>
+                <div class="sq-hero-stat">
+                  <div class="sq-hero-stat-lbl" id="low-kpi-warn-lbl">طلب شراء</div>
+                  <div class="sq-hero-stat-val"><bdi class="sq-num" id="low-kpi-warn">0</bdi></div>
+                </div>
+                <div class="sq-hero-stat stock-monitor-only" id="low-kpi-transfer-box">
+                  <div class="sq-hero-stat-lbl">تحويل داخلي</div>
+                  <div class="sq-hero-stat-val"><bdi class="sq-num" id="low-kpi-transfer">0</bdi></div>
+                </div>
               </div>
             </div>
 
+            <!-- Unified Smart Item Filter Picker + Action & Category Pills -->
+              <input type="hidden" id="low-item-filter" value="" />
+              <div class="sq-item-filter-wrap">
+                <button type="button" id="sp-lowFilter-trigger" class="sq-item-filter-btn" onclick="openItemPickerSheet('lowFilter')">
+                  <span class="sq-item-filter-btn-left">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>انتقاء مادة محددة من النواقص (الكل)...</span>
+                  </span>
+                  <span class="sq-item-filter-badge">انتقاء مادة</span>
+                </button>
+                <div id="sp-lowFilter-chip" class="sq-item-filter-chip hidden" onclick="openItemPickerSheet('lowFilter')">
+                  <div class="sq-item-filter-chip-main">
+                    <div class="sq-item-filter-chip-name" id="sp-lowFilter-chip-name">—</div>
+                    <div class="sq-item-filter-chip-meta" id="sp-lowFilter-chip-meta">—</div>
+                  </div>
+                  <div class="sq-item-filter-chip-acts">
+                    <button type="button" class="sq-chip-change-btn" onclick="event.stopPropagation();openItemPickerSheet('lowFilter')">تغيير</button>
+                    <button type="button" class="sq-chip-clear-btn" onclick="event.stopPropagation();clearSmartPickerSelection('lowFilter')">× الكل</button>
+                  </div>
+                </div>
+              </div>
+            <div id="low-action-pills" class="sq-pills-row"></div>
+            <div id="low-cat-pills" class="sq-pills-row"></div>
 
-            <div class="grid grid-4 mb-2" style="gap:8px;">
-              <div class="stat-box" style="padding:8px 10px;">
-                <div class="stat-label">إجمالي التنبيهات</div>
-                <div class="stat-val num" id="low-kpi-total" style="font-size:16px;">0</div>
-              </div>
-              <div class="stat-box" style="padding:8px 10px;background:#fee2e2;border-color:#dc2626;">
-                <div class="stat-label" style="color:#991b1b;">🔴 نفدت تماماً</div>
-                <div class="stat-val num" id="low-kpi-out" style="font-size:16px;color:#991b1b;">0</div>
-              </div>
-              <div class="stat-box" style="padding:8px 10px;background:#fef3c7;border-color:#d97706;">
-                <div class="stat-label" id="low-kpi-warn-lbl" style="color:#92400e;">🟠 طلب شراء (تحت الحد)</div>
-                <div class="stat-val num" id="low-kpi-warn" style="font-size:16px;color:#92400e;">0</div>
-              </div>
-              <div class="stat-box stock-monitor-only" id="low-kpi-transfer-box" style="padding:8px 10px;background:#e0f2fe;border-color:#0284c7;">
-                <div class="stat-label" style="color:#0369a1;">🔵 تحويل داخلي</div>
-                <div class="stat-val num" id="low-kpi-transfer" style="font-size:16px;color:#0369a1;">0</div>
-              </div>
-            </div>
-
-            <div class="table-wrap">
+            <!-- Mobile 2-Line Expandable Cards + Desktop Straight Table -->
+            <div id="low-mobile-feed" class="sq-feed wa-mobile-only"></div>
+            <div class="table-wrap wa-desktop-only">
               <table id="low-stock-table">
                 <thead>
                   <tr>
@@ -6249,10 +6537,28 @@
                 </button>
               </div>
 
-              <!-- Instant Search + Dynamic Context Filter Pills -->
-              <div class="mb-2">
-                <input type="text" id="wa-search" placeholder="ابحث باسم المادة أو الرمز أو الصنف..." oninput="renderWarehouseAnalytics()" />
+              <!-- Unified Smart Item Filter Picker + Horizontal Category & Context Pills (v155) -->
+              <input type="hidden" id="wa-item-filter" value="" />
+              <div class="sq-item-filter-wrap">
+                <button type="button" id="sp-waFilter-trigger" class="sq-item-filter-btn" onclick="openItemPickerSheet('waFilter')">
+                  <span class="sq-item-filter-btn-left">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>انتقاء مادة محددة (الكل)...</span>
+                  </span>
+                  <span class="sq-item-filter-badge">انتقاء مادة</span>
+                </button>
+                <div id="sp-waFilter-chip" class="sq-item-filter-chip hidden" onclick="openItemPickerSheet('waFilter')">
+                  <div class="sq-item-filter-chip-main">
+                    <div class="sq-item-filter-chip-name" id="sp-waFilter-chip-name">—</div>
+                    <div class="sq-item-filter-chip-meta" id="sp-waFilter-chip-meta">—</div>
+                  </div>
+                  <div class="sq-item-filter-chip-acts">
+                    <button type="button" class="sq-chip-change-btn" onclick="event.stopPropagation();openItemPickerSheet('waFilter')">تغيير</button>
+                    <button type="button" class="sq-chip-clear-btn" onclick="event.stopPropagation();clearSmartPickerSelection('waFilter')">× الكل</button>
+                  </div>
+                </div>
               </div>
+              <div id="wa-cat-pills" class="sq-pills-row"></div>
               <div id="wa-sub-pills" class="sq-pills-row"></div>
 
               <!-- Responsive Output: Mobile 2-Line Expandable Cards + Desktop Straight Odoo Table -->
@@ -8793,7 +9099,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v154</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v155</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -10654,8 +10960,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v154) -->
-  <script src="app.js?v=154" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v155) -->
+  <script src="app.js?v=155" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v165 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v166 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 165;
-    const APP_VERSION_LABEL = 'v165';
+    const APP_VERSION_NUM = 166;
+    const APP_VERSION_LABEL = 'v166';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1839,7 +1839,7 @@
         return;
       }
       document.getElementById('vch-type').value = vType;
-      const headings = { receipt: '📥 سند قبض جديد', payment: '📤 سند دفع / صرف جديد', exchange: '💱 سند تصريف عملة جديد' };
+      const headings = { receipt: 'سند قبض جديد', payment: 'سند دفع / صرف جديد', exchange: 'سند تصريف عملة جديد' };
       document.getElementById('vch-form-heading').textContent = headings[vType] || 'سند مالي جديد';
       if (vType !== 'exchange') {
         syncVoucherModeOptions(vType);
@@ -10505,6 +10505,7 @@
       const sel = document.getElementById('vch-mode');
       const wrap = document.getElementById('vch-mode-tabs');
       if (!sel || !wrap) return;
+      const vType = document.getElementById('vch-type')?.value || 'receipt';
       const cur = sel.value;
       const opts = Array.from(sel.options || []);
       const shortLbl = (o) => {
@@ -10513,7 +10514,8 @@
         if (v === 'party') return txt.includes('مورد') ? 'دفع لمورد' : 'قبض من زبون';
         if (v === 'party_customer') return 'دفع لزبون / شحن';
         if (txt.includes('سلف')) return txt.includes('مصاريف') ? 'سلف ومصاريف' : 'قبض سلفة';
-        return userProfile?.role === 'admin' ? 'حساب من الشجرة' : 'مصروف / إيراد';
+        if (userProfile?.role === 'admin') return 'حساب من الشجرة';
+        return vType === 'receipt' ? 'إيراد / حساب آخر' : 'مصروف / حساب آخر';
       };
       wrap.innerHTML = opts.map(o =>
         `<button type="button" class="sq-tab-btn ${o.value === cur ? 'is-active' : ''}" onclick="setVoucherModeTap('${escapeHtmlText(o.value)}')">${escapeHtmlText(shortLbl(o))}</button>`
@@ -10551,12 +10553,7 @@
       const brName = brId ? getBranchName(brId) : 'اختر الصندوق';
       const bal = getCashboxBalancesForBranch(brId);
 
-      // Sync top type tabs & exchange permission visibility
-      const allowFx = !(userProfile?.role === 'branch' && !myBranchPerm('allow_fx_exchange', true));
-      document.getElementById('vch-tab-exchange')?.classList.toggle('hidden', !allowFx);
-      document.querySelectorAll('#vch-kind-tabs [data-vch-kind]').forEach(b => {
-        b.classList.toggle('is-active', b.dataset.vchKind === vType);
-      });
+      // Sync currency tabs & mode tabs
       document.querySelectorAll('#vch-curr-tabs [data-vch-curr]').forEach(b => {
         b.classList.toggle('is-active', b.dataset.vchCurr === curr);
       });
@@ -10847,7 +10844,7 @@
       const prev = sel.value;
       const accLabel = isAdmin
         ? 'حساب من الشجرة (مصاريف / إيرادات / أصول / التزامات)'
-        : 'مصاريف أو إيرادات أخرى';
+        : (vType === 'receipt' ? 'إيرادات أو حسابات أخرى' : 'مصاريف أو حسابات أخرى');
       let opts = [];
       if (vType === 'receipt') {
         if (role === 'purchasing') {

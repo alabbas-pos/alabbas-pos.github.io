@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v156 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v157 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 156;
-    const APP_VERSION_LABEL = 'v156';
+    const APP_VERSION_NUM = 157;
+    const APP_VERSION_LABEL = 'v157';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -12800,14 +12800,14 @@
               <td class="item-name-cell"><span class="item-name-pill">${escapeHtmlText(r.name)}</span></td>
               <td class="text-xs text-muted">${escapeHtmlText(r.category_name || '—')}</td>
               <td>${typeBadges[r.item_type] || escapeHtmlText(r.item_type || '')}</td>
-              <td class="num admin-or-purch">${r.avg_cost_usd !== null ? '$' + fmt(r.avg_cost_usd, 4) : '—'}</td>
+              <td class="num admin-or-purch ${canManage ? '' : 'hidden'}">${r.avg_cost_usd !== null ? '$' + fmt(r.avg_cost_usd, 4) : '—'}</td>
               <td>${currBadge}</td>
               <td>${retCell}</td>
               <td>${whCell}</td>
               <td class="td-qty-rtl font-bold">${sqQtyHtml(r.qty, r.unit_name || '')}</td>
             </tr>`;
         }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;padding:18px;">لا توجد مواد مطابقة</td></tr>`;
-        document.querySelectorAll('#items-list-body .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canManage));
+        document.querySelectorAll('#wh-inventory .admin-or-purch').forEach(el => el.classList.toggle('hidden', !canManage));
       }
 
       if (feedEl) {

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v161 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v162 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 161;
-    const APP_VERSION_LABEL = 'v161';
+    const APP_VERSION_NUM = 162;
+    const APP_VERSION_LABEL = 'v162';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -3488,9 +3488,7 @@
         }
         // Live-refresh open Price Lists if items or snapshots changed
         if ((scopes.items || scopes.priceLists) && !document.getElementById('sec-owner')?.classList.contains('hidden')) {
-          if (!document.getElementById('own-panel-wholesale')?.classList.contains('hidden')) renderWholesalePriceList();
-          else if (!document.getElementById('own-panel-branch-prices')?.classList.contains('hidden')) renderBranchPriceList();
-          else if (!document.getElementById('own-panel-major-units')?.classList.contains('hidden')) renderMajorUnitPriceList();
+          if (!document.getElementById('own-panel-major-units')?.classList.contains('hidden')) renderMajorUnitPriceList();
           else if (!document.getElementById('own-panel-custom-prices')?.classList.contains('hidden')) renderCustomPriceListScreen();
         }
         return !anyError;
@@ -3724,8 +3722,7 @@
         }
         if (ownSecOpen) {
           if (!document.getElementById('own-panel-exec')?.classList.contains('hidden')) fetchOwnerFinancialCockpit();
-          else if (!document.getElementById('own-panel-wholesale')?.classList.contains('hidden')) renderWholesalePriceList();
-          else if (!document.getElementById('own-panel-branch-prices')?.classList.contains('hidden')) renderBranchPriceList();
+
           else if (!document.getElementById('own-panel-custom-prices')?.classList.contains('hidden')) renderCustomPriceListScreen();
           else if (!document.getElementById('own-panel-price-audit')?.classList.contains('hidden') && !document.getElementById('aud-detail-wrap')?.classList.contains('hidden')) refreshActiveAuditPanel();
           else if (ownLiqOpen) fetchOwnerDistAndBranches();
@@ -4222,8 +4219,6 @@
       setFilter('inv-report-category', 'الكل', catOptsHtml);
       setFilter('br-min-category', 'الكل', catOptsHtml);
       setFilter('low-stock-category', 'الكل', catOptsHtml);
-      setFilter('own-wh-cat', 'كافة الأصناف', catOptsHtml);
-      setFilter('own-bp-cat', 'كافة الأصناف', catOptsHtml);
       setFilter('own-mu-cat', 'كافة الأصناف', catOptsHtml);
       if (isAdmin) populateOwnerPermissionCheckboxes();
 
@@ -4635,7 +4630,9 @@
       invFilter:   { catId: 'all', open: false, filtered: [] },
       lowFilter:   { catId: 'all', open: false, filtered: [] },
       brMinFilter: { catId: 'all', open: false, filtered: [] },
-      cardsFilter: { catId: 'all', open: false, filtered: [] }
+      cardsFilter: { catId: 'all', open: false, filtered: [] },
+      prFilter:    { catId: 'all', open: false, filtered: [] },
+      muFilter:    { catId: 'all', open: false, filtered: [] }
     };
     let activeItemPickerKey = null;
 
@@ -5054,6 +5051,56 @@
           },
           onSelect: () => { if (typeof renderCardsItemsCatalog === 'function') renderCardsItemsCatalog(); },
           onClear:  () => { if (typeof renderCardsItemsCatalog === 'function') renderCardsItemsCatalog(); }
+        };
+      }
+      if (key === 'prFilter') {
+        return {
+          title: 'انتقاء مادة في تعديل الأسعار السريع',
+          hiddenId: 'pr-item-filter',
+          triggerId: 'sp-prFilter-trigger',
+          chipId: 'sp-prFilter-chip',
+          chipNameId: 'sp-prFilter-chip-name',
+          chipMetaId: 'sp-prFilter-chip-meta',
+          focusAfterId: null,
+          getItems: () => (state.items || []).filter(it => it.is_active && it.item_type !== 'raw'),
+          getRightHtml: (item) => {
+            const pRet = getItemEffectivePrices(item, 'retail');
+            const pWh = getItemEffectivePrices(item, 'wholesale');
+            return `<span class="inv-pick-stock st-ok">مفرق: ${sqBdi(fmt(pRet.syp, 0))}</span><span class="inv-pick-stock st-neutral" style="margin-top:2px;">جملة: ${sqBdi(fmt(pWh.syp, 0))}</span>`;
+          },
+          getChipMeta: (item) => {
+            const pRet = getItemEffectivePrices(item, 'retail');
+            const pWh = getItemEffectivePrices(item, 'wholesale');
+            return `${getCategoryNameById(item.category_id)} • مفرق: ${fmt(pRet.syp, 0)} ل.س • جملة: ${fmt(pWh.syp, 0)} ل.س`;
+          },
+          onSelect: () => { if (typeof renderPricingReviewList === 'function') renderPricingReviewList(); },
+          onClear:  () => { if (typeof renderPricingReviewList === 'function') renderPricingReviewList(); }
+        };
+      }
+      if (key === 'muFilter') {
+        const tier = document.getElementById('own-mu-tier')?.value || 'wholesale';
+        const roundMode = document.getElementById('own-mu-round')?.value || 'none';
+        return {
+          title: 'انتقاء مادة من كشف الوحدات الكبرى',
+          hiddenId: 'mu-item-filter',
+          triggerId: 'sp-muFilter-trigger',
+          chipId: 'sp-muFilter-chip',
+          chipNameId: 'sp-muFilter-chip-name',
+          chipMetaId: 'sp-muFilter-chip-meta',
+          focusAfterId: null,
+          getItems: () => (state.items || []).filter(it => it.is_active && it.item_type !== 'raw' && it.major_unit_id && Number(it.major_unit_factor || 0) > 0),
+          getRightHtml: (item) => {
+            const u = getUnitName(item.major_unit_id) || 'كبرى';
+            const usd = getMajorUnitAutoUsd(item, tier, roundMode);
+            return `<span class="inv-pick-stock st-ok">${sqBdi('$' + fmt(usd, 2))}</span><span class="inv-pick-stock st-neutral" style="margin-top:2px;">${escapeHtmlText(u)}</span>`;
+          },
+          getChipMeta: (item) => {
+            const mu = getUnitName(item.major_unit_id) || 'كبرى';
+            const sm = getUnitName(item.unit_id) || 'وحدة';
+            return `${getCategoryNameById(item.category_id)} • 1 ${mu} = ${fmt(item.major_unit_factor, 2)} ${sm}`;
+          },
+          onSelect: () => { if (typeof renderMajorUnitPriceList === 'function') renderMajorUnitPriceList(); },
+          onClear:  () => { if (typeof renderMajorUnitPriceList === 'function') renderMajorUnitPriceList(); }
         };
       }
       const getImStock = (itemId) => {
@@ -25280,18 +25327,50 @@ ${parts.join(' • ')}
       };
     }
 
+    function selectPricingCatPill(catId) {
+      const sel = document.getElementById('pr-category');
+      if (sel) sel.value = String(catId || 'all');
+      renderPricingReviewList();
+    }
+
+    function renderPricingCategoryPills(allItems, pickedItemId) {
+      const wrap = document.getElementById('pr-cat-pills');
+      if (!wrap) return;
+      const curCat = document.getElementById('pr-category')?.value || 'all';
+      const scoped = allItems.filter(it => {
+        if (pricingInvoiceFilterIds && !pricingInvoiceFilterIds.has(Number(it.id))) return false;
+        if (pickedItemId > 0 && Number(it.id) !== pickedItemId) return false;
+        return true;
+      });
+      const cMap = new Map();
+      scoped.forEach(it => {
+        const cid = String(it.category_id || '0');
+        cMap.set(cid, (cMap.get(cid) || 0) + 1);
+      });
+      const cats = (state.categories || [])
+        .filter(c => cMap.has(String(c.id)))
+        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+      if (cats.length <= 1) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = [
+        `<button type="button" class="sq-pill ${curCat === 'all' ? 'is-active' : ''}" onclick="selectPricingCatPill('all')"><span>كل الأصناف</span><span class="sq-pill-cnt">(${fmt(scoped.length, 0)})</span></button>`,
+        ...cats.map(c => `<button type="button" class="sq-pill ${String(curCat) === String(c.id) ? 'is-active' : ''}" onclick="selectPricingCatPill('${c.id}')"><span>${escapeHtmlText(c.name)}</span><span class="sq-pill-cnt">(${fmt(cMap.get(String(c.id)) || 0, 0)})</span></button>`)
+      ].join('');
+    }
+
     function getFilteredPricingItems() {
       const evalRate = getCurrentPricingRate();
       const catVal = document.getElementById('pr-category')?.value || 'all';
       const stVal = document.getElementById('pr-status-filter')?.value || 'all';
-      const q = normalizeSelectSearchText(document.getElementById('pr-search')?.value || '');
+      const pickedItemId = Number(document.getElementById('pr-item-filter')?.value || 0);
       return getSellableItemsForPricing().filter(it => {
         if (pricingInvoiceFilterIds && !pricingInvoiceFilterIds.has(Number(it.id))) return false;
+        if (pickedItemId > 0 && Number(it.id) !== pickedItemId) return false;
         if (catVal !== 'all' && String(it.category_id) !== String(catVal)) return false;
-        if (q) {
-          const hay = normalizeSelectSearchText(`${it.name} ${it._catName} ${it._unitName}`);
-          if (!hay.includes(q)) return false;
-        }
         const id = Number(it.id);
         const eff = getPricingEffectiveDraft(it);
         const isMod = pricingUnsavedMap.has(id) || pricingSessionSaved.has(id);
@@ -25306,23 +25385,23 @@ ${parts.join(' • ')}
 
     function updatePricingWorkbenchBars() {
       const all = getSellableItemsForPricing();
+      const pickedItemId = Number(document.getElementById('pr-item-filter')?.value || 0);
+      syncSmartItemPicker('prFilter', true);
+      renderPricingCategoryPills(all, pickedItemId);
+
       const visible = getFilteredPricingItems();
       const evalRate = getCurrentPricingRate();
       const counts = getSessionPricingCounts();
 
       let dangerCnt = 0, warnCnt = 0, okCnt = 0, highCnt = 0, modCnt = 0, sypFixedCnt = 0;
       const catVal = document.getElementById('pr-category')?.value || 'all';
-      const q = normalizeSelectSearchText(document.getElementById('pr-search')?.value || '');
       let scopedAllCnt = 0;
 
       all.forEach(it => {
         if ((it.price_currency || 'USD') === 'SYP') sypFixedCnt++;
         if (pricingInvoiceFilterIds && !pricingInvoiceFilterIds.has(Number(it.id))) return;
+        if (pickedItemId > 0 && Number(it.id) !== pickedItemId) return;
         if (catVal !== 'all' && String(it.category_id) !== String(catVal)) return;
-        if (q) {
-          const hay = normalizeSelectSearchText(`${it.name} ${it._catName} ${it._unitName}`);
-          if (!hay.includes(q)) return;
-        }
         scopedAllCnt++;
         const id = Number(it.id);
         const eff = getPricingEffectiveDraft(it);
@@ -25344,7 +25423,7 @@ ${parts.join(' • ')}
       setTxt('pr-kpi-total', fmt(visible.length, 0));
       setTxt('pr-kpi-rate', hasSeparatePricingRate() ? `${fmt(evalRate, 0)} ل.س (تسعير • محاسبي: ${fmt(getAccountingExchangeRate(), 0)})` : `${fmt(evalRate, 0)} ل.س`);
 
-      const modeMap = { nearest: 'للأقرب', up: 'جبر للأعلى ⬆️', down: 'حذف للأدنى ⬇️' };
+      const modeMap = { nearest: 'للأقرب', up: 'جبر للأعلى', down: 'حذف للأدنى' };
       const whStep = Number(state.settings?.wholesale_rounding_step || state.settings?.rounding_step || 100);
       const retStep = Number(state.settings?.rounding_step || 100);
       const modeLbl = modeMap[state.settings?.rounding_mode || 'nearest'] || 'للأقرب';
@@ -25354,7 +25433,7 @@ ${parts.join(' • ')}
       const invTxt = document.getElementById('pr-inv-filter-txt');
       if (invBar) invBar.classList.toggle('hidden', !pricingInvoiceFilterIds);
       if (invTxt && pricingInvoiceFilterIds) {
-        invTxt.textContent = `🔎 عرض مواد فاتورة الشراء ${pricingInvoiceFilterLabel || ''} فقط (${fmt(pricingInvoiceFilterIds.size, 0)} مادة)`;
+        invTxt.textContent = `عرض مواد فاتورة الشراء ${pricingInvoiceFilterLabel || ''} فقط (${fmt(pricingInvoiceFilterIds.size, 0)} مادة)`;
       }
 
       const bulkBar = document.getElementById('pr-bulk-usd-banner');
@@ -25363,25 +25442,19 @@ ${parts.join(' • ')}
 
       const sessBar = document.getElementById('pr-session-bar');
       const sessTxt = document.getElementById('pr-session-summary-txt');
-      const btnPdfBrTop = document.getElementById('btn-pr-pdf-branch-top');
-      const btnPdfWhTop = document.getElementById('btn-pr-pdf-wh-top');
+      const btnCustomTop = document.getElementById('btn-pr-custom-top');
       if (sessBar) sessBar.classList.toggle('hidden', counts.savedCount === 0);
       if (sessTxt) {
-        sessTxt.textContent = `✅ تم حفظ تعديلات هذه الجلسة: ${fmt(counts.savedBranchCount, 0)} مادة للفروع • ${fmt(counts.savedWhCount, 0)} مادة للجملة`;
+        sessTxt.textContent = `تم حفظ (${fmt(counts.savedCount, 0)}) مادة معدّلة في هذه الجلسة — جاهزة للنشرة المخصّصة`;
       }
-      if (btnPdfBrTop) {
-        btnPdfBrTop.disabled = counts.savedBranchCount === 0;
-        btnPdfBrTop.innerHTML = `${uiIcon('pdf')} PDF تعديلات الفروع (${fmt(counts.savedBranchCount, 0)})`;
-      }
-      if (btnPdfWhTop) {
-        btnPdfWhTop.disabled = counts.savedWhCount === 0;
-        btnPdfWhTop.innerHTML = `${uiIcon('pdf')} PDF تعديلات الجملة (${fmt(counts.savedWhCount, 0)})`;
+      if (btnCustomTop) {
+        btnCustomTop.disabled = counts.savedCount === 0;
+        btnCustomTop.innerHTML = `${uiIcon('pdf')} فتح تعديلات الجلسة في النشرة المخصّصة (${fmt(counts.savedCount, 0)})`;
       }
 
       const saveBtn = document.getElementById('btn-pr-save');
       const discAllBtn = document.getElementById('btn-pr-discard-all');
-      const brBtn = document.getElementById('btn-pr-pdf-branch');
-      const whBtn = document.getElementById('btn-pr-pdf-wh');
+      const openCustomBtn = document.getElementById('btn-pr-open-custom');
       if (saveBtn) {
         saveBtn.disabled = counts.unsavedCount === 0;
         saveBtn.innerHTML = counts.unsavedCount > 0
@@ -25391,13 +25464,9 @@ ${parts.join(' • ')}
       if (discAllBtn) {
         discAllBtn.classList.toggle('hidden', counts.unsavedCount === 0);
       }
-      if (brBtn) {
-        brBtn.classList.toggle('hidden', counts.savedBranchCount === 0);
-        brBtn.innerHTML = `${uiIcon('pdf')} الفروع (${fmt(counts.savedBranchCount, 0)})`;
-      }
-      if (whBtn) {
-        whBtn.classList.toggle('hidden', counts.savedWhCount === 0);
-        whBtn.innerHTML = `${uiIcon('pdf')} الجملة (${fmt(counts.savedWhCount, 0)})`;
+      if (openCustomBtn) {
+        openCustomBtn.classList.toggle('hidden', counts.savedCount === 0);
+        openCustomBtn.innerHTML = `${uiIcon('pdf')} النشرة المخصّصة (${fmt(counts.savedCount, 0)})`;
       }
     }
 
@@ -25944,9 +26013,8 @@ ${parts.join(' • ')}
       pricingInvoiceFilterIds = new Set((itemIds || []).map(Number).filter(Boolean));
       pricingInvoiceFilterLabel = docNo ? `(${docNo})` : '';
       const catEl = document.getElementById('pr-category');
-      const srEl = document.getElementById('pr-search');
       if (catEl) catEl.value = 'all';
-      if (srEl) srEl.value = '';
+      clearSmartPickerSelection('prFilter');
       setPricingTierFilter('all');
       openPricingQuickPanel(false, true);
     }
@@ -25997,117 +26065,42 @@ ${reasons.join(' • ')}
       }
     }
 
-    function exportPricingSessionPdf(targetType = 'branch') {
-      const counts = getSessionPricingCounts();
-      if (counts.unsavedCount > 0) {
-        toast(`لديك (${counts.unsavedCount}) تعديل غير محفوظ — اضغط «حفظ التعديلات» أولاً ثم صدّر PDF`, 'info');
-        return;
-      }
-      const isWh = targetType === 'wholesale';
-      const rawRows = Array.from(pricingSessionSaved.values())
-        .filter(r => isWh ? r.whChanged : (r.retChanged || r.whChanged));
-
-      if (!rawRows.length) {
-        toast(isWh ? 'لا توجد مواد تغيّر سعر جملتها في هذه الجلسة' : 'لا توجد تعديلات محفوظة في هذه الجلسة للتصدير', 'info');
-        return;
-      }
-
-      const pinRank = typeof getPriceListPinnedRankMap === 'function' ? getPriceListPinnedRankMap() : new Map();
-      const pinnedRows = rawRows.filter(r => pinRank.has(Number(r.itemId)))
-        .sort((a, b) => pinRank.get(Number(a.itemId)) - pinRank.get(Number(b.itemId)));
-      const restRows = rawRows.filter(r => !pinRank.has(Number(r.itemId)))
-        .sort((a, b) => arAlphaCompare(a.catName, b.catName) || arAlphaCompare(a.name, b.name));
-      const rows = [...pinnedRows, ...restRows];
-
-      const groups = [];
-      if (pinnedRows.length > 0) {
-        groups.push({ category: '📌 المواد الأكثر حركة (الترتيب المعتمد)', items: pinnedRows, isPinnedGroup: true });
-      }
-      const grpMap = new Map();
-      restRows.forEach(r => {
-        if (!grpMap.has(r.catName)) {
-          const g = { category: r.catName, items: [], isPinnedGroup: false };
-          grpMap.set(r.catName, g);
-          groups.push(g);
-        }
-        grpMap.get(r.catName).items.push(r);
-      });
-
-      const todayStr = getLocalIsoDate(new Date().toISOString());
-      if (isWh) {
-        const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة المعتمد (ل.س)'];
-        let seq = 0;
-        const rowsHtml = groups.map(g => {
-          const grpHdr = `<tr class="pdf-t-sec"><td colspan="4" style="text-align:right;background:#e6f4ef;font-weight:800;color:#115e59;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
-          const itemRows = g.items.map(r => {
-            seq += 1;
-            const effOldWh = r.oldWhSyp > 0 ? r.oldWhSyp : r.oldRetSyp;
-            const effNewWh = r.newWhSyp > 0 ? r.newWhSyp : r.newRetSyp;
-            const dir = comparePriceDirection(effNewWh, effOldWh);
-            return `<tr>
-              <td class="center num">${seq}</td>
-              <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
-              <td>${escapeHtmlText(r.unitName)}</td>
-              ${renderApprovedPricePdfTd(effNewWh, dir, true)}
-            </tr>`;
-          }).join('');
-          return grpHdr + itemRows;
-        }).join('');
-
-        openStyledPrintPdf({
-          reportTitle: 'نشرة تحديث أسعار الجملة المعتمدة (ل.س)',
-          metaItems: [
-            { label: 'التاريخ', value: todayStr },
-            { label: 'عدد المواد المحدّثة', value: `${fmt(rows.length, 0)} مادة` },
-            { label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' }
-          ],
-          summaryBoxes: [],
-          headers,
-          rowsHtml,
-          footerNote: 'نشرة أسعار الجملة المعتمدة — ' + getCompanyName(),
-          showSignatures: false
-        });
-      } else {
-        const rate = getPricingExchangeRate();
-        const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة المعتمد', 'سعر المفرق المعتمد (ل.س)'];
-        let seq = 0;
-        const rowsHtml = groups.map(g => {
-          const bgStyle = g.isPinnedGroup ? 'background:#fef3c7;color:#92400e;' : 'background:#e6f4ef;color:#115e59;';
-          const grpHdr = `<tr class="pdf-t-sec"><td colspan="5" style="text-align:right;${bgStyle}font-weight:800;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
-          const itemRows = g.items.map(r => {
-            seq += 1;
-            const effOldWh = r.oldWhSyp > 0 ? r.oldWhSyp : r.oldRetSyp;
-            const effNewWh = r.newWhSyp > 0 ? r.newWhSyp : r.newRetSyp;
-            const retDir = r.retChanged ? comparePriceDirection(r.newRetSyp, r.oldRetSyp) : 'same';
-            const whDir = r.whChanged ? comparePriceDirection(effNewWh, effOldWh) : 'same';
-            return `<tr>
-              <td class="center num">${seq}</td>
-              <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
-              <td>${escapeHtmlText(r.unitName)}</td>
-              ${renderApprovedPricePdfTd(effNewWh, whDir, false, rate)}
-              ${renderApprovedPricePdfTd(r.newRetSyp, retDir, false, null)}
-            </tr>`;
-          }).join('');
-          return grpHdr + itemRows;
-        }).join('');
-
-        openStyledPrintPdf({
-          reportTitle: 'نشرة تعديل أسعار البيع المعتمدة لنقاط البيع',
-          metaItems: [
-            { label: 'التاريخ', value: todayStr },
-            { label: hasSeparatePricingRate() ? 'سعر صرف التسعير' : 'سعر الصرف', value: `${fmt(rate, 0)} ل.س` },
-            { label: 'عدد المواد المعدّلة', value: `${fmt(rows.length, 0)} مادة` },
-            { label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' }
-          ],
-          summaryBoxes: [],
-          headers,
-          rowsHtml,
-          footerNote: 'تعميم أسعار معتمد لنقاط البيع — ' + getCompanyName(),
-          showSignatures: false
-        });
-      }
+    // v162: Direct bridge from Quick Pricing Session -> Custom Price List (pre-loaded with session items!)
+    function openCustomPriceListHub() {
+      plcReturnToQuickPricing = false;
+      plcSessionLoadedCount = 0;
+      openOwnerReport('own-panel-custom-prices', 'النشرة المخصّصة والقوالب');
     }
 
+    function openCustomPriceListFromPricing(preloadSession = true) {
+      if (!['admin', 'purchasing'].includes(userProfile?.role)) return;
+      const savedList = Array.from(pricingSessionSaved.values());
+      const counts = getSessionPricingCounts();
+      if (preloadSession && counts.unsavedCount > 0 && savedList.length === 0) {
+        toast('اضغط «حفظ التعديلات» أولاً لتظهر المواد المعدّلة في النشرة المخصّصة', 'warning');
+        return;
+      }
+      plcReturnToQuickPricing = true;
+      if (preloadSession && savedList.length > 0) {
+        const sessionIds = savedList.map(r => Number(r.itemId)).filter(id => Number.isFinite(id) && id > 0);
+        const anyRet = savedList.some(r => r.retChanged);
+        const anyWh = savedList.some(r => r.whChanged);
+        const smartTier = (anyRet && anyWh) ? 'both' : (anyRet ? 'retail' : 'wholesale');
+        plcActiveTemplateId = null;
+        plcSessionLoadedCount = sessionIds.length;
+        applyCustomPriceListConfigToUI({
+          curr: 'SYP',
+          tier: smartTier,
+          onlyChanged: false,
+          showArrows: true,
+          showFxInPdf: false,
+          itemIds: sessionIds
+        });
+      } else {
+        plcSessionLoadedCount = 0;
+      }
+      openOwnerReport('own-panel-custom-prices', 'النشرة المخصّصة والقوالب');
+    }
 
     function exportCardsItemsCatalogPdf() {
       const { list, catVal, sortVal } = getFilteredCardsItemsCatalog();
@@ -27530,7 +27523,7 @@ ${reasons.join(' • ')}
       const isOwner = userProfile?.role === 'owner';
       const isAdmin = userProfile?.role === 'admin';
       const isPurch = userProfile?.role === 'purchasing';
-      const isPriceListPanel = (panelId === 'own-panel-wholesale' || panelId === 'own-panel-branch-prices' || panelId === 'own-panel-major-units' || panelId === 'own-panel-custom-prices');
+      const isPriceListPanel = (panelId === 'own-panel-major-units' || panelId === 'own-panel-custom-prices');
       if (isPriceListPanel && !isAdmin && !isPurch) return;
       if (!isPriceListPanel && !isOwner && !isAdmin) return;
       if (isOwner) {
@@ -27556,7 +27549,11 @@ ${reasons.join(' • ')}
 
       if (isAdmin) {
         if (isPriceListPanel) {
-          setSubScreenParent('التسعير والنشرات', () => openSection('sec-pricing-hub', 'التسعير والنشرات', true));
+          if (panelId === 'own-panel-custom-prices' && plcReturnToQuickPricing) {
+            setSubScreenParent('تعديل الأسعار السريع', () => { plcReturnToQuickPricing = false; openPricingQuickPanel(true, true); });
+          } else {
+            setSubScreenParent('التسعير والنشرات', () => openSection('sec-pricing-hub', 'التسعير والنشرات', true));
+          }
           setActiveBottomNav('warehouses');
         } else if (panelId === 'own-panel-price-audit') {
           setSubScreenParent('التقارير', () => openAdminReportsCategoryDirect('reports', true));
@@ -27565,7 +27562,11 @@ ${reasons.join(' • ')}
           setSubScreenParent(null, null);
         }
       } else if (isPurch) {
-        setSubScreenParent('التسعير والنشرات', () => openSection('sec-pricing-hub', 'التسعير والنشرات', true));
+        if (panelId === 'own-panel-custom-prices' && plcReturnToQuickPricing) {
+          setSubScreenParent('تعديل الأسعار السريع', () => { plcReturnToQuickPricing = false; openPricingQuickPanel(true, true); });
+        } else {
+          setSubScreenParent('التسعير والنشرات', () => openSection('sec-pricing-hub', 'التسعير والنشرات', true));
+        }
         setActiveBottomNav('pricing');
       } else {
         setSubScreenParent(null, null);
@@ -27578,8 +27579,6 @@ ${reasons.join(' • ')}
       }
 
       if (panelId === 'own-panel-exec') fetchOwnerFinancialCockpit();
-      else if (panelId === 'own-panel-wholesale') renderWholesalePriceList();
-      else if (panelId === 'own-panel-branch-prices') renderBranchPriceList();
       else if (panelId === 'own-panel-major-units') renderMajorUnitPriceList();
       else if (panelId === 'own-panel-custom-prices') renderCustomPriceListScreen();
       else if (panelId === 'own-panel-price-audit') backToAuditHubMenu(true);
@@ -28246,8 +28245,6 @@ ${reasons.join(' • ')}
         const synced = await persistPriceListSnapshot('pinned_order', payload, true);
         syncPriceListPinnedUI();
         closePriceListOrderModal();
-        if (!document.getElementById('own-panel-wholesale')?.classList.contains('hidden')) renderWholesalePriceList();
-        if (!document.getElementById('own-panel-branch-prices')?.classList.contains('hidden')) renderBranchPriceList();
         if (!document.getElementById('own-panel-major-units')?.classList.contains('hidden')) renderMajorUnitPriceList();
         if (!document.getElementById('own-panel-custom-prices')?.classList.contains('hidden')) renderCustomPriceListScreen();
         if (synced) {
@@ -28276,6 +28273,8 @@ ${reasons.join(' • ')}
     let plcDraftIds = [];
     let plcActiveTemplateId = null;
     let plcTemplatesMigratedOnce = false;
+    let plcReturnToQuickPricing = false;
+    let plcSessionLoadedCount = 0;
 
     function getDefaultCustomPriceListConfig() {
       return {
@@ -28397,8 +28396,21 @@ ${reasons.join(' • ')}
       // Native screen panel uses standard top back arrow
     }
 
+    function setPlcCurrencyTap(curr) {
+      const sel = document.getElementById('plc-curr-select');
+      if (sel && ['SYP', 'USD', 'BOTH'].includes(curr)) sel.value = curr;
+      onCustomPriceListFilterChange();
+    }
+
+    function setPlcTierTap(tier) {
+      const sel = document.getElementById('plc-tier-select');
+      if (sel && ['wholesale', 'retail', 'both'].includes(tier)) sel.value = tier;
+      onCustomPriceListFilterChange();
+    }
+
     function startNewCustomPriceListDraft() {
       plcActiveTemplateId = null;
+      plcSessionLoadedCount = 0;
       applyCustomPriceListConfigToUI(getDefaultCustomPriceListConfig());
       renderCustomPriceListScreen();
     }
@@ -28407,6 +28419,7 @@ ${reasons.join(' • ')}
       const tpl = getCustomPriceListTemplates().find(t => t.id === tplId);
       if (!tpl) return;
       plcActiveTemplateId = tpl.id;
+      plcSessionLoadedCount = 0;
       applyCustomPriceListConfigToUI(tpl);
       renderCustomPriceListScreen();
     }
@@ -28643,6 +28656,21 @@ ${reasons.join(' • ')}
         tplSel.value = activeTpl ? activeTpl.id : '__new__';
       }
 
+      // 1B) Sync One-Tap Currency & Tier Segmented Tabs + Session Banner (v162)
+      document.querySelectorAll('#own-panel-custom-prices [data-plc-curr]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.plcCurr === cur.curr);
+      });
+      document.querySelectorAll('#own-panel-custom-prices [data-plc-tier]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.plcTier === cur.tier);
+      });
+      const sessBanner = document.getElementById('plc-session-banner');
+      const sessBannerTxt = document.getElementById('plc-session-banner-txt');
+      const showSess = plcSessionLoadedCount > 0 && !activeTpl && plcDraftIds.length > 0;
+      if (sessBanner) sessBanner.classList.toggle('hidden', !showSess);
+      if (sessBannerTxt && showSess) {
+        sessBannerTxt.textContent = `تم تجهيز النشرة تلقائياً بـ (${fmt(plcDraftIds.length, 0)}) مادة معدّلة من جلسة التسعير — يمكنك التصدير مباشرةً أو اختيار أي قالب محفوظ`;
+      }
+
       // 2) Single Smart Context Save Button (only shown when New OR Dirty)
       const saveBtn = document.getElementById('btn-plc-smart-save');
       if (saveBtn) {
@@ -28873,37 +28901,27 @@ ${reasons.join(' • ')}
       } else {
         headers.push(`سعر الجملة (${currLbl})`);
       }
-      const colSpan = headers.length;
-      const showGroupRows = !isManual && groups.length > 1;
-
-      let seq = 0;
-      const rowsHtml = groups.map(g => {
-        const bgStyle = g.isPinnedGroup ? 'background:#fef3c7;color:#92400e;' : 'background:#e6f4ef;color:#115e59;';
-        const grpHdr = showGroupRows
-          ? `<tr class="pdf-t-sec"><td colspan="${colSpan}" style="text-align:right;${bgStyle}font-weight:800;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`
+      // v162 Editorial A4: Clean customer-facing straight table (no heavy category separator rows)
+      const flatRows = groups.flatMap(g => g.items || []);
+      const rowsHtml = flatRows.map((r, idx) => {
+        const dualNote = (c.tier === 'both' && r.pieces_per_unit > 0)
+          ? ' <span style="font-size:10px;color:#075985;font-weight:700;">(جملة: كغ • مفرق: قطعة)</span>'
           : '';
-        const itemRows = g.items.map(r => {
-          seq += 1;
-          const dualNote = (c.tier === 'both' && r.pieces_per_unit > 0)
-            ? ' <span style="font-size:10px;color:#075985;font-weight:700;">(جملة: كغ • مفرق: قطعة)</span>'
-            : '';
-          let priceTds = '';
-          if (c.tier === 'both') {
-            priceTds = renderCustomPricePdfTd(r.wh_syp, r.wh_usd, r.whDir, c.curr, c.showArrows, c.curr === 'SYP')
-              + renderCustomPricePdfTd(r.ret_syp, r.ret_usd, r.retDir, c.curr, c.showArrows, c.curr === 'SYP');
-          } else if (c.tier === 'retail') {
-            priceTds = renderCustomPricePdfTd(r.ret_syp, r.ret_usd, r.retDir, c.curr, c.showArrows, true);
-          } else {
-            priceTds = renderCustomPricePdfTd(r.wh_syp, r.wh_usd, r.whDir, c.curr, c.showArrows, true);
-          }
-          return `<tr>
-            <td class="center num" style="white-space:nowrap;">${seq}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}${dualNote}</td>
-            <td style="white-space:nowrap;">${escapeHtmlText(r.unit_name)}</td>
-            ${priceTds}
-          </tr>`;
-        }).join('');
-        return grpHdr + itemRows;
+        let priceTds = '';
+        if (c.tier === 'both') {
+          priceTds = renderCustomPricePdfTd(r.wh_syp, r.wh_usd, r.whDir, c.curr, c.showArrows, c.curr === 'SYP')
+            + renderCustomPricePdfTd(r.ret_syp, r.ret_usd, r.retDir, c.curr, c.showArrows, c.curr === 'SYP');
+        } else if (c.tier === 'retail') {
+          priceTds = renderCustomPricePdfTd(r.ret_syp, r.ret_usd, r.retDir, c.curr, c.showArrows, true);
+        } else {
+          priceTds = renderCustomPricePdfTd(r.wh_syp, r.wh_usd, r.whDir, c.curr, c.showArrows, true);
+        }
+        return `<tr>
+          <td class="num center" style="white-space:nowrap;">${idx + 1}</td>
+          <td class="bold">${escapeHtmlText(r.name)}${dualNote}</td>
+          <td style="white-space:nowrap;">${escapeHtmlText(r.unit_name)}</td>
+          ${priceTds}
+        </tr>`;
       }).join('');
 
       const finalTitle = computeCustomPriceListAutoTitle(c);
@@ -28924,6 +28942,7 @@ ${reasons.join(' • ')}
         summaryBoxes: [],
         headers,
         rowsHtml,
+        editorial: true,
         footerNote: `${finalTitle} — ${getCompanyName()}`,
         showSignatures: false
       });
@@ -29182,9 +29201,7 @@ ${reasons.join(' • ')}
           persistPriceListSnapshot('branch', snapBranch, false),
           persistPriceListSnapshot('wholesale', snapWh, true)
         ]);
-        if (s1 && s2) toast('تم اعتماد المرجع الموحّد لنشرة الجملة ونشرة نقاط البيع بنجاح ✓', 'success');
-        renderWholesalePriceList();
-        renderBranchPriceList();
+        if (s1 && s2) toast('تم اعتماد المرجع الموحّد لحساب أسهم التغيّر ▲▼ بنجاح ✓', 'success');
         if (typeof renderCustomPriceListScreen === 'function') renderCustomPriceListScreen();
       } finally {
         if (btnWh) btnWh.disabled = false;
@@ -29276,191 +29293,6 @@ ${reasons.join(' • ')}
       return { totalShown, upCount, downCount, groups: outGroups };
     }
 
-    function renderWholesalePriceList() {
-      syncPriceListPinnedUI();
-      const tbody = document.getElementById('own-wh-list-body');
-      if (!tbody) return;
-      const catVal = document.getElementById('own-wh-cat')?.value || 'all';
-      const q = document.getElementById('own-wh-search')?.value || '';
-      const hideZero = document.getElementById('own-wh-hide-zero')?.checked === true;
-      const onlyChanged = document.getElementById('own-wh-only-changed')?.checked === true;
-      const onlyPinned = document.getElementById('own-wh-only-pinned')?.checked === true;
-
-      const raw = getGroupedSellableItems(catVal, q, hideZero, 'wholesale', onlyPinned);
-      const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'wholesale', onlyChanged);
-      updatePriceListSnapBarUI('wholesale', upCount, downCount);
-      const badge = document.getElementById('own-wh-count-badge');
-      if (badge) badge.textContent = `${fmt(totalShown, 0)} مادة`;
-
-      let seq = 0;
-      const htmlRows = [];
-      for (const g of groups) {
-        const rowCls = g.isPinnedGroup ? 'pl-cat-row is-pinned-grp' : 'pl-cat-row';
-        const rowPrefix = g.isPinnedGroup ? '' : '📂 ';
-        htmlRows.push(`<tr class="${rowCls}"><td colspan="4">${rowPrefix}${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
-        for (const r of g.items) {
-          seq += 1;
-          htmlRows.push(`
-            <tr>
-              <td class="num font-bold" style="text-align:center;">${seq}</td>
-              <td class="font-bold">${escapeHtmlText(r.name)}</td>
-              <td>${escapeHtmlText(r.unit_name)}</td>
-              <td>${renderApprovedPriceAppHtml(r.wh_syp, r.whDir, 'var(--primary-dark)')}</td>
-            </tr>`);
-        }
-      }
-      tbody.innerHTML = htmlRows.join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
-    }
-
-    function exportWholesalePriceListPdf() {
-      const catVal = document.getElementById('own-wh-cat')?.value || 'all';
-      const q = document.getElementById('own-wh-search')?.value || '';
-      const hideZero = document.getElementById('own-wh-hide-zero')?.checked === true;
-      const onlyChanged = document.getElementById('own-wh-only-changed')?.checked === true;
-      const onlyPinned = document.getElementById('own-wh-only-pinned')?.checked === true;
-
-      const raw = getGroupedSellableItems(catVal, q, hideZero, 'wholesale', onlyPinned);
-      const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'wholesale', onlyChanged);
-      if (!totalShown) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
-      const catName = catVal === 'all' ? (onlyPinned ? 'المواد المثبّتة (الأكثر حركة)' : 'كافة الأصناف') : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
-
-      const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة المعتمد (ل.س)'];
-      let seq = 0;
-      const hideSinglePinnedHdr = onlyPinned && groups.length === 1 && groups[0].isPinnedGroup;
-      const rowsHtml = groups.map(g => {
-        const bgStyle = g.isPinnedGroup ? 'background:#fef3c7;color:#92400e;' : 'background:#e6f4ef;color:#115e59;';
-        const grpHdr = hideSinglePinnedHdr ? '' : `<tr class="pdf-t-sec"><td colspan="4" style="text-align:right;${bgStyle}font-weight:800;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
-        const itemRows = g.items.map(r => {
-          seq += 1;
-          return `<tr>
-            <td class="center num">${seq}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
-            <td>${escapeHtmlText(r.unit_name)}</td>
-            ${renderApprovedPricePdfTd(r.wh_syp, r.whDir, true)}
-          </tr>`;
-        }).join('');
-        return grpHdr + itemRows;
-      }).join('');
-
-      const metaItems = [
-        { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
-        { label: 'النطاق', value: catName },
-        { label: 'عدد المواد', value: `${fmt(totalShown, 0)} مادة` }
-      ];
-      if (upCount > 0 || downCount > 0) {
-        metaItems.push({ label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' });
-      }
-
-      const whTitle = onlyChanged
-        ? 'نشرة تعديلات أسعار الجملة المعتمدة (ل.س)'
-        : (onlyPinned ? 'نشرة أسعار الجملة المختصرة — الأكثر حركة (ل.س)' : 'نشرة أسعار الجملة المعتمدة (ل.س)');
-
-      openStyledPrintPdf({
-        reportTitle: whTitle,
-        metaItems,
-        summaryBoxes: [],
-        headers,
-        rowsHtml,
-        footerNote: 'نشرة أسعار الجملة المعتمدة — ' + getCompanyName(),
-        showSignatures: false
-      });
-    }
-
-    function renderBranchPriceList() {
-      syncPriceListPinnedUI();
-      const tbody = document.getElementById('own-bp-list-body');
-      if (!tbody) return;
-      const catVal = document.getElementById('own-bp-cat')?.value || 'all';
-      const q = document.getElementById('own-bp-search')?.value || '';
-      const hideZero = document.getElementById('own-bp-hide-zero')?.checked === true;
-      const onlyChanged = document.getElementById('own-bp-only-changed')?.checked === true;
-      const onlyPinned = document.getElementById('own-bp-only-pinned')?.checked === true;
-
-      const raw = getGroupedSellableItems(catVal, q, hideZero, 'both', onlyPinned);
-      const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'branch', onlyChanged);
-      updatePriceListSnapBarUI('branch', upCount, downCount);
-      const badge = document.getElementById('own-bp-count-badge');
-      if (badge) badge.textContent = `${fmt(totalShown, 0)} مادة`;
-
-      const rate = getPricingExchangeRate();
-      let seq = 0;
-      const htmlRows = [];
-      for (const g of groups) {
-        const rowCls = g.isPinnedGroup ? 'pl-cat-row is-pinned-grp' : 'pl-cat-row';
-        const rowPrefix = g.isPinnedGroup ? '' : '📂 ';
-        htmlRows.push(`<tr class="${rowCls}"><td colspan="5">${rowPrefix}${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
-        for (const r of g.items) {
-          seq += 1;
-          htmlRows.push(`
-            <tr>
-              <td class="num font-bold" style="text-align:center;">${seq}</td>
-              <td class="font-bold">${escapeHtmlText(r.name)}</td>
-              <td>${escapeHtmlText(r.unit_name)}</td>
-              <td>${renderApprovedPriceAppHtml(r.wh_syp, r.whDir, '#b45309', rate)}${r.pieces_per_unit > 0 ? '<div class="pl-usd-sub">للكيلو</div>' : ''}</td>
-              <td>${renderApprovedPriceAppHtml(r.ret_syp, r.retDir, 'var(--primary-dark)', null)}${r.pieces_per_unit > 0 ? '<div class="pl-usd-sub">للقطعة</div>' : ''}</td>
-            </tr>`);
-        }
-      }
-      tbody.innerHTML = htmlRows.join('') || `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
-    }
-
-    function exportBranchPriceListPdf() {
-      const catVal = document.getElementById('own-bp-cat')?.value || 'all';
-      const q = document.getElementById('own-bp-search')?.value || '';
-      const hideZero = document.getElementById('own-bp-hide-zero')?.checked === true;
-      const onlyChanged = document.getElementById('own-bp-only-changed')?.checked === true;
-      const onlyPinned = document.getElementById('own-bp-only-pinned')?.checked === true;
-
-      const raw = getGroupedSellableItems(catVal, q, hideZero, 'both', onlyPinned);
-      const { totalShown, upCount, downCount, groups } = enrichPriceListGroups(raw.groups, 'branch', onlyChanged);
-      if (!totalShown) { toast('لا توجد مواد في النشرة للتصدير', 'info'); return; }
-      const catName = catVal === 'all' ? (onlyPinned ? 'المواد المثبّتة (الأكثر حركة)' : 'كافة الأصناف') : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
-      const rate = getPricingExchangeRate();
-
-      const headers = ['#', 'المادة', 'الوحدة', 'سعر الجملة المعتمد', 'سعر المفرق المعتمد (ل.س)'];
-      let seq = 0;
-      const hideSinglePinnedHdr = onlyPinned && groups.length === 1 && groups[0].isPinnedGroup;
-      const rowsHtml = groups.map(g => {
-        const bgStyle = g.isPinnedGroup ? 'background:#fef3c7;color:#92400e;' : 'background:#e6f4ef;color:#115e59;';
-        const grpHdr = hideSinglePinnedHdr ? '' : `<tr class="pdf-t-sec"><td colspan="5" style="text-align:right;${bgStyle}font-weight:800;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
-        const itemRows = g.items.map(r => {
-          seq += 1;
-          return `<tr>
-            <td class="center num">${seq}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}${r.pieces_per_unit > 0 ? ' <span style="font-size:10px;color:#075985;font-weight:700;">(جملة: كغ • مفرق: قطعة)</span>' : ''}</td>
-            <td>${escapeHtmlText(r.unit_name)}</td>
-            ${renderApprovedPricePdfTd(r.wh_syp, r.whDir, false, rate)}
-            ${renderApprovedPricePdfTd(r.ret_syp, r.retDir, false, null)}
-          </tr>`;
-        }).join('');
-        return grpHdr + itemRows;
-      }).join('');
-
-      const metaItems = [
-        { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
-        { label: hasSeparatePricingRate() ? 'سعر صرف التسعير' : 'سعر الصرف', value: `${fmt(rate, 0)} ل.س` },
-        { label: 'النطاق', value: catName },
-        { label: 'عدد المواد', value: `${fmt(totalShown, 0)} مادة` }
-      ];
-      if (upCount > 0 || downCount > 0) {
-        metaItems.push({ label: 'دليل الأسهم', value: '▲ أخضر: ارتفع • ▼ أحمر: انخفض' });
-      }
-
-      const bpTitle = onlyChanged
-        ? 'نشرة تعديلات أسعار البيع المعتمدة لنقاط البيع'
-        : (onlyPinned ? 'نشرة أسعار البيع المختصرة لنقاط البيع — الأكثر حركة (جملة ومفرق)' : 'نشرة أسعار البيع المعتمدة لنقاط البيع (جملة ومفرق)');
-
-      openStyledPrintPdf({
-        reportTitle: bpTitle,
-        metaItems,
-        summaryBoxes: [],
-        headers,
-        rowsHtml,
-        footerNote: 'تعميم أسعار معتمد لنقاط البيع — ' + getCompanyName(),
-        showSignatures: false
-      });
-    }
-
     // --- 3B) Major Units Display-Only USD Price List (v68 — Purely Visual, Zero Impact on DB/Stock/Invoices) ---
     const MU_OVERRIDE_STORAGE_KEY = 'pos_smart_major_unit_overrides_v1';
 
@@ -29511,11 +29343,29 @@ ${reasons.join(' • ')}
       return applyMajorUnitDisplayRound(smallUsd * factor, roundMode);
     }
 
+    function toggleMuFilterDrawer(forceState = null) {
+      const dr = document.getElementById('mu-filter-drawer');
+      const btn = document.getElementById('mu-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) {
+        btn.classList.toggle('is-active', open);
+        btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>';
+      }
+    }
+
+    function selectMuCatPill(catId) {
+      const sel = document.getElementById('own-mu-cat');
+      if (sel) sel.value = String(catId || 'all');
+      renderMajorUnitPriceList();
+    }
+
     function getGroupedMajorUnitItems() {
       const catVal = document.getElementById('own-mu-cat')?.value || 'all';
       const tier = document.getElementById('own-mu-tier')?.value || 'wholesale';
       const roundMode = document.getElementById('own-mu-round')?.value || 'none';
-      const q = normalizeSelectSearchText(document.getElementById('own-mu-search')?.value || '');
+      const pickedItemId = Number(document.getElementById('mu-item-filter')?.value || 0);
       const hideZero = document.getElementById('own-mu-hide-zero')?.checked === true;
       const onlyPinned = document.getElementById('own-mu-only-pinned')?.checked === true;
       const pinRank = getPriceListPinnedRankMap();
@@ -29523,20 +29373,15 @@ ${reasons.join(' • ')}
       const catMap = new Map((state.categories || []).map(c => [Number(c.id), c.name]));
       const unitMap = new Map((state.units || []).map(u => [Number(u.id), u.name]));
 
-      const rows = (state.items || []).filter(it => {
+      const allMajor = (state.items || []).filter(it => {
         if (!it.is_active || it.item_type === 'raw') return false;
         if (!it.major_unit_id || Number(it.major_unit_factor || 0) <= 0) return false;
         if (onlyPinned && !pinRank.has(Number(it.id))) return false;
-        if (catVal !== 'all' && String(it.category_id) !== String(catVal)) return false;
-        const catName = catMap.get(Number(it.category_id)) || 'أصناف عامة';
-        const majorName = unitMap.get(Number(it.major_unit_id)) || 'وحدة كبرى';
-        const smallName = unitMap.get(Number(it.unit_id)) || 'وحدة';
-        if (q) {
-          const hay = normalizeSelectSearchText(`${it.name} ${catName} ${majorName} ${smallName}`);
-          if (!hay.includes(q)) return false;
-        }
+        if (pickedItemId > 0 && Number(it.id) !== pickedItemId) return false;
         return true;
-      }).map(it => {
+      });
+
+      const rows = allMajor.filter(it => catVal === 'all' || String(it.category_id) === String(catVal)).map(it => {
         const id = Number(it.id);
         const autoUsd = getMajorUnitAutoUsd(it, tier, roundMode);
         const oKey = getMajorUnitOverrideKey(id, tier);
@@ -29545,6 +29390,7 @@ ${reasons.join(' • ')}
         return {
           id,
           name: it.name,
+          category_id: it.category_id,
           category_name: catMap.get(Number(it.category_id)) || 'أصناف عامة',
           major_unit_name: unitMap.get(Number(it.major_unit_id)) || 'وحدة كبرى',
           small_unit_name: unitMap.get(Number(it.unit_id)) || 'وحدة',
@@ -29564,86 +29410,134 @@ ${reasons.join(' • ')}
             .filter(r => !pinRank.has(Number(r.id)))
             .sort((a, b) => arAlphaCompare(a.category_name, b.category_name) || arAlphaCompare(a.name, b.name));
 
-      const groups = [];
-      if (pinnedRows.length > 0) {
-        groups.push({ category: '📌 المواد الأكثر حركة (الترتيب المعتمد)', items: pinnedRows, isPinnedGroup: true });
-      }
-      let curCat = null;
-      let curArr = null;
-      for (const r of restRows) {
-        if (r.category_name !== curCat) {
-          curCat = r.category_name;
-          curArr = [];
-          groups.push({ category: curCat, items: curArr, isPinnedGroup: false });
-        }
-        curArr.push(r);
-      }
-      const manualCount = rows.filter(r => r.hasManual).length;
-      return { totalShown: pinnedRows.length + restRows.length, manualCount, tier, roundMode, onlyPinned, groups };
+      const flatRows = [...pinnedRows, ...restRows];
+      const manualCount = flatRows.filter(r => r.hasManual).length;
+      return { totalShown: flatRows.length, manualCount, tier, roundMode, onlyPinned, catVal, allMajor, flatRows };
     }
 
     function updateMajorUnitResetAllButton(manualCount) {
       const btn = document.getElementById('btn-mu-reset-all');
       if (!btn) return;
       btn.classList.toggle('hidden', manualCount <= 0);
-      btn.textContent = `↺ تصفير التعديلات (${fmt(manualCount, 0)})`;
+      btn.textContent = `↺ تصفير (${fmt(manualCount, 0)})`;
     }
 
     function renderMajorUnitPriceList() {
       syncPriceListPinnedUI();
+      syncSmartItemPicker('muFilter', true);
       const tbody = document.getElementById('own-mu-list-body');
-      if (!tbody) return;
-      const { totalShown, manualCount, groups } = getGroupedMajorUnitItems();
+      const mobFeed = document.getElementById('own-mu-mobile-feed');
+      if (!tbody && !mobFeed) return;
+
+      const { totalShown, manualCount, tier, roundMode, catVal, allMajor, flatRows } = getGroupedMajorUnitItems();
       const badge = document.getElementById('own-mu-count-badge');
       if (badge) badge.textContent = `${fmt(totalShown, 0)} مادة`;
       updateMajorUnitResetAllButton(manualCount);
 
+      // Sync filter bar chips
+      const tLbl = document.getElementById('mu-chip-tier-lbl');
+      if (tLbl) tLbl.textContent = tier === 'retail' ? 'سعر المفرق ($)' : 'سعر الجملة ($)';
+      const rMap = { none: 'بلا تقريب', '0.5': 'أقرب $0.5', '1': 'أقرب $1', '5': 'أقرب $5' };
+      const rLbl = document.getElementById('mu-chip-round-lbl');
+      if (rLbl) rLbl.textContent = rMap[roundMode] || 'بلا تقريب';
+
+      // Horizontal Category Pills
+      const catWrap = document.getElementById('mu-cat-pills');
+      if (catWrap) {
+        const cMap = new Map();
+        allMajor.forEach(it => {
+          const cid = String(it.category_id || '0');
+          cMap.set(cid, (cMap.get(cid) || 0) + 1);
+        });
+        const cats = (state.categories || [])
+          .filter(c => cMap.has(String(c.id)))
+          .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+        if (cats.length <= 1) {
+          catWrap.innerHTML = '';
+          catWrap.classList.add('hidden');
+        } else {
+          catWrap.classList.remove('hidden');
+          catWrap.innerHTML = [
+            `<button type="button" class="sq-pill ${catVal === 'all' ? 'is-active' : ''}" onclick="selectMuCatPill('all')"><span>كل الأصناف</span><span class="sq-pill-cnt">(${fmt(allMajor.length, 0)})</span></button>`,
+            ...cats.map(c => `<button type="button" class="sq-pill ${String(catVal) === String(c.id) ? 'is-active' : ''}" onclick="selectMuCatPill('${c.id}')"><span>${escapeHtmlText(c.name)}</span><span class="sq-pill-cnt">(${fmt(cMap.get(String(c.id)) || 0, 0)})</span></button>`)
+          ].join('');
+        }
+      }
+
       if (!totalShown) {
         const hasAnyMajor = (state.items || []).some(it => it.is_active && it.item_type !== 'raw' && it.major_unit_id && Number(it.major_unit_factor || 0) > 0);
-        tbody.innerHTML = hasAnyMajor
-          ? `<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة للبحث أو الصنف المختار</td></tr>`
-          : `<tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px 10px;line-height:1.7;">لم يتم تحديد <strong>الوحدة الكبرى ومعامل التحويل</strong> لأي مادة بعد.<br />افتح <strong>بطاقات التأسيس ← دليل المواد</strong> وعدّل أي مادة لإضافة وحدتها الكبرى (مثل: طن = 1000 أو علبة = 5) لتظهر هنا فوراً.</td></tr>`;
+        const emptyMsg = hasAnyMajor
+          ? 'لا توجد مواد مطابقة للتصفية الحالية'
+          : 'لم يتم تحديد الوحدة الكبرى ومعامل التحويل لأي مادة بعد — افتح دليل المواد لتعديل أي مادة وإضافة وحدتها الكبرى.';
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">${emptyMsg}</td></tr>`;
+        if (mobFeed) mobFeed.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:18px;line-height:1.7;">${emptyMsg}</div>`;
         return;
       }
 
-      let seq = 0;
-      const htmlRows = [];
-      for (const g of groups) {
-        const rowCls = g.isPinnedGroup ? 'pl-cat-row is-pinned-grp' : 'pl-cat-row';
-        const rowPrefix = g.isPinnedGroup ? '' : '📂 ';
-        htmlRows.push(`<tr class="${rowCls}"><td colspan="5">${rowPrefix}${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`);
-        for (const r of g.items) {
-          seq += 1;
+      // Desktop straight table (Category column beside Item — ZERO category separator rows!)
+      if (tbody) {
+        tbody.innerHTML = flatRows.map((r, idx) => {
           const valStr = r.dispUsd > 0 ? String(Number(r.dispUsd.toFixed(3))) : '';
           const autoHint = r.hasManual
-            ? `<div class="mu-auto-sub">المحسوب تلقائياً: <span class="num">$${fmt(r.autoUsd, 2)}</span></div>`
+            ? `<div class="mu-auto-sub">المحسوب تلقائياً: ${sqBdi('$' + fmt(r.autoUsd, 2))}</div>`
             : '';
           const resetBtn = r.hasManual
             ? `<button type="button" class="mu-reset-btn" onclick="resetSingleMajorUnitOverride(${r.id})" title="العودة للسعر المحسوب تلقائياً">↺</button>`
             : '';
-          htmlRows.push(`
-            <tr>
-              <td class="num font-bold" style="text-align:center;">${seq}</td>
-              <td class="font-bold">${escapeHtmlText(r.name)}</td>
-              <td><span class="badge badge-info">${escapeHtmlText(r.major_unit_name)}</span></td>
-              <td class="text-xs font-bold text-muted"><span class="num">${fmt(r.factor, 4)}</span> ${escapeHtmlText(r.small_unit_name)}</td>
-              <td>
-                <div class="td-stack">
-                  <div class="mu-edit-cell">
-                    <span class="font-bold num" style="color:var(--primary-dark);">$</span>
-                    <input type="text" inputmode="decimal" dir="ltr" class="mu-price-inp ${r.hasManual ? 'is-manual' : ''}" id="mu-inp-${r.id}" value="${escapeHtmlText(valStr)}" placeholder="0" oninput="onMajorUnitPriceManualInput(${r.id}, this)" />
-                    <span id="mu-rst-${r.id}">${resetBtn}</span>
-                  </div>
-                  <div id="mu-sub-${r.id}">${autoHint}</div>
+          return `<tr>
+            <td class="num center font-bold">${idx + 1}</td>
+            <td class="font-bold">${escapeHtmlText(r.name)}</td>
+            <td class="text-xs text-muted">${escapeHtmlText(r.category_name)}</td>
+            <td><span class="sq-mchip is-sky">${escapeHtmlText(r.major_unit_name)}</span></td>
+            <td class="td-qty-rtl text-xs font-bold text-muted">${sqQtyHtml(r.factor, r.small_unit_name)}</td>
+            <td>
+              <div class="td-stack">
+                <div class="mu-edit-cell">
+                  <span class="font-bold num" style="color:var(--primary-dark);">$</span>
+                  <input type="text" inputmode="decimal" dir="ltr" class="mu-price-inp ${r.hasManual ? 'is-manual' : ''}" id="mu-inp-${r.id}" value="${escapeHtmlText(valStr)}" placeholder="0" oninput="onMajorUnitPriceManualInput(${r.id}, this, 'desk')" />
+                  <span id="mu-rst-${r.id}">${resetBtn}</span>
                 </div>
-              </td>
-            </tr>`);
-        }
+                <div id="mu-sub-${r.id}">${autoHint}</div>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
       }
-      tbody.innerHTML = htmlRows.join('');
+
+      // Mobile 2-Line Editable Square Cards
+      if (mobFeed) {
+        mobFeed.innerHTML = flatRows.map(r => {
+          const valStr = r.dispUsd > 0 ? String(Number(r.dispUsd.toFixed(3))) : '';
+          const autoHint = r.hasManual
+            ? `<span class="text-xs text-muted">تلقائي: ${sqBdi('$' + fmt(r.autoUsd, 2))}</span>`
+            : `<span class="text-xs text-muted">محسوب تلقائياً</span>`;
+          const resetBtn = r.hasManual
+            ? `<button type="button" class="mu-reset-btn" onclick="resetSingleMajorUnitOverride(${r.id})" title="العودة للتلقائي">↺</button>`
+            : '';
+          return `<div class="sq-card ${r.hasManual ? 'accent-amber' : 'accent-sky'}" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.name)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.category_name)} • 1 ${escapeHtmlText(r.major_unit_name)} = ${sqQtyHtml(r.factor, r.small_unit_name)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <span class="sq-mchip is-sky">${escapeHtmlText(r.major_unit_name)}</span>
+              </div>
+            </div>
+            <div class="mu-mob-edit-row">
+              <div id="mu-mob-sub-${r.id}">${autoHint}</div>
+              <div class="mu-mob-inp-grp">
+                <span class="font-bold num" style="color:var(--primary-dark);">$</span>
+                <input type="text" inputmode="decimal" dir="ltr" class="mu-price-inp ${r.hasManual ? 'is-manual' : ''}" id="mu-mob-inp-${r.id}" value="${escapeHtmlText(valStr)}" placeholder="0" oninput="onMajorUnitPriceManualInput(${r.id}, this, 'mob')" />
+                <span id="mu-mob-rst-${r.id}">${resetBtn}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      }
     }
 
-    function onMajorUnitPriceManualInput(itemId, inputEl) {
+    function onMajorUnitPriceManualInput(itemId, inputEl, src = 'desk') {
       const id = Number(itemId);
       const tier = document.getElementById('own-mu-tier')?.value || 'wholesale';
       const roundMode = document.getElementById('own-mu-round')?.value || 'none';
@@ -29669,18 +29563,24 @@ ${reasons.join(' • ')}
       saveMajorUnitOverrides(overrides);
 
       inputEl.classList.toggle('is-manual', isManual);
-      const rstWrap = document.getElementById(`mu-rst-${id}`);
-      if (rstWrap) {
-        rstWrap.innerHTML = isManual
-          ? `<button type="button" class="mu-reset-btn" onclick="resetSingleMajorUnitOverride(${id})" title="العودة للسعر المحسوب تلقائياً">↺</button>`
-          : '';
+      const otherInp = document.getElementById(src === 'mob' ? `mu-inp-${id}` : `mu-mob-inp-${id}`);
+      if (otherInp && otherInp !== inputEl) {
+        otherInp.value = inputEl.value;
+        otherInp.classList.toggle('is-manual', isManual);
       }
-      const subWrap = document.getElementById(`mu-sub-${id}`);
-      if (subWrap) {
-        subWrap.innerHTML = isManual
-          ? `<div class="mu-auto-sub">المحسوب تلقائياً: <span class="num">$${fmt(autoUsd, 2)}</span></div>`
-          : '';
-      }
+      const rstBtnHtml = isManual
+        ? `<button type="button" class="mu-reset-btn" onclick="resetSingleMajorUnitOverride(${id})" title="العودة للسعر المحسوب تلقائياً">↺</button>`
+        : '';
+      const rstDesk = document.getElementById(`mu-rst-${id}`);
+      const rstMob = document.getElementById(`mu-mob-rst-${id}`);
+      if (rstDesk) rstDesk.innerHTML = rstBtnHtml;
+      if (rstMob) rstMob.innerHTML = rstBtnHtml;
+
+      const subDesk = document.getElementById(`mu-sub-${id}`);
+      const subMob = document.getElementById(`mu-mob-sub-${id}`);
+      if (subDesk) subDesk.innerHTML = isManual ? `<div class="mu-auto-sub">المحسوب تلقائياً: ${sqBdi('$' + fmt(autoUsd, 2))}</div>` : '';
+      if (subMob) subMob.innerHTML = isManual ? `<span class="text-xs text-muted">تلقائي: ${sqBdi('$' + fmt(autoUsd, 2))}</span>` : '<span class="text-xs text-muted">محسوب تلقائياً</span>';
+
       const { manualCount } = getGroupedMajorUnitItems();
       updateMajorUnitResetAllButton(manualCount);
     }
@@ -29709,33 +29609,25 @@ ${reasons.join(' • ')}
     }
 
     function exportMajorUnitPriceListPdf() {
-      const { totalShown, tier, onlyPinned, groups } = getGroupedMajorUnitItems();
+      const { totalShown, tier, onlyPinned, catVal, flatRows } = getGroupedMajorUnitItems();
       if (!totalShown) { toast('لا توجد مواد بوحدات كبرى في الكشف للتصدير', 'info'); return; }
-      const catVal = document.getElementById('own-mu-cat')?.value || 'all';
       const catName = catVal === 'all' ? (onlyPinned ? 'المواد المثبّتة (الأكثر حركة)' : 'كافة الأصناف') : (state.categories.find(c => String(c.id) === String(catVal))?.name || '');
       const tierTitle = tier === 'retail' ? 'مفرق' : 'جملة';
 
-      const headers = ['#', 'المادة', 'الوحدة الكبرى', 'التعبئة', 'السعر ($ USD)'];
-      let seq = 0;
-      const hideSinglePinnedHdr = onlyPinned && groups.length === 1 && groups[0].isPinnedGroup;
-      const rowsHtml = groups.map(g => {
-        const bgStyle = g.isPinnedGroup ? 'background:#fef3c7;color:#92400e;' : 'background:#e6f4ef;color:#115e59;';
-        const grpHdr = hideSinglePinnedHdr ? '' : `<tr class="pdf-t-sec"><td colspan="5" style="text-align:right;${bgStyle}font-weight:800;">${escapeHtmlText(g.category)} (${g.items.length})</td></tr>`;
-        const itemRows = g.items.map(r => {
-          seq += 1;
-          const dec = (r.dispUsd > 0 && r.dispUsd < 10) ? 3 : 2;
-          const priceCell = r.dispUsd > 0
-            ? `<td class="num bold" style="color:#0f4c46;">$${fmt(r.dispUsd, dec)}</td>`
-            : `<td class="num" style="color:#64748b;">—</td>`;
-          return `<tr>
-            <td class="center num">${seq}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(r.name)}</td>
-            <td class="bold">${escapeHtmlText(r.major_unit_name)}</td>
-            <td><span class="num">${fmt(r.factor, 4)}</span> ${escapeHtmlText(r.small_unit_name)}</td>
-            ${priceCell}
-          </tr>`;
-        }).join('');
-        return grpHdr + itemRows;
+      const headers = ['#', 'المادة', 'الصنف', 'الوحدة الكبرى', 'التعبئة', 'السعر ($ USD)'];
+      const rowsHtml = flatRows.map((r, idx) => {
+        const dec = (r.dispUsd > 0 && r.dispUsd < 10) ? 3 : 2;
+        const priceCell = r.dispUsd > 0
+          ? `<td class="num bold" style="color:#0f4c46;">$${fmt(r.dispUsd, dec)}</td>`
+          : `<td class="num" style="color:#64748b;">—</td>`;
+        return `<tr>
+          <td class="num center">${idx + 1}</td>
+          <td class="bold">${escapeHtmlText(r.name)}</td>
+          <td>${escapeHtmlText(r.category_name)}</td>
+          <td class="bold">${escapeHtmlText(r.major_unit_name)}</td>
+          <td class="td-qty-rtl">${sqQtyHtml(r.factor, r.small_unit_name)}</td>
+          ${priceCell}
+        </tr>`;
       }).join('');
 
       openStyledPrintPdf({
@@ -29751,6 +29643,7 @@ ${reasons.join(' • ')}
         summaryBoxes: [],
         headers,
         rowsHtml,
+        editorial: true,
         footerNote: 'نشرة أسعار الوحدات الكبرى ($ USD) — ' + getCompanyName(),
         showSignatures: false
       });

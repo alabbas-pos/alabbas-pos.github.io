@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v152 -->
+<!-- POS SMART HTML Version: v153 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1682,16 +1682,16 @@
       50% { transform: translateY(-2.5px); }
     }
 
-    /* Top Home Greeting Banner (only shown inside #home-dashboard when a season is active) */
+    /* Top Home Greeting Banner — v153 Slim Compact Edition (fits all 6 home tiles without scroll) */
     #seasonal-home-banner {
       display: none;
       position: relative;
       overflow: hidden;
-      border-radius: 18px;
-      padding: 20px 16px 18px;
-      margin: 0 0 14px 0;
+      border-radius: 14px;
+      padding: 11px 12px 9px;
+      margin: 0 0 8px 0;
       color: #ffffff;
-      box-shadow: 0 8px 24px rgba(6, 26, 28, 0.22);
+      box-shadow: 0 5px 16px rgba(6, 26, 28, 0.2);
       isolation: isolate;
     }
     body[data-season="newyear"] #seasonal-home-banner,
@@ -1700,27 +1700,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .shb-lights {
       position: absolute;
       inset: 0 0 auto 0;
-      height: 16px;
+      height: 10px;
       pointer-events: none;
       z-index: 2;
       animation: v152Twinkle 2.4s ease-in-out infinite;
     }
     .shb-art {
       flex-shrink: 0;
-      width: 62px;
-      height: 62px;
+      width: 38px;
+      height: 38px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       z-index: 3;
       pointer-events: none;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
     }
     .shb-art svg {
       width: 100%;
@@ -1733,32 +1733,39 @@
       text-align: center;
       position: relative;
       z-index: 3;
-      padding-top: 4px;
+      padding-top: 2px;
     }
     .shb-kicker {
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.15px;
+      line-height: 1.2;
       opacity: 0.92;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
     .shb-title {
-      font-size: 18px;
+      font-size: 14.5px;
       font-weight: 800;
-      line-height: 1.3;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      line-height: 1.22;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .shb-sub {
-      font-size: 12px;
-      font-weight: 600;
-      opacity: 0.88;
-      margin-top: 3px;
+      display: none;
+    }
+    @media (min-width: 680px) {
+      #seasonal-home-banner { padding: 12px 16px 10px; margin-bottom: 10px; }
+      .shb-art { width: 44px; height: 44px; }
+      .shb-title { font-size: 16px; }
+      .shb-sub { display: block; font-size: 11.5px; font-weight: 600; opacity: 0.86; margin-top: 1px; }
     }
     @media (max-width: 420px) {
-      #seasonal-home-banner { padding: 18px 10px 15px; }
-      .shb-art { width: 50px; height: 50px; }
-      .shb-title { font-size: 15.5px; }
-      .shb-sub { font-size: 11px; }
+      #seasonal-home-banner { padding: 10px 9px 8px; margin-bottom: 7px; }
+      .shb-art { width: 32px; height: 32px; }
+      .shb-kicker { font-size: 10px; }
+      .shb-title { font-size: 13.5px; }
     }
 
     /* Banner Themes */
@@ -1770,20 +1777,20 @@
       content: "";
       position: absolute;
       inset: auto 0 0 0;
-      height: 14px;
+      height: 7px;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(ellipse 32px 10px at 14% 100%, rgba(255,255,255,0.92) 70%, transparent 72%),
-                  radial-gradient(ellipse 46px 12px at 42% 100%, rgba(240,249,255,0.88) 70%, transparent 72%),
-                  radial-gradient(ellipse 38px 11px at 74% 100%, rgba(255,255,255,0.92) 70%, transparent 72%),
-                  radial-gradient(ellipse 34px 10px at 94% 100%, rgba(240,249,255,0.85) 70%, transparent 72%);
+      background: radial-gradient(ellipse 30px 6px at 14% 100%, rgba(255,255,255,0.9) 70%, transparent 72%),
+                  radial-gradient(ellipse 42px 7px at 42% 100%, rgba(240,249,255,0.86) 70%, transparent 72%),
+                  radial-gradient(ellipse 36px 6px at 74% 100%, rgba(255,255,255,0.9) 70%, transparent 72%),
+                  radial-gradient(ellipse 30px 6px at 94% 100%, rgba(240,249,255,0.84) 70%, transparent 72%);
     }
     body[data-season="newyear"] .shb-lights {
       background:
-        radial-gradient(circle 3.6px at 14px 8px, #ef4444 75%, transparent 100%) 0 0 / 88px 16px repeat-x,
-        radial-gradient(circle 3.6px at 36px 11px, #fde047 75%, transparent 100%) 0 0 / 88px 16px repeat-x,
-        radial-gradient(circle 3.6px at 58px 8px, #34d399 75%, transparent 100%) 0 0 / 88px 16px repeat-x,
-        radial-gradient(circle 3.6px at 80px 11px, #38bdf8 75%, transparent 100%) 0 0 / 88px 16px repeat-x;
+        radial-gradient(circle 2.7px at 12px 5px, #ef4444 75%, transparent 100%) 0 0 / 76px 10px repeat-x,
+        radial-gradient(circle 2.7px at 31px 7px, #fde047 75%, transparent 100%) 0 0 / 76px 10px repeat-x,
+        radial-gradient(circle 2.7px at 50px 5px, #34d399 75%, transparent 100%) 0 0 / 76px 10px repeat-x,
+        radial-gradient(circle 2.7px at 69px 7px, #38bdf8 75%, transparent 100%) 0 0 / 76px 10px repeat-x;
     }
     body[data-season="newyear"] .shb-kicker { color: #fde047; }
 
@@ -1793,8 +1800,8 @@
     }
     body[data-season="ramadan"] .shb-lights {
       background:
-        radial-gradient(circle 3.2px at 18px 8px, #fde047 70%, transparent 100%) 0 0 / 64px 16px repeat-x,
-        radial-gradient(circle 2.4px at 48px 11px, #fbbf24 70%, transparent 100%) 0 0 / 64px 16px repeat-x;
+        radial-gradient(circle 2.6px at 16px 5px, #fde047 70%, transparent 100%) 0 0 / 56px 10px repeat-x,
+        radial-gradient(circle 2px at 42px 7px, #fbbf24 70%, transparent 100%) 0 0 / 56px 10px repeat-x;
     }
     body[data-season="ramadan"] .shb-kicker { color: #fde68a; }
 
@@ -1804,9 +1811,9 @@
     }
     body[data-season="eid"] .shb-lights {
       background:
-        radial-gradient(circle 3.4px at 16px 9px, #fde047 75%, transparent 100%) 0 0 / 72px 16px repeat-x,
-        radial-gradient(circle 3.2px at 40px 8px, #5eead4 75%, transparent 100%) 0 0 / 72px 16px repeat-x,
-        radial-gradient(circle 3.2px at 60px 10px, #f9a8d4 75%, transparent 100%) 0 0 / 72px 16px repeat-x;
+        radial-gradient(circle 2.6px at 14px 6px, #fde047 75%, transparent 100%) 0 0 / 64px 10px repeat-x,
+        radial-gradient(circle 2.5px at 36px 5px, #5eead4 75%, transparent 100%) 0 0 / 64px 10px repeat-x,
+        radial-gradient(circle 2.5px at 54px 7px, #f9a8d4 75%, transparent 100%) 0 0 / 64px 10px repeat-x;
     }
     body[data-season="eid"] .shb-kicker { color: #fef08a; }
 
@@ -1815,7 +1822,16 @@
        Alert badges stay on z-index 8; seasonal ornaments on z-index 3, pointer-events: none
     ===================================================================== */
     body[data-season] .home-grid:not(#seasonal-picker-grid) {
-      padding-top: 4px;
+      padding-top: 2px;
+    }
+    @media (max-width: 520px) {
+      body[data-season] #home-dashboard .home-grid {
+        gap: 9px;
+      }
+      body[data-season] #home-dashboard .home-grid > .tile-btn {
+        padding-top: 13px;
+        padding-bottom: 12px;
+      }
     }
     body[data-season] .home-grid:not(#seasonal-picker-grid) > .tile-btn {
       position: relative;
@@ -2076,7 +2092,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v152 ' + errList.join(' || ');
+          lastReport = 'POS SMART v153 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -2722,9 +2738,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v152" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v153" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v152</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v153</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -8001,7 +8017,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v152</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v153</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -9862,8 +9878,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v152) -->
-  <script src="app.js?v=152" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v153) -->
+  <script src="app.js?v=153" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v168 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v169 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 168;
-    const APP_VERSION_LABEL = 'v168';
+    const APP_VERSION_NUM = 169;
+    const APP_VERSION_LABEL = 'v169';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -20849,33 +20849,174 @@ ${parts.join(' • ')}
       populateEmpStmtWorkerSelect(activeEmployeeId);
     }
 
+
+    // =========================================================================
+    // v169: EMPLOYEES SQUARE POS + ODOO CONTROLS, FILTER PILLS & LIVE PREVIEW
+    // =========================================================================
+    let empListSortMode = 'bal_desc'; // 'bal_desc' | 'name' | 'unclosed'
+    let empListStatusFilter = 'all';  // 'all' | 'due' | 'adv' | 'unclosed' | 'zero'
+    let empStmtTypeFilter = 'all';    // 'all' | 'payments' | 'wages' | 'deductions'
+
+    const EMP_LIST_SORT_MODES = [
+      { key: 'bal_desc', label: 'الأعلى رصيداً ↓' },
+      { key: 'unclosed', label: 'للإغلاق أولاً ↑' },
+      { key: 'name', label: 'الاسم (أ–ي) ↑' }
+    ];
+
+    function toggleEmpListFilterDrawer(forceState = null) {
+      const dr = document.getElementById('emp-list-filter-drawer');
+      const btn = document.getElementById('emp-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) { btn.classList.toggle('is-active', open); btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>'; }
+    }
+
+    function cycleEmployeesSort() {
+      const idx = EMP_LIST_SORT_MODES.findIndex(m => m.key === empListSortMode);
+      empListSortMode = EMP_LIST_SORT_MODES[(idx + 1) % EMP_LIST_SORT_MODES.length].key;
+      renderEmployeesCards();
+    }
+
+    function setEmpListStatusPill(st) {
+      empListStatusFilter = st || 'all';
+      renderEmployeesCards();
+    }
+
+    function setEmpCycleTap(cyc) {
+      const sel = document.getElementById('emp-f-cycle');
+      if (sel && ['monthly', 'weekly', 'daily'].includes(cyc)) sel.value = cyc;
+      onEmpCycleChange();
+    }
+
+    function syncEmpTxCashBalPill() {
+      const pill = document.getElementById('emp-tx-cash-bal-pill');
+      if (!pill) return;
+      const brId = userProfile?.role === 'admin'
+        ? Number(document.getElementById('emp-tx-cash-branch')?.value || activeEmployeeObj?.branch_id || 0)
+        : Number(userProfile?.branch_id || 0);
+      const bal = getCashboxBalancesForBranch(brId);
+      pill.innerHTML = `الرصيد: ${sqBdi(fmt(bal.syp, 0))} ل.س`;
+    }
+
+    function toggleEmpStmtFilterDrawer(forceState = null) {
+      const dr = document.getElementById('emp-st-filter-drawer');
+      const btn = document.getElementById('emp-st-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) { btn.classList.toggle('is-active', open); btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>'; }
+    }
+
+    function syncEmpStmtFilterChips() {
+      const activeBtn = document.querySelector('#emp-range-seg .stmt-seg-btn.is-active');
+      const dFrom = document.getElementById('emp-st-from')?.value || '';
+      const dTo = document.getElementById('emp-st-to')?.value || '';
+      const pLbl = document.getElementById('emp-st-chip-period-lbl');
+      if (pLbl) {
+        if (activeBtn) pLbl.textContent = activeBtn.textContent.trim();
+        else if (dFrom || dTo) pLbl.textContent = `${dFrom ? dFrom.slice(5) : '...'} ← ${dTo ? dTo.slice(5) : '...'}`;
+        else pLbl.textContent = 'الكل';
+      }
+    }
+
+    function classifyEmpStmtTx(r) {
+      const t = String(r.tx_type || '');
+      if (t === 'payment' || t === 'advance_return') return 'payments';
+      if (t === 'wage_accrual' || t === 'virtual_wage' || t === 'bonus') return 'wages';
+      if (t === 'absence' || t === 'deduction') return 'deductions';
+      return 'other';
+    }
+
+    function selectEmpStmtTypePill(k) {
+      empStmtTypeFilter = k || 'all';
+      renderEmployeeStatement();
+    }
+
     function renderEmployeesCards() {
       const listEl = document.getElementById('emp-cards-list');
       const reviewBannerEl = document.getElementById('emp-unclosed-global-banner');
       if (!listEl) return;
       const d = cachedEmployeesSummary || { rows: [] };
       const allRows = Array.isArray(d.rows) ? d.rows : [];
+      const getNet = (r) => Number(r.display_net_syp ?? r.actual_net_syp ?? r.net_payable_syp ?? 0);
+      const isAdmin = userProfile?.role === 'admin';
+      const brVal = isAdmin ? (document.getElementById('emp-branch-filter')?.value || 'all') : String(userProfile?.branch_id || '');
+      const scopeTxt = (isAdmin && brVal === 'all') ? 'كافة الفروع' : getBranchName(Number(brVal));
+
+      // Sync filter bar chips
+      const sLbl = document.getElementById('emp-chip-sort-lbl');
+      const sm = EMP_LIST_SORT_MODES.find(m => m.key === empListSortMode) || EMP_LIST_SORT_MODES[0];
+      if (sLbl) sLbl.textContent = sm.label;
+      const brLbl = document.getElementById('emp-chip-br-lbl');
+      if (brLbl) brLbl.textContent = scopeTxt;
+      const subEl = document.getElementById('emp-list-scope-sub');
+      if (subEl) subEl.textContent = `${scopeTxt} • الأرصدة الفعلية والفترات الجارية`;
+
       const q = normalizeSmartSearch(document.getElementById('emp-search')?.value || '');
-      const filtered = allRows.filter(r => {
+      const searchFiltered = allRows.filter(r => {
         if (!q) return true;
         const hay = normalizeSmartSearch(`${r.full_name || ''} ${r.phone || ''} ${r.job_title || ''} ${r.branch_name || ''}`);
         return hay.includes(q);
       });
 
+      // Horizontal Status Filter Pills
+      const pillsEl = document.getElementById('emp-list-pills');
+      if (pillsEl) {
+        const cDue = searchFiltered.filter(r => getNet(r) > 0).length;
+        const cAdv = searchFiltered.filter(r => getNet(r) < 0).length;
+        const cUnc = searchFiltered.filter(r => Number(r.unclosed_periods_count || 0) > 0).length;
+        const cZero = searchFiltered.filter(r => getNet(r) === 0).length;
+        const mk = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${empListStatusFilter === k ? 'is-active' : ''}" onclick="setEmpListStatusPill('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+        pillsEl.innerHTML = [
+          mk('all', 'الكل', searchFiltered.length),
+          mk('due', 'له رصيد', cDue),
+          mk('adv', 'عليه سلفة', cAdv, 'tone-red'),
+          ...(cUnc > 0 ? [mk('unclosed', 'للإغلاق', cUnc, 'tone-amber')] : []),
+          mk('zero', 'خالص', cZero)
+        ].join('');
+      }
+
+      let filtered = searchFiltered.filter(r => {
+        const net = getNet(r);
+        if (empListStatusFilter === 'due') return net > 0;
+        if (empListStatusFilter === 'adv') return net < 0;
+        if (empListStatusFilter === 'unclosed') return Number(r.unclosed_periods_count || 0) > 0;
+        if (empListStatusFilter === 'zero') return net === 0;
+        return true;
+      });
+
+      filtered = [...filtered].sort((a, b) => {
+        if (empListSortMode === 'unclosed') {
+          const dUnc = Number(b.unclosed_periods_count || 0) - Number(a.unclosed_periods_count || 0);
+          if (dUnc !== 0) return dUnc;
+        }
+        if (empListSortMode === 'name') {
+          return arAlphaCompare(a.full_name, b.full_name);
+        }
+        const diff = Math.abs(getNet(b)) - Math.abs(getNet(a));
+        if (diff !== 0) return diff;
+        return arAlphaCompare(a.full_name, b.full_name);
+      });
+
       const activeCnt = filtered.filter(r => r.is_active).length;
-      const getNet = (r) => Number(r.display_net_syp ?? r.actual_net_syp ?? r.net_payable_syp ?? 0);
       const dueSum = filtered.reduce((s, r) => s + (getNet(r) > 0 ? getNet(r) : 0), 0);
       const advSum = filtered.reduce((s, r) => s + (getNet(r) < 0 ? Math.abs(getNet(r)) : 0), 0);
+      const netTotal = dueSum - advSum;
 
       const elAct = document.getElementById('emp-kpi-active');
       const elDue = document.getElementById('emp-kpi-due');
       const elAdv = document.getElementById('emp-kpi-adv');
+      const elNet = document.getElementById('emp-kpi-net');
+      const elHeroSub = document.getElementById('emp-list-hero-sub');
       if (elAct) elAct.textContent = fmt(activeCnt, 0);
-      if (elDue) elDue.innerHTML = fmtSypHtml(dueSum, 0);
-      if (elAdv) elAdv.innerHTML = fmtSypHtml(advSum, 0);
+      if (elDue) elDue.innerHTML = `${sqBdi(fmt(dueSum, 0))} ل.س`;
+      if (elAdv) elAdv.innerHTML = `${sqBdi(fmt(advSum, 0))} ل.س`;
+      if (elNet) elNet.innerHTML = `${sqBdi((netTotal < 0 ? '−' : '') + fmt(Math.abs(netTotal), 0))} ل.س`;
+      if (elHeroSub) elHeroSub.textContent = `${scopeTxt} • ${fmt(filtered.length, 0)} عامل`;
 
       if (reviewBannerEl) {
-        const workersWithUnclosed = filtered.filter(r => Number(r.unclosed_periods_count || 0) > 0);
+        const workersWithUnclosed = searchFiltered.filter(r => Number(r.unclosed_periods_count || 0) > 0);
         const totalUnclosed = workersWithUnclosed.reduce((s, r) => s + Number(r.unclosed_periods_count || 0), 0);
         if (totalUnclosed > 0) {
           const canWrite = ['admin', 'branch'].includes(userProfile?.role);
@@ -20889,14 +21030,14 @@ ${parts.join(' • ')}
               <div class="emp-review-item">
                 <div class="emp-review-item-info">
                   <strong>${escapeHtmlText(r.full_name)}</strong> • <span class="num">${escapeHtmlText(pTxt)}</span>${extraCnt}
-                  ${firstP ? ` • <strong class="num">${fmt(firstP.suggested_net_syp, 0)} ل.س</strong>` : ''}
+                  ${firstP ? ` • <strong>${sqBdi(fmt(firstP.suggested_net_syp, 0))} ل.س</strong>` : ''}
                 </div>
-                ${canWrite ? `<button type="button" class="btn-warning btn-sm" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="openEmployeeDetailForReview(${r.id}, 0)">✅ إغلاق</button>` : ''}
+                ${canWrite ? `<button type="button" class="btn-warning btn-sm" style="min-height:30px;padding:3px 10px;font-size:11.5px;" onclick="openEmployeeDetailForReview(${r.id}, 0)">إغلاق</button>` : ''}
               </div>`;
           }).join('');
           reviewBannerEl.innerHTML = `
             <div class="emp-review-head">
-              <span>📋 فترات منتهية للإغلاق (${fmt(totalUnclosed, 0)})</span>
+              <span>فترات منتهية بانتظار الإغلاق (${fmt(totalUnclosed, 0)})</span>
             </div>
             ${itemsHtml}`;
           reviewBannerEl.classList.remove('hidden');
@@ -20907,12 +21048,11 @@ ${parts.join(' • ')}
       }
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="stmt-feed-empty">لا يوجد عمال مسجلون</div>`;
+        listEl.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا يوجد عمّال مطابقون للتصفية</div>`;
         return;
       }
 
-      const isAdmin = userProfile?.role === 'admin';
-      const showBr = isAdmin && (document.getElementById('emp-branch-filter')?.value || 'all') === 'all';
+      const showBr = isAdmin && brVal === 'all';
       const canWrite = ['admin', 'branch'].includes(userProfile?.role);
 
       listEl.innerHTML = filtered.map(r => {
@@ -20921,62 +21061,51 @@ ${parts.join(' • ')}
         const priorRaw = Number(r.prior_raw_syp || 0);
         const unclosedCnt = Number(r.unclosed_periods_count || 0);
         const cycLbl = EMP_CYCLE_LABELS[r.pay_cycle] || r.pay_cycle;
-        const balCls = net > 0 ? 'is-due' : (net < 0 ? 'is-adv' : 'is-zero');
-        const balCaption = net > 0 ? 'له' : (net < 0 ? 'عليه' : 'خالص');
-        const balValHtml = net === 0 ? fmtSypHtml(0, 0) : fmtSypHtml(Math.abs(net), 0);
+        const balCaption = net > 0 ? 'له' : (net < 0 ? 'عليه (سلفة)' : 'خالص');
+        const balColor = net > 0 ? '#0f766e' : (net < 0 ? '#b91c1c' : 'var(--muted)');
+        const acc = unclosedCnt > 0 ? 'accent-amber' : (net > 0 ? 'accent-green' : (net < 0 ? 'accent-red' : 'accent-slate'));
 
         const curRangeTxt = isOpen && r.cur_period_from && r.cur_period_to
           ? (r.cur_period_from === r.cur_period_to ? r.cur_period_from : `${r.cur_period_from} ← ${r.cur_period_to}`)
           : (r.last_period_to ? `مغلق حتى ${r.last_period_to}` : '');
 
-        const statusPill = isOpen
-          ? `<span class="emp-fifo-badge-open">قيد العمل</span>`
-          : (r.is_active ? `<span class="badge badge-success">مغلق ✓</span>` : '');
-
-        const priorPill = priorRaw !== 0
-          ? `<span class="badge ${priorRaw > 0 ? 'badge-success' : 'badge-danger'}">مدوّر: ${fmt(Math.abs(priorRaw), 0)}</span>`
+        const statusChip = isOpen
+          ? `<span class="sq-mchip is-sky">قيد العمل</span>`
+          : (r.is_active ? `<span class="sq-mchip is-green">مغلق ✓</span>` : '<span class="sq-mchip">موقوف</span>');
+        const priorChip = priorRaw !== 0
+          ? `<span class="sq-mchip ${priorRaw > 0 ? 'is-green' : 'is-red'}">مدوّر: ${sqBdi(fmt(Math.abs(priorRaw), 0))}</span>`
           : '';
-
-        const unclosedPill = unclosedCnt > 0
-          ? `<span class="emp-pend-pill">للإغلاق (${unclosedCnt})</span>`
+        const unclosedChip = unclosedCnt > 0
+          ? `<span class="sq-mchip is-amber">للإغلاق (${fmt(unclosedCnt, 0)})</span>`
           : '';
-
-        const auditBadge = (isAdmin && Number(r.salary_changes_count || 0) > 0)
-          ? `<span class="badge badge-warning">تعديل أجر (${r.salary_changes_count})</span>`
-          : '';
-        const editBtnHtml = canWrite
-          ? `<button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="event.stopPropagation();openEmployeeForm(${r.id}, 'list')">✏️ تعديل</button>`
+        const auditChip = (isAdmin && Number(r.salary_changes_count || 0) > 0)
+          ? `<span class="sq-mchip is-purple">تعديل أجر (${fmt(r.salary_changes_count, 0)})</span>`
           : '';
 
         return `
-          <div class="emp-card ${r.is_active ? '' : 'is-inactive'}" onclick="openEmployeeDetail(${r.id})">
-            <div class="emp-card-top">
-              <div class="emp-card-info">
-                <div class="emp-card-name">
-                  <span>${escapeHtmlText(r.full_name)}</span>
-                  <span class="emp-cycle-pill">${cycLbl}</span>
-                  ${showBr ? renderBranchBadge(r.branch_id, r.branch_name) : ''}
-                  ${r.is_active ? '' : '<span class="badge badge-gray">موقوف</span>'}
-                  ${auditBadge}
-                </div>
-                <div class="emp-card-sub">
-                  ${r.job_title ? `${escapeHtmlText(r.job_title)} • ` : ''}<strong>${fmtSypHtml(r.base_salary_syp, 0)}</strong> • اليوم <span class="num">${fmt(r.daily_rate_syp, 0)}</span> • الساعة <span class="num">${fmt(r.hourly_rate_syp, 0)}</span>
-                </div>
+          <div class="sq-card ${acc} ${r.is_active ? '' : 'is-inactive'}" onclick="openEmployeeDetail(${r.id})">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.full_name)} <span class="sq-mchip" style="margin-right:4px;">${cycLbl}</span></div>
+                <div class="sq-card-cat">${r.job_title ? escapeHtmlText(r.job_title) + ' • ' : ''}الأجر: ${sqBdi(fmt(r.base_salary_syp, 0))} ل.س • اليوم: ${sqBdi(fmt(r.daily_rate_syp, 0))}</div>
               </div>
-              <div class="emp-bal-pill ${balCls}">
-                <span style="font-size:10.5px;opacity:0.88;">${balCaption}</span>
-                <span>${balValHtml}</span>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:${balColor};">${sqBdi(fmt(Math.abs(net), 0))} ل.س</div>
+                <div class="text-xs text-muted">${balCaption}</div>
               </div>
             </div>
-            <div class="emp-card-foot">
-              <div class="flex items-center gap-1 flex-wrap">
-                ${curRangeTxt ? `<span class="num">📅 ${escapeHtmlText(curRangeTxt)}</span>` : ''}
-                ${statusPill}
-                ${priorPill}
-                ${unclosedPill}
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                ${showBr ? renderBranchBadge(r.branch_id, r.branch_name) : ''}
+                ${statusChip}
+                ${unclosedChip}
+                ${priorChip}
+                ${auditChip}
+                ${curRangeTxt ? `<span class="sq-mchip">${sqBdi(curRangeTxt)}</span>` : ''}
               </div>
               <div class="flex items-center gap-1">
-                ${editBtnHtml}
+                ${canWrite ? `<button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="event.stopPropagation();openEmployeeForm(${r.id}, 'list')">تعديل</button>` : ''}
+                <button type="button" class="btn-primary btn-sm" style="min-height:28px;padding:2px 9px;font-size:11.5px;" onclick="event.stopPropagation();openEmployeeStatementView(${r.id}, 'list')">كشف</button>
               </div>
             </div>
           </div>`;
@@ -21031,10 +21160,16 @@ ${parts.join(' • ')}
       document.getElementById('emp-f-hours').value = emp ? String(emp.work_hours_per_day) : '8';
       document.getElementById('emp-f-hire-date').value = emp?.hire_date || getLocalIsoDate(new Date().toISOString());
 
+      const actChip = document.getElementById('emp-f-active-chip');
       const actWrap = document.getElementById('emp-f-active-wrap');
       const actSel = document.getElementById('emp-f-active');
-      if (actWrap) actWrap.classList.toggle('hidden', !emp);
+      if (actChip) actChip.classList.toggle('hidden', !emp);
       if (actSel) actSel.value = emp ? String(emp.is_active !== false) : 'true';
+      if (actWrap) actWrap.classList.toggle('hidden', !(emp && emp.is_active === false));
+      const hireWrap = document.getElementById('emp-f-hire-wrap');
+      if (hireWrap) hireWrap.classList.add('hidden');
+      document.getElementById('emp-f-hire-chip')?.classList.remove('is-open');
+      document.getElementById('emp-f-active-chip')?.classList.toggle('is-open', Boolean(emp && emp.is_active === false));
 
       const audWrap = document.getElementById('emp-f-audit-wrap');
       const audLog = (userProfile?.role === 'admin' && Array.isArray(emp?.salary_audit_log)) ? emp.salary_audit_log : [];
@@ -21085,13 +21220,38 @@ ${parts.join(' • ')}
 
     function updateEmpFormRatePreview() {
       const el = document.getElementById('emp-f-rate-preview');
-      if (!el) return;
+      const cyc = document.getElementById('emp-f-cycle')?.value || 'monthly';
       const sal = parseFormattedNum(document.getElementById('emp-f-salary')?.value);
       const days = Math.max(0.5, Number(document.getElementById('emp-f-days')?.value || 1));
       const hrs = Math.max(0.5, Number(document.getElementById('emp-f-hours')?.value || 8));
       const daily = sal > 0 ? empRoundDown100(sal / days) : 0;
       const hourly = sal > 0 ? empRoundDown100(sal / (days * hrs)) : 0;
-      el.innerHTML = `اليوم: <strong class="num">${fmt(daily, 0)}</strong> ل.س &nbsp;•&nbsp; الساعة: <strong class="num">${fmt(hourly, 0)}</strong> ل.س`;
+      const nameVal = (document.getElementById('emp-f-name')?.value || '').trim();
+      const jobVal = (document.getElementById('emp-f-job')?.value || '').trim();
+      const phoneVal = (document.getElementById('emp-f-phone')?.value || '').trim();
+      const hireVal = (document.getElementById('emp-f-hire-date')?.value || '').trim();
+      const todayIso = getLocalIsoDate(new Date().toISOString());
+      const isAct = document.getElementById('emp-f-active')?.value !== 'false';
+      const cycLbl = EMP_CYCLE_LABELS[cyc] || cyc;
+
+      document.querySelectorAll('#emp-form-view [data-emp-cycle-opt]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.empCycleOpt === cyc);
+      });
+      const hChipLbl = document.getElementById('emp-f-hire-chip-lbl');
+      if (hChipLbl) hChipLbl.textContent = (!hireVal || hireVal === todayIso) ? 'المباشرة: اليوم' : `المباشرة: ${hireVal}`;
+      const aChipLbl = document.getElementById('emp-f-active-chip-lbl');
+      if (aChipLbl) aChipLbl.textContent = isAct ? 'الحالة: فعّال' : 'الحالة: موقوف';
+
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      const setH = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };
+      setT('emp-f-prev-cycle', cycLbl);
+      setT('emp-f-prev-name', nameVal || 'عامل جديد');
+      setT('emp-f-prev-meta', [jobVal || 'بدون صفة', phoneVal || ''].filter(Boolean).join(' • '));
+      setH('emp-f-prev-daily', `${sqBdi(fmt(daily, 0))} ل.س`);
+      setH('emp-f-prev-hourly', `${sqBdi(fmt(hourly, 0))} ل.س`);
+      if (el) el.innerHTML = `الأجر الأساسي: ${sqBdi(fmt(sal, 0))} ل.س (${fmt(days, 1)}ي × ${fmt(hrs, 1)}س)`;
+      setT('emp-f-sticky-main', nameVal || 'بطاقة عامل جديد');
+      setT('emp-f-sticky-sub', sal > 0 ? `${fmt(sal, 0)} ل.س (${cycLbl})` : 'أدخل الاسم والأجر ثم احفظ');
     }
 
     async function saveEmployeeForm() {
@@ -21203,6 +21363,7 @@ ${parts.join(' • ')}
         tEl.value = '';
       }
       markStmtPresetActive('emp-range-seg', preset);
+      syncEmpStmtFilterChips();
       fetchEmployeeStatement();
     }
 
@@ -21492,14 +21653,41 @@ ${parts.join(' • ')}
         stHero.classList.remove('hidden');
       }
 
-      const rows = empStmtSortOrder === 'desc' ? [...model.rowsAsc].reverse() : model.rowsAsc;
+      syncEmpStmtFilterChips();
+      const stSub = document.getElementById('emp-st-scope-sub');
+      const stHeroSub = document.getElementById('emp-st-hero-sub');
+      if (stSub) stSub.textContent = `${emp.full_name || ''} • ${cycLbl} • ${emp.branch_name || ''}`;
+      if (stHeroSub) stHeroSub.textContent = `${emp.full_name || ''} • ${fmt(model.rowsAsc.length, 0)} حركة`;
+
+      // Horizontal Movement-Type Filter Pills
+      const stPillsEl = document.getElementById('emp-st-type-pills');
+      if (stPillsEl) {
+        if (model.rowsAsc.length > 0) {
+          stPillsEl.classList.remove('hidden');
+          const cPay = model.rowsAsc.filter(r => classifyEmpStmtTx(r) === 'payments').length;
+          const cWag = model.rowsAsc.filter(r => classifyEmpStmtTx(r) === 'wages').length;
+          const cDed = model.rowsAsc.filter(r => classifyEmpStmtTx(r) === 'deductions').length;
+          const mk = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${empStmtTypeFilter === k ? 'is-active' : ''}" onclick="selectEmpStmtTypePill('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+          stPillsEl.innerHTML = [
+            mk('all', 'الكل', model.rowsAsc.length),
+            ...(cPay ? [mk('payments', 'دفعات واسترداد', cPay, 'tone-sky')] : []),
+            ...(cWag ? [mk('wages', 'أجور ومكافآت', cWag)] : []),
+            ...(cDed ? [mk('deductions', 'غياب وخصومات', cDed, 'tone-red')] : [])
+          ].join('');
+        } else {
+          stPillsEl.classList.add('hidden');
+        }
+      }
+
+      const filteredAsc = empStmtTypeFilter === 'all' ? model.rowsAsc : model.rowsAsc.filter(r => classifyEmpStmtTx(r) === empStmtTypeFilter);
+      const rows = empStmtSortOrder === 'desc' ? [...filteredAsc].reverse() : filteredAsc;
 
       renderCappedTableRows({
         tbodyId: 'emp-st-body',
         mobileFeedId: 'emp-st-mobile-feed',
         rows,
         colspan: 7,
-        emptyText: 'لا توجد حركات في هذه الفترة',
+        emptyText: 'لا توجد حركات مطابقة في هذه الفترة',
         expandKey: 'emp_stmt',
         newestFirst: empStmtSortOrder === 'desc',
         renderRow: (r) => {
@@ -21508,19 +21696,19 @@ ${parts.join(' • ')}
           const bal = Number(r.balance_syp || 0);
           const balDir = bal > 0 ? 'له' : (bal < 0 ? 'عليه' : '');
           const revBtn = r.can_reverse
-            ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="reverseEmployeeTx(${r.id}, '${escapeHtmlText(r.doc_no || '')}')">↩️ إلغاء</button>`
+            ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="reverseEmployeeTx(${r.id}, '${escapeHtmlText(r.doc_no || '')}')">إلغاء</button>`
             : '<span class="text-xs text-muted">—</span>';
           return `
             <tr class="${r.is_virtual ? 'emp-virtual-row' : ''}">
               <td class="num text-xs">${r.is_virtual ? escapeHtmlText(r.tx_date) : formatDocDateTime(r.tx_date, r.created_at)}</td>
-              <td><span class="badge ${meta.badge}">${meta.ico} ${meta.label}</span></td>
+              <td><span class="sq-mchip ${r.is_virtual ? 'is-sky' : ''}">${escapeHtmlText(meta.label)}</span></td>
               <td>
                 <div class="font-bold">${escapeHtmlText(r.notes || meta.label)}</div>
                 ${sub ? `<div class="ps-ref-sub">${escapeHtmlText(sub)}</div>` : ''}
               </td>
-              <td class="num font-bold" style="color:#15803d;">${Number(r.credit_syp || 0) > 0 ? fmt(r.credit_syp, 0) : '—'}</td>
-              <td class="num font-bold" style="color:#b91c1c;">${Number(r.debit_syp || 0) > 0 ? fmt(r.debit_syp, 0) : '—'}</td>
-              <td class="num font-bold">${fmt(Math.abs(bal), 0)} ${balDir}</td>
+              <td class="num font-bold" style="color:#15803d;">${Number(r.credit_syp || 0) > 0 ? '+' + fmt(r.credit_syp, 0) : '—'}</td>
+              <td class="num font-bold" style="color:#b91c1c;">${Number(r.debit_syp || 0) > 0 ? '−' + fmt(r.debit_syp, 0) : '—'}</td>
+              <td class="td-qty-rtl font-bold">${sqBdi(fmt(Math.abs(bal), 0))} ${balDir}</td>
               <td style="text-align:center;">${revBtn}</td>
             </tr>`;
         },
@@ -21532,25 +21720,27 @@ ${parts.join(' • ')}
           const bal = Number(r.balance_syp || 0);
           const balDir = bal > 0 ? 'له' : (bal < 0 ? 'عليه' : 'خالص');
           const revBtn = r.can_reverse
-            ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 9px;font-size:11.5px;" onclick="reverseEmployeeTx(${r.id}, '${escapeHtmlText(r.doc_no || '')}')">↩️ إلغاء</button>`
+            ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 9px;font-size:11.5px;" onclick="reverseEmployeeTx(${r.id}, '${escapeHtmlText(r.doc_no || '')}')">إلغاء</button>`
             : '';
+          const acc = r.is_virtual ? 'accent-sky' : (isCr ? 'accent-green' : 'accent-red');
           return `
-            <div class="stmt-tx-card ${r.is_virtual ? 'is-virtual' : (isCr ? 'is-in' : 'is-out')}">
-              <div class="stmt-tx-top">
-                <div class="stmt-tx-main">
-                  <div class="stmt-tx-title">${escapeHtmlText(r.notes || meta.label)}</div>
-                  <div class="stmt-tx-meta">
-                    <span class="badge ${meta.badge}" style="font-size:10.5px;">${meta.ico} ${meta.label}</span>
-                    <span class="num">${r.is_virtual ? escapeHtmlText(r.tx_date) : formatDocDateTime(r.tx_date, r.created_at)}</span>
-                  </div>
-                  ${sub ? `<div class="ps-ref-sub">${escapeHtmlText(sub)}</div>` : ''}
+            <div class="sq-card ${acc} ${r.is_virtual ? 'is-virtual' : ''}" style="cursor:default;">
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(r.notes || meta.label)}</div>
+                  <div class="sq-card-cat">${r.is_virtual ? escapeHtmlText(r.tx_date) : formatDocDateTime(r.tx_date, r.created_at)}${sub ? ' • ' + escapeHtmlText(sub) : ''}</div>
                 </div>
-                <div class="stmt-tx-amt-col">
-                  <div class="stmt-tx-amt ${isCr ? 'is-credit' : 'is-debit'}">${isCr ? '+' : '-'}${fmtSypHtml(amt, 0)}</div>
-                  <div class="stmt-tx-bal">الرصيد: ${fmtSypHtml(Math.abs(bal), 0)} (${balDir})</div>
+                <div class="sq-card-primary">
+                  <div class="sq-card-val" style="color:${isCr ? '#15803d' : '#b91c1c'};">${sqBdi((isCr ? '+' : '−') + fmt(amt, 0))} ل.س</div>
+                  <div class="text-xs text-muted">الرصيد: ${sqBdi(fmt(Math.abs(bal), 0))} (${balDir})</div>
                 </div>
               </div>
-              ${revBtn ? `<div class="flex justify-between items-center mt-1" style="justify-content:flex-end;">${revBtn}</div>` : ''}
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">
+                  <span class="sq-mchip ${r.is_virtual ? 'is-sky' : (isCr ? 'is-green' : 'is-red')}">${escapeHtmlText(meta.label)}</span>
+                </div>
+                ${revBtn}
+              </div>
             </div>`;
         }
       });
@@ -21847,6 +22037,7 @@ ${parts.join(' • ')}
       }
 
       const card = document.getElementById('emp-tx-form-card');
+      if (typeof syncEmpTxCashBalPill === 'function') syncEmpTxCashBalPill();
       if (card) {
         card.classList.remove('hidden');
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -22160,6 +22351,14 @@ ${parts.join(' • ')}
         ? ['#', 'العامل', 'الفرع', 'الدورية', 'الأجر', 'الرصيد الحالي', 'التوقيع']
         : ['#', 'العامل', 'الدورية', 'الأجر', 'الرصيد الحالي', 'التوقيع'];
 
+      const baseSum = rows.reduce((s, r) => s + Number(r.base_salary_syp || 0), 0);
+      const netAll = dueSum - advSum;
+      const empSumFootHtml = `<tr class="ed-total-row">
+        <td colspan="${showBr ? 4 : 3}">الإجمالي (${fmt(rows.length, 0)} عامل)</td>
+        <td class="num">${fmt(baseSum, 0)}</td>
+        <td class="num">${fmt(Math.abs(netAll), 0)} ${netAll >= 0 ? 'له' : 'عليه'}</td>
+        <td></td>
+      </tr>`;
       openStyledPrintPdf({
         reportTitle: 'كشف أرصدة وأجور العمال',
         branchId: showBr ? null : Number(brVal),
@@ -22171,10 +22370,12 @@ ${parts.join(' • ')}
         summaryBoxes: [
           { label: 'مستحق للعمال', value: fmtSypText(dueSum, 0), accent: true },
           { label: 'سلف على العمال', value: fmtSypText(advSum, 0) },
-          { label: 'الصافي', value: fmtSypText(dueSum - advSum, 0) }
+          { label: 'الصافي', value: fmtSypText(netAll, 0) }
         ],
         headers,
         rowsHtml,
+        tableFootHtml: empSumFootHtml,
+        editorial: true,
         footerNote: getCompanyName(),
         signatureLabels: ['مسؤول الفرع', 'الإدارة المالية']
       });
@@ -22190,7 +22391,8 @@ ${parts.join(' • ')}
       const model = buildEmpStatementDisplayModel(d);
       const dateFrom = document.getElementById('emp-st-from')?.value || 'البداية';
       const dateTo = document.getElementById('emp-st-to')?.value || getLocalIsoDate(new Date().toISOString());
-      const rows = empStmtSortOrder === 'desc' ? [...model.rowsAsc].reverse() : model.rowsAsc;
+      // Editorial A4 standard: chronological ascending (Oldest -> Newest) with Opening on top & Totals at bottom
+      const rows = [...model.rowsAsc];
 
       const dispNet = model.ending;
       const dispDir = dispNet > 0 ? 'له' : (dispNet < 0 ? 'عليه' : 'خالص');
@@ -22252,6 +22454,7 @@ ${parts.join(' • ')}
         ],
         headers: ['التاريخ', 'النوع', 'البيان', 'له (ل.س)', 'عليه (ل.س)', 'الرصيد (ل.س)'],
         rowsHtml: openingRowHtml + bodyRowsHtml + totalsRowHtml,
+        editorial: true,
         footerNote: getCompanyName(),
         preferFooterNote: true,
         signatureLabels: ['مسؤول الفرع', `توقيع العامل: ${emp.full_name}`]

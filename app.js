@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v175 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v176 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 175;
-    const APP_VERSION_LABEL = 'v175';
+    const APP_VERSION_NUM = 176;
+    const APP_VERSION_LABEL = 'v176';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -49,9 +49,9 @@
     const ITEMS_SAFE_COLS = 'id, sku, name, item_type, category_id, unit_id, major_unit_id, major_unit_factor, pieces_per_unit, price_currency, sale_price_usd, sale_price_syp, allow_decimals, is_active, created_at, wholesale_price_usd, wholesale_price_syp';
     const BRANCH_STOCK_SAFE_COLS = 'branch_id, item_id, qty, updated_at, min_qty';
     const INVOICE_ITEMS_SAFE_COLS = 'id, invoice_id, item_id, qty, unit_price, line_total, catalog_unit_price, sale_unit, sale_qty, sale_unit_price, price_tier';
-    const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
+    const MFG_ORDERS_SAFE_COLS = 'id, doc_no, doc_date, branch_id, output_item_id, output_qty, direct_labor_syp, direct_labor_usd, overhead_syp, overhead_usd, extra_cost_usd, extra_cost_note, notes, status, journal_entry_id, reversal_journal_entry_id, void_reason, created_by, created_at, manufacturing_inputs(id, order_id, item_id, qty)';
     const TRANSFERS_SAFE_COLS = 'id, doc_no, transfer_date, transfer_type, from_branch_id, to_branch_id, currency, amount, exchange_rate, status, notes, reject_reason, send_journal_entry_id, resolve_journal_entry_id, sent_by, resolved_by, sent_at, resolved_at, created_at, sender_ack_at, transfer_items(id, transfer_id, item_id, qty, item_note)';
-    const INVOICES_LIST_COLS = 'id, doc_no, invoice_date, branch_id, cash_branch_id, invoice_type, price_tier, party_id, currency, exchange_rate, subtotal, discount_amount, discount_pct, net_total, net_total_usd, paid_syp, paid_usd, paid_usd_rate, change_syp, change_usd, purchase_expense_syp, purchase_expense_usd, purchase_expense_usd_total, expense_alloc_method, customer_freight_syp, customer_freight_usd, customer_freight_charged, customer_freight_note, return_reason, notes, status, void_reason, created_at';
+    const INVOICES_LIST_COLS = 'id, doc_no, invoice_date, branch_id, cash_branch_id, invoice_type, price_tier, party_id, currency, exchange_rate, subtotal, discount_amount, discount_pct, net_total, net_total_usd, paid_syp, paid_usd, paid_usd_rate, change_syp, change_usd, purchase_expense_syp, purchase_expense_usd, purchase_expense_usd_total, expense_alloc_method, customer_freight_syp, customer_freight_usd, customer_freight_charged, customer_freight_note, overpay_to_party_amount, return_reason, notes, status, void_reason, created_at';
 
     // خرائط بحث فوري O(1) + كاش ذكي للشاشات المتكررة + تتبّع التحميل الكسول
     const stateMaps = { branches: new Map(), items: new Map(), parties: new Map(), stock: new Map() };
@@ -1490,6 +1490,7 @@
         paidSyp: document.getElementById('inv-paid-syp')?.value || '',
         paidUsd: document.getElementById('inv-paid-usd')?.value || '',
         payPresetMode: invPayPresetMode || '',
+        overpayAction: invOverpayAction || '',
         paidUsdRate: document.getElementById('inv-paid-usd-rate')?.value || '',
         changeMode: invChangeManualMode || 'auto',
         changeSypInput: document.getElementById('inv-change-syp-input')?.value || '',
@@ -1543,7 +1544,9 @@
       setInvoicePriceTier('retail', { silent: true, skipReprice: true, skipSave: true });
       onInvoiceCurrencyChange();
       invPayPresetMode = '';
+      invOverpayAction = '';
       document.getElementById('inv-pay-mode-tabs')?.classList.remove('is-needs-pick');
+      document.getElementById('inv-overpay-choice-tabs')?.classList.remove('is-needs-pick');
       if (typeof toggleInvOptionalSection === 'function') {
         toggleInvOptionalSection('disc', false);
         toggleInvOptionalSection('notes', String(typeKey || '').endsWith('return'));
@@ -1599,6 +1602,7 @@
       if (expAllocEl) expAllocEl.value = d.expAlloc === 'qty' ? 'qty' : 'value';
       const hasExp = typeKey === 'purchase' && (parseFormattedNum(d.expSyp) > 0 || parseFormattedNum(d.expUsd) > 0);
       if (typeof togglePurchaseExpensesBox === 'function') togglePurchaseExpensesBox(hasExp);
+      invOverpayAction = ['change', 'party'].includes(d.overpayAction) ? d.overpayAction : '';
       if (typeof detectInvPayPresetFromValues === 'function') detectInvPayPresetFromValues(d.payPresetMode || '');
       if (typeof toggleInvOptionalSection === 'function') {
         toggleInvOptionalSection('disc', parseFormattedNum(d.discount) > 0);
@@ -2197,6 +2201,7 @@
       } else if (mode === 'new') {
         setSubScreenTitle('سند تصنيع جديد');
         if (typeof renderMfgTemplatesUI === 'function') renderMfgTemplatesUI();
+        if (typeof loadCloudMfgTemplates === 'function') loadCloudMfgTemplates(false);
         if (typeof renderMfgInputs === 'function') renderMfgInputs();
       } else {
         setSubScreenTitle('سجل سندات التصنيع');
@@ -4325,6 +4330,33 @@
     // v170: POS & PURCHASING INVOICES ENGINE (Sell-by-Amount First + 1-Tap Pay)
     // =========================================================================
     let invPayPresetMode = ''; // '' | 'cash' | 'credit' | 'mixed'
+    let invOverpayAction = ''; // '' | 'change' | 'party'
+
+    function setInvOverpayAction(act) {
+      invOverpayAction = (act === 'change' || act === 'party') ? act : '';
+      document.getElementById('inv-overpay-choice-tabs')?.classList.remove('is-needs-pick');
+      if (invOverpayAction === 'party') {
+        invChangeManualMode = 'auto';
+        const chgS = document.getElementById('inv-change-syp-input');
+        const chgU = document.getElementById('inv-change-usd-input');
+        if (chgS) chgS.value = '';
+        if (chgU) chgU.value = '';
+      }
+      recalcInvoiceTotals();
+      saveInvoiceDraft();
+    }
+
+    function openInvHeaderForOverpayParty() {
+      toggleInvoiceHeaderCollapse(false);
+      toast('اختر الزبون من الترويسة ثم اختر «قيد بالحساب (دفعة للزبون)»', 'info');
+      setTimeout(() => {
+        const sEl = document.getElementById('inv-party-search');
+        if (sEl) {
+          try { sEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+          try { sEl.focus({ preventScroll: true }); } catch { sEl.focus(); }
+        }
+      }, 90);
+    }
     let lastPostedInvoiceMeta = null;
     let invHistStatusPill = 'all';
     let invHistPreset = 'today';
@@ -7329,11 +7361,23 @@
       const isPurchUsdChange = hasOverpay && invType === 'purchase' && curr === 'SYP' && paidUsd > 0 && paidSyp === 0;
       const isOverpayError = hasOverpay && !isSaleChange && !isPurchUsdChange;
 
+      const ovpPartyId = Number(document.getElementById('inv-party')?.value || 0);
+      const ovpPartyObj = ovpPartyId ? (state.parties || []).find(x => Number(x.id) === ovpPartyId) : null;
+      const isSaleRegisteredParty = Boolean(isSaleChange && ovpPartyObj);
+      if (!isSaleChange) {
+        invOverpayAction = '';
+      } else if (!isSaleRegisteredParty) {
+        invOverpayAction = 'change';
+      }
+      const isSaleOverpayToParty = Boolean(isSaleRegisteredParty && invOverpayAction === 'party');
+      const isSaleOverpayNeedsPick = Boolean(isSaleRegisteredParty && !invOverpayAction);
+      const isSaleOverpayPartyCurrMismatch = Boolean(isSaleOverpayToParty && ovpPartyObj?.currency && ovpPartyObj.currency !== curr);
+
       let changeSyp = 0;
       let changeUsd = 0;
       let splitWarnMsg = '';
 
-      if (isSaleChange) {
+      if (isSaleChange && !isSaleOverpayToParty && !isSaleOverpayNeedsPick) {
         const overpaySyp = curr === 'SYP' ? Math.round(overpayAmt) : Math.round(overpayAmt * prelimRate);
         const overpayUsd = curr === 'USD' ? Number(overpayAmt.toFixed(4)) : Number((overpayAmt / prelimRate).toFixed(4));
 
@@ -7459,7 +7503,17 @@
 
       const chgLbl = document.getElementById('inv-change-lbl');
       const chgDisp = document.getElementById('inv-change-disp');
-      if (chgLbl) chgLbl.textContent = isPurchUsdChange ? '💵 باقي ليرة مسترد من المورد:' : '💵 الباقي المرجع للزبون:';
+      const ovpPickPartyBtn = document.getElementById('btn-inv-ovp-pick-party');
+      const ovpChoiceTabs = document.getElementById('inv-overpay-choice-tabs');
+      const ovpPartyStrip = document.getElementById('inv-overpay-party-strip');
+
+      if (chgBar) chgBar.classList.toggle('is-party-credit', isSaleOverpayToParty && !isSaleOverpayPartyCurrMismatch);
+      if (chgLbl) {
+        if (isPurchUsdChange) chgLbl.textContent = '💵 باقي ليرة مسترد من المورد:';
+        else if (isSaleOverpayToParty) chgLbl.textContent = 'الزيادة المُقيّدة لحساب الزبون:';
+        else if (isSaleRegisteredParty) chgLbl.textContent = 'الزيادة عن صافي الفاتورة:';
+        else chgLbl.textContent = '💵 الباقي المرجع للزبون:';
+      }
       if (chgDisp) {
         if (isSaleChange) {
           const eqAlt = curr === 'SYP'
@@ -7470,7 +7524,35 @@
           chgDisp.innerHTML = fmtSypHtml(changeSyp, 0);
         }
       }
-      chgSplitRow?.classList.toggle('hidden', !isSaleChange);
+      if (ovpPickPartyBtn) {
+        ovpPickPartyBtn.classList.toggle('hidden', !(isSaleChange && !isSaleRegisteredParty));
+      }
+      if (ovpChoiceTabs) {
+        ovpChoiceTabs.classList.toggle('hidden', !isSaleRegisteredParty);
+        if (!isSaleOverpayNeedsPick) ovpChoiceTabs.classList.remove('is-needs-pick');
+        ovpChoiceTabs.querySelectorAll('[data-ovp-act]').forEach(b => {
+          b.classList.toggle('is-active-change', b.dataset.ovpAct === 'change' && invOverpayAction === 'change');
+          b.classList.toggle('is-active-party', b.dataset.ovpAct === 'party' && invOverpayAction === 'party');
+        });
+      }
+      if (ovpPartyStrip) {
+        if (isSaleOverpayNeedsPick) {
+          ovpPartyStrip.className = 'inv-ovp-party-strip is-warn';
+          ovpPartyStrip.textContent = 'اختر مصير الزيادة أعلاه: إرجاع نقدي (فراطة) أم قيدها في حساب الزبون قبل الترحيل';
+          ovpPartyStrip.classList.remove('hidden');
+        } else if (isSaleOverpayPartyCurrMismatch) {
+          ovpPartyStrip.className = 'inv-ovp-party-strip is-err';
+          ovpPartyStrip.textContent = `⚠️ عملة الفاتورة (${curr}) لا تطابق عملة حساب الزبون «${ovpPartyObj.name}» (${ovpPartyObj.currency}) — وحّد العملة أولاً`;
+          ovpPartyStrip.classList.remove('hidden');
+        } else if (isSaleOverpayToParty) {
+          ovpPartyStrip.className = 'inv-ovp-party-strip';
+          ovpPartyStrip.textContent = `✓ يدخل الصندوق كامل (${fmtInvText(totPaidEq)}) — وتُقيّد الفاتورة والدفعة بسطرين في حساب «${ovpPartyObj.name}» (رصيد زيادة له علينا: ${fmtInvText(overpayAmt)})`;
+          ovpPartyStrip.classList.remove('hidden');
+        } else {
+          ovpPartyStrip.classList.add('hidden');
+        }
+      }
+      chgSplitRow?.classList.toggle('hidden', !(isSaleChange && invOverpayAction === 'change'));
       if (chgWarnEl) {
         chgWarnEl.textContent = splitWarnMsg;
         chgWarnEl.classList.toggle('hidden', !splitWarnMsg);
@@ -7568,6 +7650,15 @@
         } else if (isOverpayError || invChangeSplitInvalid) {
           footBadge.className = 'badge badge-danger';
           footBadge.textContent = invChangeSplitInvalid ? '⚠️ خطأ بتقسيم المرجع' : '⚠️ المدفوع أكبر من الصافي';
+        } else if (isSaleOverpayPartyCurrMismatch) {
+          footBadge.className = 'badge badge-danger';
+          footBadge.textContent = '⚠️ اختلاف عملة الزبون';
+        } else if (isSaleOverpayNeedsPick) {
+          footBadge.className = 'badge badge-warning';
+          footBadge.textContent = 'اختر مصير الزيادة';
+        } else if (isSaleOverpayToParty) {
+          footBadge.className = 'badge badge-info';
+          footBadge.textContent = 'نقدي + زيادة للحساب ✓';
         } else if (isSaleChange || isPurchUsdChange) {
           footBadge.className = 'badge badge-warning';
           footBadge.textContent = isPurchUsdChange ? 'نقدي + باقي ليرة مسترد' : 'نقدي + باقي مرجع للزبون';
@@ -7695,6 +7786,9 @@
           customer_freight_usd: cfUsd,
           customer_freight_charged: cfCharged,
           customer_freight_note: cfNote,
+          overpay_to_party_amount: (invType === 'sale' && document.getElementById('inv-party')?.value && invOverpayAction === 'party')
+            ? Math.max(0, (curr === 'SYP' ? (paidSyp + paidUsd * payRate) : (paidUsd + paidSyp / payRate)) - net)
+            : 0,
           status: 'draft',
           return_reason: document.getElementById('inv-return-reason')?.value?.trim() || '',
           notes: document.getElementById('inv-notes')?.value?.trim() || ''
@@ -7921,6 +8015,28 @@
             okClass: 'btn-primary'
           });
           if (!ok) return;
+        } else if (isSaleChange && hasParty && !invOverpayAction) {
+          const ovpTabs = document.getElementById('inv-overpay-choice-tabs');
+          if (ovpTabs) {
+            ovpTabs.classList.add('is-needs-pick');
+            try { ovpTabs.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+          }
+          toast('يرجى اختيار مصير الزيادة أولاً: «إرجاع نقدي (فراطة)» أو «قيد بالحساب (دفعة للزبون)»', 'error');
+          return;
+        } else if (isSaleChange && hasParty && invOverpayAction === 'party') {
+          const ovpPartyObj = (state.parties || []).find(x => Number(x.id) === Number(partyIdVal));
+          if (ovpPartyObj && ovpPartyObj.currency && ovpPartyObj.currency !== curr) {
+            toast(`عملة الفاتورة (${curr}) لا تطابق عملة حساب الزبون «${ovpPartyObj.name}» (${ovpPartyObj.currency}) — وحّد العملة أولاً`, 'error');
+            return;
+          }
+          const dlgMsg = `صافي الفاتورة: ${fmtInvVal(net, curr)} • المقبوض للصندوق: ${paidSummary} • الزيادة المُقيّدة في حساب الزبون «${partyName}»: ${fmtInvVal(overpayAmt, curr)} (تُظهر الفاتورة والدفعة بسطرين في كشفه). هل تريد المتابعة؟`;
+          const ok = await openAppDialog({
+            title: 'تأكيد قيد الزيادة في حساب الزبون',
+            message: dlgMsg,
+            okText: 'نعم، قيد بالحساب وترحيل',
+            okClass: 'btn-primary'
+          });
+          if (!ok) return;
         } else if (isSaleChange || isPurchUsdChange) {
           const dlgMsg = isPurchUsdChange
             ? `هل أنت متأكد من الترحيل واسترداد الباقي (${changeSummary}) من المورد؟`
@@ -7994,7 +8110,8 @@
         p_expense_alloc_method: expAlloc,
         p_customer_freight_syp: cfSypPost,
         p_customer_freight_usd: cfUsdPost,
-        p_customer_freight_note: cfNotePost
+        p_customer_freight_note: cfNotePost,
+        p_overpay_to_party: Boolean(invType === 'sale' && document.getElementById('inv-party')?.value && invOverpayAction === 'party')
       };
 
       // Snapshot purchase invoice lines & previous costs before clearing draft (for smart post-purchase pricing check — v45)
@@ -8543,6 +8660,7 @@
         paidSyp: Number(inv.paid_syp || 0) > 0 ? formatNumForInput(Number(inv.paid_syp), 0) : '',
         paidUsd: Number(inv.paid_usd || 0) > 0 ? formatNumForInput(Number(inv.paid_usd), 3) : '',
         paidUsdRate: Number(inv.paid_usd_rate || 0) > 0 ? String(Number(inv.paid_usd_rate)) : String(state.settings?.exchange_rate || 15000),
+        overpayAction: Number(inv.overpay_to_party_amount || 0) > 0 ? 'party' : (chgSypNum > 0 || chgUsdNum > 0 ? 'change' : ''),
         changeMode: hasSplitChg ? 'usd' : 'auto',
         changeSypInput: hasSplitChg ? formatNumForInput(chgSypNum, 0) : '',
         changeUsdInput: hasSplitChg ? formatNumForInput(chgUsdNum, 3) : '',
@@ -8832,6 +8950,7 @@
       );
       const cfNoteVal = String(inv.customer_freight_note || '').trim();
       const totalWithFreightOnAcct = Number((remCredit + cfChargedVal).toFixed(dec));
+      const overpayPartyVal = Math.max(0, Number(inv.overpay_to_party_amount || 0));
 
       const isUsdSaleBlank = String(inv.invoice_type || '').startsWith('sale') && curr === 'USD' && isHideUsdStmtBrandingEnabled();
 
@@ -8856,8 +8975,9 @@
         ...(discountVal > 0 ? [{ label: discLabel, value: fmtValText(discountVal, dec), num: curr === 'USD' }] : []),
         { label: 'صافي الفاتورة', value: fmtValText(netTotal, dec), num: curr === 'USD', accent: true },
         ...(curr === 'USD' && netSypEquivPdf > 0 ? [{ label: `المعادل بالليرة (بسعر ${fmt(payRate, 0)})`, value: fmtSypText(netSypEquivPdf, 0) }] : []),
-        { label: hasChange ? 'المقبوض نقداً' : 'المدفوع نقداً', value: paidSummary },
+        { label: (hasChange || overpayPartyVal > 0) ? 'المقبوض نقداً' : 'المدفوع نقداً', value: paidSummary },
         ...(hasChange ? [{ label: inv.invoice_type === 'purchase' ? 'باقي مسترد من المورد' : 'الباقي المرجع للزبون', value: changeSummary }] : []),
+        ...(overpayPartyVal > 0 ? [{ label: 'زيادة مُقيّدة لحساب الزبون (له علينا)', value: fmtValText(overpayPartyVal, dec), num: curr === 'USD', accent: true }] : []),
         ...(remCredit > 0 ? [{
           label: 'المتبقي ذمة (آجل)',
           value: curr === 'USD' ? `${fmtValText(remCredit, dec)} (≈ ${fmtSypText(remSypEquivPdf, 0)})` : fmtValText(remCredit, dec),
@@ -8880,6 +9000,7 @@
       const expAllocLbl = inv.expense_alloc_method === 'qty' ? 'حسب الكمية' : 'حسب القيمة';
       const footerNotes = [
         inv.return_reason ? `سبب المرتجع: ${inv.return_reason}` : '',
+        overpayPartyVal > 0 ? `تم قيد الفاتورة وكامل الدفعة النقدية في حساب الزبون (فائض لحسابه: ${fmtValText(overpayPartyVal, dec)})` : '',
         cfChargedVal > 0 ? `أجور الشحن (${fmtValText(cfChargedVal, dec)})${cfNoteVal ? ' — ' + cfNoteVal : ''} مدفوعة نقداً عن الزبون ومُقيّدة على حسابه` : '',
         expSummary ? `مصاريف الشراء (${expSummary} — توزيع ${expAllocLbl}) مدفوعة من صندوق المشتريات ولا تدخل برصيد المورد` : '',
         inv.notes ? `ملاحظات: ${inv.notes}` : '',
@@ -12021,7 +12142,7 @@
         'cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit',
         'ar_control', 'ap_control', 'interbranch', 'sales', 'sales_return',
         'sales_discount', 'cogs', 'income_summary', 'accum_depr', 'retained_earnings',
-        'stock_gain', 'stock_loss', 'fx_gain', 'fx_loss', 'depreciation_expense'
+        'stock_gain', 'stock_loss', 'fx_gain', 'fx_loss', 'depreciation_expense', 'mfg_overhead_applied'
       ]);
       const activeBranchId = Number(getActiveBranchId('vch-branch') || userProfile?.branch_id || 0);
       const allowedGroups = vType === 'payment' ? [5, 2, 1, 3] : [4, 2, 1, 3];
@@ -13598,7 +13719,7 @@
             'cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit',
             'ar_control', 'ap_control', 'interbranch', 'sales', 'sales_return',
             'sales_discount', 'cogs', 'income_summary', 'accum_depr', 'retained_earnings',
-            'stock_gain', 'stock_loss', 'fx_gain', 'fx_loss', 'depreciation_expense'
+            'stock_gain', 'stock_loss', 'fx_gain', 'fx_loss', 'depreciation_expense', 'mfg_overhead_applied'
           ]);
       const brId = role === 'admin'
         ? (branchOverride && branchOverride !== 'all' ? Number(branchOverride) : null)
@@ -15355,14 +15476,19 @@
     function setReqLogStatusFilter(st) { reqLogStatusFilter = st || 'all'; renderStockRequestsLists(); }
 
     // =========================================================================
-    // v175: MANUFACTURING PACKAGING CLASSIFIER & PRODUCTION TEMPLATES ENGINE
+    // v176: MANUFACTURING PACKAGING + DIRECT LABOR/OVERHEAD + CLOUD TEMPLATES
     // =========================================================================
     let activeMfgTemplateId = null;
     let activeMfgTemplateScale = 1;
+    let mfgTemplatesCloudCache = {}; // { [branchId]: Template[] }
+    let mfgTemplatesCloudLoaded = new Set();
+
+    function getActiveMfgTemplateBranchId() {
+      return Number(userProfile?.branch_id || 0);
+    }
 
     function getMfgTemplatesStorageKey() {
-      const brId = Number(userProfile?.branch_id || 0);
-      return `pos_smart_mfg_templates_v175_br_${brId}`;
+      return `pos_smart_mfg_templates_v175_br_${getActiveMfgTemplateBranchId()}`;
     }
 
     function isMfgInputPackaging(inputItem, outItem) {
@@ -15371,6 +15497,26 @@
       const outUid = Number(outItem.unit_id || 0);
       if (inUid > 0 && outUid > 0) return inUid !== outUid;
       return false;
+    }
+
+    function readMfgExtraCostsFromForm() {
+      const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
+      const laborSyp = Math.max(0, Math.round(parseFormattedNum(document.getElementById('mfg-labor-syp')?.value)));
+      const laborUsd = Math.max(0, Number(parseFormattedNum(document.getElementById('mfg-labor-usd')?.value).toFixed(4)));
+      const ovhSyp = Math.max(0, Math.round(parseFormattedNum(document.getElementById('mfg-ovh-syp')?.value)));
+      const ovhUsd = Math.max(0, Number(parseFormattedNum(document.getElementById('mfg-ovh-usd')?.value).toFixed(4)));
+      const extraNote = (document.getElementById('mfg-extra-note')?.value || '').trim();
+      const laborUsdTot = Number((laborUsd + (laborSyp / rate)).toFixed(4));
+      const ovhUsdTot = Number((ovhUsd + (ovhSyp / rate)).toFixed(4));
+      const extraUsdTot = Number((laborUsdTot + ovhUsdTot).toFixed(4));
+      return { laborSyp, laborUsd, ovhSyp, ovhUsd, extraNote, laborUsdTot, ovhUsdTot, extraUsdTot };
+    }
+
+    function clearMfgExtraCostFields() {
+      ['mfg-labor-syp', 'mfg-labor-usd', 'mfg-ovh-syp', 'mfg-ovh-usd', 'mfg-extra-note'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      toggleWhOptionalField('mfg-extra-cost-wrap', 'mfg-extra-cost-chip', false);
     }
 
     function computeMfgWeightSummary(inputs, outItem, outQty) {
@@ -15418,26 +15564,37 @@
     function normalizeMfgTemplateObj(raw) {
       if (!raw || typeof raw !== 'object') return null;
       const name = String(raw.name || '').trim();
-      const outputItemId = Number(raw.outputItemId || 0);
-      const outputQty = Number(raw.outputQty || 0);
+      const outputItemId = Number(raw.output_item_id ?? raw.outputItemId ?? 0);
+      const outputQty = Number(raw.output_qty ?? raw.outputQty ?? 0);
       const inputs = Array.isArray(raw.inputs)
         ? raw.inputs
             .map(x => ({ item_id: Number(x?.item_id || 0), qty: Number(x?.qty || 0) }))
             .filter(x => x.item_id > 0 && x.qty > 0)
         : [];
       if (!name || !outputItemId || outputQty <= 0 || !inputs.length) return null;
+      const rawId = raw.id != null ? String(raw.id) : ('mtpl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
       return {
-        id: String(raw.id || ('mtpl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        id: rawId,
+        dbId: /^\d+$/.test(rawId) ? Number(rawId) : null,
         name,
         outputItemId,
         outputQty,
         inputs,
+        directLaborSyp: Math.max(0, Number(raw.direct_labor_syp ?? raw.directLaborSyp ?? 0)),
+        directLaborUsd: Math.max(0, Number(raw.direct_labor_usd ?? raw.directLaborUsd ?? 0)),
+        overheadSyp: Math.max(0, Number(raw.overhead_syp ?? raw.overheadSyp ?? 0)),
+        overheadUsd: Math.max(0, Number(raw.overhead_usd ?? raw.overheadUsd ?? 0)),
+        extraCostNote: String(raw.extra_cost_note ?? raw.extraCostNote ?? '').trim(),
         notes: String(raw.notes || '').trim(),
-        updatedAt: raw.updatedAt || new Date().toISOString()
+        updatedAt: raw.updated_at || raw.updatedAt || new Date().toISOString()
       };
     }
 
     function getMfgTemplatesList() {
+      const brId = getActiveMfgTemplateBranchId();
+      if (Array.isArray(mfgTemplatesCloudCache[brId])) {
+        return mfgTemplatesCloudCache[brId];
+      }
       try {
         const raw = localStorage.getItem(getMfgTemplatesStorageKey());
         const arr = raw ? JSON.parse(raw) : [];
@@ -15446,11 +15603,63 @@
       return [];
     }
 
-    function persistMfgTemplatesList(list) {
+    function saveMfgTemplatesLocalCache(list) {
+      const brId = getActiveMfgTemplateBranchId();
       const clean = (list || []).map(normalizeMfgTemplateObj).filter(Boolean).slice(0, 40);
+      mfgTemplatesCloudCache[brId] = clean;
       try { localStorage.setItem(getMfgTemplatesStorageKey(), JSON.stringify(clean)); } catch (_) {}
       renderMfgTemplatesUI();
       return clean;
+    }
+
+    async function loadCloudMfgTemplates(force = false) {
+      const brId = getActiveMfgTemplateBranchId();
+      if (!brId || !sb) { renderMfgTemplatesUI(); return; }
+      if (!force && mfgTemplatesCloudLoaded.has(brId)) { renderMfgTemplatesUI(); return; }
+      try {
+        const { data, error } = await sb
+          .from('mfg_templates')
+          .select('id, branch_id, name, output_item_id, output_qty, inputs, direct_labor_syp, direct_labor_usd, overhead_syp, overhead_usd, extra_cost_note, notes, updated_at')
+          .eq('branch_id', brId)
+          .order('updated_at', { ascending: false })
+          .limit(40);
+        if (error) { renderMfgTemplatesUI(); return; }
+        mfgTemplatesCloudLoaded.add(brId);
+        let cloudList = (Array.isArray(data) ? data : []).map(normalizeMfgTemplateObj).filter(Boolean);
+
+        // One-time seamless migration of any v175 local-only templates to cloud
+        if (cloudList.length === 0) {
+          let localOld = [];
+          try {
+            const rawLoc = localStorage.getItem(getMfgTemplatesStorageKey());
+            const parsed = rawLoc ? JSON.parse(rawLoc) : [];
+            if (Array.isArray(parsed)) localOld = parsed.map(normalizeMfgTemplateObj).filter(Boolean).filter(x => !x.dbId);
+          } catch (_) {}
+          if (localOld.length > 0) {
+            const rowsToIns = localOld.map(t => ({
+              branch_id: brId,
+              name: t.name,
+              output_item_id: t.outputItemId,
+              output_qty: t.outputQty,
+              inputs: t.inputs,
+              direct_labor_syp: t.directLaborSyp || 0,
+              direct_labor_usd: t.directLaborUsd || 0,
+              overhead_syp: t.overheadSyp || 0,
+              overhead_usd: t.overheadUsd || 0,
+              extra_cost_note: t.extraCostNote || null,
+              notes: t.notes || null,
+              created_by: currentUser?.id || null
+            }));
+            const { data: migrated, error: migErr } = await sb.from('mfg_templates').insert(rowsToIns).select();
+            if (!migErr && Array.isArray(migrated)) {
+              cloudList = migrated.map(normalizeMfgTemplateObj).filter(Boolean);
+            }
+          }
+        }
+        saveMfgTemplatesLocalCache(cloudList);
+      } catch (_) {
+        renderMfgTemplatesUI();
+      }
     }
 
     function renderMfgTemplatesUI() {
@@ -15466,7 +15675,7 @@
 
       if (chipsWrap) {
         if (!list.length) {
-          chipsWrap.innerHTML = `<span class="text-xs text-muted">اختر المنتج ومكوّنات الخلطة ثم اضغط «+ حفظ كقالب» لإعادة استخدامها بلمسة واحدة</span>`;
+          chipsWrap.innerHTML = `<span class="text-xs text-muted">اختر المنتج ومكوّنات الخلطة ثم اضغط «+ حفظ كقالب» لإعادة استخدامها من أي جهاز</span>`;
         } else {
           chipsWrap.innerHTML = list.map(t => {
             const outIt = (state.items || []).find(i => Number(i.id) === Number(t.outputItemId));
@@ -15485,7 +15694,8 @@
         if (activeTpl && activeLbl) {
           const outIt = (state.items || []).find(i => Number(i.id) === Number(activeTpl.outputItemId));
           const uName = outIt ? (getUnitName(outIt.unit_id) || '') : '';
-          activeLbl.textContent = `القالب النشط: ${activeTpl.name} (${fmt(activeTpl.outputQty, 2)}${uName ? ' ' + uName : ''} • ${activeTpl.inputs.length} مكوّنات)`;
+          const hasExtra = (activeTpl.directLaborSyp > 0 || activeTpl.directLaborUsd > 0 || activeTpl.overheadSyp > 0 || activeTpl.overheadUsd > 0);
+          activeLbl.textContent = `القالب النشط: ${activeTpl.name} (${fmt(activeTpl.outputQty, 2)}${uName ? ' ' + uName : ''} • ${activeTpl.inputs.length} مكوّنات${hasExtra ? ' • يشمل أجور/أعباء' : ''})`;
         }
         activeBar.querySelectorAll('[data-mscale]').forEach(b => {
           const sc = b.dataset.mscale;
@@ -15517,7 +15727,6 @@
       if (outQtyEl) outQtyEl.value = String(scaledOutQty);
       syncSmartItemPicker('mfgOut', true);
 
-      // Preserve any packaging lines already added by user when only rescaling the same template? No — load core cleanly:
       const loadedLines = [];
       let skippedCount = 0;
       for (const inp of tpl.inputs) {
@@ -15534,9 +15743,21 @@
       }
       mfgInputs = loadedLines;
 
+      const lSyp = Math.round((tpl.directLaborSyp || 0) * mult);
+      const lUsd = Number(((tpl.directLaborUsd || 0) * mult).toFixed(3));
+      const oSyp = Math.round((tpl.overheadSyp || 0) * mult);
+      const oUsd = Number(((tpl.overheadUsd || 0) * mult).toFixed(3));
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV('mfg-labor-syp', lSyp > 0 ? formatNumForInput(lSyp, 0) : '');
+      setV('mfg-labor-usd', lUsd > 0 ? formatNumForInput(lUsd, 3) : '');
+      setV('mfg-ovh-syp', oSyp > 0 ? formatNumForInput(oSyp, 0) : '');
+      setV('mfg-ovh-usd', oUsd > 0 ? formatNumForInput(oUsd, 3) : '');
+      setV('mfg-extra-note', tpl.extraCostNote || '');
+      const hasExtra = (lSyp > 0 || lUsd > 0 || oSyp > 0 || oUsd > 0);
+      toggleWhOptionalField('mfg-extra-cost-wrap', 'mfg-extra-cost-chip', hasExtra);
+
       if (tpl.notes && !document.getElementById('mfg-notes')?.value?.trim()) {
-        const notesEl = document.getElementById('mfg-notes');
-        if (notesEl) notesEl.value = tpl.notes;
+        setV('mfg-notes', tpl.notes);
       }
 
       onMfgOutputChange();
@@ -15593,11 +15814,12 @@
         return;
       }
       const { finalInputs, excludedPack } = buildTemplateInputsFromForm(outIt);
+      const extra = readMfgExtraCostsFromForm();
       const uName = getUnitName(outIt.unit_id) || '';
       const defName = `${outIt.name} (${fmt(outQty, 0)}${uName ? ' ' + uName : ''})`;
       const noteTxt = excludedPack > 0
-        ? `سيُحفظ القالب بـ ${finalInputs.length} مكوّنات خلطة (مع استثناء ${excludedPack} بند تغليف/أكياس لتبقى مرنة لكل وجبة).`
-        : `سيُحفظ القالب بـ ${finalInputs.length} مكوّنات (ويمكنك إضافة الأكياس المتغيّرة بحرية عند كل وجبة).`;
+        ? `سيُحفظ القالب سحابياً بـ ${finalInputs.length} مكوّنات خلطة (مع استثناء ${excludedPack} بند تغليف لتبقى مرنة لكل وجبة).`
+        : `سيُحفظ القالب سحابياً بـ ${finalInputs.length} مكوّنات${extra.extraUsdTot > 0 ? ' + الأجور والأعباء المسجلة' : ''}.`;
       const name = await openAppDialog({
         title: 'حفظ قالب تصنيع جديد',
         message: noteTxt,
@@ -15609,25 +15831,46 @@
       });
       if (!name) return;
 
-      const list = getMfgTemplatesList();
-      const newTpl = normalizeMfgTemplateObj({
+      const brId = getActiveMfgTemplateBranchId();
+      const rowData = {
+        branch_id: brId,
         name,
-        outputItemId: outId,
-        outputQty: outQty,
+        output_item_id: outId,
+        output_qty: outQty,
         inputs: finalInputs,
-        notes: (document.getElementById('mfg-notes')?.value || '').trim()
-      });
-      if (!newTpl) { toast('تعذر حفظ القالب', 'error'); return; }
-      list.unshift(newTpl);
-      activeMfgTemplateId = newTpl.id;
+        direct_labor_syp: extra.laborSyp,
+        direct_labor_usd: extra.laborUsd,
+        overhead_syp: extra.ovhSyp,
+        overhead_usd: extra.ovhUsd,
+        extra_cost_note: extra.extraNote || null,
+        notes: (document.getElementById('mfg-notes')?.value || '').trim() || null,
+        created_by: currentUser?.id || null
+      };
+
+      let savedObj = null;
+      let syncedCloud = false;
+      if (sb && brId > 0) {
+        try {
+          const { data, error } = await sb.from('mfg_templates').insert(rowData).select().single();
+          if (!error && data) {
+            savedObj = normalizeMfgTemplateObj(data);
+            syncedCloud = true;
+          }
+        } catch (_) {}
+      }
+      if (!savedObj) savedObj = normalizeMfgTemplateObj(rowData);
+      if (!savedObj) { toast('تعذر حفظ القالب', 'error'); return; }
+
+      const list = [savedObj, ...getMfgTemplatesList().filter(t => t.id !== savedObj.id)];
+      activeMfgTemplateId = savedObj.id;
       activeMfgTemplateScale = 1;
-      persistMfgTemplatesList(list);
-      toast(`✓ تم حفظ قالب «${newTpl.name}» بنجاح`, 'success');
+      saveMfgTemplatesLocalCache(list);
+      toast(syncedCloud ? `✓ تم حفظ قالب «${savedObj.name}» ومزامنته سحابياً` : `✓ تم حفظ قالب «${savedObj.name}» محلياً`, 'success');
     }
 
     async function updateActiveMfgTemplate() {
       if (!activeMfgTemplateId) return;
-      const list = getMfgTemplatesList();
+      const list = getMfgTemplatesList().slice();
       const idx = list.findIndex(t => t.id === activeMfgTemplateId);
       if (idx < 0) return;
       const outId = Number(document.getElementById('mfg-output-item')?.value || 0);
@@ -15638,26 +15881,36 @@
         return;
       }
       const { finalInputs, excludedPack } = buildTemplateInputsFromForm(outIt);
+      const extra = readMfgExtraCostsFromForm();
       const msg = excludedPack > 0
         ? `تحديث قالب «${list[idx].name}» بالمكوّنات الحالية (${finalInputs.length} مكوّنات خلطة — دون حفظ الأكياس/التغليف)؟`
-        : `تحديث قالب «${list[idx].name}» بالكمية والمكوّنات الحالية؟`;
+        : `تحديث قالب «${list[idx].name}» بالكمية والمكوّنات والأجور الحالية؟`;
       if (!(await openAppDialog({ title: 'تحديث القالب', message: msg, okText: 'حفظ التعديل', okClass: 'btn-primary' }))) return;
-      list[idx] = normalizeMfgTemplateObj({
-        ...list[idx],
-        outputItemId: outId,
-        outputQty: outQty,
+
+      const patchFields = {
+        output_item_id: outId,
+        output_qty: outQty,
         inputs: finalInputs,
-        notes: (document.getElementById('mfg-notes')?.value || '').trim(),
-        updatedAt: new Date().toISOString()
-      });
+        direct_labor_syp: extra.laborSyp,
+        direct_labor_usd: extra.laborUsd,
+        overhead_syp: extra.ovhSyp,
+        overhead_usd: extra.ovhUsd,
+        extra_cost_note: extra.extraNote || null,
+        notes: (document.getElementById('mfg-notes')?.value || '').trim() || null,
+        updated_at: new Date().toISOString()
+      };
+      if (sb && list[idx].dbId) {
+        try { await sb.from('mfg_templates').update(patchFields).eq('id', list[idx].dbId); } catch (_) {}
+      }
+      list[idx] = normalizeMfgTemplateObj({ ...list[idx], ...patchFields });
       activeMfgTemplateScale = 1;
-      persistMfgTemplatesList(list);
+      saveMfgTemplatesLocalCache(list);
       toast(`✓ تم تحديث قالب «${list[idx].name}»`, 'success');
     }
 
     async function renameActiveMfgTemplate() {
       if (!activeMfgTemplateId) return;
-      const list = getMfgTemplatesList();
+      const list = getMfgTemplatesList().slice();
       const idx = list.findIndex(t => t.id === activeMfgTemplateId);
       if (idx < 0) return;
       const newName = await openAppDialog({
@@ -15670,9 +15923,13 @@
         okClass: 'btn-primary'
       });
       if (!newName) return;
+      const nowIso = new Date().toISOString();
+      if (sb && list[idx].dbId) {
+        try { await sb.from('mfg_templates').update({ name: newName, updated_at: nowIso }).eq('id', list[idx].dbId); } catch (_) {}
+      }
       list[idx].name = newName;
-      list[idx].updatedAt = new Date().toISOString();
-      persistMfgTemplatesList(list);
+      list[idx].updatedAt = nowIso;
+      saveMfgTemplatesLocalCache(list);
       toast('✓ تم تعديل اسم القالب', 'success');
     }
 
@@ -15682,10 +15939,13 @@
       const tpl = list.find(t => t.id === activeMfgTemplateId);
       if (!tpl) return;
       if (!(await uiConfirm(`هل أنت متأكد من حذف قالب «${tpl.name}» نهائياً؟`, 'حذف قالب تصنيع', 'حذف'))) return;
+      if (sb && tpl.dbId) {
+        try { await sb.from('mfg_templates').delete().eq('id', tpl.dbId); } catch (_) {}
+      }
       const next = list.filter(t => t.id !== activeMfgTemplateId);
       activeMfgTemplateId = null;
       activeMfgTemplateScale = 1;
-      persistMfgTemplatesList(next);
+      saveMfgTemplatesLocalCache(next);
       toast('تم حذف القالب بنجاح', 'success');
     }
 
@@ -15790,7 +16050,9 @@
     }
 
     function recalcMfgCost() {
-      const totalUsd = mfgInputs.reduce((s, l) => s + (l.qty * l.unit_cost_usd), 0);
+      const matUsd = mfgInputs.reduce((s, l) => s + (l.qty * l.unit_cost_usd), 0);
+      const extra = readMfgExtraCostsFromForm();
+      const totalUsd = Number((matUsd + extra.extraUsdTot).toFixed(4));
       const outQty = Number(document.getElementById('mfg-output-qty')?.value || 0);
       const outItemId = Number(document.getElementById('mfg-output-item')?.value || 0);
       const outIt = outItemId ? (state.items || []).find(i => Number(i.id) === outItemId) : null;
@@ -15813,7 +16075,6 @@
       const inQtyEl = document.getElementById('mfg-sum-in-qty');
       if (inQtyEl) inQtyEl.innerHTML = sqQtyHtml(ws.coreQty, outUnit);
 
-      // Weight Reconciliation Pill (Exact Match vs Difference)
       const recPill = document.getElementById('mfg-reconcile-pill');
       if (recPill) {
         if (!ws.hasBoth) {
@@ -15830,7 +16091,6 @@
         }
       }
 
-      // Independent Packaging / Bags Row (Never mixed into mixture weight!)
       const packRow = document.getElementById('mfg-pack-summary-row');
       const packVal = document.getElementById('mfg-pack-summary-val');
       if (packRow && packVal) {
@@ -15842,10 +16102,39 @@
         }
       }
 
+      const extraRow = document.getElementById('mfg-extra-summary-row');
+      const extraChipLbl = document.getElementById('mfg-extra-cost-chip-lbl');
+      const extraLines = [];
+      if (extra.laborSyp > 0 || extra.laborUsd > 0) {
+        const lp = [];
+        if (extra.laborSyp > 0) lp.push(fmtSypText(extra.laborSyp, 0));
+        if (extra.laborUsd > 0) lp.push(`$${fmt(extra.laborUsd, 3)}`);
+        extraLines.push(`<span>أجور مباشرة (من الصندوق): ${escapeHtmlText(lp.join(' + '))}</span>`);
+      }
+      if (extra.ovhSyp > 0 || extra.ovhUsd > 0) {
+        const op = [];
+        if (extra.ovhSyp > 0) op.push(fmtSypText(extra.ovhSyp, 0));
+        if (extra.ovhUsd > 0) op.push(`$${fmt(extra.ovhUsd, 3)}`);
+        extraLines.push(`<span>أعباء محمّلة (كهرباء/مولدة): ${escapeHtmlText(op.join(' + '))}</span>`);
+      }
+      if (extraRow) {
+        if (extraLines.length) {
+          extraRow.innerHTML = extraLines.join('');
+          extraRow.classList.remove('hidden');
+        } else {
+          extraRow.innerHTML = '';
+          extraRow.classList.add('hidden');
+        }
+      }
+      if (extraChipLbl) {
+        extraChipLbl.textContent = extraLines.length ? 'أجور وأعباء ✓' : '+ أجور وأعباء تصنيع';
+      }
+
       setT('mfg-sum-out-name', outIt ? `المنتج التام: ${outIt.name}` : 'اختر المنتج المُصنّع وأضف المكوّنات');
       setT('mfg-sticky-main', outIt && outQty > 0 ? `${fmt(outQty, 2)} ${outUnit} • ${outIt.name}` : `${fmt(mfgInputs.length, 0)} مكوّنات`);
       const stickyParts = [`مسحوب الخلطة: ${fmt(ws.coreQty, 2)}${outUnit ? ' ' + outUnit : ''}`];
       if (ws.packText) stickyParts.push(`تغليف: ${ws.packText}`);
+      if (extraLines.length) stickyParts.push(`+أجور/أعباء`);
       setT('mfg-sticky-sub', stickyParts.join(' • '));
       syncMfgOptionalChips();
     }
@@ -15862,11 +16151,17 @@
         return;
       }
       const btn = document.getElementById('btn-post-mfg');
+      const mfgExtra = readMfgExtraCostsFromForm();
       const mfgPayload = {
         p_doc_date: docDate, p_output_item_id: outputItemId, p_output_qty: outputQty,
         p_inputs: mfgInputs.map(l => ({ item_id: l.item_id, qty: l.qty })),
         p_notes: document.getElementById('mfg-notes').value.trim() || null, p_branch_id: null,
-        p_client_request_id: null
+        p_client_request_id: null,
+        p_direct_labor_syp: mfgExtra.laborSyp,
+        p_direct_labor_usd: mfgExtra.laborUsd,
+        p_overhead_syp: mfgExtra.ovhSyp,
+        p_overhead_usd: mfgExtra.ovhUsd,
+        p_extra_cost_note: mfgExtra.extraNote || null
       };
       submitLocks.mfg = true;
       if (btn) btn.disabled = true;
@@ -15882,9 +16177,12 @@
           if (kind === 'duplicate') {
             pendingMfgReqId = null;
             toast('تم ترحيل سند التصنيع مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
-            mfgInputs = []; document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
+            mfgInputs = []; activeMfgTemplateId = null; activeMfgTemplateScale = 1;
+            clearMfgExtraCostFields();
+            document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
             clearSmartPickerSelection('mfgIn'); clearSmartPickerSelection('mfgOut');
-            onMfgInSelect(); renderMfgInputs(); await refreshPartialData({ stock: true, mfg: true }, { branchId: userProfile?.branch_id || null });
+            onMfgInSelect(); renderMfgInputs(); renderMfgTemplatesUI();
+            await refreshPartialData({ cash: true, stock: true, mfg: true }, { branchId: userProfile?.branch_id || null, ledger: true });
             openMfgView('log', true);
             return;
           }
@@ -15896,10 +16194,11 @@
         pendingMfgReqId = null;
         toast(`تم ترحيل سند التصنيع ${data.doc_no} بنجاح!`, 'success');
         mfgInputs = []; activeMfgTemplateId = null; activeMfgTemplateScale = 1;
+        clearMfgExtraCostFields();
         document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
         clearSmartPickerSelection('mfgIn'); clearSmartPickerSelection('mfgOut');
         onMfgInSelect(); renderMfgInputs(); if (typeof renderMfgTemplatesUI === 'function') renderMfgTemplatesUI();
-        await refreshPartialData({ stock: true, mfg: true }, { branchId: userProfile?.branch_id || null });
+        await refreshPartialData({ cash: true, stock: true, mfg: true }, { branchId: userProfile?.branch_id || null, ledger: true });
         openMfgView('log', true);
       } catch (err) {
         if (idem) idem.handleError(err);
@@ -15920,7 +16219,7 @@
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast(isNonAdminFriendlyUI() ? 'تم إلغاء التصنيع وإرجاع المواد للمخزن بنجاح' : 'تم الإلغاء العكسي واستعادة المخزون بنجاح', 'success');
-      await refreshPartialData({ stock: true, mfg: true });
+      await refreshPartialData({ cash: true, stock: true, mfg: true }, { ledger: true });
     }
 
     // Stock Transfers
@@ -17665,11 +17964,20 @@
           </tr>`;
       }).join('') || `<tr><td colspan="${isAdmin ? 7 : 5}" class="center">لا توجد مواد مسحوبة</td></tr>`;
 
+      const labParts = [];
+      if (Number(ordObj.direct_labor_syp || 0) > 0) labParts.push(fmtSypText(ordObj.direct_labor_syp, 0));
+      if (Number(ordObj.direct_labor_usd || 0) > 0) labParts.push(`$${fmt(ordObj.direct_labor_usd, 3)}`);
+      const ovhParts = [];
+      if (Number(ordObj.overhead_syp || 0) > 0) ovhParts.push(fmtSypText(ordObj.overhead_syp, 0));
+      if (Number(ordObj.overhead_usd || 0) > 0) ovhParts.push(`$${fmt(ordObj.overhead_usd, 3)}`);
+
       const summaryBoxes = [
         { label: 'المنتج التام', value: outName },
         { label: 'الكمية المُنتجة', value: `${fmt(outQty, 3)}${outUnit ? ' ' + outUnit : ''}`, accent: true },
         { label: 'مسحوب الخلطة', value: `${fmt(wsPdf.coreQty, 3)}${outUnit ? ' ' + outUnit : ''}${wsPdf.isExactMatch ? ' ✓' : ''}`, num: true },
         ...(wsPdf.packCount > 0 && wsPdf.packText ? [{ label: 'تغليف / ملحقات', value: wsPdf.packText }] : []),
+        ...(labParts.length ? [{ label: 'أجور مباشرة (من الصندوق)', value: labParts.join(' + ') }] : []),
+        ...(ovhParts.length ? [{ label: 'أعباء محمّلة (كهرباء/مولدة)', value: ovhParts.join(' + ') }] : []),
         ...(isAdmin && Number(ordObj.total_cost_usd || 0) > 0 ? [
           { label: 'تكلفة الوحدة ($)', value: `$${fmt(ordObj.unit_cost_usd || (ordObj.total_cost_usd / Math.max(0.0001, outQty)), 4)}`, num: true },
           { label: 'إجمالي التكلفة ($)', value: `$${fmt(ordObj.total_cost_usd, 3)}`, num: true }
@@ -17677,6 +17985,7 @@
       ];
 
       const footerParts = [];
+      if (ordObj.extra_cost_note) footerParts.push(`بيان الأجور والأعباء: ${ordObj.extra_cost_note}`);
       if (ordObj.notes) footerParts.push(`ملاحظات: ${ordObj.notes}`);
       if (ordObj.void_reason) footerParts.push(`سبب الإلغاء: ${ordObj.void_reason}`);
 
@@ -17721,13 +18030,21 @@
         toast('اختر المنتج التام والكمية وأضف المواد المسحوبة أولاً للمعاينة', 'error');
         return;
       }
-      const totCost = mfgInputs.reduce((s, l) => s + (Number(l.qty || 0) * Number(l.unit_cost_usd ?? l.cost_usd ?? 0)), 0);
+      const matCost = mfgInputs.reduce((s, l) => s + (Number(l.qty || 0) * Number(l.unit_cost_usd ?? l.cost_usd ?? 0)), 0);
+      const exDraft = readMfgExtraCostsFromForm();
+      const totCost = Number((matCost + exDraft.extraUsdTot).toFixed(4));
       renderMfgOrderPdfDoc({
         doc_no: 'مسودة تصنيع',
         doc_date: document.getElementById('mfg-date')?.value || getLocalIsoDate(new Date().toISOString()),
         branch_id: userProfile?.branch_id || null,
         output_item_id: outId,
         output_qty: outQty,
+        direct_labor_syp: exDraft.laborSyp,
+        direct_labor_usd: exDraft.laborUsd,
+        overhead_syp: exDraft.ovhSyp,
+        overhead_usd: exDraft.ovhUsd,
+        extra_cost_usd: exDraft.extraUsdTot,
+        extra_cost_note: exDraft.extraNote,
         total_cost_usd: totCost,
         unit_cost_usd: totCost / outQty,
         notes: (document.getElementById('mfg-notes')?.value || '').trim(),
@@ -23704,7 +24021,7 @@ ${parts.join(' • ')}
       'cash_usd', 'cash_syp', 'cash_in_transit', 'inventory', 'stock_in_transit',
       'ar_control', 'ap_control', 'interbranch', 'sales', 'sales_return',
       'sales_discount', 'cogs', 'income_summary', 'accum_depr', 'retained_earnings',
-      'stock_gain', 'stock_loss', 'fx_gain', 'fx_loss', 'depreciation_expense'
+      'stock_gain', 'stock_loss', 'fx_gain', 'fx_loss', 'depreciation_expense', 'mfg_overhead_applied'
     ]);
 
     function renderAccountBranchCheckboxes(containerId, inputClass, selectedIds) {

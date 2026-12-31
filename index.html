@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v175 -->
+<!-- POS SMART HTML Version: v176 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -3961,6 +3961,142 @@
       border-color: rgba(251, 191, 36, 0.4);
       color: #fde68a;
     }
+    /* v176: Customer Overpay Choice Bar + Manufacturing Direct Labor & Overhead */
+    .inv-ovp-choice-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid #f59e0b;
+    }
+    .inv-ovp-choice-tabs.is-needs-pick {
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
+    }
+    .inv-ovp-choice-btn {
+      padding: 7px 6px;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #1f2937;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .inv-ovp-choice-btn.is-active-change {
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+    .inv-ovp-choice-btn.is-active-party {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    .inv-ovp-party-strip {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      color: #075985;
+      font-size: 12.2px;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+    .inv-ovp-party-strip.is-warn {
+      background: #fef3c7;
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+    .inv-ovp-party-strip.is-err {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .inv-change-bar.is-party-credit {
+      background: #f0f9ff !important;
+      border-color: #7dd3fc !important;
+    }
+    .mfg-extra-group {
+      background: #ffffff;
+      border: 1px solid #cfe6de;
+      border-radius: 11px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    .mfg-extra-group.is-ovh {
+      border-color: #bae6fd;
+      background: #f8fcff;
+    }
+    .mfg-extra-ttl {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f5250;
+      margin-bottom: 2px;
+    }
+    .mfg-extra-group.is-ovh .mfg-extra-ttl {
+      color: #0369a1;
+    }
+    .mfg-extra-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 7px;
+      line-height: 1.45;
+    }
+    .mfg-extra-sum-row {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e40af;
+      font-size: 11.8px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    body.dark-mode .inv-ovp-choice-tabs {
+      background: rgba(15, 36, 38, 0.85);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+    body.dark-mode .inv-ovp-choice-btn {
+      background: #132c2f;
+      border-color: #295256;
+      color: #e2e8f0;
+    }
+    body.dark-mode .inv-ovp-party-strip {
+      background: #0c273a;
+      border-color: #0369a1;
+      color: #bae6fd;
+    }
+    body.dark-mode .inv-change-bar.is-party-credit {
+      background: #0b2232 !important;
+      border-color: #0369a1 !important;
+    }
+    body.dark-mode .mfg-extra-group {
+      background: #102527;
+      border-color: #224b4d;
+    }
+    body.dark-mode .mfg-extra-group.is-ovh {
+      background: #0e2230;
+      border-color: #1e4d6b;
+    }
+    body.dark-mode .mfg-extra-ttl { color: #5eead4; }
+    body.dark-mode .mfg-extra-group.is-ovh .mfg-extra-ttl { color: #7dd3fc; }
+    body.dark-mode .mfg-extra-sum-row {
+      background: #0e2438;
+      border-color: #1d4e78;
+      color: #93c5fd;
+    }
 
   </style>
 </head>
@@ -4009,7 +4145,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v175 ' + errList.join(' || ');
+          lastReport = 'POS SMART v176 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -4655,9 +4791,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v175" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v176" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v175</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v176</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5940,7 +6076,7 @@
                 <div id="inv-pay-mode-tabs" class="sq-tabs" style="margin-bottom:10px;">
                   <button type="button" class="sq-tab-btn" data-inv-paymode="cash" onclick="setInvPayPreset('cash')">نقدي كامل</button>
                   <button type="button" class="sq-tab-btn" data-inv-paymode="credit" onclick="setInvPayPreset('credit')">آجل (ذمة)</button>
-                  <button type="button" class="sq-tab-btn" data-inv-paymode="mixed" onclick="setInvPayPreset('mixed')">دفع مختلط</button>
+                  <button type="button" class="sq-tab-btn" data-inv-paymode="mixed" onclick="setInvPayPreset('mixed')">مختلط / دفعة</button>
                 </div>
 
                 <div id="inv-pay-status-strip" class="inv-pay-status-strip is-empty" onclick="onInvPayStatusStripClick()">أضف مادة واحدة على الأقل</div>
@@ -5983,11 +6119,20 @@
                   <div id="inv-change-bar" class="inv-change-bar hidden">
                     <div class="inv-change-top">
                       <div class="inv-settle-info">
-                        <span id="inv-change-lbl">الباقي المرجع للزبون:</span>
+                        <span id="inv-change-lbl">الزيادة عن صافي الفاتورة:</span>
                         <span class="inv-settle-val" id="inv-change-disp"><span class="num">0</span> ل.س</span>
                       </div>
-                      <button type="button" class="inv-exact-btn" style="border-color:#f59e0b;color:#92400e;" onclick="fillExactCash()">ضبط مطابق</button>
+                      <div class="flex items-center gap-1 flex-wrap">
+                        <button type="button" id="btn-inv-ovp-pick-party" class="inv-exact-btn hidden" style="border-color:#0284c7;color:#0369a1;background:#ffffff;" onclick="openInvHeaderForOverpayParty()">قيدها لحساب زبون؟</button>
+                        <button type="button" class="inv-exact-btn" style="border-color:#f59e0b;color:#92400e;" onclick="fillExactCash()">ضبط مطابق</button>
+                      </div>
                     </div>
+                    <!-- Mandatory Conscious Choice when Registered Customer Overpays -->
+                    <div id="inv-overpay-choice-tabs" class="inv-ovp-choice-tabs hidden">
+                      <button type="button" class="inv-ovp-choice-btn" data-ovp-act="change" onclick="setInvOverpayAction('change')">إرجاع نقدي (فراطة)</button>
+                      <button type="button" class="inv-ovp-choice-btn" data-ovp-act="party" onclick="setInvOverpayAction('party')">قيد بالحساب (دفعة للزبون)</button>
+                    </div>
+                    <div id="inv-overpay-party-strip" class="inv-ovp-party-strip hidden"></div>
                     <div id="inv-change-split-row" class="inv-change-split hidden">
                       <div>
                         <label class="text-xs">مرجع بالدولار ($)</label>
@@ -7411,14 +7556,51 @@
                     </table>
                   </div>
 
-                  <!-- Progressive Disclosure Chips: Date & Notes -->
+                  <!-- Progressive Disclosure Chips: Direct Labor/Overhead + Date + Notes -->
                   <div class="sq-opt-chips">
+                    <button type="button" id="mfg-extra-cost-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('mfg-extra-cost-wrap', 'mfg-extra-cost-chip')">
+                      <span id="mfg-extra-cost-chip-lbl">+ أجور وأعباء تصنيع</span>
+                    </button>
                     <button type="button" id="mfg-date-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('mfg-date-wrap', 'mfg-date-chip')">
                       <span id="mfg-date-chip-lbl">التاريخ: اليوم</span>
                     </button>
                     <button type="button" id="mfg-note-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('mfg-note-wrap', 'mfg-note-chip')">
                       <span>+ ملاحظات التصنيع</span>
                     </button>
+                  </div>
+                  <div id="mfg-extra-cost-wrap" class="sq-input-zone hidden mb-2" style="padding:10px;">
+                    <div class="mfg-extra-group">
+                      <div class="mfg-extra-ttl">أجور تصنيع مباشرة (تُدفع نقداً من الصندوق)</div>
+                      <div class="mfg-extra-sub">مثال: أجرة منشرة أو تصنيع أعشاش — تُخصم من صندوق الفرع وتُضاف لتكلفة المنتج التام.</div>
+                      <div class="inv-fin-2col" style="margin-bottom:0;">
+                        <div>
+                          <label class="text-xs">بالليرة السورية (SYP)</label>
+                          <input type="text" id="mfg-labor-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcMfgCost();" />
+                        </div>
+                        <div>
+                          <label class="text-xs">بالدولار الأمريكي (USD)</label>
+                          <input type="text" id="mfg-labor-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcMfgCost();" />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mfg-extra-group is-ovh">
+                      <div class="mfg-extra-ttl">أعباء تصنيع محمّلة (كهرباء • مولدة — لا تُسحب من الصندوق)</div>
+                      <div class="mfg-extra-sub">معدل تقديري يُضاف للتكلفة ويتقابل تلقائياً مع فواتير الكهرباء والمازوت عند سدادها.</div>
+                      <div class="inv-fin-2col" style="margin-bottom:0;">
+                        <div>
+                          <label class="text-xs">بالليرة السورية (SYP)</label>
+                          <input type="text" id="mfg-ovh-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcMfgCost();" />
+                        </div>
+                        <div>
+                          <label class="text-xs">بالدولار الأمريكي (USD)</label>
+                          <input type="text" id="mfg-ovh-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcMfgCost();" />
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="text-xs">بيان الأجور / الأعباء (اختياري)</label>
+                      <input type="text" id="mfg-extra-note" placeholder="مثال: أجرة منشرة + نصيب كهرباء" oninput="syncMfgOptionalChips()" />
+                    </div>
                   </div>
                   <div id="mfg-date-wrap" class="hidden mb-2">
                     <label class="text-xs">تاريخ التصنيع</label>
@@ -7452,6 +7634,7 @@
                       <span>تغليف / ملحقات (خارج وزن الخلطة):</span>
                       <span id="mfg-pack-summary-val" class="num">—</span>
                     </div>
+                    <div id="mfg-extra-summary-row" class="mfg-extra-sum-row hidden"></div>
                     <div class="sq-impact-route" id="mfg-sum-out-name">اختر المنتج المُصنّع وأضف المكوّنات</div>
                   </div>
 
@@ -11152,7 +11335,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v175</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v176</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -13048,8 +13231,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v175) -->
-  <script src="app.js?v=175" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v176) -->
+  <script src="app.js?v=176" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

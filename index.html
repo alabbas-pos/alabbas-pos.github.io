@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v180 -->
+<!-- POS SMART HTML Version: v181 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -4358,6 +4358,74 @@
       border-color: #0369a1;
       color: #bae6fd;
     }
+    /* v181: Owner Cockpit Currency Filter Highlight + Admin Document Date Strip */
+    .own-exec-curr-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px;
+      border-radius: 11px;
+      background: #eef7f4;
+      border: 1px solid #c5e3d9;
+    }
+    .own-exec-curr-btn {
+      padding: 6px 8px;
+      min-height: 34px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .own-exec-curr-btn.is-active {
+      background: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
+    }
+    .liq-curr-box.is-curr-focus {
+      border-color: #0f766e !important;
+      background: rgba(15, 118, 110, 0.08) !important;
+    }
+    .admin-doc-date-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .admin-doc-date-row input[type="date"] {
+      flex: 1;
+      min-width: 0;
+    }
+    .admin-doc-date-row.is-backdated input[type="date"] {
+      border-color: #d97706 !important;
+      background: #fffbeb !important;
+      color: #92400e !important;
+      font-weight: 800;
+    }
+    body.dark-mode .own-exec-curr-bar {
+      background: #102629;
+      border-color: #214e50;
+    }
+    body.dark-mode .own-exec-curr-btn {
+      color: #99f6e4;
+    }
+    body.dark-mode .own-exec-curr-btn.is-active {
+      background: #0d9488;
+      color: #ffffff;
+    }
+    body.dark-mode .liq-curr-box.is-curr-focus {
+      border-color: #14b8a6 !important;
+      background: rgba(20, 184, 166, 0.14) !important;
+    }
+    body.dark-mode .admin-doc-date-row.is-backdated input[type="date"] {
+      border-color: #f59e0b !important;
+      background: rgba(217, 119, 6, 0.2) !important;
+      color: #fde68a !important;
+    }
 
   </style>
 </head>
@@ -4406,7 +4474,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v180 ' + errList.join(' || ');
+          lastReport = 'POS SMART v181 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -5052,9 +5120,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v180" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v181" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v180</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v181</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -6072,6 +6140,18 @@
                 </div>
               </div>
 
+              <!-- Admin-Only Invoice Date (Defaults to Today; hidden from all non-admin roles) -->
+              <div id="inv-date-wrap" class="admin-only mb-2">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <label class="text-xs" for="inv-date" style="margin:0;">تاريخ الفاتورة (للمحاسب فقط)</label>
+                  <span id="inv-date-back-badge" class="badge badge-warning hidden" style="font-size:10.5px;">تاريخ سابق</span>
+                </div>
+                <div id="inv-date-row" class="admin-doc-date-row">
+                  <input type="date" id="inv-date" onchange="onInvoiceDateChange()" />
+                  <button type="button" id="btn-inv-date-today" class="btn-outline btn-sm hidden" style="min-height:38px;padding:4px 10px;white-space:nowrap;" onclick="resetInvoiceDateToToday()">اليوم</button>
+                </div>
+              </div>
+
               <div>
                 <label class="text-xs" id="inv-party-label">الزبون (اختياري للنقدي)</label>
                 <input type="text" id="inv-party-search" placeholder="ابحث باسم الزبون أو المورد..." oninput="filterInvParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
@@ -6653,10 +6733,20 @@
 
               <div class="od-dual-layout">
                 <div class="od-main-col">
-                  <!-- Admin Branch Selector -->
+                  <!-- Admin Branch Selector & Admin-Only Voucher Date -->
                   <div class="admin-only mb-2">
                     <label class="text-xs">الصندوق / الفرع</label>
                     <select id="vch-branch" onchange="if(document.getElementById('vch-mode')?.value==='account') filterVchAccounts(); syncVoucherExpenseBranchUI(); syncVoucherImpactCard();"></select>
+                  </div>
+                  <div id="vch-date-wrap" class="admin-only mb-2">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                      <label class="text-xs" for="vch-date" style="margin:0;">تاريخ السند (للمحاسب فقط)</label>
+                      <span id="vch-date-back-badge" class="badge badge-warning hidden" style="font-size:10.5px;">تاريخ سابق</span>
+                    </div>
+                    <div id="vch-date-row" class="admin-doc-date-row">
+                      <input type="date" id="vch-date" onchange="syncVoucherDateUI()" />
+                      <button type="button" id="btn-vch-date-today" class="btn-outline btn-sm hidden" style="min-height:38px;padding:4px 10px;white-space:nowrap;" onclick="resetVoucherDateToToday()">اليوم</button>
+                    </div>
                   </div>
 
                   <!-- One-Tap Mode Tabs synced with hidden #vch-mode -->
@@ -11598,7 +11688,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v180</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v181</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -11783,6 +11873,11 @@
                   <span>تصفية ▾</span>
                 </button>
               </div>
+              <!-- v181: 1-Tap Currency Switcher (USD vs SYP) for Financial Cockpit -->
+              <div id="own-exec-curr-bar" class="own-exec-curr-bar">
+                <button type="button" class="own-exec-curr-btn is-active" data-ownexec-curr="USD" onclick="setOwnerCockpitCurrency('USD')">عرض بالدولار ($)</button>
+                <button type="button" class="own-exec-curr-btn" data-ownexec-curr="SYP" onclick="setOwnerCockpitCurrency('SYP')">عرض بالليرة (ل.س)</button>
+              </div>
               <div id="own-exec-filter-drawer" class="od-filter-drawer hidden">
                 <div class="sq-pills-row mb-2">
                   <button type="button" class="sq-pill is-active" data-ownek-preset="today" onclick="setOwnerCockpitRange('today')">اليوم</button>
@@ -11822,11 +11917,11 @@
                   <span class="liq-count-pill">إجمالي الشركة</span>
                 </div>
                 <div class="liq-split-grid">
-                  <div class="liq-curr-box">
+                  <div class="liq-curr-box" data-ck-curr="USD">
                     <span class="liq-curr-lbl">بالدولار ($)</span>
                     <div class="liq-curr-val"><span id="ck-cap-usd" class="num">$0</span></div>
                   </div>
-                  <div class="liq-curr-box">
+                  <div class="liq-curr-box" data-ck-curr="SYP">
                     <span class="liq-curr-lbl">المعادل بالليرة</span>
                     <div class="liq-curr-val"><span id="ck-cap-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                   </div>
@@ -11854,7 +11949,7 @@
                   </div>
                 </div>
                 <div class="liq-eq-foot">
-                  <span>الإجمالي المعادل ($)</span>
+                  <span id="ck-cash-eq-lbl">الإجمالي المعادل ($)</span>
                   <span id="ck-cash-eq" class="liq-eq-val num">$0.000</span>
                 </div>
               </div>
@@ -11876,7 +11971,7 @@
                   </div>
                 </div>
                 <div class="liq-eq-foot">
-                  <span>الإجمالي المعادل ($)</span>
+                  <span id="ck-cust-eq-lbl">الإجمالي المعادل ($)</span>
                   <span id="ck-cust-eq" class="liq-eq-val num">$0.000</span>
                 </div>
               </div>
@@ -11898,7 +11993,7 @@
                   </div>
                 </div>
                 <div class="liq-eq-foot">
-                  <span>الإجمالي المعادل ($)</span>
+                  <span id="ck-supp-eq-lbl">الإجمالي المعادل ($)</span>
                   <span id="ck-supp-eq" class="liq-eq-val num">$0.000</span>
                 </div>
               </div>
@@ -11910,11 +12005,11 @@
                   <span class="liq-count-pill"><span id="ck-inv-cnt" class="num">0</span> مادة</span>
                 </div>
                 <div class="liq-split-grid">
-                  <div class="liq-curr-box">
+                  <div class="liq-curr-box" data-ck-curr="USD">
                     <span class="liq-curr-lbl">القيمة بالدولار ($)</span>
                     <div class="liq-curr-val"><span id="ck-inv-usd" class="num">$0</span></div>
                   </div>
-                  <div class="liq-curr-box">
+                  <div class="liq-curr-box" data-ck-curr="SYP">
                     <span class="liq-curr-lbl">المعادل بالليرة</span>
                     <div class="liq-curr-val"><span id="ck-inv-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                   </div>
@@ -11996,7 +12091,7 @@
                     <span class="own-profit-sign is-eq" id="ck-prof-net-sign">=</span>
                     <div>
                       <div class="own-profit-lbl" id="ck-prof-net-lbl">صافي ربح الفترة (بعد المصاريف)</div>
-                      <div class="own-profit-sub">المعادل بالليرة: <span id="ck-prof-syp" class="num font-bold">0</span> ل.س</div>
+                      <div class="own-profit-sub" id="ck-prof-alt-sub">المعادل بالليرة: <span id="ck-prof-syp" class="num font-bold">0</span> ل.س</div>
                     </div>
                   </div>
                   <div class="own-profit-val-col">
@@ -12024,7 +12119,7 @@
                     </div>
                   </div>
                   <div class="liq-eq-foot">
-                    <span>الإجمالي المعادل ($)</span>
+                    <span id="ck-sales-eq-lbl">الإجمالي المعادل ($)</span>
                     <span id="ck-sales-eq" class="liq-eq-val num">$0.000</span>
                   </div>
                 </div>
@@ -12046,7 +12141,7 @@
                     </div>
                   </div>
                   <div class="liq-eq-foot">
-                    <span>الإجمالي المعادل ($)</span>
+                    <span id="ck-purch-eq-lbl">الإجمالي المعادل ($)</span>
                     <span id="ck-purch-eq" class="liq-eq-val num">$0.000</span>
                   </div>
                 </div>
@@ -13648,8 +13743,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v180) -->
-  <script src="app.js?v=180" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v181) -->
+  <script src="app.js?v=181" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

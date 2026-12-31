@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v180 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v181 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 180;
-    const APP_VERSION_LABEL = 'v180';
+    const APP_VERSION_NUM = 181;
+    const APP_VERSION_LABEL = 'v181';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1478,11 +1478,95 @@
       purchase_return: { currency: 'SYP', priceTier: 'retail', partyId: '', discount: 0, paidSyp: 0, paidUsd: 0, returnReason: '', notes: '', lines: [] }
     };
 
+    // =========================================================================
+    // v181: ADMIN-ONLY INVOICE & VOUCHER DATE HELPERS (Strict Role Enforcement)
+    // =========================================================================
+    function getEffectiveInvoiceDate() {
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (userProfile?.role !== 'admin') return today;
+      const val = (document.getElementById('inv-date')?.value || '').trim();
+      return /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : today;
+    }
+
+    function syncInvoiceDateUI() {
+      const el = document.getElementById('inv-date');
+      const row = document.getElementById('inv-date-row');
+      const badge = document.getElementById('inv-date-back-badge');
+      const todayBtn = document.getElementById('btn-inv-date-today');
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (el) {
+        el.max = today;
+        if (!el.value || userProfile?.role !== 'admin') el.value = today;
+      }
+      const eff = getEffectiveInvoiceDate();
+      const isBack = userProfile?.role === 'admin' && eff !== today;
+      if (row) row.classList.toggle('is-backdated', isBack);
+      if (badge) badge.classList.toggle('hidden', !isBack);
+      if (todayBtn) todayBtn.classList.toggle('hidden', !isBack);
+    }
+
+    function onInvoiceDateChange() {
+      const el = document.getElementById('inv-date');
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (el && el.value && el.value > today) {
+        toast('لا يُسمح بتاريخ فاتورة مستقبلي — تم إعادته لتاريخ اليوم', 'error');
+        el.value = today;
+      }
+      syncInvoiceDateUI();
+      updateInvoiceHeaderSummary();
+      saveInvoiceDraft();
+    }
+
+    function resetInvoiceDateToToday() {
+      const el = document.getElementById('inv-date');
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (el) el.value = today;
+      syncInvoiceDateUI();
+      updateInvoiceHeaderSummary();
+      saveInvoiceDraft();
+    }
+
+    function getEffectiveVoucherDate() {
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (userProfile?.role !== 'admin') return today;
+      const val = (document.getElementById('vch-date')?.value || '').trim();
+      return /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : today;
+    }
+
+    function syncVoucherDateUI() {
+      const el = document.getElementById('vch-date');
+      const row = document.getElementById('vch-date-row');
+      const badge = document.getElementById('vch-date-back-badge');
+      const todayBtn = document.getElementById('btn-vch-date-today');
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (el) {
+        el.max = today;
+        if (!el.value || userProfile?.role !== 'admin') el.value = today;
+        if (el.value > today) {
+          toast('لا يُسمح بتاريخ سند مستقبلي — تم إعادته لتاريخ اليوم', 'error');
+          el.value = today;
+        }
+      }
+      const eff = getEffectiveVoucherDate();
+      const isBack = userProfile?.role === 'admin' && eff !== today;
+      if (row) row.classList.toggle('is-backdated', isBack);
+      if (badge) badge.classList.toggle('hidden', !isBack);
+      if (todayBtn) todayBtn.classList.toggle('hidden', !isBack);
+    }
+
+    function resetVoucherDateToToday() {
+      const el = document.getElementById('vch-date');
+      const today = getLocalIsoDate(new Date().toISOString());
+      if (el) el.value = today;
+      syncVoucherDateUI();
+    }
+
     function getDraftStorageKey() { return `pos_smart_inv_drafts_${currentUser?.id || 'guest'}`; }
     function captureCurrentTypeDraft(typeKey = currentInvTypeKey) {
       if (!INV_TYPES.includes(typeKey)) return;
       invDraftsByType[typeKey] = {
         currency: document.getElementById('inv-currency')?.value || 'SYP',
+        invoiceDate: userProfile?.role === 'admin' ? getEffectiveInvoiceDate() : '',
         priceTier: document.getElementById('inv-price-tier')?.value || 'retail',
         partyId: document.getElementById('inv-party')?.value || '',
         discountMode: document.getElementById('inv-discount-mode')?.value || 'amount',
@@ -1539,6 +1623,9 @@
       }
       filterInvParties();
       filterInvItems();
+      const invDateEl = document.getElementById('inv-date');
+      if (invDateEl) invDateEl.value = getLocalIsoDate(new Date().toISOString());
+      syncInvoiceDateUI();
       const partyEl = document.getElementById('inv-party');
       if (partyEl) partyEl.value = '';
       setInvoicePriceTier('retail', { silent: true, skipReprice: true, skipSave: true });
@@ -1577,6 +1664,12 @@
       invChangeManualMode = (typeKey === 'sale' && ['usd', 'syp'].includes(d.changeMode)) ? d.changeMode : 'auto';
       if (typeof syncInvEditButtonUI === 'function') syncInvEditButtonUI();
       invLines = hasLines ? d.lines.map(x => ({ ...x })) : [];
+      const invDateDraftEl = document.getElementById('inv-date');
+      if (invDateDraftEl) {
+        const todayD = getLocalIsoDate(new Date().toISOString());
+        invDateDraftEl.value = (userProfile?.role === 'admin' && d.invoiceDate && d.invoiceDate <= todayD) ? d.invoiceDate : todayD;
+      }
+      syncInvoiceDateUI();
       document.getElementById('inv-currency').value = activeCurr;
       setInvoicePriceTier(activeTier, { silent: true, skipReprice: true, skipSave: true });
       const canPct = typeKey === 'purchase' || typeKey === 'purchase_return';
@@ -1891,6 +1984,7 @@
       renderVoucherQuickNotes();
       const expBrReset = document.getElementById('vch-expense-branch'); if (expBrReset) expBrReset.value = '';
       const reqCenReset = document.getElementById('vch-request-central'); if (reqCenReset) reqCenReset.checked = false;
+      resetVoucherDateToToday();
       syncVoucherAccFxUI({ source: 'open' });
       syncVoucherExpenseBranchUI();
       syncVoucherImpactCard();
@@ -3328,7 +3422,7 @@
       navGuardNeedsReprime = true;
       const todayIso = getLocalIsoDate(new Date().toISOString());
       const monthStartIso = todayIso.slice(0, 8) + '01';
-      ['mfg-date', 'adj-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'mje-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'cb-exp-date-from', 'cb-exp-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
+      ['inv-date', 'vch-date', 'mfg-date', 'adj-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'cbadj-date', 'mje-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date', 'cb-st-date-from', 'cb-st-date-to', 'cb-exp-date-from', 'cb-exp-date-to', 'rep-ps-date-to', 'im-date-to', 'own-exec-from', 'own-exec-to', 'own-br-from', 'own-br-to', 'own-aud-from', 'own-aud-to'].forEach(id => {
         const el = document.getElementById(id); if (el && !el.value) el.value = todayIso;
       });
       ['rep-ps-date-from', 'im-date-from'].forEach(id => {
@@ -5114,6 +5208,13 @@
       const cashBrSel = document.getElementById('inv-cash-branch');
       if (cashBrWrap && !cashBrWrap.classList.contains('hidden') && cashBrSel && cashBrSel.selectedOptions[0]) {
         chips.push(`<span class="inv-hdr-chip">💵 ${cashBrSel.selectedOptions[0].textContent.trim()}</span>`);
+      }
+      if (userProfile?.role === 'admin') {
+        const effInvDate = getEffectiveInvoiceDate();
+        const todayIsoH = getLocalIsoDate(new Date().toISOString());
+        if (effInvDate !== todayIsoH) {
+          chips.push(`<span class="sq-mchip is-amber num">📅 ${escapeHtmlText(effInvDate)}</span>`);
+        }
       }
       chips.push(`<span class="inv-hdr-chip num">💱 ${curr}</span>`);
       chips.push(`<span class="inv-hdr-chip chip-party">${isSale ? '👤' : '🤝'} ${partyTxt}</span>`);
@@ -7908,7 +8009,7 @@
           id: 0,
           doc_no: 'مسودة (قبل الترحيل)',
           invoice_type: invType,
-          invoice_date: getLocalIsoDate(new Date().toISOString()),
+          invoice_date: getEffectiveInvoiceDate(),
           branch_id: branchId,
           party_id: document.getElementById('inv-party').value ? Number(document.getElementById('inv-party').value) : null,
           price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail',
@@ -8048,6 +8149,21 @@
       if (invType.endsWith('return') && !returnReason) { toast('يرجى كتابة سبب المرتجع', 'error'); return; }
       const branchId = getActiveBranchId('inv-branch');
       if (!branchId) { toast('يرجى اختيار الفرع / المستودع أولاً', 'error'); return; }
+      const effInvDate = getEffectiveInvoiceDate();
+      const todayIsoInv = getLocalIsoDate(new Date().toISOString());
+      if (effInvDate > todayIsoInv) {
+        toast('لا يُسمح بترحيل فاتورة بتاريخ مستقبلي', 'error');
+        return;
+      }
+      if (userProfile?.role === 'admin' && effInvDate !== todayIsoInv) {
+        const okBackDate = await openAppDialog({
+          title: 'تأكيد تاريخ فاتورة سابق',
+          message: `تاريخ الفاتورة المختار هو (${effInvDate}) وليس تاريخ اليوم (${todayIsoInv}). هل تريد المتابعة بالترحيل بهذا التاريخ؟`,
+          okText: 'نعم، ترحيل بتاريخ ' + effInvDate,
+          okClass: 'btn-primary'
+        });
+        if (!okBackDate) return;
+      }
 
       // v106.1 Smart Payment Guard (Confirmation only upon clicking Submit — no permanent note box)
       {
@@ -8244,7 +8360,7 @@
           }
           return obj;
         }),
-        p_invoice_date: getLocalIsoDate(new Date().toISOString()),
+        p_invoice_date: effInvDate,
         p_cash_branch_id: (userProfile.role === 'admin' && cashBrVal) ? Number(cashBrVal) : null,
         p_price_tier: invType.startsWith('sale') ? (document.getElementById('inv-price-tier')?.value || 'retail') : 'retail',
         p_client_request_id: pendingInvReqId,
@@ -12658,8 +12774,23 @@
       const mode = isFx ? 'fx' : document.getElementById('vch-mode').value;
       const branchId = getActiveBranchId('vch-branch');
       if (!branchId) { toast('يرجى اختيار الفرع / الصندوق أولاً', 'error'); return; }
+      const effVchDate = getEffectiveVoucherDate();
+      const todayIsoVch = getLocalIsoDate(new Date().toISOString());
+      if (effVchDate > todayIsoVch) {
+        toast('لا يُسمح بترحيل سند بتاريخ مستقبلي', 'error');
+        return;
+      }
       const cleanVchNotes = validateAndGetVoucherNotes();
       if (!cleanVchNotes) return;
+      if (userProfile?.role === 'admin' && effVchDate !== todayIsoVch) {
+        const okBackVch = await openAppDialog({
+          title: 'تأكيد تاريخ سند سابق',
+          message: `تاريخ السند المختار هو (${effVchDate}) وليس تاريخ اليوم (${todayIsoVch}). هل تريد المتابعة بالترحيل بهذا التاريخ؟`,
+          okText: 'نعم، ترحيل بتاريخ ' + effVchDate,
+          okClass: 'btn-primary'
+        });
+        if (!okBackVch) return;
+      }
 
       // Branch A: Dual-currency customer receipt / customer payment (freight) / supplier payment via rpc_post_party_voucher
       if (!isFx && isVoucherPartyMode(mode)) {
@@ -12736,7 +12867,7 @@
           p_deal_rate: hasCross && !vchSettledManualMode ? effRate : null,
           p_settled_amount: hasCross && vchSettledManualMode ? settledVal : null,
           p_notes: cleanVchNotes,
-          p_voucher_date: getLocalIsoDate(new Date().toISOString()),
+          p_voucher_date: effVchDate,
           p_discount_amount: discAmt,
           p_client_request_id: null
         };
@@ -12778,6 +12909,7 @@
           toast(isNonAdminFriendlyUI() ? `تم تسجيل السند (${postedDocDisp}) بنجاح!` : `تم ترحيل السند ${postedDocDisp} وتوليد قيده المزدوج بنجاح!${fxTag}`, 'success');
           showLastPostedVoucherBar(data?.voucher_id || data?.id || 0, postedDocDisp, getSelectedVchParty()?.name || '');
           resetPartyDualVoucherFields();
+          resetVoucherDateToToday();
           document.getElementById('vch-notes').value = '';
           vchNotesAutoFilled = false;
           renderVoucherQuickNotes();
@@ -12902,7 +13034,7 @@
         p_target_amount: pTargetAmt,
         p_custom_rate: pCustomRate,
         p_notes: cleanVchNotes,
-        p_voucher_date: getLocalIsoDate(new Date().toISOString()),
+        p_voucher_date: effVchDate,
         p_client_request_id: null,
         p_expense_branch_id: expBrSelVal > 0 ? expBrSelVal : null,
         p_request_central: reqCentralVal
@@ -12916,6 +13048,7 @@
         vchFxUserSetAmount = false;
         vchFxUserSetTarget = false;
         vchAccFxAnchor = 'rate';
+        resetVoucherDateToToday();
         document.getElementById('vch-amount').value = '';
         document.getElementById('vch-target-amount').value = '';
         document.getElementById('vch-notes').value = '';
@@ -18062,6 +18195,7 @@
       const branchId = getActiveBranchId('vch-branch');
       const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
       const notes = (document.getElementById('vch-notes')?.value || '').trim();
+      const draftVchDate = getEffectiveVoucherDate();
 
       if (vTypeUi === 'exchange') {
         const fromCurr = document.getElementById('vch-currency')?.value || 'USD';
@@ -18072,6 +18206,7 @@
         if (!amt || amt <= 0) { toast('أدخل مبلغ التصريف أولاً للمعاينة', 'error'); return; }
         renderVoucherReceiptPdfDoc({
           voucher_type: 'fx_exchange',
+          voucher_date: draftVchDate,
           branch_id: branchId,
           currency: fromCurr,
           amount: amt,
@@ -18104,6 +18239,7 @@
         if (paidSyp <= 0 && paidUsd <= 0) { toast('أدخل المبلغ بالليرة أو بالدولار أولاً للمعاينة', 'error'); return; }
         renderVoucherReceiptPdfDoc({
           voucher_type: resolvePartyVoucherRpcType(vTypeUi, mode),
+          voucher_date: draftVchDate,
           branch_id: branchId,
           party_id: p.id,
           currency: p.currency || 'SYP',
@@ -18126,6 +18262,7 @@
       if (!accId || !amt || amt <= 0) { toast('اختر الحساب وأدخل المبلغ أولاً للمعاينة', 'error'); return; }
       renderVoucherReceiptPdfDoc({
         voucher_type: vTypeUi === 'receipt' ? 'receipt_account' : 'payment_account',
+        voucher_date: draftVchDate,
         branch_id: branchId,
         account_id: accId,
         currency: curr,
@@ -30872,6 +31009,16 @@ ${reasons.join(' • ')}
     // v177: OWNER SUITE UI HELPERS (Odoo Filter Drawers + Commercial Profit)
     // =========================================================================
     let ownerExecPreset = 'today';
+    let ownerExecDisplayCurr = 'USD'; // 'USD' | 'SYP'
+
+    function setOwnerCockpitCurrency(curr) {
+      ownerExecDisplayCurr = curr === 'SYP' ? 'SYP' : 'USD';
+      document.querySelectorAll('#own-exec-curr-bar [data-ownexec-curr]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.ownexecCurr === ownerExecDisplayCurr);
+      });
+      syncOwnerExecFilterChips();
+      if (cachedOwnerCockpit) renderOwnerFinancialCockpitUI();
+    }
     let ownerBrPreset = 'today';
     let ownerAudPreset = 'month';
     let ownerDistActiveView = 'all';
@@ -30910,8 +31057,12 @@ ${reasons.join(' • ')}
       const brLbl = document.getElementById('own-exec-chip-br-lbl');
       const brName = brSel?.options[brSel.selectedIndex]?.textContent || 'كافة الفروع';
       if (brLbl) brLbl.textContent = brName;
+      const currTag = ownerExecDisplayCurr === 'SYP' ? 'بالليرة (ل.س)' : 'بالدولار ($)';
       const subEl = document.getElementById('own-exec-scope-sub');
-      if (subEl) subEl.textContent = `${brName} • ${pTxt}`;
+      if (subEl) subEl.textContent = `${brName} • ${pTxt} • ${currTag}`;
+      document.querySelectorAll('#own-exec-curr-bar [data-ownexec-curr]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.ownexecCurr === ownerExecDisplayCurr);
+      });
     }
 
     function onOwnerExecFilterChange() {
@@ -31032,6 +31183,14 @@ ${reasons.join(' • ')}
       document.getElementById('ck-cap-syp').textContent = `${capSyp < 0 ? '-' : ''}${fmt(Math.abs(capSyp), 0)}`;
       document.getElementById('ck-cap-rate').innerHTML = `صرف: ${fmtSypHtml(rate, 0)}`;
 
+      const dispCurr = ownerExecDisplayCurr === 'SYP' ? 'SYP' : 'USD';
+      const isSypMode = dispCurr === 'SYP';
+      const fmtEqHtml = (usdVal) => isSypMode ? fmtSypHtml(roundSyp(Number(usdVal || 0) * rate), 0) : fmtUsdHtml(Number(usdVal || 0), 3);
+      const eqFootLbl = isSypMode ? 'الإجمالي المعادل (ل.س)' : 'الإجمالي المعادل ($)';
+      document.querySelectorAll('#own-panel-exec [data-ck-curr]').forEach(box => {
+        box.classList.toggle('is-curr-focus', box.dataset.ckCurr === dispCurr);
+      });
+
       // Cards 2, 3, 4: Liquidity & Balances
       const showLiq = d.show_liquidity !== false;
       document.getElementById('ck-card-cash')?.classList.toggle('hidden', !showLiq);
@@ -31041,17 +31200,20 @@ ${reasons.join(' • ')}
         document.getElementById('ck-cb-cnt').textContent = fmt(d.cashboxes_count || 0, 0);
         document.getElementById('ck-cash-syp').textContent = fmt(d.cash_syp || 0, 0);
         document.getElementById('ck-cash-usd').innerHTML = fmtUsdHtml(d.cash_usd || 0, 3);
-        document.getElementById('ck-cash-eq').innerHTML = fmtUsdHtml(d.cash_usd_equiv || 0, 3);
+        const cashEqLbl = document.getElementById('ck-cash-eq-lbl'); if (cashEqLbl) cashEqLbl.textContent = eqFootLbl;
+        document.getElementById('ck-cash-eq').innerHTML = fmtEqHtml(d.cash_usd_equiv || 0);
 
         document.getElementById('ck-cust-cnt').textContent = fmt(d.customers_count || 0, 0);
         document.getElementById('ck-cust-syp').textContent = fmt(d.customers_syp || 0, 0);
         document.getElementById('ck-cust-usd').innerHTML = fmtUsdHtml(d.customers_usd || 0, 3);
-        document.getElementById('ck-cust-eq').innerHTML = fmtUsdHtml(d.customers_usd_equiv || 0, 3);
+        const custEqLbl = document.getElementById('ck-cust-eq-lbl'); if (custEqLbl) custEqLbl.textContent = eqFootLbl;
+        document.getElementById('ck-cust-eq').innerHTML = fmtEqHtml(d.customers_usd_equiv || 0);
 
         document.getElementById('ck-supp-cnt').textContent = fmt(d.suppliers_count || 0, 0);
         document.getElementById('ck-supp-syp').textContent = fmt(d.suppliers_syp || 0, 0);
         document.getElementById('ck-supp-usd').innerHTML = fmtUsdHtml(d.suppliers_usd || 0, 3);
-        document.getElementById('ck-supp-eq').innerHTML = fmtUsdHtml(d.suppliers_usd_equiv || 0, 3);
+        const suppEqLbl = document.getElementById('ck-supp-eq-lbl'); if (suppEqLbl) suppEqLbl.textContent = eqFootLbl;
+        document.getElementById('ck-supp-eq').innerHTML = fmtEqHtml(d.suppliers_usd_equiv || 0);
       }
 
       // Card 5: Inventory Value at Cost
@@ -31080,7 +31242,8 @@ ${reasons.join(' • ')}
       document.getElementById('ck-sales-cnt').textContent = fmt(d.sale_count || 0, 0);
       document.getElementById('ck-sales-syp').textContent = fmt(d.net_sales_syp || 0, 0);
       document.getElementById('ck-sales-usd').innerHTML = fmtUsdHtml(d.net_sales_usd || 0, 3);
-      document.getElementById('ck-sales-eq').innerHTML = fmtUsdHtml(d.net_sales_all_usd || 0, 3);
+      const salesEqLbl = document.getElementById('ck-sales-eq-lbl'); if (salesEqLbl) salesEqLbl.textContent = eqFootLbl;
+      document.getElementById('ck-sales-eq').innerHTML = fmtEqHtml(d.net_sales_all_usd || 0);
 
       // Card 7: Net Purchases
       const showPurch = d.show_purchases !== false && d.net_purch_all_usd !== null;
@@ -31089,12 +31252,13 @@ ${reasons.join(' • ')}
         document.getElementById('ck-purch-pill').textContent = isBranchScope ? scopeShort : 'إجمالي الشركة';
         document.getElementById('ck-purch-syp').textContent = fmt(d.net_purch_syp || 0, 0);
         document.getElementById('ck-purch-usd').innerHTML = fmtUsdHtml(d.net_purch_usd || 0, 3);
-        document.getElementById('ck-purch-eq').innerHTML = fmtUsdHtml(d.net_purch_all_usd || 0, 3);
+        const purchEqLbl = document.getElementById('ck-purch-eq-lbl'); if (purchEqLbl) purchEqLbl.textContent = eqFootLbl;
+        document.getElementById('ck-purch-eq').innerHTML = fmtEqHtml(d.net_purch_all_usd || 0);
       }
 
       syncOwnerExecFilterChips();
 
-      // Commercial Profit Breakdown Card (Non-Accounting Language: Sales − Cost of Goods = Goods Profit − Expenses/FX = Net Result)
+      // Commercial Profit Breakdown Card (Supports both USD & SYP Display Modes)
       const showProf = d.show_profit !== false && d.net_profit_usd !== null;
       const profCard = document.getElementById('ck-card-profit');
       profCard?.classList.toggle('hidden', !showProf);
@@ -31103,27 +31267,35 @@ ${reasons.join(' • ')}
         const gp = Number(d.gross_profit_usd || 0);
         const np = Number(d.net_profit_usd || 0);
         const cogsUsd = Number((salesUsd - gp).toFixed(4));
-        const otherNetImpact = Number((np - gp).toFixed(4)); // negative = net expenses/fx loss, positive = net extra gain
+        const otherNetImpact = Number((np - gp).toFixed(4));
         const gpSyp = roundSyp(gp * rate);
         const npSyp = roundSyp(np * rate);
         const isLoss = np < -0.0005;
         const pctOf = (v) => salesUsd > 0.001 ? `${fmt((v / salesUsd) * 100, 1)}%` : '—';
         const fmtUsdSigned = (v) => `${v < -0.0005 ? '-' : ''}$${fmt(Math.abs(v), 3)}`;
+        const fmtSypSigned = (v) => {
+          const s = roundSyp(v * rate);
+          return `${s < 0 ? '-' : ''}${fmt(Math.abs(s), 0)} ل.س`;
+        };
+        const fmtDispSigned = (v) => isSypMode ? fmtSypSigned(v) : fmtUsdSigned(v);
+        const fmtDispAbs = (v) => isSypMode ? `${fmt(Math.abs(roundSyp(v * rate)), 0)} ل.س` : `$${fmt(Math.abs(v), 3)}`;
 
         const setEl = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
         setEl('ck-prof-title', 'ملخص ربح البضاعة والعمل');
-        setEl('ck-prof-margin-pill', `${scopeShort} • المبلغ ($) / %`);
+        setEl('ck-prof-margin-pill', `${scopeShort} • ${isSypMode ? 'بالليرة (ل.س)' : 'بالدولار ($)'} / %`);
         setEl('ck-prof-sales-sub', `${fmt(d.sale_count || 0, 0)} فاتورة خلال الفترة`);
-        setEl('ck-prof-sales-usd', fmtUsdSigned(salesUsd));
+        setEl('ck-prof-sales-usd', fmtDispSigned(salesUsd));
         setEl('ck-prof-sales-pct', salesUsd > 0.001 ? '100%' : '—');
 
-        setEl('ck-prof-cogs-usd', fmtUsdSigned(cogsUsd));
+        setEl('ck-prof-cogs-usd', fmtDispSigned(cogsUsd));
         setEl('ck-prof-cogs-pct', pctOf(cogsUsd));
 
-        setEl('ck-gprof-sub', fmtUsdSigned(gp));
+        setEl('ck-gprof-sub', fmtDispSigned(gp));
         const gmPct = (d.gross_margin_pct !== null && d.gross_margin_pct !== undefined) ? `${fmt(d.gross_margin_pct, 1)}%` : pctOf(gp);
         setEl('ck-gprof-pct', gmPct);
-        setEl('ck-gprof-syp-sub', `قبل خصم المصاريف • ≈ ${gpSyp < 0 ? '-' : ''}${fmt(Math.abs(gpSyp), 0)} ل.س`);
+        setEl('ck-gprof-syp-sub', isSypMode
+          ? `قبل خصم المصاريف • ≈ ${fmtUsdSigned(gp)}`
+          : `قبل خصم المصاريف • ≈ ${gpSyp < 0 ? '-' : ''}${fmt(Math.abs(gpSyp), 0)} ل.س`);
 
         const expRow = document.getElementById('ck-prof-exp-row');
         const expSign = document.getElementById('ck-prof-exp-sign');
@@ -31134,7 +31306,7 @@ ${reasons.join(' • ')}
           expSign.className = `own-profit-sign ${isExpGain ? 'is-plus' : 'is-minus'}`;
         }
         setEl('ck-prof-exp-lbl', isExpGain ? 'صافي إيرادات وفروقات صرف إضافية' : 'المصاريف وفروقات الصرف');
-        setEl('ck-prof-exp-usd', isExpGain ? `+$${fmt(Math.abs(otherNetImpact), 3)}` : `$${fmt(Math.abs(otherNetImpact), 3)}`);
+        setEl('ck-prof-exp-usd', isExpGain ? `+${fmtDispAbs(otherNetImpact)}` : fmtDispAbs(otherNetImpact));
         setEl('ck-prof-exp-pct', pctOf(Math.abs(otherNetImpact)));
 
         const netRow = document.getElementById('ck-prof-net-row');
@@ -31145,8 +31317,13 @@ ${reasons.join(' • ')}
         }
         if (netSign) netSign.className = `own-profit-sign ${isLoss ? 'is-loss' : 'is-eq'}`;
         setEl('ck-prof-net-lbl', isLoss ? 'صافي خسارة الفترة (بعد المصاريف)' : 'صافي ربح الفترة (بعد المصاريف)');
-        setEl('ck-prof-usd', fmtUsdSigned(np));
-        setEl('ck-prof-syp', `${npSyp < 0 ? '-' : ''}${fmt(Math.abs(npSyp), 0)}`);
+        setEl('ck-prof-usd', fmtDispSigned(np));
+        const altSub = document.getElementById('ck-prof-alt-sub');
+        if (altSub) {
+          altSub.innerHTML = isSypMode
+            ? `المعادل بالدولار: <span id="ck-prof-syp" class="num font-bold">${escapeHtmlText(fmtUsdSigned(np))}</span>`
+            : `المعادل بالليرة: <span id="ck-prof-syp" class="num font-bold">${npSyp < 0 ? '-' : ''}${fmt(Math.abs(npSyp), 0)}</span> ل.س`;
+        }
         const nmPct = (d.net_margin_pct !== null && d.net_margin_pct !== undefined) ? `${fmt(d.net_margin_pct, 1)}%` : pctOf(np);
         setEl('ck-prof-net-pct', nmPct);
       }
@@ -31156,56 +31333,65 @@ ${reasons.join(' • ')}
       const d = cachedOwnerCockpit;
       if (!d) { toast('لا توجد بيانات للتصدير', 'info'); return; }
       const rate = Math.max(1, Number(d.exchange_rate || state.settings.exchange_rate || 15000));
+      const isSypMode = ownerExecDisplayCurr === 'SYP';
+      const fmtEqCell = (usdVal) => {
+        const v = Number(usdVal || 0);
+        if (isSypMode) {
+          const s = roundSyp(v * rate);
+          return `${s < 0 ? '-' : ''}${fmt(Math.abs(s), 0)} ل.س`;
+        }
+        return `${v < -0.0005 ? '-' : ''}$${fmt(Math.abs(v), 3)}`;
+      };
       const rows = [];
 
-      rows.push({ sec: true, title: 'القسم الأول: الأرصدة التراكمية الآن (لا تتأثر بفلتر التاريخ)' });
+      rows.push({ sec: true, title: 'القسم الأول: الأرصدة الحالية (لا تتأثر بفلتر التاريخ)' });
       rows.push({
         name: 'رأس المال الأساسي (إجمالي الشركة)',
         syp: `${fmt(d.basic_capital_syp, 0)} ل.س`,
         usd: `$${fmt(d.basic_capital_usd, 3)}`,
-        eq: `$${fmt(d.basic_capital_usd, 3)}`
+        eq: fmtEqCell(d.basic_capital_usd)
       });
       if (d.show_liquidity !== false) {
         rows.push({
           name: `النقدية بالصناديق (${d.cashboxes_count || 0} صندوق)`,
           syp: `${fmt(d.cash_syp, 0)} ل.س`,
           usd: `$${fmt(d.cash_usd, 3)}`,
-          eq: `$${fmt(d.cash_usd_equiv, 3)}`
+          eq: fmtEqCell(d.cash_usd_equiv)
         });
         rows.push({
           name: `لنا عند الزبائن (${d.customers_count || 0} زبون)`,
           syp: `${fmt(d.customers_syp, 0)} ل.س`,
           usd: `$${fmt(d.customers_usd, 3)}`,
-          eq: `$${fmt(d.customers_usd_equiv, 3)}`
+          eq: fmtEqCell(d.customers_usd_equiv)
         });
         rows.push({
           name: `علينا للموردين (${d.suppliers_count || 0} مورد — الشركة)`,
           syp: `${fmt(d.suppliers_syp, 0)} ل.س`,
           usd: `$${fmt(d.suppliers_usd, 3)}`,
-          eq: `$${fmt(d.suppliers_usd_equiv, 3)}`
+          eq: fmtEqCell(d.suppliers_usd_equiv)
         });
       }
       rows.push({
-        name: `قيمة المخزون بالتكلفة (${d.inventory_items_count || 0} مادة)`,
+        name: `قيمة البضاعة بالمستودع (${d.inventory_items_count || 0} مادة)`,
         syp: `${fmt(d.inventory_syp, 0)} ل.س`,
         usd: `$${fmt(d.inventory_usd, 3)}`,
-        eq: `$${fmt(d.inventory_usd, 3)}`
+        eq: fmtEqCell(d.inventory_usd)
       });
 
       if (d.show_period !== false) {
-        rows.push({ sec: true, title: `القسم الثاني: حركة وأداء الفترة (${d.dateFrom || 'البداية'} ← ${d.dateTo || 'اليوم'})` });
+        rows.push({ sec: true, title: `القسم الثاني: حركة وأرباح الفترة (${d.dateFrom || 'البداية'} ← ${d.dateTo || 'اليوم'})` });
         rows.push({
           name: `صافي المبيعات (${d.sale_count || 0} فاتورة)`,
           syp: `${fmt(d.net_sales_syp, 0)} ل.س`,
           usd: `$${fmt(d.net_sales_usd, 3)}`,
-          eq: `$${fmt(d.net_sales_all_usd, 3)}`
+          eq: fmtEqCell(d.net_sales_all_usd)
         });
         if (d.show_purchases !== false && d.net_purch_all_usd !== null) {
           rows.push({
             name: 'صافي المشتريات',
             syp: `${fmt(d.net_purch_syp, 0)} ل.س`,
             usd: `$${fmt(d.net_purch_usd, 3)}`,
-            eq: `$${fmt(d.net_purch_all_usd, 3)}`
+            eq: fmtEqCell(d.net_purch_all_usd)
           });
         }
         if (d.show_profit !== false && d.net_profit_usd !== null) {
@@ -31222,25 +31408,25 @@ ${reasons.join(' • ')}
             name: '(-) تكلفة البضاعة المباعة',
             syp: `${fmt(Math.abs(cogsSyp), 0)} ل.س`,
             usd: `$${fmt(Math.abs(cogsUsd), 3)}`,
-            eq: `$${fmt(Math.abs(cogsUsd), 3)}`
+            eq: fmtEqCell(Math.abs(cogsUsd))
           });
           rows.push({
             name: `(=) ربح البضاعة (الربح الإجمالي${d.gross_margin_pct != null ? ' — ' + fmt(d.gross_margin_pct, 1) + '%' : ''})`,
             syp: `${gpSyp < 0 ? '-' : ''}${fmt(Math.abs(gpSyp), 0)} ل.س`,
             usd: `${gp < 0 ? '-' : ''}$${fmt(Math.abs(gp), 3)}`,
-            eq: `${gp < 0 ? '-' : ''}$${fmt(Math.abs(gp), 3)}`
+            eq: fmtEqCell(gp)
           });
           rows.push({
             name: otherImpact > 0.0005 ? '(+) صافي إيرادات وفروقات صرف' : '(-) المصاريف وفروقات الصرف',
             syp: `${fmt(othSyp, 0)} ل.س`,
             usd: `$${fmt(Math.abs(otherImpact), 3)}`,
-            eq: `$${fmt(Math.abs(otherImpact), 3)}`
+            eq: fmtEqCell(Math.abs(otherImpact))
           });
           rows.push({
             name: np < 0 ? '(=) صافي خسارة الفترة (بعد المصاريف)' : '(=) صافي ربح الفترة (بعد المصاريف)',
             syp: `${npSyp < 0 ? '-' : ''}${fmt(Math.abs(npSyp), 0)} ل.س`,
             usd: `${np < 0 ? '-' : ''}$${fmt(Math.abs(np), 3)}`,
-            eq: `${np < 0 ? '-' : ''}$${fmt(Math.abs(np), 3)}`
+            eq: fmtEqCell(np)
           });
         }
       }
@@ -31250,20 +31436,23 @@ ${reasons.join(' • ')}
         : `<tr><td class="bold">${escapeHtmlText(r.name)}</td><td class="num bold">${r.syp}</td><td class="num bold">${r.usd}</td><td class="num bold">${r.eq}</td></tr>`
       ).join('');
 
+      const eqColTitle = isSypMode ? 'الإجمالي المعادل (ل.س)' : 'الإجمالي المعادل ($)';
+      const boxCurrUnit = isSypMode ? '(ل.س)' : '($)';
       openStyledPrintPdf({
-        reportTitle: 'تقرير الموقف المالي التنفيذي',
+        reportTitle: `تقرير الموقف المالي التنفيذي ${boxCurrUnit}`,
         metaItems: [
           { label: 'النطاق', value: d.scopeName || 'كافة الفروع' },
           { label: 'فترة الحركة', value: `${d.dateFrom || 'البداية'} ← ${d.dateTo || 'اليوم'}` },
+          { label: 'عملة العرض', value: isSypMode ? 'الليرة السورية (ل.س)' : 'الدولار الأمريكي ($)' },
           { label: 'سعر الصرف', value: `${fmt(rate, 0)} ل.س` }
         ],
         summaryBoxes: [
-          { label: 'رأس المال الأساسي ($)', value: `$${fmt(d.basic_capital_usd, 3)}`, num: true },
-          ...(d.show_liquidity !== false ? [{ label: 'إجمالي النقدية ($)', value: `$${fmt(d.cash_usd_equiv, 3)}`, num: true, accent: true }] : []),
-          { label: 'قيمة المخزون ($)', value: `$${fmt(d.inventory_usd, 3)}`, num: true },
-          ...(d.show_period !== false ? [{ label: 'صافي المبيعات ($)', value: `$${fmt(d.net_sales_all_usd, 3)}`, num: true, accent: true }] : [])
+          { label: `رأس المال الأساسي ${boxCurrUnit}`, value: fmtEqCell(d.basic_capital_usd), num: !isSypMode },
+          ...(d.show_liquidity !== false ? [{ label: `إجمالي النقدية ${boxCurrUnit}`, value: fmtEqCell(d.cash_usd_equiv), num: !isSypMode, accent: true }] : []),
+          { label: `قيمة البضاعة ${boxCurrUnit}`, value: fmtEqCell(d.inventory_usd), num: !isSypMode },
+          ...(d.show_period !== false ? [{ label: `صافي المبيعات ${boxCurrUnit}`, value: fmtEqCell(d.net_sales_all_usd), num: !isSypMode, accent: true }] : [])
         ],
-        headers: ['البند', 'بالليرة السورية (ل.س)', 'بالدولار ($ USD)', 'الإجمالي المعادل ($)'],
+        headers: ['البند', 'بالليرة السورية (ل.س)', 'بالدولار ($ USD)', eqColTitle],
         rowsHtml,
         editorial: true,
         footerNote: 'تقرير الموقف المالي صادر عن ' + getCompanyName()

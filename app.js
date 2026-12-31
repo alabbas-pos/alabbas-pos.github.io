@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v174 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v175 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 174;
-    const APP_VERSION_LABEL = 'v174';
+    const APP_VERSION_NUM = 175;
+    const APP_VERSION_LABEL = 'v175';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -249,6 +249,14 @@
         return 'uncertain';
       };
       return { id, persisted, clear, handleError };
+    }
+
+    function formatIdemErrMsg(idem, err) {
+      const detail = err?.message || err || '';
+      if (idem && idem.persisted === false) {
+        return 'انقطع الاتصال وتعذّر حفظ معرّف المحاولة محلياً — النتيجة غير مؤكدة، راجع السجل قبل إعادة الإرسال: ' + detail;
+      }
+      return 'حدث خطأ في الاتصال (معرّف منع التكرار محفوظ محلياً — راجع السجل عند تحديث الصفحة): ' + detail;
     }
 
     async function guardAccountingPost(scopeKey, payload, labelAr = 'القيد المحاسبي') {
@@ -530,7 +538,7 @@
     }
     function getCompanyName() { return getCompanyProfile().name; }
 
-    function openAppDialog({ title = 'تأكيد', message = '', messageHtml = null, dangerTheme = false, requireInput = false, optionalInput = false, showDate = false, defaultDate = '', minDate = '', dateLabel = 'تاريخ القيد العكسي (افتراضياً اليوم)', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger', cancelText = 'إلغاء', cancelClass = 'btn-outline' }) {
+    function openAppDialog({ title = 'تأكيد', message = '', messageHtml = null, dangerTheme = false, requireInput = false, optionalInput = false, defaultValue = '', showDate = false, defaultDate = '', minDate = '', dateLabel = 'تاريخ القيد العكسي (افتراضياً اليوم)', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger', cancelText = 'إلغاء', cancelClass = 'btn-outline' }) {
       return new Promise((resolve) => {
         const backdrop = document.getElementById('custom-modal-backdrop');
         const cardEl = backdrop?.querySelector('.custom-modal-card');
@@ -556,7 +564,7 @@
         cancelBtn.className = `${cancelClass} btn-sm`;
         const showInput = requireInput || optionalInput;
         inputWrap.classList.toggle('hidden', !showInput);
-        inputEl.value = '';
+        inputEl.value = defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : '';
         inputEl.placeholder = placeholder;
         dateWrap.classList.toggle('hidden', !showDate);
         const dateLblEl = document.getElementById('cmodal-date-lbl');
@@ -566,7 +574,7 @@
           if (minDate) dateEl.min = minDate; else dateEl.removeAttribute('min');
         }
         backdrop.classList.remove('hidden');
-        if (showInput) setTimeout(() => inputEl.focus(), 40);
+        if (showInput) setTimeout(() => { inputEl.focus(); if (inputEl.value) inputEl.select?.(); }, 40);
 
         const cleanup = (res) => {
           backdrop.classList.add('hidden');
@@ -2188,6 +2196,8 @@
         setSubScreenTitle('التصنيع والإنتاج');
       } else if (mode === 'new') {
         setSubScreenTitle('سند تصنيع جديد');
+        if (typeof renderMfgTemplatesUI === 'function') renderMfgTemplatesUI();
+        if (typeof renderMfgInputs === 'function') renderMfgInputs();
       } else {
         setSubScreenTitle('سجل سندات التصنيع');
         renderMfgOrdersTable();
@@ -4449,11 +4459,10 @@
             .select('item_id')
             .in('invoice_id', invIds)
             .limit(800);
-          if (!lineErr && Array.isArray(lines)) {
-            for (const row of lines) {
-              const id = Number(row.item_id || 0);
-              if (id > 0) serverCounts[String(id)] = (serverCounts[String(id)] || 0) + 1;
-            }
+          if (lineErr || !Array.isArray(lines)) return;
+          for (const row of lines) {
+            const id = Number(row.item_id || 0);
+            if (id > 0) serverCounts[String(id)] = (serverCounts[String(id)] || 0) + 1;
           }
         }
         store[k] = { serverCounts, localCounts: {}, syncedAt: Date.now() };
@@ -12511,7 +12520,7 @@
           syncVoucherImpactCard();
         } catch (err) {
           if (idem) idem.handleError(err);
-          toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+          toast(formatIdemErrMsg(idem, err), 'error');
         } finally {
           submitLocks.vch = false;
           btn.disabled = false;
@@ -12683,7 +12692,7 @@
         syncVoucherImpactCard();
       } catch (err) {
         if (idem) idem.handleError(err);
-        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+        toast(formatIdemErrMsg(idem, err), 'error');
       } finally {
         submitLocks.vch = false;
         btn.disabled = false;
@@ -13992,7 +14001,7 @@
         syncCashTransferImpactCard();
       } catch (err) {
         if (idem) idem.handleError(err);
-        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+        toast(formatIdemErrMsg(idem, err), 'error');
       } finally {
         submitLocks.cashTrf = false;
         if (btn) btn.disabled = false;
@@ -15190,7 +15199,7 @@
       const outIt = state.items.find(i => i.id === outId);
       applyQtyInputMode(document.getElementById('mfg-output-qty'), Boolean(outIt && isItemIntegerOnly(outIt, 'base')));
       filterMfgInputItems(true);
-      recalcMfgCost();
+      renderMfgInputs();
     }
     function onMfgInSelect() {
       const hintEl = document.getElementById('mfg-in-stock-hint');
@@ -15345,27 +15354,416 @@
     function setAdjLogStatusFilter(st) { adjLogStatusFilter = st || 'all'; renderStockAdjustmentsTable(); }
     function setReqLogStatusFilter(st) { reqLogStatusFilter = st || 'all'; renderStockRequestsLists(); }
 
+    // =========================================================================
+    // v175: MANUFACTURING PACKAGING CLASSIFIER & PRODUCTION TEMPLATES ENGINE
+    // =========================================================================
+    let activeMfgTemplateId = null;
+    let activeMfgTemplateScale = 1;
+
+    function getMfgTemplatesStorageKey() {
+      const brId = Number(userProfile?.branch_id || 0);
+      return `pos_smart_mfg_templates_v175_br_${brId}`;
+    }
+
+    function isMfgInputPackaging(inputItem, outItem) {
+      if (!inputItem || !outItem) return false;
+      const inUid = Number(inputItem.unit_id || 0);
+      const outUid = Number(outItem.unit_id || 0);
+      if (inUid > 0 && outUid > 0) return inUid !== outUid;
+      return false;
+    }
+
+    function computeMfgWeightSummary(inputs, outItem, outQty) {
+      const outUnit = outItem ? (getUnitName(outItem.unit_id) || '') : '';
+      let coreQty = 0;
+      let coreCount = 0;
+      let packCount = 0;
+      const packByUnit = new Map();
+
+      (inputs || []).forEach(l => {
+        const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
+        const q = Number(l.qty || 0);
+        if (isMfgInputPackaging(itObj, outItem)) {
+          packCount += 1;
+          const uName = itObj ? (getUnitName(itObj.unit_id) || 'قطعة') : 'قطعة';
+          packByUnit.set(uName, (packByUnit.get(uName) || 0) + q);
+        } else {
+          coreCount += 1;
+          coreQty += q;
+        }
+      });
+
+      const packParts = [];
+      packByUnit.forEach((val, uName) => {
+        const isWhole = Math.abs(val - Math.round(val)) < 1e-6;
+        packParts.push(`${fmt(val, isWhole ? 0 : 3)} ${uName}`);
+      });
+
+      const diff = Number((Number(outQty || 0) - coreQty).toFixed(4));
+      const hasBoth = Number(outQty || 0) > 0 && coreQty > 0;
+      const isExactMatch = hasBoth && Math.abs(diff) <= 0.001;
+
+      return {
+        outUnit,
+        coreQty: Number(coreQty.toFixed(4)),
+        coreCount,
+        packCount,
+        packText: packParts.join(' + '),
+        diff,
+        hasBoth,
+        isExactMatch
+      };
+    }
+
+    function normalizeMfgTemplateObj(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const name = String(raw.name || '').trim();
+      const outputItemId = Number(raw.outputItemId || 0);
+      const outputQty = Number(raw.outputQty || 0);
+      const inputs = Array.isArray(raw.inputs)
+        ? raw.inputs
+            .map(x => ({ item_id: Number(x?.item_id || 0), qty: Number(x?.qty || 0) }))
+            .filter(x => x.item_id > 0 && x.qty > 0)
+        : [];
+      if (!name || !outputItemId || outputQty <= 0 || !inputs.length) return null;
+      return {
+        id: String(raw.id || ('mtpl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        name,
+        outputItemId,
+        outputQty,
+        inputs,
+        notes: String(raw.notes || '').trim(),
+        updatedAt: raw.updatedAt || new Date().toISOString()
+      };
+    }
+
+    function getMfgTemplatesList() {
+      try {
+        const raw = localStorage.getItem(getMfgTemplatesStorageKey());
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr)) return arr.map(normalizeMfgTemplateObj).filter(Boolean);
+      } catch (_) {}
+      return [];
+    }
+
+    function persistMfgTemplatesList(list) {
+      const clean = (list || []).map(normalizeMfgTemplateObj).filter(Boolean).slice(0, 40);
+      try { localStorage.setItem(getMfgTemplatesStorageKey(), JSON.stringify(clean)); } catch (_) {}
+      renderMfgTemplatesUI();
+      return clean;
+    }
+
+    function renderMfgTemplatesUI() {
+      const list = getMfgTemplatesList();
+      const badge = document.getElementById('mfg-tpl-count-badge');
+      const chipsWrap = document.getElementById('mfg-templates-chips');
+      const activeBar = document.getElementById('mfg-active-tpl-bar');
+      const activeLbl = document.getElementById('mfg-active-tpl-lbl');
+      if (badge) badge.textContent = fmt(list.length, 0);
+
+      const activeTpl = activeMfgTemplateId ? list.find(t => t.id === activeMfgTemplateId) : null;
+      if (!activeTpl) activeMfgTemplateId = null;
+
+      if (chipsWrap) {
+        if (!list.length) {
+          chipsWrap.innerHTML = `<span class="text-xs text-muted">اختر المنتج ومكوّنات الخلطة ثم اضغط «+ حفظ كقالب» لإعادة استخدامها بلمسة واحدة</span>`;
+        } else {
+          chipsWrap.innerHTML = list.map(t => {
+            const outIt = (state.items || []).find(i => Number(i.id) === Number(t.outputItemId));
+            const uName = outIt ? (getUnitName(outIt.unit_id) || '') : '';
+            const isAct = t.id === activeMfgTemplateId;
+            return `<button type="button" class="mfg-tpl-chip ${isAct ? 'is-active' : ''}" onclick="applyMfgTemplate('${escapeHtmlText(t.id)}')">
+              <span>${escapeHtmlText(t.name)}</span>
+              <span class="mfg-tpl-chip-sub">${fmt(t.outputQty, 2)}${uName ? ' ' + escapeHtmlText(uName) : ''}</span>
+            </button>`;
+          }).join('');
+        }
+      }
+
+      if (activeBar) {
+        activeBar.classList.toggle('hidden', !activeTpl);
+        if (activeTpl && activeLbl) {
+          const outIt = (state.items || []).find(i => Number(i.id) === Number(activeTpl.outputItemId));
+          const uName = outIt ? (getUnitName(outIt.unit_id) || '') : '';
+          activeLbl.textContent = `القالب النشط: ${activeTpl.name} (${fmt(activeTpl.outputQty, 2)}${uName ? ' ' + uName : ''} • ${activeTpl.inputs.length} مكوّنات)`;
+        }
+        activeBar.querySelectorAll('[data-mscale]').forEach(b => {
+          const sc = b.dataset.mscale;
+          const isAct = sc === 'custom'
+            ? ![0.5, 1, 2].includes(Number(activeMfgTemplateScale))
+            : Math.abs(Number(sc) - Number(activeMfgTemplateScale)) < 1e-6;
+          b.classList.toggle('is-active', isAct);
+        });
+      }
+    }
+
+    function applyMfgTemplate(tplId, scale = 1) {
+      const list = getMfgTemplatesList();
+      const tpl = list.find(t => t.id === tplId);
+      if (!tpl) { toast('لم يتم العثور على القالب', 'error'); return; }
+      const outIt = (state.items || []).find(i => Number(i.id) === Number(tpl.outputItemId) && i.is_active);
+      if (!outIt) { toast('المنتج التام في هذا القالب غير موجود أو معطّل', 'error'); return; }
+
+      const mult = Math.max(0.01, Number(scale || 1));
+      activeMfgTemplateId = tpl.id;
+      activeMfgTemplateScale = mult;
+
+      const outIsInt = isItemIntegerOnly(outIt, 'base');
+      const scaledOutQty = outIsInt ? Math.max(1, Math.round(tpl.outputQty * mult)) : Number((tpl.outputQty * mult).toFixed(4));
+
+      const outHid = document.getElementById('mfg-output-item');
+      const outQtyEl = document.getElementById('mfg-output-qty');
+      if (outHid) outHid.value = String(outIt.id);
+      if (outQtyEl) outQtyEl.value = String(scaledOutQty);
+      syncSmartItemPicker('mfgOut', true);
+
+      // Preserve any packaging lines already added by user when only rescaling the same template? No — load core cleanly:
+      const loadedLines = [];
+      let skippedCount = 0;
+      for (const inp of tpl.inputs) {
+        const itObj = (state.items || []).find(i => Number(i.id) === Number(inp.item_id) && i.is_active);
+        if (!itObj) { skippedCount += 1; continue; }
+        const intOnly = isItemIntegerOnly(itObj, 'base');
+        const q = intOnly ? Math.max(1, Math.round(inp.qty * mult)) : Number((inp.qty * mult).toFixed(4));
+        loadedLines.push({
+          item_id: itObj.id,
+          name: itObj.name,
+          qty: q,
+          unit_cost_usd: Number(itObj.avg_cost_usd || 0)
+        });
+      }
+      mfgInputs = loadedLines;
+
+      if (tpl.notes && !document.getElementById('mfg-notes')?.value?.trim()) {
+        const notesEl = document.getElementById('mfg-notes');
+        if (notesEl) notesEl.value = tpl.notes;
+      }
+
+      onMfgOutputChange();
+      renderMfgTemplatesUI();
+      toast(
+        skippedCount > 0
+          ? `تم تحميل قالب «${tpl.name}» (مع تجاوز ${skippedCount} مادة غير متاحة) — أضف الأكياس إن لزم`
+          : `✓ تم تحميل قالب «${tpl.name}»${mult !== 1 ? ` (× ${mult})` : ''} — أضف الأكياس إن لزم`,
+        'success'
+      );
+    }
+
+    function scaleActiveMfgTemplate(mult) {
+      if (!activeMfgTemplateId) return;
+      applyMfgTemplate(activeMfgTemplateId, mult);
+    }
+
+    async function scaleActiveMfgTemplateCustom() {
+      if (!activeMfgTemplateId) return;
+      const val = await openAppDialog({
+        title: 'مضاعف وجبة مخصّص',
+        message: 'أدخل معامل الضرب للوجبة (مثلاً: 1.5 أو 3 أو 0.25):',
+        requireInput: true,
+        defaultValue: String(activeMfgTemplateScale || 1),
+        placeholder: 'مثال: 1.5',
+        okText: 'تطبيق',
+        okClass: 'btn-primary'
+      });
+      if (val === null) return;
+      const mult = Number(normalizeAsciiDigits(val));
+      if (!Number.isFinite(mult) || mult <= 0) { toast('أدخل رقماً موجباً صحيحاً', 'error'); return; }
+      applyMfgTemplate(activeMfgTemplateId, mult);
+    }
+
+    function buildTemplateInputsFromForm(outItem) {
+      const coreOnly = mfgInputs.filter(l => {
+        const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
+        return !isMfgInputPackaging(itObj, outItem);
+      });
+      const excludedPack = mfgInputs.length - coreOnly.length;
+      const finalInputs = (coreOnly.length > 0 ? coreOnly : mfgInputs).map(l => ({
+        item_id: Number(l.item_id),
+        qty: Number(l.qty)
+      }));
+      return { finalInputs, excludedPack: coreOnly.length > 0 ? excludedPack : 0 };
+    }
+
+    async function saveCurrentAsMfgTemplate() {
+      const outId = Number(document.getElementById('mfg-output-item')?.value || 0);
+      const outQty = Number(document.getElementById('mfg-output-qty')?.value || 0);
+      const outIt = (state.items || []).find(i => Number(i.id) === outId);
+      if (!outIt || outQty <= 0 || !mfgInputs.length) {
+        toast('اختر المنتج التام والكمية وأضف مكوّنات الخلطة أولاً ثم احفظها كقالب', 'error');
+        return;
+      }
+      const { finalInputs, excludedPack } = buildTemplateInputsFromForm(outIt);
+      const uName = getUnitName(outIt.unit_id) || '';
+      const defName = `${outIt.name} (${fmt(outQty, 0)}${uName ? ' ' + uName : ''})`;
+      const noteTxt = excludedPack > 0
+        ? `سيُحفظ القالب بـ ${finalInputs.length} مكوّنات خلطة (مع استثناء ${excludedPack} بند تغليف/أكياس لتبقى مرنة لكل وجبة).`
+        : `سيُحفظ القالب بـ ${finalInputs.length} مكوّنات (ويمكنك إضافة الأكياس المتغيّرة بحرية عند كل وجبة).`;
+      const name = await openAppDialog({
+        title: 'حفظ قالب تصنيع جديد',
+        message: noteTxt,
+        requireInput: true,
+        defaultValue: defName,
+        placeholder: 'اسم القالب (مثال: خلطة سوبر 560 كغ)',
+        okText: 'حفظ القالب',
+        okClass: 'btn-primary'
+      });
+      if (!name) return;
+
+      const list = getMfgTemplatesList();
+      const newTpl = normalizeMfgTemplateObj({
+        name,
+        outputItemId: outId,
+        outputQty: outQty,
+        inputs: finalInputs,
+        notes: (document.getElementById('mfg-notes')?.value || '').trim()
+      });
+      if (!newTpl) { toast('تعذر حفظ القالب', 'error'); return; }
+      list.unshift(newTpl);
+      activeMfgTemplateId = newTpl.id;
+      activeMfgTemplateScale = 1;
+      persistMfgTemplatesList(list);
+      toast(`✓ تم حفظ قالب «${newTpl.name}» بنجاح`, 'success');
+    }
+
+    async function updateActiveMfgTemplate() {
+      if (!activeMfgTemplateId) return;
+      const list = getMfgTemplatesList();
+      const idx = list.findIndex(t => t.id === activeMfgTemplateId);
+      if (idx < 0) return;
+      const outId = Number(document.getElementById('mfg-output-item')?.value || 0);
+      const outQty = Number(document.getElementById('mfg-output-qty')?.value || 0);
+      const outIt = (state.items || []).find(i => Number(i.id) === outId);
+      if (!outIt || outQty <= 0 || !mfgInputs.length) {
+        toast('أكمل بيانات المنتج والمكوّنات قبل تحديث القالب', 'error');
+        return;
+      }
+      const { finalInputs, excludedPack } = buildTemplateInputsFromForm(outIt);
+      const msg = excludedPack > 0
+        ? `تحديث قالب «${list[idx].name}» بالمكوّنات الحالية (${finalInputs.length} مكوّنات خلطة — دون حفظ الأكياس/التغليف)؟`
+        : `تحديث قالب «${list[idx].name}» بالكمية والمكوّنات الحالية؟`;
+      if (!(await openAppDialog({ title: 'تحديث القالب', message: msg, okText: 'حفظ التعديل', okClass: 'btn-primary' }))) return;
+      list[idx] = normalizeMfgTemplateObj({
+        ...list[idx],
+        outputItemId: outId,
+        outputQty: outQty,
+        inputs: finalInputs,
+        notes: (document.getElementById('mfg-notes')?.value || '').trim(),
+        updatedAt: new Date().toISOString()
+      });
+      activeMfgTemplateScale = 1;
+      persistMfgTemplatesList(list);
+      toast(`✓ تم تحديث قالب «${list[idx].name}»`, 'success');
+    }
+
+    async function renameActiveMfgTemplate() {
+      if (!activeMfgTemplateId) return;
+      const list = getMfgTemplatesList();
+      const idx = list.findIndex(t => t.id === activeMfgTemplateId);
+      if (idx < 0) return;
+      const newName = await openAppDialog({
+        title: 'تغيير اسم القالب',
+        message: 'أدخل الاسم الجديد للقالب:',
+        requireInput: true,
+        defaultValue: list[idx].name,
+        placeholder: 'اسم القالب...',
+        okText: 'حفظ الاسم',
+        okClass: 'btn-primary'
+      });
+      if (!newName) return;
+      list[idx].name = newName;
+      list[idx].updatedAt = new Date().toISOString();
+      persistMfgTemplatesList(list);
+      toast('✓ تم تعديل اسم القالب', 'success');
+    }
+
+    async function deleteActiveMfgTemplate() {
+      if (!activeMfgTemplateId) return;
+      const list = getMfgTemplatesList();
+      const tpl = list.find(t => t.id === activeMfgTemplateId);
+      if (!tpl) return;
+      if (!(await uiConfirm(`هل أنت متأكد من حذف قالب «${tpl.name}» نهائياً؟`, 'حذف قالب تصنيع', 'حذف'))) return;
+      const next = list.filter(t => t.id !== activeMfgTemplateId);
+      activeMfgTemplateId = null;
+      activeMfgTemplateScale = 1;
+      persistMfgTemplatesList(next);
+      toast('تم حذف القالب بنجاح', 'success');
+    }
+
+    function clearActiveMfgTemplate() {
+      activeMfgTemplateId = null;
+      activeMfgTemplateScale = 1;
+      renderMfgTemplatesUI();
+    }
+
+    function quickAddMfgPackaging() {
+      openItemPickerSheet('mfgIn');
+    }
+
+    async function editMfgInputQty(idx) {
+      const line = mfgInputs[idx];
+      if (!line) return;
+      const itObj = (state.items || []).find(x => Number(x.id) === Number(line.item_id));
+      const uName = itObj ? (getUnitName(itObj.unit_id) || '') : '';
+      const isInt = Boolean(itObj && isItemIntegerOnly(itObj, 'base'));
+      const val = await openAppDialog({
+        title: `تعديل كمية «${line.name}»`,
+        message: `أدخل الكمية الجديدة${uName ? ` (${uName})` : ''}:`,
+        requireInput: true,
+        defaultValue: String(line.qty),
+        placeholder: isInt ? 'عدد صحيح...' : 'الكمية...',
+        okText: 'تحديث',
+        okClass: 'btn-primary'
+      });
+      if (val === null) return;
+      const num = Number(normalizeAsciiDigits(val));
+      if (!Number.isFinite(num) || num <= 0) { toast('أدخل كمية صحيحة أكبر من صفر', 'error'); return; }
+      if (isInt && !isStrictIntegerQty(num)) {
+        toast(`المادة «${line.name}» قطع صحيحة ولا تقبل الكسور`, 'error');
+        return;
+      }
+      line.qty = isInt ? Math.round(num) : Number(num.toFixed(4));
+      renderMfgInputs();
+    }
+
     function renderMfgInputs() {
       const tbody = document.getElementById('mfg-inputs-body');
       const mobBox = document.getElementById('mfg-inputs-mobile-body');
       const isAdmin = userProfile?.role === 'admin';
+      const outItemId = Number(document.getElementById('mfg-output-item')?.value || 0);
+      const outIt = outItemId ? (state.items || []).find(i => Number(i.id) === outItemId) : null;
+      let coreSeq = 0;
+
       if (tbody) {
-        tbody.innerHTML = mfgInputs.length ? mfgInputs.map((l, idx) => `
+        tbody.innerHTML = mfgInputs.length ? mfgInputs.map((l, idx) => {
+          const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
+          const u = itObj ? getUnitName(itObj.unit_id) : '';
+          const isPack = isMfgInputPackaging(itObj, outIt);
+          const packBadge = isPack ? ' <span class="sq-mchip is-amber">تغليف</span>' : '';
+          return `
           <tr>
-            <td class="font-bold">${escapeHtmlText(l.name)}</td>
+            <td class="font-bold">${escapeHtmlText(l.name)}${packBadge}</td>
             <td class="num">${fmt(getStockQty(userProfile?.branch_id, l.item_id), 3)}</td>
-            <td class="num font-bold">${fmt(l.qty, 3)}</td>
+            <td class="num font-bold">${fmt(l.qty, 3)}${u ? ' ' + escapeHtmlText(u) : ''}</td>
             <td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(l.unit_cost_usd, 4)}</td>
             <td class="num font-bold ${isAdmin ? '' : 'hidden'}">$${fmt(l.qty * l.unit_cost_usd, 4)}</td>
-            <td style="text-align:center;"><button type="button" class="btn-danger btn-sm" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button></td>
-          </tr>`).join('') : `<tr><td colspan="${isAdmin ? 6 : 4}" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>`;
+            <td style="text-align:center;white-space:nowrap;">
+              <button type="button" class="btn-outline btn-sm" style="padding:3px 7px;min-height:28px;font-size:11.5px;" onclick="editMfgInputQty(${idx})">تعديل</button>
+              <button type="button" class="btn-danger btn-sm" style="padding:3px 7px;min-height:28px;font-size:11.5px;" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button>
+            </td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="${isAdmin ? 6 : 4}" class="text-muted" style="text-align:center;">أضف المواد المستهلكة في التصنيع</td></tr>`;
       }
       if (mobBox) {
         mobBox.innerHTML = mfgInputs.length ? mfgInputs.map((l, idx) => {
           const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
           const u = itObj ? getUnitName(itObj.unit_id) : '';
           const avail = getStockQty(userProfile?.branch_id, l.item_id);
-          return `<div class="sq-card accent-green" style="cursor:default;">
+          const isPack = isMfgInputPackaging(itObj, outIt);
+          if (!isPack) coreSeq += 1;
+          const chipHtml = isPack
+            ? `<span class="sq-mchip is-amber">تغليف / ملحقات</span>`
+            : `<span class="sq-mchip">مكوّن #${coreSeq}</span>`;
+          return `<div class="sq-card ${isPack ? 'accent-amber' : 'accent-green'}" style="cursor:default;">
             <div class="sq-card-row1">
               <div>
                 <div class="sq-card-title">${escapeHtmlText(l.name)}</div>
@@ -15377,8 +15775,11 @@
               </div>
             </div>
             <div class="sq-card-row2">
-              <div class="sq-metric-chips"><span class="sq-mchip">مكوّن #${idx + 1}</span></div>
-              <button type="button" class="btn-danger btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button>
+              <div class="sq-metric-chips">${chipHtml}</div>
+              <div class="flex items-center gap-1">
+                <button type="button" class="btn-outline btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="editMfgInputQty(${idx})">تعديل</button>
+                <button type="button" class="btn-danger btn-sm" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="mfgInputs.splice(${idx},1);renderMfgInputs()">حذف</button>
+              </div>
             </div>
           </div>`;
         }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:12px;margin-bottom:0;">أضف المواد المستهلكة في التصنيع</div>`;
@@ -15387,13 +15788,14 @@
       onMfgInSelect();
       recalcMfgCost();
     }
+
     function recalcMfgCost() {
       const totalUsd = mfgInputs.reduce((s, l) => s + (l.qty * l.unit_cost_usd), 0);
-      const totalInQty = mfgInputs.reduce((s, l) => s + Number(l.qty || 0), 0);
       const outQty = Number(document.getElementById('mfg-output-qty')?.value || 0);
       const outItemId = Number(document.getElementById('mfg-output-item')?.value || 0);
       const outIt = outItemId ? (state.items || []).find(i => Number(i.id) === outItemId) : null;
-      const outUnit = outIt ? getUnitName(outIt.unit_id) : '';
+      const ws = computeMfgWeightSummary(mfgInputs, outIt, outQty);
+      const outUnit = ws.outUnit;
       const unitUsd = outQty > 0 ? (totalUsd / outQty) : 0;
       const rate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
       const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
@@ -15401,14 +15803,50 @@
       setT('mfg-unit-usd', `$${fmt(unitUsd, 4)}`);
       const sypEl = document.getElementById('mfg-unit-syp');
       if (sypEl) sypEl.innerHTML = fmtSypHtml(roundSyp(unitUsd * rate), 0);
-      setT('mfg-sum-badge', `${fmt(mfgInputs.length, 0)} مكوّنات`);
+
+      const badgeParts = [`${fmt(ws.coreCount, 0)} مكوّنات`];
+      if (ws.packCount > 0) badgeParts.push(`+${fmt(ws.packCount, 0)} تغليف`);
+      setT('mfg-sum-badge', badgeParts.join(' • '));
+
       const outQtyEl = document.getElementById('mfg-sum-out-qty');
       if (outQtyEl) outQtyEl.innerHTML = sqQtyHtml(outQty, outUnit);
       const inQtyEl = document.getElementById('mfg-sum-in-qty');
-      if (inQtyEl) inQtyEl.innerHTML = sqQtyHtml(totalInQty);
+      if (inQtyEl) inQtyEl.innerHTML = sqQtyHtml(ws.coreQty, outUnit);
+
+      // Weight Reconciliation Pill (Exact Match vs Difference)
+      const recPill = document.getElementById('mfg-reconcile-pill');
+      if (recPill) {
+        if (!ws.hasBoth) {
+          recPill.classList.add('hidden');
+        } else if (ws.isExactMatch) {
+          recPill.className = 'mfg-reconcile-pill is-match';
+          recPill.textContent = `✓ مطابق تماماً (${fmt(ws.coreQty, 3)}${outUnit ? ' ' + outUnit : ''} = ${fmt(outQty, 3)}${outUnit ? ' ' + outUnit : ''})`;
+          recPill.classList.remove('hidden');
+        } else {
+          recPill.className = 'mfg-reconcile-pill is-diff';
+          const signTxt = ws.diff > 0 ? `زيادة مُنتَج: +${fmt(ws.diff, 3)}` : `نقص / هدر: ${fmt(ws.diff, 3)}`;
+          recPill.textContent = `فرق الوزن عن المسحوب: ${signTxt}${outUnit ? ' ' + outUnit : ''}`;
+          recPill.classList.remove('hidden');
+        }
+      }
+
+      // Independent Packaging / Bags Row (Never mixed into mixture weight!)
+      const packRow = document.getElementById('mfg-pack-summary-row');
+      const packVal = document.getElementById('mfg-pack-summary-val');
+      if (packRow && packVal) {
+        if (ws.packCount > 0 && ws.packText) {
+          packVal.textContent = ws.packText;
+          packRow.classList.remove('hidden');
+        } else {
+          packRow.classList.add('hidden');
+        }
+      }
+
       setT('mfg-sum-out-name', outIt ? `المنتج التام: ${outIt.name}` : 'اختر المنتج المُصنّع وأضف المكوّنات');
       setT('mfg-sticky-main', outIt && outQty > 0 ? `${fmt(outQty, 2)} ${outUnit} • ${outIt.name}` : `${fmt(mfgInputs.length, 0)} مكوّنات`);
-      setT('mfg-sticky-sub', `${fmt(mfgInputs.length, 0)} مواد مسحوبة • إجمالي ${fmt(totalInQty, 2)}`);
+      const stickyParts = [`مسحوب الخلطة: ${fmt(ws.coreQty, 2)}${outUnit ? ' ' + outUnit : ''}`];
+      if (ws.packText) stickyParts.push(`تغليف: ${ws.packText}`);
+      setT('mfg-sticky-sub', stickyParts.join(' • '));
       syncMfgOptionalChips();
     }
     async function submitManufacturing() {
@@ -15457,13 +15895,15 @@
         idem.clear();
         pendingMfgReqId = null;
         toast(`تم ترحيل سند التصنيع ${data.doc_no} بنجاح!`, 'success');
-        mfgInputs = []; document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
+        mfgInputs = []; activeMfgTemplateId = null; activeMfgTemplateScale = 1;
+        document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
         clearSmartPickerSelection('mfgIn'); clearSmartPickerSelection('mfgOut');
-        onMfgInSelect(); renderMfgInputs(); await refreshPartialData({ stock: true, mfg: true }, { branchId: userProfile?.branch_id || null });
+        onMfgInSelect(); renderMfgInputs(); if (typeof renderMfgTemplatesUI === 'function') renderMfgTemplatesUI();
+        await refreshPartialData({ stock: true, mfg: true }, { branchId: userProfile?.branch_id || null });
         openMfgView('log', true);
       } catch (err) {
         if (idem) idem.handleError(err);
-        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+        toast(formatIdemErrMsg(idem, err), 'error');
       } finally {
         submitLocks.mfg = false;
         if (btn) btn.disabled = false;
@@ -16151,7 +16591,7 @@
         await fetchStockRequests(true);
       } catch (err) {
         if (idem) idem.handleError(err);
-        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+        toast(formatIdemErrMsg(idem, err), 'error');
       } finally {
         stockReqSubmitLock = false;
         if (btn) btn.disabled = false;
@@ -16249,7 +16689,7 @@
         await fetchStockRequests(false);
       } catch (err) {
         if (idem) idem.handleError(err);
-        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+        toast(formatIdemErrMsg(idem, err), 'error');
       } finally {
         submitLocks.fulfillReq = false;
         if (btn) btn.disabled = false;
@@ -17205,17 +17645,19 @@
       const showMfgStatus = isDraft || ordObj.status !== 'posted';
       const statusLbl = isDraft ? 'مسودة (قبل الترحيل)' : 'ملغى';
 
+      const wsPdf = computeMfgWeightSummary(inputs || [], outIt, outQty);
       const rowsHtml = (inputs || []).map((inp, idx) => {
         const it = (state.items || []).find(x => Number(x.id) === Number(inp.item_id));
         const name = inp.name || it?.name || getItemName(inp.item_id);
         const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
         const unitName = it ? (getUnitName(it.unit_id) || '—') : '—';
+        const isPack = isMfgInputPackaging(it, outIt);
         const q = Number(inp.qty || 0);
         const uCost = Number(inp.unit_cost_usd ?? it?.avg_cost_usd ?? 0);
         return `
           <tr>
             <td class="center num">${idx + 1}</td>
-            <td class="bold" style="text-align:right;">${escapeHtmlText(name)}</td>
+            <td class="bold" style="text-align:right;">${escapeHtmlText(name)}${isPack ? ' <span style="font-size:10px;color:#92400e;">(تغليف)</span>' : ''}</td>
             <td>${escapeHtmlText(catName)}</td>
             <td>${escapeHtmlText(unitName)}</td>
             <td class="num bold">${fmt(q, 4)}</td>
@@ -17226,7 +17668,8 @@
       const summaryBoxes = [
         { label: 'المنتج التام', value: outName },
         { label: 'الكمية المُنتجة', value: `${fmt(outQty, 3)}${outUnit ? ' ' + outUnit : ''}`, accent: true },
-        { label: 'عدد المواد المسحوبة', value: fmt((inputs || []).length, 0), num: true },
+        { label: 'مسحوب الخلطة', value: `${fmt(wsPdf.coreQty, 3)}${outUnit ? ' ' + outUnit : ''}${wsPdf.isExactMatch ? ' ✓' : ''}`, num: true },
+        ...(wsPdf.packCount > 0 && wsPdf.packText ? [{ label: 'تغليف / ملحقات', value: wsPdf.packText }] : []),
         ...(isAdmin && Number(ordObj.total_cost_usd || 0) > 0 ? [
           { label: 'تكلفة الوحدة ($)', value: `$${fmt(ordObj.unit_cost_usd || (ordObj.total_cost_usd / Math.max(0.0001, outQty)), 4)}`, num: true },
           { label: 'إجمالي التكلفة ($)', value: `$${fmt(ordObj.total_cost_usd, 3)}`, num: true }
@@ -17237,14 +17680,16 @@
       if (ordObj.notes) footerParts.push(`ملاحظات: ${ordObj.notes}`);
       if (ordObj.void_reason) footerParts.push(`سبب الإلغاء: ${ordObj.void_reason}`);
 
-      const mfgTotInQty = (inputs || []).reduce((s, inp) => s + Number(inp.qty || 0), 0);
       const mfgTotCost = (inputs || []).reduce((s, inp) => {
         const it = (state.items || []).find(x => Number(x.id) === Number(inp.item_id));
         return s + (Number(inp.qty || 0) * Number(inp.unit_cost_usd ?? it?.avg_cost_usd ?? 0));
       }, 0);
+      const mfgFootLbl = wsPdf.packCount > 0
+        ? `مسحوب الخلطة (${fmt(wsPdf.coreCount, 0)} مكوّنات) + تغليف (${wsPdf.packText})`
+        : `إجمالي المسحوب (${fmt(wsPdf.coreCount, 0)} مكوّنات)`;
       const mfgFootHtml = (inputs || []).length ? `<tr class="ed-total-row">
-        <td colspan="4">الإجمالي (${fmt((inputs || []).length, 0)} مكوّن)</td>
-        <td class="num">${fmt(mfgTotInQty, 3)}</td>
+        <td colspan="4">${escapeHtmlText(mfgFootLbl)}</td>
+        <td class="num">${fmt(wsPdf.coreQty, 3)}${outUnit ? ' ' + escapeHtmlText(outUnit) : ''}</td>
         ${isAdmin ? `<td>—</td><td class="num">$${fmt(ordObj.total_cost_usd || mfgTotCost, 3)}</td>` : ''}
       </tr>` : '';
       openStyledPrintPdf({
@@ -17276,7 +17721,7 @@
         toast('اختر المنتج التام والكمية وأضف المواد المسحوبة أولاً للمعاينة', 'error');
         return;
       }
-      const totCost = mfgInputs.reduce((s, l) => s + (Number(l.qty || 0) * Number(l.cost_usd || 0)), 0);
+      const totCost = mfgInputs.reduce((s, l) => s + (Number(l.qty || 0) * Number(l.unit_cost_usd ?? l.cost_usd ?? 0)), 0);
       renderMfgOrderPdfDoc({
         doc_no: 'مسودة تصنيع',
         doc_date: document.getElementById('mfg-date')?.value || getLocalIsoDate(new Date().toISOString()),
@@ -17287,7 +17732,7 @@
         unit_cost_usd: totCost / outQty,
         notes: (document.getElementById('mfg-notes')?.value || '').trim(),
         status: 'draft'
-      }, mfgInputs.map(l => ({ item_id: l.item_id, name: l.name, qty: l.qty, unit_cost_usd: l.cost_usd })), { isDraft: true });
+      }, mfgInputs.map(l => ({ item_id: l.item_id, name: l.name, qty: l.qty, unit_cost_usd: Number(l.unit_cost_usd ?? l.cost_usd ?? 0) })), { isDraft: true });
     }
 
     function openMfgOrderPdfDirect(orderId) {
@@ -17349,7 +17794,7 @@
         await finishStockTrfSuccess(isNonAdminFriendlyUI() ? 'تم إرسال البضاعة بنجاح (بانتظار استلام الفرع)' : 'تم إرسال البضاعة (حساب 11500 بضاعة بالطريق)', 'success');
       } catch (err) {
         if (idem) idem.handleError(err);
-        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+        toast(formatIdemErrMsg(idem, err), 'error');
       } finally {
         submitLocks.stockTrf = false;
         if (btn) btn.disabled = false;
@@ -17698,7 +18143,7 @@
         await clearAdjUiAfterPost();
       } catch (err) {
         if (idem) idem.handleError(err);
-        toast('حدث خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+        toast(formatIdemErrMsg(idem, err), 'error');
       } finally {
         submitLocks.adj = false;
         btn.disabled = false;
@@ -22969,7 +23414,7 @@ ${parts.join(' • ')}
           fetchEmployeesSummary();
         } catch (err) {
           if (idem) idem.handleError(err);
-          toast('خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+          toast(formatIdemErrMsg(idem, err), 'error');
         } finally {
           empTxLock = false;
           if (btn) { btn.disabled = false; btn.textContent = '✅ إغلاق حساب العامل'; }
@@ -23055,7 +23500,7 @@ ${parts.join(' • ')}
         fetchEmployeesSummary();
       } catch (err) {
         if (idem) idem.handleError(err);
-        toast('خطأ في الاتصال (معرّف منع التكرار محفوظ بأمان): ' + (err?.message || err), 'error');
+        toast(formatIdemErrMsg(idem, err), 'error');
       } finally {
         empTxLock = false;
         if (btn) { btn.disabled = false; btn.textContent = '✅ حفظ وترحيل'; }

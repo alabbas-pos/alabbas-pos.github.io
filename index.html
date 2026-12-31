@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v174 -->
+<!-- POS SMART HTML Version: v175 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -3824,6 +3824,143 @@
       border-color: #236c5b;
       color: #86efac;
     }
+    /* v175: Manufacturing Templates & Weight/Packaging Reconciliation */
+    .mfg-tpl-box {
+      background: #f4fbf8;
+      border: 1.5px solid #c6e6dc;
+      border-radius: 13px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .mfg-tpl-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .mfg-tpl-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mfg-tpl-chip {
+      padding: 6px 11px;
+      min-height: 32px;
+      border-radius: 999px;
+      border: 1.5px solid #a6d7c8;
+      background: #ffffff;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .mfg-tpl-chip:hover,
+    .mfg-tpl-chip.is-active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .mfg-tpl-chip-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+    .mfg-active-tpl-bar {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed #a8d8ca;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .mfg-scale-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mfg-scale-btn {
+      padding: 5px 6px;
+      min-height: 31px;
+      border-radius: 9px;
+      border: 1px solid #9fd4c5;
+      background: #ffffff;
+      color: #0f5250;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .mfg-scale-btn.is-active,
+    .mfg-scale-btn:hover {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .mfg-reconcile-pill {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12.2px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .mfg-reconcile-pill.is-match {
+      background: #e6f7ef;
+      border: 1.5px solid #80d0b3;
+      color: #0d5c4a;
+    }
+    .mfg-reconcile-pill.is-diff {
+      background: #fef3c7;
+      border: 1.5px solid #fbbf24;
+      color: #92400e;
+    }
+    .mfg-pack-row {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    body.dark-mode .mfg-tpl-box {
+      background: #102624;
+      border-color: #214e47;
+    }
+    body.dark-mode .mfg-tpl-chip,
+    body.dark-mode .mfg-scale-btn {
+      background: #132d2b;
+      border-color: #255a53;
+      color: #ccfbf1;
+    }
+    body.dark-mode .mfg-reconcile-pill.is-match {
+      background: #0f2f27;
+      border-color: #1d6b58;
+      color: #86efac;
+    }
+    body.dark-mode .mfg-reconcile-pill.is-diff,
+    body.dark-mode .mfg-pack-row {
+      background: rgba(217, 119, 6, 0.18);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
 
   </style>
 </head>
@@ -3872,7 +4009,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v174 ' + errList.join(' || ');
+          lastReport = 'POS SMART v175 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -4518,9 +4655,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v174" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v175" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v174</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v175</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -7168,6 +7305,41 @@
             <div id="mfg-form-area">
               <div class="od-dual-layout">
                 <div class="od-main-col">
+                  <!-- v175: Production Templates Bar (Create / Load / Scale / Edit / Delete + Variable Bags) -->
+                  <div id="mfg-templates-box" class="mfg-tpl-box">
+                    <div class="mfg-tpl-hdr">
+                      <div class="flex items-center gap-1 flex-wrap">
+                        <span class="font-bold text-sm" style="color:var(--secondary);">قوالب التصنيع</span>
+                        <span id="mfg-tpl-count-badge" class="sq-mchip">0</span>
+                      </div>
+                      <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:3px 9px;font-size:11.8px;" onclick="saveCurrentAsMfgTemplate()">+ حفظ كقالب</button>
+                    </div>
+                    <div id="mfg-templates-chips" class="mfg-tpl-chips">
+                      <span class="text-xs text-muted">اختر المنتج ومكوّنات الخلطة ثم اضغط «+ حفظ كقالب» لإعادة استخدامها بلمسة واحدة</span>
+                    </div>
+                    <div id="mfg-active-tpl-bar" class="mfg-active-tpl-bar hidden">
+                      <div class="flex items-center justify-between flex-wrap gap-1">
+                        <div class="text-xs font-bold" id="mfg-active-tpl-lbl" style="color:#0f5250;">القالب النشط</div>
+                        <div class="flex items-center gap-1 flex-wrap">
+                          <button type="button" class="btn-primary btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="updateActiveMfgTemplate()">حفظ التعديل</button>
+                          <button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="renameActiveMfgTemplate()">اسم</button>
+                          <button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="deleteActiveMfgTemplate()">حذف</button>
+                          <button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 7px;font-size:11.5px;" onclick="clearActiveMfgTemplate()" title="إلغاء تحديد القالب">✕</button>
+                        </div>
+                      </div>
+                      <div class="mfg-scale-row">
+                        <button type="button" class="mfg-scale-btn" data-mscale="0.5" onclick="scaleActiveMfgTemplate(0.5)">× 0.5</button>
+                        <button type="button" class="mfg-scale-btn is-active" data-mscale="1" onclick="scaleActiveMfgTemplate(1)">× 1</button>
+                        <button type="button" class="mfg-scale-btn" data-mscale="2" onclick="scaleActiveMfgTemplate(2)">× 2</button>
+                        <button type="button" class="mfg-scale-btn" data-mscale="custom" onclick="scaleActiveMfgTemplateCustom()">مضاعف آخر</button>
+                      </div>
+                      <div class="flex items-center justify-between flex-wrap gap-1">
+                        <span class="text-xs text-muted">الأكياس / التغليف متغيّرة لكل وجبة — أضفها عند الحاجة:</span>
+                        <button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 9px;font-size:11.5px;border-color:#d97706;color:#92400e;" onclick="quickAddMfgPackaging()">+ إضافة أكياس / تغليف</button>
+                      </div>
+                    </div>
+                  </div>
+
                   <!-- Output Product & Qty -->
                   <input type="hidden" id="mfg-output-item" value="" />
                   <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
@@ -7230,7 +7402,7 @@
                           <th>الكمية المسحوبة</th>
                           <th class="admin-only">التكلفة ($)</th>
                           <th class="admin-only">الإجمالي ($)</th>
-                          <th style="width:72px;text-align:center;">حذف</th>
+                          <th style="width:118px;text-align:center;">إجراء</th>
                         </tr>
                       </thead>
                       <tbody id="mfg-inputs-body">
@@ -7271,9 +7443,14 @@
                         <div class="sq-impact-val" id="mfg-sum-out-qty">0</div>
                       </div>
                       <div class="sq-impact-box">
-                        <div class="sq-impact-lbl">إجمالي المسحوب</div>
+                        <div class="sq-impact-lbl" id="mfg-sum-in-lbl">مسحوب الخلطة</div>
                         <div class="sq-impact-val" id="mfg-sum-in-qty">0</div>
                       </div>
+                    </div>
+                    <div id="mfg-reconcile-pill" class="mfg-reconcile-pill is-match hidden">✓ مطابق تماماً</div>
+                    <div id="mfg-pack-summary-row" class="mfg-pack-row hidden">
+                      <span>تغليف / ملحقات (خارج وزن الخلطة):</span>
+                      <span id="mfg-pack-summary-val" class="num">—</span>
                     </div>
                     <div class="sq-impact-route" id="mfg-sum-out-name">اختر المنتج المُصنّع وأضف المكوّنات</div>
                   </div>
@@ -10975,7 +11152,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v174</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v175</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -12871,8 +13048,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v174) -->
-  <script src="app.js?v=174" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v175) -->
+  <script src="app.js?v=175" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

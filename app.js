@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v167 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v168 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 167;
-    const APP_VERSION_LABEL = 'v167';
+    const APP_VERSION_NUM = 168;
+    const APP_VERSION_LABEL = 'v168';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -19492,9 +19492,9 @@
             const subLines = det.lines.map(li => `
               <tr>
                 <td style="text-align:right;font-weight:700;">${escapeHtmlText(li.name)}</td>
-                <td class="num">${fmt(li.qty, 4)}${li.unit ? ' ' + escapeHtmlText(li.unit) : ''}</td>
-                <td class="num">${fmt(li.unit_price, priceDec)} ${currUnit}</td>
-                <td class="num bold">${fmt(li.line_total, dec)} ${currUnit}</td>
+                <td class="td-qty-rtl">${sqQtyHtml(li.qty, li.unit || '')}</td>
+                <td class="td-qty-rtl"><bdi class="sq-num">${fmt(li.unit_price, priceDec)}</bdi> ${currUnit}</td>
+                <td class="td-qty-rtl bold"><bdi class="sq-num">${fmt(li.line_total, dec)}</bdi> ${currUnit}</td>
               </tr>`).join('');
             const discLine = det.discount_amount > 0
               ? `<tr class="ps-pdf-disc-tr"><td colspan="3" style="text-align:right;">حسم على الفاتورة</td><td class="num">-${fmt(det.discount_amount, dec)} ${currUnit}</td></tr>`

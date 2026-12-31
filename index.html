@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v176 -->
+<!-- POS SMART HTML Version: v177 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -4097,6 +4097,135 @@
       border-color: #1d4e78;
       color: #93c5fd;
     }
+    /* =====================================================================
+       v177: OWNER SUITE & SHARED AUDIT HUB (Commercial Profit Card + Odoo)
+    ===================================================================== */
+    .own-profit-card {
+      background: #ffffff;
+      border: 1.5px solid #bfe0d7;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-top: 10px;
+      box-shadow: 0 3px 12px rgba(15, 45, 42, 0.05);
+    }
+    .own-profit-head {
+      background: linear-gradient(135deg, #0d6e67 0%, #0f5250 100%);
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+    .own-profit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid #e6f1ed;
+    }
+    .own-profit-row:last-child { border-bottom: none; }
+    .own-profit-row.is-gross {
+      background: #eefaf5;
+      border-top: 1px solid #b9e3d5;
+      border-bottom: 1.5px solid #a7dac9;
+    }
+    .own-profit-row.is-net-profit {
+      background: #e6f7ef;
+      border-top: 2px solid #0f766e;
+    }
+    .own-profit-row.is-net-loss {
+      background: #fef2f2;
+      border-top: 2px solid #dc2626;
+    }
+    .own-profit-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .own-profit-sign {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .own-profit-sign.is-plus { background: #dcfce7; color: #15803d; }
+    .own-profit-sign.is-minus { background: #fee2e2; color: #b91c1c; }
+    .own-profit-sign.is-eq { background: #ccfbf1; color: #0f766e; }
+    .own-profit-sign.is-loss { background: #fecaca; color: #991b1b; }
+    .own-profit-lbl {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #123c3b;
+      line-height: 1.35;
+    }
+    .own-profit-sub {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .own-profit-val-col {
+      text-align: left;
+      flex-shrink: 0;
+    }
+    .own-profit-usd {
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: block;
+      color: #0f5250;
+    }
+    .own-profit-row.is-minus-row .own-profit-usd { color: #b91c1c; }
+    .own-profit-row.is-net-loss .own-profit-usd,
+    .own-profit-row.is-net-loss .own-profit-lbl { color: #991b1b; }
+    .own-profit-row.is-net-profit .own-profit-usd,
+    .own-profit-row.is-net-profit .own-profit-lbl { color: #0d5c4a; }
+    .own-profit-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: block;
+    }
+    body.dark-mode .own-profit-card {
+      background: #102427;
+      border-color: #214e4d;
+    }
+    body.dark-mode .own-profit-row {
+      border-bottom-color: #1d3c3f;
+    }
+    body.dark-mode .own-profit-row.is-gross {
+      background: #10302b;
+      border-color: #1d574b;
+    }
+    body.dark-mode .own-profit-row.is-net-profit {
+      background: #0e2e26;
+      border-top-color: #14b8a6;
+    }
+    body.dark-mode .own-profit-row.is-net-loss {
+      background: rgba(185, 28, 28, 0.18);
+      border-top-color: #f87171;
+    }
+    body.dark-mode .own-profit-lbl { color: #e2e8f0; }
+    body.dark-mode .own-profit-usd { color: #5eead4; }
+    body.dark-mode .own-profit-row.is-minus-row .own-profit-usd,
+    body.dark-mode .own-profit-row.is-net-loss .own-profit-usd,
+    body.dark-mode .own-profit-row.is-net-loss .own-profit-lbl { color: #fca5a5; }
+    body.dark-mode .own-profit-row.is-net-profit .own-profit-usd,
+    body.dark-mode .own-profit-row.is-net-profit .own-profit-lbl { color: #86efac; }
 
   </style>
 </head>
@@ -4145,7 +4274,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v176 ' + errList.join(' || ');
+          lastReport = 'POS SMART v177 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -4791,9 +4920,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v176" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v177" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v176</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v177</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -11335,7 +11464,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v176</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v177</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -11494,88 +11623,104 @@
 
         <!-- Panel 1: Owner Financial Cockpit (الموقف المالي — قسمين بـ 8 بطاقات متناسقة) -->
         <div id="own-panel-exec" class="own-sub-panel hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>📊 الموقف المالي</span>
+          <div class="card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">الموقف المالي التنفيذي</div>
+                <div id="own-exec-scope-sub" class="text-xs text-muted">إجمالي الشركة • اليوم</div>
+              </div>
               <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" class="btn-outline btn-sm" onclick="fetchOwnerFinancialCockpit()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="exportOwnerCockpitPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
+                <button type="button" class="btn-primary btn-sm" onclick="exportOwnerCockpitPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                <button type="button" class="btn-outline btn-sm" onclick="fetchOwnerFinancialCockpit()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
               </div>
             </div>
 
-            <!-- Unified Branch & Period Filter -->
-            <div class="grid grid-3 mb-2" style="gap:8px;align-items:end;">
-              <div>
-                <label>الفرع / النطاق</label>
-                <select id="own-exec-branch" onchange="fetchOwnerFinancialCockpit()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
+            <!-- Odoo Smart Compact Filter Bar -->
+            <div class="od-filter-bar">
+              <div class="od-filter-row">
+                <button type="button" id="own-exec-chip-period" class="od-filter-chip is-active" onclick="toggleOwnerFilterDrawer('exec')">
+                  <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span id="own-exec-chip-period-lbl">اليوم</span>
+                </button>
+                <button type="button" id="own-exec-chip-br" class="od-filter-chip" onclick="toggleOwnerFilterDrawer('exec')">
+                  <span id="own-exec-chip-br-lbl">كافة الفروع</span>
+                </button>
+                <button type="button" id="own-exec-chip-drawer" class="od-filter-chip" onclick="toggleOwnerFilterDrawer('exec')">
+                  <span>تصفية ▾</span>
+                </button>
               </div>
-              <div>
-                <label>من تاريخ (لحركة الفترة)</label>
-                <input type="date" id="own-exec-from" onchange="fetchOwnerFinancialCockpit()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
-              </div>
-              <div>
-                <label>إلى تاريخ (لحركة الفترة)</label>
-                <input type="date" id="own-exec-to" onchange="fetchOwnerFinancialCockpit()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              <div id="own-exec-filter-drawer" class="od-filter-drawer hidden">
+                <div class="sq-pills-row mb-2">
+                  <button type="button" class="sq-pill is-active" data-ownek-preset="today" onclick="setOwnerCockpitRange('today')">اليوم</button>
+                  <button type="button" class="sq-pill" data-ownek-preset="week" onclick="setOwnerCockpitRange('week')">آخر 7 أيام</button>
+                  <button type="button" class="sq-pill" data-ownek-preset="month" onclick="setOwnerCockpitRange('month')">هذا الشهر</button>
+                  <button type="button" class="sq-pill" data-ownek-preset="year" onclick="setOwnerCockpitRange('year')">هذه السنة</button>
+                  <button type="button" class="sq-pill" data-ownek-preset="all" onclick="setOwnerCockpitRange('all')">الكل</button>
+                </div>
+                <div class="grid grid-3" style="gap:8px;align-items:end;">
+                  <div>
+                    <label class="text-xs">الفرع / النطاق</label>
+                    <select id="own-exec-branch" onchange="onOwnerExecFilterChange()"></select>
+                  </div>
+                  <div>
+                    <label class="text-xs">من تاريخ</label>
+                    <input type="date" id="own-exec-from" onchange="onOwnerExecDateManual()" />
+                  </div>
+                  <div>
+                    <label class="text-xs">إلى تاريخ</label>
+                    <input type="date" id="own-exec-to" onchange="onOwnerExecDateManual()" />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="flex gap-1 flex-wrap mb-2">
-              <button type="button" class="btn-outline btn-sm" onclick="setOwnerCockpitRange('today')">اليوم</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setOwnerCockpitRange('week')">آخر 7 أيام</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setOwnerCockpitRange('month')">هذا الشهر</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setOwnerCockpitRange('year')">هذه السنة</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setOwnerCockpitRange('all')">الكل</button>
-            </div>
-
-            <!-- ===========================================================
-                 SECTION 1: CUMULATIVE BALANCES NOW (NOT FILTERED BY DATE)
-            ============================================================ -->
+            <!-- SECTION 1: CUMULATIVE BALANCES NOW -->
             <div class="ck-sec-divider">
-              <span>🏛️ الأرصدة التراكمية الآن</span>
-              <span class="ck-sec-sub" id="own-ck-cum-scope">إجمالي الشركة • لا تتأثر بفلتر التاريخ</span>
+              <span>الأرصدة الحالية (تراكمية)</span>
+              <span class="ck-sec-sub" id="own-ck-cum-scope">إجمالي الشركة • لا تتأثر بالتاريخ</span>
             </div>
 
             <div class="liq-cards-grid">
-              <!-- Card 1: Basic Capital (Always Company Total, Top of List) -->
+              <!-- Card 1: Basic Capital -->
               <div class="liq-card liq-capital" id="ck-card-capital">
                 <div class="liq-card-hdr">
-                  <span>🏛️ رأس المال الأساسي</span>
+                  <span>رأس المال الأساسي</span>
                   <span class="liq-count-pill">إجمالي الشركة</span>
                 </div>
                 <div class="liq-split-grid">
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">بالدولار الأمريكي ($)</span>
+                    <span class="liq-curr-lbl">بالدولار ($)</span>
                     <div class="liq-curr-val"><span id="ck-cap-usd" class="num">$0</span></div>
                   </div>
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">المعادل بالليرة السورية</span>
+                    <span class="liq-curr-lbl">المعادل بالليرة</span>
                     <div class="liq-curr-val"><span id="ck-cap-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                   </div>
                 </div>
                 <div class="liq-eq-foot">
-                  <span>رأس المال المدفوع [31xxx]</span>
+                  <span>رأس المال المدفوع</span>
                   <span class="text-xs" id="ck-cap-rate">صرف: <span class="num">15,000</span> ل.س</span>
                 </div>
               </div>
 
-              <!-- Card 2: Actual Cash in Branches & Purchasing (Excludes HQ) -->
+              <!-- Card 2: Actual Cash -->
               <div class="liq-card liq-cash" id="ck-card-cash">
                 <div class="liq-card-hdr">
-                  <span>💵 النقدية بالصناديق</span>
+                  <span>النقدية بالصناديق</span>
                   <span class="liq-count-pill"><span id="ck-cb-cnt" class="num">0</span> صندوق</span>
                 </div>
                 <div class="liq-split-grid">
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">فعلي بالليرة السورية</span>
+                    <span class="liq-curr-lbl">فعلي بالليرة</span>
                     <div class="liq-curr-val"><span id="ck-cash-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                   </div>
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">فعلي بالدولار الأمريكي</span>
+                    <span class="liq-curr-lbl">فعلي بالدولار</span>
                     <div class="liq-curr-val"><span id="ck-cash-usd" class="num">$0</span></div>
                   </div>
                 </div>
                 <div class="liq-eq-foot">
-                  <span>الإجمالي المعادل بالدولار</span>
+                  <span>الإجمالي المعادل ($)</span>
                   <span id="ck-cash-eq" class="liq-eq-val num">$0.000</span>
                 </div>
               </div>
@@ -11583,98 +11728,169 @@
               <!-- Card 3: Customer Receivables -->
               <div class="liq-card liq-cust" id="ck-card-cust">
                 <div class="liq-card-hdr">
-                  <span>📈 لنا عند الزبائن</span>
+                  <span>لنا عند الزبائن</span>
                   <span class="liq-count-pill"><span id="ck-cust-cnt" class="num">0</span> زبون</span>
                 </div>
                 <div class="liq-split-grid">
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">ذمم بالليرة السورية</span>
+                    <span class="liq-curr-lbl">ذمم بالليرة</span>
                     <div class="liq-curr-val"><span id="ck-cust-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                   </div>
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">ذمم بالدولار الأمريكي</span>
+                    <span class="liq-curr-lbl">ذمم بالدولار</span>
                     <div class="liq-curr-val"><span id="ck-cust-usd" class="num">$0</span></div>
                   </div>
                 </div>
                 <div class="liq-eq-foot">
-                  <span>الإجمالي المعادل بالدولار</span>
+                  <span>الإجمالي المعادل ($)</span>
                   <span id="ck-cust-eq" class="liq-eq-val num">$0.000</span>
                 </div>
               </div>
 
-              <!-- Card 4: Supplier Payables (Always Company Total) -->
+              <!-- Card 4: Supplier Payables -->
               <div class="liq-card liq-supp" id="ck-card-supp">
                 <div class="liq-card-hdr">
-                  <span>📉 علينا للموردين</span>
+                  <span>علينا للموردين</span>
                   <span class="liq-count-pill"><span id="ck-supp-cnt" class="num">0</span> مورد • الشركة</span>
                 </div>
                 <div class="liq-split-grid">
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">ذمم بالليرة السورية</span>
+                    <span class="liq-curr-lbl">ذمم بالليرة</span>
                     <div class="liq-curr-val"><span id="ck-supp-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                   </div>
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">ذمم بالدولار الأمريكي</span>
+                    <span class="liq-curr-lbl">ذمم بالدولار</span>
                     <div class="liq-curr-val"><span id="ck-supp-usd" class="num">$0</span></div>
                   </div>
                 </div>
                 <div class="liq-eq-foot">
-                  <span>الإجمالي المعادل بالدولار</span>
+                  <span>الإجمالي المعادل ($)</span>
                   <span id="ck-supp-eq" class="liq-eq-val num">$0.000</span>
                 </div>
               </div>
 
-              <!-- Card 5: Inventory Value at Cost -->
+              <!-- Card 5: Inventory Value -->
               <div class="liq-card liq-inv" id="ck-card-inv">
                 <div class="liq-card-hdr">
-                  <span>📦 قيمة المخزون (بالتكلفة)</span>
+                  <span>قيمة البضاعة بالمستودع</span>
                   <span class="liq-count-pill"><span id="ck-inv-cnt" class="num">0</span> مادة</span>
                 </div>
                 <div class="liq-split-grid">
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">القيمة بالدولار الأمريكي</span>
+                    <span class="liq-curr-lbl">القيمة بالدولار ($)</span>
                     <div class="liq-curr-val"><span id="ck-inv-usd" class="num">$0</span></div>
                   </div>
                   <div class="liq-curr-box">
-                    <span class="liq-curr-lbl">المعادل بالليرة السورية</span>
+                    <span class="liq-curr-lbl">المعادل بالليرة</span>
                     <div class="liq-curr-val"><span id="ck-inv-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                   </div>
                 </div>
                 <div class="liq-eq-foot">
-                  <span>تقييم بالتكلفة المرجّحة</span>
+                  <span>بالتكلفة الفعلية</span>
                   <span class="text-xs" id="ck-inv-scope">كافة المستودعات</span>
                 </div>
               </div>
             </div>
 
-            <!-- ===========================================================
-                 SECTION 2: PERIOD ACTIVITY (FILTERED BY DATE & BRANCH)
-            ============================================================ -->
+            <!-- SECTION 2: PERIOD ACTIVITY & COMMERCIAL PROFIT STATEMENT -->
             <div id="own-ck-period-wrap">
               <div class="ck-sec-divider">
-                <span>📅 حركة وأداء الفترة المختارة</span>
+                <span>أداء وأرباح الفترة المختارة</span>
                 <span class="ck-sec-sub" id="own-ck-period-lbl">اليوم</span>
+              </div>
+
+              <!-- Commercial Profit Breakdown Card (Non-Accounting Language for Owner) -->
+              <div id="ck-card-profit" class="own-profit-card mb-2">
+                <div class="own-profit-head">
+                  <span id="ck-prof-title">ملخص ربح البضاعة والعمل</span>
+                  <span id="ck-prof-margin-pill" class="text-xs" style="opacity:0.92;">المبلغ ($) / % من المبيعات</span>
+                </div>
+                <div class="own-profit-row">
+                  <div class="own-profit-left">
+                    <span class="own-profit-sign is-plus">+</span>
+                    <div>
+                      <div class="own-profit-lbl">قيمة المبيعات</div>
+                      <div class="own-profit-sub" id="ck-prof-sales-sub">صافي مبيعات الفترة</div>
+                    </div>
+                  </div>
+                  <div class="own-profit-val-col">
+                    <span class="own-profit-usd" id="ck-prof-sales-usd">$0.000</span>
+                    <span class="own-profit-pct" id="ck-prof-sales-pct">100%</span>
+                  </div>
+                </div>
+                <div class="own-profit-row is-minus-row">
+                  <div class="own-profit-left">
+                    <span class="own-profit-sign is-minus">−</span>
+                    <div>
+                      <div class="own-profit-lbl">تكلفة البضاعة المباعة</div>
+                      <div class="own-profit-sub">رأس مال البضاعة التي بيعت</div>
+                    </div>
+                  </div>
+                  <div class="own-profit-val-col">
+                    <span class="own-profit-usd" id="ck-prof-cogs-usd">$0.000</span>
+                    <span class="own-profit-pct" id="ck-prof-cogs-pct">0%</span>
+                  </div>
+                </div>
+                <div class="own-profit-row is-gross">
+                  <div class="own-profit-left">
+                    <span class="own-profit-sign is-eq">=</span>
+                    <div>
+                      <div class="own-profit-lbl">ربح البضاعة (الربح الإجمالي)</div>
+                      <div class="own-profit-sub" id="ck-gprof-syp-sub">قبل خصم المصاريف — ≈ 0 ل.س</div>
+                    </div>
+                  </div>
+                  <div class="own-profit-val-col">
+                    <span class="own-profit-usd" id="ck-gprof-sub">$0.000</span>
+                    <span class="own-profit-pct" id="ck-gprof-pct">0%</span>
+                  </div>
+                </div>
+                <div class="own-profit-row is-minus-row" id="ck-prof-exp-row">
+                  <div class="own-profit-left">
+                    <span class="own-profit-sign is-minus" id="ck-prof-exp-sign">−</span>
+                    <div>
+                      <div class="own-profit-lbl" id="ck-prof-exp-lbl">المصاريف وفروقات الصرف</div>
+                      <div class="own-profit-sub" id="ck-prof-exp-sub">مصاريف التشغيل وفروقات الصرف والإيرادات الأخرى</div>
+                    </div>
+                  </div>
+                  <div class="own-profit-val-col">
+                    <span class="own-profit-usd" id="ck-prof-exp-usd">$0.000</span>
+                    <span class="own-profit-pct" id="ck-prof-exp-pct">0%</span>
+                  </div>
+                </div>
+                <div class="own-profit-row is-net-profit" id="ck-prof-net-row">
+                  <div class="own-profit-left">
+                    <span class="own-profit-sign is-eq" id="ck-prof-net-sign">=</span>
+                    <div>
+                      <div class="own-profit-lbl" id="ck-prof-net-lbl">صافي ربح الفترة (بعد المصاريف)</div>
+                      <div class="own-profit-sub">المعادل بالليرة: <span id="ck-prof-syp" class="num font-bold">0</span> ل.س</div>
+                    </div>
+                  </div>
+                  <div class="own-profit-val-col">
+                    <span class="own-profit-usd" id="ck-prof-usd">$0.000</span>
+                    <span class="own-profit-pct" id="ck-prof-net-pct">0%</span>
+                  </div>
+                </div>
               </div>
 
               <div class="liq-cards-grid">
                 <!-- Card 6: Net Sales -->
                 <div class="liq-card liq-sales" id="ck-card-sales">
                   <div class="liq-card-hdr">
-                    <span>🛒 صافي المبيعات</span>
+                    <span>تفصيل المبيعات</span>
                     <span class="liq-count-pill"><span id="ck-sales-cnt" class="num">0</span> فاتورة</span>
                   </div>
                   <div class="liq-split-grid">
                     <div class="liq-curr-box">
-                      <span class="liq-curr-lbl">مبيعات بالليرة السورية</span>
+                      <span class="liq-curr-lbl">مبيعات بالليرة</span>
                       <div class="liq-curr-val"><span id="ck-sales-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                     </div>
                     <div class="liq-curr-box">
-                      <span class="liq-curr-lbl">مبيعات بالدولار الأمريكي</span>
+                      <span class="liq-curr-lbl">مبيعات بالدولار</span>
                       <div class="liq-curr-val"><span id="ck-sales-usd" class="num">$0</span></div>
                     </div>
                   </div>
                   <div class="liq-eq-foot">
-                    <span>الإجمالي المعادل بالدولار</span>
+                    <span>الإجمالي المعادل ($)</span>
                     <span id="ck-sales-eq" class="liq-eq-val num">$0.000</span>
                   </div>
                 </div>
@@ -11682,44 +11898,22 @@
                 <!-- Card 7: Net Purchases -->
                 <div class="liq-card liq-purch" id="ck-card-purch">
                   <div class="liq-card-hdr">
-                    <span>📥 صافي المشتريات</span>
+                    <span>تفصيل المشتريات</span>
                     <span class="liq-count-pill" id="ck-purch-pill">الفترة المختارة</span>
                   </div>
                   <div class="liq-split-grid">
                     <div class="liq-curr-box">
-                      <span class="liq-curr-lbl">مشتريات بالليرة السورية</span>
+                      <span class="liq-curr-lbl">مشتريات بالليرة</span>
                       <div class="liq-curr-val"><span id="ck-purch-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
                     </div>
                     <div class="liq-curr-box">
-                      <span class="liq-curr-lbl">مشتريات بالدولار الأمريكي</span>
+                      <span class="liq-curr-lbl">مشتريات بالدولار</span>
                       <div class="liq-curr-val"><span id="ck-purch-usd" class="num">$0</span></div>
                     </div>
                   </div>
                   <div class="liq-eq-foot">
-                    <span>الإجمالي المعادل بالدولار</span>
+                    <span>الإجمالي المعادل ($)</span>
                     <span id="ck-purch-eq" class="liq-eq-val num">$0.000</span>
-                  </div>
-                </div>
-
-                <!-- Card 8: Net Profit / Loss -->
-                <div class="liq-card liq-cash" id="ck-card-profit">
-                  <div class="liq-card-hdr">
-                    <span id="ck-prof-title">📊 صافي الربح</span>
-                    <span class="liq-count-pill" id="ck-prof-margin-pill">هامش: —</span>
-                  </div>
-                  <div class="liq-split-grid">
-                    <div class="liq-curr-box">
-                      <span class="liq-curr-lbl">صافي النتيجة ($)</span>
-                      <div class="liq-curr-val"><span id="ck-prof-usd" class="num">$0</span></div>
-                    </div>
-                    <div class="liq-curr-box">
-                      <span class="liq-curr-lbl">المعادل بالليرة السورية</span>
-                      <div class="liq-curr-val"><span id="ck-prof-syp" class="num">0</span><span class="liq-unit">ل.س</span></div>
-                    </div>
-                  </div>
-                  <div class="liq-eq-foot">
-                    <span>مجمل الربح التشغيلي</span>
-                    <span id="ck-gprof-sub" class="liq-eq-val num">$0.000</span>
                   </div>
                 </div>
               </div>
@@ -12004,40 +12198,54 @@
           <!-- Step B: Dedicated Audit Sub-Panel View -->
           <div id="aud-detail-wrap" class="hidden">
 
-            <!-- Shared Compact Date, Branch & Search Filter Card -->
-            <div class="card" style="padding:12px 14px;">
-              <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="own-aud-from" onchange="refreshActiveAuditPanel()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+            <!-- Shared Odoo Compact Filter Bar + Search -->
+            <div class="card" style="padding:10px 12px;margin-bottom:10px;">
+              <div class="od-filter-bar" style="margin-bottom:8px;">
+                <div class="od-filter-row">
+                  <button type="button" id="own-aud-chip-period" class="od-filter-chip is-active" onclick="toggleOwnerFilterDrawer('aud')">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="own-aud-chip-period-lbl">هذا الشهر</span>
+                  </button>
+                  <button type="button" id="own-aud-chip-br" class="od-filter-chip" onclick="toggleOwnerFilterDrawer('aud')">
+                    <span id="own-aud-chip-br-lbl">كافة الفروع</span>
+                  </button>
+                  <button type="button" id="own-aud-chip-drawer" class="od-filter-chip" onclick="toggleOwnerFilterDrawer('aud')">
+                    <span>تصفية ▾</span>
+                  </button>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="own-aud-to" onchange="refreshActiveAuditPanel()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
-                </div>
-                <div>
-                  <label>الفرع</label>
-                  <select id="own-aud-branch" onchange="refreshActiveAuditPanel()" style="min-height:38px;padding:6px 10px;font-size:13px;"></select>
-                </div>
-                <div id="own-aud-mode-wrap">
-                  <label>نطاق العرض</label>
-                  <select id="own-aud-mode" onchange="refreshActiveAuditPanel()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                    <option value="overrides">⚠️ المعدّلة أسعارها يدوياً فقط</option>
-                    <option value="all">📋 كافة سطور المبيعات</option>
-                  </select>
+                <div id="own-aud-filter-drawer" class="od-filter-drawer hidden">
+                  <div class="sq-pills-row mb-2">
+                    <button type="button" class="sq-pill" data-ownaud-preset="today" onclick="setPriceAuditRange('today')">اليوم</button>
+                    <button type="button" class="sq-pill" data-ownaud-preset="week" onclick="setPriceAuditRange('week')">آخر 7 أيام</button>
+                    <button type="button" class="sq-pill is-active" data-ownaud-preset="month" onclick="setPriceAuditRange('month')">هذا الشهر</button>
+                    <button type="button" class="sq-pill" data-ownaud-preset="all" onclick="setPriceAuditRange('all')">الكل</button>
+                  </div>
+                  <div class="grid grid-2 mb-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">من تاريخ</label>
+                      <input type="date" id="own-aud-from" onchange="onOwnerAudDateManual()" />
+                    </div>
+                    <div>
+                      <label class="text-xs">إلى تاريخ</label>
+                      <input type="date" id="own-aud-to" onchange="onOwnerAudDateManual()" />
+                    </div>
+                  </div>
+                  <div class="grid grid-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">الفرع</label>
+                      <select id="own-aud-branch" onchange="onOwnerAudFilterChange()"></select>
+                    </div>
+                    <div id="own-aud-mode-wrap">
+                      <label class="text-xs">نطاق العرض</label>
+                      <select id="own-aud-mode" onchange="onOwnerAudFilterChange()">
+                        <option value="overrides">المعدّلة أسعارها يدوياً فقط</option>
+                        <option value="all">كافة سطور المبيعات</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <div class="flex gap-1 flex-wrap mb-2">
-                <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('today')">اليوم</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('week')">آخر 7 أيام</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('month')">هذا الشهر</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setPriceAuditRange('all')">الكل</button>
-              </div>
-
-              <div>
-                <input type="text" id="own-aud-search" placeholder="🔍 ابحث بالمادة أو رقم الفاتورة أو الزبون..." oninput="renderActiveAuditSearch()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
-              </div>
+              <input type="text" id="own-aud-search" placeholder="ابحث بالمادة أو رقم الفاتورة أو الزبون..." oninput="renderActiveAuditSearch()" />
             </div>
 
             <!-- Sub-Panel 1: Price Overrides Audit -->
@@ -12090,7 +12298,8 @@
                   </table>
                 </div>
 
-                <div class="table-wrap">
+                <div id="aud-lines-mobile-feed" class="sq-feed wa-mobile-only"></div>
+                <div class="table-wrap wa-desktop-only">
                   <table>
                     <thead>
                       <tr>
@@ -12163,8 +12372,9 @@
                   </table>
                 </div>
 
-                <!-- Detailed discounted invoices table -->
-                <div class="table-wrap">
+                <!-- Detailed discounted invoices (Mobile Cards + Desktop Table) -->
+                <div id="aud-inv-disc-mobile-feed" class="sq-feed wa-mobile-only"></div>
+                <div class="table-wrap wa-desktop-only">
                   <table>
                     <thead>
                       <tr>
@@ -12200,7 +12410,7 @@
                 </div>
                 <div class="grid grid-4 mb-2" style="gap:8px;">
                   <div class="stat-box" style="padding:8px 10px;background:#fef3c7;border-color:#d97706;">
-                    <div class="stat-label" style="color:#92400e;">حسومات للزبائن [41300]</div>
+                    <div class="stat-label" style="color:#92400e;">حسومات للزبائن</div>
                     <div class="stat-val num" id="aud-cdisc-cnt" style="font-size:15px;color:#92400e;">0</div>
                   </div>
                   <div class="stat-box" style="padding:8px 10px;background:#fffbeb;border-color:#fcd34d;">
@@ -12208,7 +12418,7 @@
                     <div class="stat-val num" id="aud-cdisc-usd" style="font-size:15px;color:#b45309;">$0.000</div>
                   </div>
                   <div class="stat-box" style="padding:8px 10px;background:#dcfce7;border-color:#15803d;">
-                    <div class="stat-label" style="color:#14532d;">حسومات مكتسبة [42400]</div>
+                    <div class="stat-label" style="color:#14532d;">حسومات من الموردين</div>
                     <div class="stat-val num" id="aud-sdisc-cnt" style="font-size:15px;color:#14532d;">0</div>
                   </div>
                   <div class="stat-box" style="padding:8px 10px;background:#f0fdf4;border-color:#86efac;">
@@ -12216,7 +12426,8 @@
                     <div class="stat-val num" id="aud-sdisc-usd" style="font-size:15px;color:#15803d;">$0.000</div>
                   </div>
                 </div>
-                <div class="table-wrap">
+                <div id="aud-discounts-mobile-feed" class="sq-feed wa-mobile-only"></div>
+                <div class="table-wrap wa-desktop-only">
                   <table>
                     <thead>
                       <tr>
@@ -12264,7 +12475,8 @@
                     <div class="stat-val num" id="aud-bd-all-usd" style="font-size:15.5px;color:#991b1b;">$0.000</div>
                   </div>
                 </div>
-                <div class="table-wrap">
+                <div id="aud-bad-debts-mobile-feed" class="sq-feed wa-mobile-only"></div>
+                <div class="table-wrap wa-desktop-only">
                   <table>
                     <thead>
                       <tr>
@@ -12390,22 +12602,50 @@
 
         <!-- Panel 5: Distribution & Branches Comparison (توزيع الصناديق والفروع والذمم) -->
         <div id="own-panel-liquidity" class="own-sub-panel hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>🏪 توزيع الصناديق ومقارنة أداء الفروع والذمم</span>
+          <div class="card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">توزيع الصناديق والفروع والذمم</div>
+                <div class="text-xs text-muted">الأرصدة الفعلية الحالية ومقارنة أداء الفروع</div>
+              </div>
               <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" class="btn-outline btn-sm" onclick="fetchOwnerDistAndBranches()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="exportOwnerLiquidityPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
+                <button type="button" class="btn-primary btn-sm" onclick="exportOwnerLiquidityPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                <button type="button" class="btn-outline btn-sm" onclick="fetchOwnerDistAndBranches()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
               </div>
             </div>
 
-            <!-- Table 1: Cashboxes Distribution NOW (Excludes HQ) -->
+            <!-- Quick Section Tabs -->
+            <div id="own-dist-view-pills" class="sq-pills-row mb-2">
+              <button type="button" class="sq-pill is-active" data-odist-view="all" onclick="setOwnerDistView('all')">الكل</button>
+              <button type="button" class="sq-pill" data-odist-view="cash" onclick="setOwnerDistView('cash')">الصناديق</button>
+              <button type="button" class="sq-pill" data-odist-view="branches" onclick="setOwnerDistView('branches')">مقارنة الفروع</button>
+              <button type="button" class="sq-pill" data-odist-view="parties" onclick="setOwnerDistView('parties')">أعلى الذمم</button>
+            </div>
+
+            <!-- Section 1: Cashboxes Distribution NOW -->
             <div id="own-dist-cash-sec">
-              <div class="card-title" style="font-size:14.5px;border-bottom:none;padding-bottom:4px;">
-                <span>🏦 توزيع النقدية على الصناديق الآن</span>
-                <span class="text-xs text-muted" id="own-dist-cb-tot-lbl">—</span>
+              <div class="sq-hero-card mb-2">
+                <div class="sq-hero-top">
+                  <div>
+                    <div class="sq-hero-lbl">إجمالي النقدية بالصناديق الآن</div>
+                    <div class="sq-hero-sub" id="own-dist-cb-tot-lbl">—</div>
+                  </div>
+                  <div class="sq-hero-val" id="own-dist-cb-hero-eq">$0.000</div>
+                </div>
+                <div class="sq-hero-subgrid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">فعلي بالليرة السورية</div>
+                    <div class="sq-hero-stat-val" id="own-dist-cb-hero-syp">0 ل.س</div>
+                  </div>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">فعلي بالدولار ($)</div>
+                    <div class="sq-hero-stat-val" id="own-dist-cb-hero-usd">$0.000</div>
+                  </div>
+                </div>
               </div>
-              <div class="table-wrap mb-2">
+
+              <div id="liq-cashboxes-mobile-feed" class="sq-feed wa-mobile-only mb-2"></div>
+              <div class="table-wrap wa-desktop-only mb-2">
                 <table>
                   <thead>
                     <tr>
@@ -12420,53 +12660,67 @@
               </div>
             </div>
 
-            <!-- Table 2: Branch Performance Comparison (with Date Filter, default Today) -->
+            <!-- Section 2: Branch Performance Comparison -->
             <div id="own-dist-branches-sec" class="mt-3">
-              <div class="card-title" style="font-size:14.5px;border-bottom:none;padding-bottom:4px;">
-                <span>📊 مقارنة أداء الفروع خلال الفترة</span>
-                <span class="text-xs text-muted" id="own-exec-count-lbl">0 فاتورة بيع</span>
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div class="font-bold" style="font-size:14.5px;color:var(--secondary);">مقارنة أداء الفروع</div>
+                <span class="sq-mchip is-sky" id="own-exec-count-lbl">0 فاتورة بيع</span>
               </div>
 
-              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="own-br-from" onchange="fetchOwnerBranchesComparison()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
+              <div class="od-filter-bar">
+                <div class="od-filter-row">
+                  <button type="button" id="own-br-chip-period" class="od-filter-chip is-active" onclick="toggleOwnerFilterDrawer('br')">
+                    <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="own-br-chip-period-lbl">اليوم</span>
+                  </button>
+                  <button type="button" id="own-br-chip-drawer" class="od-filter-chip" onclick="toggleOwnerFilterDrawer('br')">
+                    <span>تغيير الفترة ▾</span>
+                  </button>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="own-br-to" onchange="fetchOwnerBranchesComparison()" style="min-height:38px;padding:6px 10px;font-size:13px;" />
-                </div>
-              </div>
-              <div class="flex gap-1 flex-wrap mb-2">
-                <button type="button" class="btn-outline btn-sm" onclick="setOwnerBranchesRange('today')">اليوم</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setOwnerBranchesRange('week')">آخر 7 أيام</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setOwnerBranchesRange('month')">هذا الشهر</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setOwnerBranchesRange('year')">هذه السنة</button>
-                <button type="button" class="btn-outline btn-sm" onclick="setOwnerBranchesRange('all')">الكل</button>
-              </div>
-
-              <div id="own-overhead-mode-bar" class="v134-surface hidden mb-2" style="padding:8px 10px;">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <span id="own-overhead-summary-txt" class="v134-surface-lbl text-xs">🌐 المصاريف المشتركة (المشتريات والإدارة): $0</span>
-                  <div class="flex gap-1 flex-wrap">
-                    <button type="button" id="btn-own-oh-direct" class="btn-primary btn-sm" onclick="setOwnerOverheadMode('direct')">الربح المباشر</button>
-                    <button type="button" id="btn-own-oh-sales" class="btn-outline btn-sm" onclick="setOwnerOverheadMode('sales')">بعد المشترك (حسب المبيعات)</button>
-                    <button type="button" id="btn-own-oh-equal" class="btn-outline btn-sm" onclick="setOwnerOverheadMode('equal')">بعد المشترك (بالتساوي)</button>
+                <div id="own-br-filter-drawer" class="od-filter-drawer hidden">
+                  <div class="sq-pills-row mb-2">
+                    <button type="button" class="sq-pill is-active" data-ownbr-preset="today" onclick="setOwnerBranchesRange('today')">اليوم</button>
+                    <button type="button" class="sq-pill" data-ownbr-preset="week" onclick="setOwnerBranchesRange('week')">آخر 7 أيام</button>
+                    <button type="button" class="sq-pill" data-ownbr-preset="month" onclick="setOwnerBranchesRange('month')">هذا الشهر</button>
+                    <button type="button" class="sq-pill" data-ownbr-preset="year" onclick="setOwnerBranchesRange('year')">هذه السنة</button>
+                    <button type="button" class="sq-pill" data-ownbr-preset="all" onclick="setOwnerBranchesRange('all')">الكل</button>
+                  </div>
+                  <div class="grid grid-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs">من تاريخ</label>
+                      <input type="date" id="own-br-from" onchange="onOwnerBrDateManual()" />
+                    </div>
+                    <div>
+                      <label class="text-xs">إلى تاريخ</label>
+                      <input type="date" id="own-br-to" onchange="onOwnerBrDateManual()" />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div class="table-wrap mb-2">
+              <div id="own-overhead-mode-bar" class="v134-surface hidden mb-2" style="padding:8px 10px;">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span id="own-overhead-summary-txt" class="v134-surface-lbl text-xs">المصاريف المشتركة: $0</span>
+                  <div class="flex gap-1 flex-wrap">
+                    <button type="button" id="btn-own-oh-direct" class="btn-primary btn-sm" onclick="setOwnerOverheadMode('direct')">الربح المباشر</button>
+                    <button type="button" id="btn-own-oh-sales" class="btn-outline btn-sm" onclick="setOwnerOverheadMode('sales')">حسب المبيعات</button>
+                    <button type="button" id="btn-own-oh-equal" class="btn-outline btn-sm" onclick="setOwnerOverheadMode('equal')">بالتساوي</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="own-exec-branches-mobile-feed" class="sq-feed wa-mobile-only mb-2"></div>
+              <div class="table-wrap wa-desktop-only mb-2">
                 <table>
                   <thead>
                     <tr>
                       <th>الفرع</th>
-                      <th>عدد الفواتير</th>
-                      <th>صافي المبيعات (ل.س)</th>
-                      <th>صافي المبيعات ($)</th>
-                      <th class="own-prof-col">مجمل الربح ($)</th>
+                      <th>الفواتير</th>
+                      <th>المبيعات (ل.س)</th>
+                      <th>المبيعات ($)</th>
+                      <th class="own-prof-col">ربح البضاعة ($)</th>
                       <th class="own-prof-col" id="own-br-net-profit-th">صافي الربح ($)</th>
-                      <th>تعديلات الأسعار</th>
+                      <th>الأسعار</th>
                     </tr>
                   </thead>
                   <tbody id="own-exec-branches-body">
@@ -12476,21 +12730,23 @@
               </div>
             </div>
 
-            <!-- Table 3 & 4: Top Customer & Supplier Balances -->
+            <!-- Section 3: Top Customer & Supplier Balances -->
             <div id="own-dist-parties-sec" class="grid grid-2 mt-3" style="gap:12px;">
               <div>
-                <div class="card-title" style="font-size:14px;border-bottom:none;padding-bottom:4px;"><span>👤 أعلى ذمم الزبائن (لنا عليهم)</span></div>
-                <div class="table-wrap">
-                  <table style="min-width:340px;">
+                <div class="font-bold mb-2" style="font-size:14px;color:var(--secondary);">أعلى ذمم الزبائن (لنا عليهم)</div>
+                <div id="liq-top-cust-mobile-feed" class="sq-feed wa-mobile-only"></div>
+                <div class="table-wrap wa-desktop-only">
+                  <table style="min-width:320px;">
                     <thead><tr><th>الزبون</th><th>الرصيد</th><th>المعادل ($)</th></tr></thead>
                     <tbody id="liq-top-cust-body"></tbody>
                   </table>
                 </div>
               </div>
               <div>
-                <div class="card-title" style="font-size:14px;border-bottom:none;padding-bottom:4px;"><span>🤝 أعلى ذمم الموردين (لهم علينا)</span></div>
-                <div class="table-wrap">
-                  <table style="min-width:340px;">
+                <div class="font-bold mb-2" style="font-size:14px;color:var(--secondary);">أعلى ذمم الموردين (لهم علينا)</div>
+                <div id="liq-top-supp-mobile-feed" class="sq-feed wa-mobile-only"></div>
+                <div class="table-wrap wa-desktop-only">
+                  <table style="min-width:320px;">
                     <thead><tr><th>المورد</th><th>الرصيد</th><th>المعادل ($)</th></tr></thead>
                     <tbody id="liq-top-supp-body"></tbody>
                   </table>
@@ -13231,8 +13487,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v176) -->
-  <script src="app.js?v=176" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v177) -->
+  <script src="app.js?v=177" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

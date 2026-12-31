@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v176 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v177 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 176;
-    const APP_VERSION_LABEL = 'v176';
+    const APP_VERSION_NUM = 177;
+    const APP_VERSION_LABEL = 'v177';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -30377,14 +30377,126 @@ ${reasons.join(' • ')}
       }
     }
 
-    // --- 1) Owner Financial Cockpit (الموقف المالي — 8 Tone-on-Tone Cards in 2 Sections) ---
+    // =========================================================================
+    // v177: OWNER SUITE UI HELPERS (Odoo Filter Drawers + Commercial Profit)
+    // =========================================================================
+    let ownerExecPreset = 'today';
+    let ownerBrPreset = 'today';
+    let ownerAudPreset = 'month';
+    let ownerDistActiveView = 'all';
+
+    function toggleOwnerFilterDrawer(scope, forceState = null) {
+      const dr = document.getElementById(`own-${scope}-filter-drawer`);
+      const btn = document.getElementById(`own-${scope}-chip-drawer`);
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) {
+        btn.classList.toggle('is-active', open);
+        const lbl = scope === 'br' ? (open ? 'تغيير الفترة ▴' : 'تغيير الفترة ▾') : (open ? 'تصفية ▴' : 'تصفية ▾');
+        btn.innerHTML = `<span>${lbl}</span>`;
+      }
+    }
+
+    function formatOwnerPeriodChipText(preset, fromVal, toVal) {
+      const map = { today: 'اليوم', week: 'آخر 7 أيام', month: 'هذا الشهر', year: 'هذه السنة', all: 'الكل' };
+      if (preset && preset !== 'custom' && map[preset]) return map[preset];
+      if (!fromVal && !toVal) return 'الكل';
+      if (fromVal && toVal && fromVal === toVal) return fromVal;
+      return `${fromVal ? fromVal.slice(5) : '...'} ← ${toVal ? toVal.slice(5) : '...'}`;
+    }
+
+    function syncOwnerExecFilterChips() {
+      const fromVal = (document.getElementById('own-exec-from')?.value || '').trim();
+      const toVal = (document.getElementById('own-exec-to')?.value || '').trim();
+      const pTxt = formatOwnerPeriodChipText(ownerExecPreset, fromVal, toVal);
+      const pLbl = document.getElementById('own-exec-chip-period-lbl');
+      if (pLbl) pLbl.textContent = pTxt;
+      document.querySelectorAll('#own-exec-filter-drawer [data-ownek-preset]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.ownekPreset === ownerExecPreset);
+      });
+      const brSel = document.getElementById('own-exec-branch');
+      const brLbl = document.getElementById('own-exec-chip-br-lbl');
+      const brName = brSel?.options[brSel.selectedIndex]?.textContent || 'كافة الفروع';
+      if (brLbl) brLbl.textContent = brName;
+      const subEl = document.getElementById('own-exec-scope-sub');
+      if (subEl) subEl.textContent = `${brName} • ${pTxt}`;
+    }
+
+    function onOwnerExecFilterChange() {
+      syncOwnerExecFilterChips();
+      fetchOwnerFinancialCockpit();
+    }
+
+    function onOwnerExecDateManual() {
+      ownerExecPreset = 'custom';
+      syncOwnerExecFilterChips();
+      fetchOwnerFinancialCockpit();
+    }
+
+    function syncOwnerBrFilterChips() {
+      const fromVal = (document.getElementById('own-br-from')?.value || '').trim();
+      const toVal = (document.getElementById('own-br-to')?.value || '').trim();
+      const pLbl = document.getElementById('own-br-chip-period-lbl');
+      if (pLbl) pLbl.textContent = formatOwnerPeriodChipText(ownerBrPreset, fromVal, toVal);
+      document.querySelectorAll('#own-br-filter-drawer [data-ownbr-preset]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.ownbrPreset === ownerBrPreset);
+      });
+    }
+
+    function onOwnerBrDateManual() {
+      ownerBrPreset = 'custom';
+      syncOwnerBrFilterChips();
+      fetchOwnerBranchesComparison();
+    }
+
+    function syncOwnerAudFilterChips() {
+      const fromVal = (document.getElementById('own-aud-from')?.value || '').trim();
+      const toVal = (document.getElementById('own-aud-to')?.value || '').trim();
+      const pLbl = document.getElementById('own-aud-chip-period-lbl');
+      if (pLbl) pLbl.textContent = formatOwnerPeriodChipText(ownerAudPreset, fromVal, toVal);
+      document.querySelectorAll('#own-aud-filter-drawer [data-ownaud-preset]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.ownaudPreset === ownerAudPreset);
+      });
+      const brSel = document.getElementById('own-aud-branch');
+      const brLbl = document.getElementById('own-aud-chip-br-lbl');
+      if (brSel && brLbl) {
+        brLbl.textContent = brSel.options[brSel.selectedIndex]?.textContent || 'كافة الفروع';
+      }
+    }
+
+    function onOwnerAudDateManual() {
+      ownerAudPreset = 'custom';
+      syncOwnerAudFilterChips();
+      refreshActiveAuditPanel();
+    }
+
+    function onOwnerAudFilterChange() {
+      syncOwnerAudFilterChips();
+      refreshActiveAuditPanel();
+    }
+
+    function setOwnerDistView(view) {
+      ownerDistActiveView = ['all', 'cash', 'branches', 'parties'].includes(view) ? view : 'all';
+      document.querySelectorAll('#own-dist-view-pills [data-odist-view]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.odistView === ownerDistActiveView);
+      });
+      const p = userProfile?.role === 'owner' ? getOwnerPermissions() : DEFAULT_OWNER_PERMS;
+      document.getElementById('own-dist-cash-sec')?.classList.toggle('hidden', !p.liquidity || (ownerDistActiveView !== 'all' && ownerDistActiveView !== 'cash'));
+      document.getElementById('own-dist-branches-sec')?.classList.toggle('hidden', !p.exec_summary || (ownerDistActiveView !== 'all' && ownerDistActiveView !== 'branches'));
+      document.getElementById('own-dist-parties-sec')?.classList.toggle('hidden', !p.liquidity || (ownerDistActiveView !== 'all' && ownerDistActiveView !== 'parties'));
+    }
+
+    // --- 1) Owner Financial Cockpit (الموقف المالي التنفيذي + بطاقة ربح البضاعة للمالك) ---
     function setOwnerCockpitRange(mode) {
+      ownerExecPreset = mode || 'today';
       const now = new Date();
       const today = getLocalIsoDate(now.toISOString());
       const fromEl = document.getElementById('own-exec-from');
       const toEl = document.getElementById('own-exec-to');
       if (mode === 'year') { fromEl.value = today.slice(0, 5) + '01-01'; toEl.value = today; }
       else { const r = getDateRangePreset(mode); fromEl.value = r.from; toEl.value = r.to; }
+      syncOwnerExecFilterChips();
       fetchOwnerFinancialCockpit();
     }
 
@@ -30489,25 +30601,63 @@ ${reasons.join(' • ')}
         document.getElementById('ck-purch-eq').innerHTML = fmtUsdHtml(d.net_purch_all_usd || 0, 3);
       }
 
-      // Card 8: Net Profit / Loss (Dynamic green vs rose styling)
+      syncOwnerExecFilterChips();
+
+      // Commercial Profit Breakdown Card (Non-Accounting Language: Sales − Cost of Goods = Goods Profit − Expenses/FX = Net Result)
       const showProf = d.show_profit !== false && d.net_profit_usd !== null;
       const profCard = document.getElementById('ck-card-profit');
       profCard?.classList.toggle('hidden', !showProf);
       if (showProf && profCard) {
-        const np = Number(d.net_profit_usd || 0);
+        const salesUsd = Number(d.net_sales_all_usd || 0);
         const gp = Number(d.gross_profit_usd || 0);
+        const np = Number(d.net_profit_usd || 0);
+        const cogsUsd = Number((salesUsd - gp).toFixed(4));
+        const otherNetImpact = Number((np - gp).toFixed(4)); // negative = net expenses/fx loss, positive = net extra gain
+        const gpSyp = roundSyp(gp * rate);
         const npSyp = roundSyp(np * rate);
         const isLoss = np < -0.0005;
-        profCard.classList.toggle('liq-loss', isLoss);
-        profCard.classList.toggle('liq-cash', !isLoss);
-        document.getElementById('ck-prof-title').textContent = isLoss ? '📉 صافي الخسارة' : '📊 صافي الربح';
-        document.getElementById('ck-prof-margin-pill').textContent = d.net_margin_pct !== null && d.net_margin_pct !== undefined
-          ? `هامش صافي: ${fmt(d.net_margin_pct, 1)}%`
-          : '—';
-        document.getElementById('ck-prof-usd').innerHTML = fmtUsdHtml(np, 3);
-        document.getElementById('ck-prof-syp').textContent = `${npSyp < 0 ? '-' : ''}${fmt(Math.abs(npSyp), 0)}`;
-        const gmTxt = d.gross_margin_pct !== null && d.gross_margin_pct !== undefined ? ` (${fmt(d.gross_margin_pct, 1)}%)` : '';
-        document.getElementById('ck-gprof-sub').innerHTML = `${fmtUsdHtml(gp, 3)}${gmTxt ? `<span class="curr-u">${escapeHtmlText(gmTxt)}</span>` : ''}`;
+        const pctOf = (v) => salesUsd > 0.001 ? `${fmt((v / salesUsd) * 100, 1)}%` : '—';
+        const fmtUsdSigned = (v) => `${v < -0.0005 ? '-' : ''}$${fmt(Math.abs(v), 3)}`;
+
+        const setEl = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+        setEl('ck-prof-title', 'ملخص ربح البضاعة والعمل');
+        setEl('ck-prof-margin-pill', `${scopeShort} • المبلغ ($) / %`);
+        setEl('ck-prof-sales-sub', `${fmt(d.sale_count || 0, 0)} فاتورة خلال الفترة`);
+        setEl('ck-prof-sales-usd', fmtUsdSigned(salesUsd));
+        setEl('ck-prof-sales-pct', salesUsd > 0.001 ? '100%' : '—');
+
+        setEl('ck-prof-cogs-usd', fmtUsdSigned(cogsUsd));
+        setEl('ck-prof-cogs-pct', pctOf(cogsUsd));
+
+        setEl('ck-gprof-sub', fmtUsdSigned(gp));
+        const gmPct = (d.gross_margin_pct !== null && d.gross_margin_pct !== undefined) ? `${fmt(d.gross_margin_pct, 1)}%` : pctOf(gp);
+        setEl('ck-gprof-pct', gmPct);
+        setEl('ck-gprof-syp-sub', `قبل خصم المصاريف • ≈ ${gpSyp < 0 ? '-' : ''}${fmt(Math.abs(gpSyp), 0)} ل.س`);
+
+        const expRow = document.getElementById('ck-prof-exp-row');
+        const expSign = document.getElementById('ck-prof-exp-sign');
+        const isExpGain = otherNetImpact > 0.0005;
+        if (expRow) expRow.classList.toggle('is-minus-row', !isExpGain);
+        if (expSign) {
+          expSign.textContent = isExpGain ? '+' : '−';
+          expSign.className = `own-profit-sign ${isExpGain ? 'is-plus' : 'is-minus'}`;
+        }
+        setEl('ck-prof-exp-lbl', isExpGain ? 'صافي إيرادات وفروقات صرف إضافية' : 'المصاريف وفروقات الصرف');
+        setEl('ck-prof-exp-usd', isExpGain ? `+$${fmt(Math.abs(otherNetImpact), 3)}` : `$${fmt(Math.abs(otherNetImpact), 3)}`);
+        setEl('ck-prof-exp-pct', pctOf(Math.abs(otherNetImpact)));
+
+        const netRow = document.getElementById('ck-prof-net-row');
+        const netSign = document.getElementById('ck-prof-net-sign');
+        if (netRow) {
+          netRow.classList.toggle('is-net-loss', isLoss);
+          netRow.classList.toggle('is-net-profit', !isLoss);
+        }
+        if (netSign) netSign.className = `own-profit-sign ${isLoss ? 'is-loss' : 'is-eq'}`;
+        setEl('ck-prof-net-lbl', isLoss ? 'صافي خسارة الفترة (بعد المصاريف)' : 'صافي ربح الفترة (بعد المصاريف)');
+        setEl('ck-prof-usd', fmtUsdSigned(np));
+        setEl('ck-prof-syp', `${npSyp < 0 ? '-' : ''}${fmt(Math.abs(npSyp), 0)}`);
+        const nmPct = (d.net_margin_pct !== null && d.net_margin_pct !== undefined) ? `${fmt(d.net_margin_pct, 1)}%` : pctOf(np);
+        setEl('ck-prof-net-pct', nmPct);
       }
     }
 
@@ -30519,7 +30669,7 @@ ${reasons.join(' • ')}
 
       rows.push({ sec: true, title: 'القسم الأول: الأرصدة التراكمية الآن (لا تتأثر بفلتر التاريخ)' });
       rows.push({
-        name: 'رأس المال الأساسي [31xxx] (إجمالي الشركة)',
+        name: 'رأس المال الأساسي (إجمالي الشركة)',
         syp: `${fmt(d.basic_capital_syp, 0)} ل.س`,
         usd: `$${fmt(d.basic_capital_usd, 3)}`,
         eq: `$${fmt(d.basic_capital_usd, 3)}`
@@ -30568,10 +30718,35 @@ ${reasons.join(' • ')}
           });
         }
         if (d.show_profit !== false && d.net_profit_usd !== null) {
+          const salesUsd = Number(d.net_sales_all_usd || 0);
+          const gp = Number(d.gross_profit_usd || 0);
           const np = Number(d.net_profit_usd || 0);
+          const cogsUsd = Number((salesUsd - gp).toFixed(4));
+          const otherImpact = Number((np - gp).toFixed(4));
+          const cogsSyp = roundSyp(cogsUsd * rate);
+          const gpSyp = roundSyp(gp * rate);
+          const othSyp = roundSyp(Math.abs(otherImpact) * rate);
           const npSyp = roundSyp(np * rate);
           rows.push({
-            name: np < 0 ? 'صافي الخسارة' : 'صافي الربح',
+            name: '(-) تكلفة البضاعة المباعة',
+            syp: `${fmt(Math.abs(cogsSyp), 0)} ل.س`,
+            usd: `$${fmt(Math.abs(cogsUsd), 3)}`,
+            eq: `$${fmt(Math.abs(cogsUsd), 3)}`
+          });
+          rows.push({
+            name: `(=) ربح البضاعة (الربح الإجمالي${d.gross_margin_pct != null ? ' — ' + fmt(d.gross_margin_pct, 1) + '%' : ''})`,
+            syp: `${gpSyp < 0 ? '-' : ''}${fmt(Math.abs(gpSyp), 0)} ل.س`,
+            usd: `${gp < 0 ? '-' : ''}$${fmt(Math.abs(gp), 3)}`,
+            eq: `${gp < 0 ? '-' : ''}$${fmt(Math.abs(gp), 3)}`
+          });
+          rows.push({
+            name: otherImpact > 0.0005 ? '(+) صافي إيرادات وفروقات صرف' : '(-) المصاريف وفروقات الصرف',
+            syp: `${fmt(othSyp, 0)} ل.س`,
+            usd: `$${fmt(Math.abs(otherImpact), 3)}`,
+            eq: `$${fmt(Math.abs(otherImpact), 3)}`
+          });
+          rows.push({
+            name: np < 0 ? '(=) صافي خسارة الفترة (بعد المصاريف)' : '(=) صافي ربح الفترة (بعد المصاريف)',
             syp: `${npSyp < 0 ? '-' : ''}${fmt(Math.abs(npSyp), 0)} ل.س`,
             usd: `${np < 0 ? '-' : ''}$${fmt(Math.abs(np), 3)}`,
             eq: `${np < 0 ? '-' : ''}$${fmt(Math.abs(np), 3)}`
@@ -30597,20 +30772,23 @@ ${reasons.join(' • ')}
           { label: 'قيمة المخزون ($)', value: `$${fmt(d.inventory_usd, 3)}`, num: true },
           ...(d.show_period !== false ? [{ label: 'صافي المبيعات ($)', value: `$${fmt(d.net_sales_all_usd, 3)}`, num: true, accent: true }] : [])
         ],
-        headers: ['البند المالي', 'بالليرة السورية (ل.س)', 'بالدولار ($ USD)', 'الإجمالي المعادل ($)'],
+        headers: ['البند', 'بالليرة السورية (ل.س)', 'بالدولار ($ USD)', 'الإجمالي المعادل ($)'],
         rowsHtml,
+        editorial: true,
         footerNote: 'تقرير الموقف المالي صادر عن ' + getCompanyName()
       });
     }
 
     // --- 1B) Branches Performance Comparison inside «توزيع الصناديق والفروع» ---
     function setOwnerBranchesRange(mode) {
+      ownerBrPreset = mode || 'today';
       const now = new Date();
       const today = getLocalIsoDate(now.toISOString());
       const fromEl = document.getElementById('own-br-from');
       const toEl = document.getElementById('own-br-to');
       if (mode === 'year') { fromEl.value = today.slice(0, 5) + '01-01'; toEl.value = today; }
       else { const r = getDateRangePreset(mode); fromEl.value = r.from; toEl.value = r.to; }
+      syncOwnerBrFilterChips();
       fetchOwnerBranchesComparison();
     }
 
@@ -30703,6 +30881,38 @@ ${reasons.join(' • ')}
           </tr>`;
       }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد مبيعات في هذه الفترة</td></tr>`;
 
+      const mobBrEl = document.getElementById('own-exec-branches-mobile-feed');
+      if (mobBrEl) {
+        mobBrEl.innerHTML = branches.length ? branches.map(b => {
+          const gp = Number(b.gross_profit_usd || 0);
+          const npDirect = Number(b.net_profit_usd || 0);
+          const np = ownerOverheadMode === 'sales'
+            ? Number(b.net_profit_after_sales_alloc_usd ?? npDirect)
+            : (ownerOverheadMode === 'equal' ? Number(b.net_profit_after_equal_alloc_usd ?? npDirect) : npDirect);
+          const ovCnt = Number(b.override_count || 0);
+          const acc = !showProf ? 'accent-sky' : (np < 0 ? 'accent-red' : 'accent-green');
+          return `<div class="sq-card ${acc}" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(b.branch_name || getBranchName(b.branch_id))}</div>
+                <div class="sq-card-cat">${fmt(b.sale_count || 0, 0)} فاتورة • ${fmt(b.net_sales_syp || 0, 0)} ل.س</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val">${sqBdi('$' + fmt(b.net_sales_all_usd || 0, 3))}</div>
+                <div class="text-xs text-muted">المبيعات</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                ${showProf ? `<span class="sq-mchip is-green">ربح البضاعة: ${sqBdi((gp < 0 ? '-' : '') + '$' + fmt(Math.abs(gp), 3))}</span>` : ''}
+                ${showProf ? `<span class="sq-mchip ${np < 0 ? 'is-red' : 'is-sky'}">صافي: ${sqBdi((np < 0 ? '-' : '') + '$' + fmt(Math.abs(np), 3))}</span>` : ''}
+                <span class="sq-mchip ${ovCnt > 0 ? 'is-amber' : ''}">${ovCnt > 0 ? ovCnt + ' تعديل سعر' : 'أسعار مطابقة ✓'}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد مبيعات في هذه الفترة</div>`;
+      }
+      syncOwnerBrFilterChips();
       document.querySelectorAll('#own-panel-liquidity .own-prof-col').forEach(el => el.classList.toggle('hidden', !showProf));
     }
 
@@ -32375,6 +32585,7 @@ ${reasons.join(' • ')}
                 : '🔍 ابحث باسم الزبون أو رقم الدين المعدوم أو الفرع...')));
       }
 
+      syncOwnerAudFilterChips();
       refreshActiveAuditPanel();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(subId);
@@ -32455,6 +32666,33 @@ ${reasons.join(' • ')}
         || (r.branch_name || '').toLowerCase().includes(q)
         || (r.notes || '').toLowerCase().includes(q));
 
+      const mobInvDiscEl = document.getElementById('aud-inv-disc-mobile-feed');
+      if (mobInvDiscEl) {
+        mobInvDiscEl.innerHTML = rows.length ? rows.slice(0, 60).map(r => {
+          const dec = r.currency === 'SYP' ? 0 : 3;
+          const highDisc = Number(r.discount_pct || 0) >= 5;
+          return `<div class="sq-card ${highDisc ? 'accent-red' : 'accent-amber'}" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.party_name || 'زبون نقدي')}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.doc_no || '-')} • ${escapeHtmlText(r.branch_name || '')} • ${formatDocDateTime(r.invoice_date, r.created_at)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:#b91c1c;">−${sqBdi(fmt(r.discount_amount, dec))} ${fmtFriendlyCurr(r.currency)}</div>
+                <div class="text-xs text-muted">${fmt(r.discount_pct, 2)}%</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                <span class="sq-mchip">صافي: ${sqBdi(fmt(r.net_total, dec))}</span>
+                <span class="sq-mchip is-amber">≈ ${sqBdi('$' + fmt(r.discount_usd, 3))}</span>
+                <span class="sq-mchip">${r.price_tier === 'wholesale' ? 'جملة' : 'مفرق'}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد فواتير بيع محسومة في هذه الفترة ✓</div>`;
+      }
+
       renderCappedTableRows({
         tbodyId: 'aud-inv-disc-rows-body',
         rows,
@@ -32518,7 +32756,7 @@ ${reasons.join(' • ')}
         : ['#', 'التاريخ والوقت', 'الفاتورة', 'الزبون', 'الفئة', 'الفرعي', 'الحسم', 'النسبة', 'الصافي'];
 
       openStyledPrintPdf({
-        reportTitle: 'تقرير رقابة حسومات فواتير البيع [41300]',
+        reportTitle: 'تقرير رقابة حسومات فواتير البيع',
         metaItems: [{ label: 'الفترة', value: `${dateFrom} ← ${dateTo}` }, { label: 'النطاق', value: scopeName }],
         summaryBoxes: [
           { label: 'عدد الفواتير المحسومة', value: fmt(s.count || 0, 0), num: true },
@@ -32527,6 +32765,7 @@ ${reasons.join(' • ')}
         ],
         headers,
         rowsHtml,
+        editorial: true,
         footerNote: 'تقرير حسومات فواتير البيع صادر عن ' + getCompanyName()
       });
     }
@@ -32722,14 +32961,17 @@ ${reasons.join(' • ')}
         ],
         headers: ['#', 'تاريخ الإلغاء', 'الرقم', 'الفرع', 'الجهة / المنتج / العامل', 'القيمة', 'أُلغي بواسطة', 'سبب الإلغاء'],
         rowsHtml: (vRows + mRows + eRows) || '<tr><td colspan="8" class="center">لا توجد مستندات ملغاة في هذه الفترة ✓</td></tr>',
+        editorial: true,
         footerNote: 'تقرير رقابي سري — المحاسب الرئيسي فقط'
       });
     }
 
     function setPriceAuditRange(mode) {
+      ownerAudPreset = mode || 'month';
       const r = getDateRangePreset(mode);
       document.getElementById('own-aud-from').value = r.from;
       document.getElementById('own-aud-to').value = r.to;
+      syncOwnerAudFilterChips();
       refreshActiveAuditPanel();
     }
 
@@ -32829,6 +33071,54 @@ ${reasons.join(' • ')}
       document.getElementById('aud-bd-usd').textContent = `$${fmt(s.bad_debt_usd || 0, 3)}`;
       document.getElementById('aud-bd-all-usd').textContent = `$${fmt(s.bad_debt_all_usd || 0, 3)}`;
 
+      const mobDiscEl = document.getElementById('aud-discounts-mobile-feed');
+      if (mobDiscEl) {
+        mobDiscEl.innerHTML = discRows.length ? discRows.map(r => {
+          const isCust = r.voucher_type === 'receipt_customer';
+          const dec = r.currency === 'SYP' ? 0 : 3;
+          return `<div class="sq-card ${isCust ? 'accent-amber' : 'accent-green'}" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.party_name)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.doc_no || '-')} • ${escapeHtmlText(r.branch_name || '')} • ${formatDocDateTime(r.voucher_date, r.created_at)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:${isCust ? '#b45309' : '#15803d'};">${sqBdi(fmt(r.discount_amount, dec))} ${fmtFriendlyCurr(r.currency)}</div>
+                <div class="text-xs text-muted">≈ ${sqBdi('$' + fmt(r.discount_usd, 3))}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                <span class="sq-mchip ${isCust ? 'is-amber' : 'is-green'}">${isCust ? 'حسم لزبون' : 'حسم من مورد'}</span>
+                <span class="sq-mchip">المنزّل: ${sqBdi(fmt(r.settled_amount, dec))}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حسومات سداد في هذه الفترة ✓</div>`;
+      }
+
+      const mobBdEl = document.getElementById('aud-bad-debts-mobile-feed');
+      if (mobBdEl) {
+        mobBdEl.innerHTML = bdRows.length ? bdRows.map(r => {
+          const dec = r.currency === 'SYP' ? 0 : 3;
+          return `<div class="sq-card accent-red" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.party_name)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.doc_no || '-')} • ${escapeHtmlText(r.branch_name || '')} • ${formatDocDateTime(r.writeoff_date, r.requested_at || r.created_at)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:#b91c1c;">${sqBdi(fmt(r.amount, dec))} ${fmtFriendlyCurr(r.currency)}</div>
+                <div class="text-xs text-muted">≈ ${sqBdi('$' + fmt(r.amount_usd, 3))}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <span class="text-xs text-muted">${escapeHtmlText(r.reason || '—')}</span>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد ديون معدومة معتمدة في هذه الفترة ✓</div>`;
+      }
+
       document.getElementById('aud-bad-debts-body').innerHTML = bdRows.map(r => {
         const dec = r.currency === 'SYP' ? 0 : 3;
         return `
@@ -32879,6 +33169,7 @@ ${reasons.join(' • ')}
           ],
           headers: ['#', 'التاريخ', 'السند', 'النوع', 'الفرع', 'الطرف', 'قيمة الحسم', 'المعادل ($)', 'الملاحظات'],
           rowsHtml,
+          editorial: true,
           footerNote: 'تقرير حسومات السداد صادر عن ' + getCompanyName()
         });
         return;
@@ -32910,6 +33201,7 @@ ${reasons.join(' • ')}
           ],
           headers: ['#', 'التاريخ', 'الرقم', 'الفرع', 'الزبون', 'المبلغ المعدوم', 'المعادل ($)', 'السبب والملاحظات'],
           rowsHtml,
+          editorial: true,
           footerNote: 'سجل الديون المعدومة صادر عن ' + getCompanyName()
         });
         return;
@@ -32950,6 +33242,7 @@ ${reasons.join(' • ')}
         ],
         headers: ['#', 'التاريخ', 'السند', 'النوع', 'الفرع', 'الطرف', 'المبلغ', 'المعادل ($)', 'السبب / الملاحظات'],
         rowsHtml,
+        editorial: true,
         footerNote: 'تقرير حسومات السداد والديون المعدومة صادر عن ' + getCompanyName()
       });
     }
@@ -32991,6 +33284,36 @@ ${reasons.join(' • ')}
       const audBrVal = document.getElementById('own-aud-branch')?.value || 'all';
       const showAudBrCol = audBrVal === 'all';
       document.getElementById('aud-th-br')?.classList.toggle('hidden', !showAudBrCol);
+
+      const mobPriceEl = document.getElementById('aud-lines-mobile-feed');
+      if (mobPriceEl) {
+        mobPriceEl.innerHTML = rows.length ? rows.slice(0, 60).map(r => {
+          const dec = r.currency === 'SYP' ? 0 : 3;
+          const ld = Number(r.line_diff || 0);
+          const isLower = r.override_dir === 'lower';
+          const isHigher = r.override_dir === 'higher';
+          const acc = isLower ? 'accent-red' : (isHigher ? 'accent-sky' : 'accent-green');
+          return `<div class="sq-card ${acc}" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.item_name)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.doc_no)} • ${escapeHtmlText(r.branch_name || '')} • ${formatDocDateTime(r.invoice_date, r.created_at)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:${ld < 0 ? '#b91c1c' : (ld > 0 ? '#15803d' : 'inherit')};">${sqBdi((ld > 0 ? '+' : (ld < 0 ? '-' : '')) + fmt(Math.abs(ld), dec))} ${fmtFriendlyCurr(r.currency)}</div>
+                <div class="text-xs text-muted">${isLower ? 'أقل من الرسمي' : (isHigher ? 'أعلى من الرسمي' : 'مطابق')}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                <span class="sq-mchip">كمية: ${sqBdi(fmt(r.qty, 3))}</span>
+                <span class="sq-mchip">رسمي: ${sqBdi(fmt(r.catalog_price, dec))}</span>
+                <span class="sq-mchip ${isLower ? 'is-red' : 'is-sky'}">فعلي: ${sqBdi(fmt(r.actual_price, dec))}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد بنود مطابقة للفلتر الحالي ✓</div>`;
+      }
 
       renderCappedTableRows({
         tbodyId: 'aud-lines-body',
@@ -33073,6 +33396,7 @@ ${reasons.join(' • ')}
         ],
         headers: audHeaders,
         rowsHtml,
+        editorial: true,
         footerNote: 'تقرير رقابة أسعار البيع صادر عن ' + getCompanyName()
       });
     }
@@ -33080,9 +33404,7 @@ ${reasons.join(' • ')}
     // --- 5) Owner Liquidity & Receivables/Payables ---
     async function fetchOwnerDistAndBranches() {
       const p = userProfile?.role === 'owner' ? getOwnerPermissions() : DEFAULT_OWNER_PERMS;
-      document.getElementById('own-dist-cash-sec')?.classList.toggle('hidden', !p.liquidity);
-      document.getElementById('own-dist-parties-sec')?.classList.toggle('hidden', !p.liquidity);
-      document.getElementById('own-dist-branches-sec')?.classList.toggle('hidden', !p.exec_summary);
+      setOwnerDistView(ownerDistActiveView);
 
       const tasks = [];
       if (p.liquidity) tasks.push(fetchOwnerLiquidity());
@@ -33152,6 +33474,61 @@ ${reasons.join(' • ')}
 
       document.getElementById('liq-top-cust-body').innerHTML = renderPartyMini(d.top_customers, 'لا توجد ذمم على الزبائن ✓');
       document.getElementById('liq-top-supp-body').innerHTML = renderPartyMini(d.top_suppliers, 'لا توجد ذمم للموردين ✓');
+
+      // Hero Cash Totals + Mobile 2-Line Cards
+      const hEq = document.getElementById('own-dist-cb-hero-eq');
+      const hSyp = document.getElementById('own-dist-cb-hero-syp');
+      const hUsd = document.getElementById('own-dist-cb-hero-usd');
+      if (hEq) hEq.innerHTML = sqBdi('$' + fmt(cb.totalUsdEquiv, 3));
+      if (hSyp) hSyp.innerHTML = `${sqBdi(fmt(cb.totalSyp, 0))} ل.س`;
+      if (hUsd) hUsd.innerHTML = sqBdi('$' + fmt(cb.totalUsd, 3));
+
+      const mobCb = document.getElementById('liq-cashboxes-mobile-feed');
+      if (mobCb) {
+        mobCb.innerHTML = cb.list.length ? cb.list.map(c => {
+          const tag = c.branch_type === 'purchasing' ? 'مشتريات' : (c.branch_type === 'hq' ? 'الإدارة' : 'فرع');
+          return `<div class="sq-card accent-green" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(c.branch_name)}</div>
+                <div class="sq-card-cat">${tag}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val">${sqBdi('$' + fmt(c.total_usd_equiv, 3))}</div>
+                <div class="text-xs text-muted">المعادل</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                <span class="sq-mchip">ل.س: ${sqBdi(fmt(c.syp_balance, 0))}</span>
+                <span class="sq-mchip is-sky">$: ${sqBdi('$' + fmt(c.usd_balance, 3))}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد صناديق</div>`;
+      }
+
+      const renderPartyMob = (arr, emptyMsg, acc) => (arr || []).length ? (arr || []).map(p => {
+        const dec = p.currency === 'SYP' ? 0 : 3;
+        const valHtml = p.currency === 'SYP' ? `${sqBdi(fmt(p.balance_native, 0))} ل.س` : sqBdi('$' + fmt(p.balance_native, dec));
+        return `<div class="sq-card ${acc}" style="cursor:default;">
+          <div class="sq-card-row1">
+            <div>
+              <div class="sq-card-title">${escapeHtmlText(p.name)}</div>
+              <div class="sq-card-cat">${p.phone ? escapeHtmlText(p.phone) : fmtFriendlyCurr(p.currency)}</div>
+            </div>
+            <div class="sq-card-primary">
+              <div class="sq-card-val">${valHtml}</div>
+              <div class="text-xs text-muted">≈ ${sqBdi('$' + fmt(p.balance_usd_equiv, 3))}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:14px;">${emptyMsg}</div>`;
+
+      const mobCust = document.getElementById('liq-top-cust-mobile-feed');
+      const mobSupp = document.getElementById('liq-top-supp-mobile-feed');
+      if (mobCust) mobCust.innerHTML = renderPartyMob(d.top_customers, 'لا توجد ذمم على الزبائن ✓', 'accent-sky');
+      if (mobSupp) mobSupp.innerHTML = renderPartyMob(d.top_suppliers, 'لا توجد ذمم للموردين ✓', 'accent-amber');
     }
 
     function exportOwnerLiquidityPdf() {
@@ -33188,6 +33565,7 @@ ${reasons.join(' • ')}
         ],
         headers: ['#', 'الصندوق / الفرع', 'رصيد الليرة (ل.س)', 'رصيد الدولار ($)', 'الإجمالي المعادل ($)'],
         rowsHtml,
+        editorial: true,
         footerNote: 'تقرير توزيع الصناديق والذمم صادر عن ' + getCompanyName()
       });
     }

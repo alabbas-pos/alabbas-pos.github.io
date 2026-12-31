@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v170 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v171 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 170;
-    const APP_VERSION_LABEL = 'v170';
+    const APP_VERSION_NUM = 171;
+    const APP_VERSION_LABEL = 'v171';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -5854,7 +5854,11 @@
           ipsFocusTimer = null;
           if (activeItemPickerKey) return;
           const target = document.getElementById(focusTargetId);
-          if (target) { target.focus(); target.select?.(); }
+          if (target) {
+            try { target.focus({ preventScroll: true }); } catch { target.focus(); }
+            target.select?.();
+            try { target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch {}
+          }
         }, 120);
       }
     }

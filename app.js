@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v179 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v180 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 179;
-    const APP_VERSION_LABEL = 'v179';
+    const APP_VERSION_NUM = 180;
+    const APP_VERSION_LABEL = 'v180';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -162,7 +162,7 @@
       if (!navigator.onLine) return true;
       if (!err) return true;
       const msg = String(err.message || err || '').toLowerCase();
-      if (/failed to fetch|networkerror|load failed|aborterror|the operation was aborted|timeout|timed out|bad gateway|service unavailable|gateway timeout|\b502\b|\b503\b|\b504\b|network request failed|fetch/.test(msg)) {
+      if (/failed to fetch|networkerror|load failed|aborterror|the operation was aborted|timeout|timed out|bad gateway|service unavailable|gateway timeout|\b502\b|\b503\b|\b504\b|network request failed|fetch|انتهت مهلة الاتصال/.test(msg)) {
         return true;
       }
       const code = String(err.code || '').trim();
@@ -2822,6 +2822,7 @@
         msg.includes('load failed') ||
         msg.includes('timeout') ||
         msg.includes('aborted') ||
+        msg.includes('انتهت مهلة') ||
         msg.includes('fetch')
       );
     }
@@ -2912,6 +2913,81 @@
       intentionalLogout = false;
     }
 
+    // v180: Universal Promise Timeout + Smart Fetch AbortController for Supabase
+    function withPromiseTimeout(promise, ms = 12000, label = 'انتهت مهلة الاتصال بالخادم (timeout)') {
+      let tid = null;
+      const timer = new Promise((_, reject) => {
+        tid = setTimeout(() => {
+          const e = new Error(label);
+          e.name = 'TimeoutError';
+          reject(e);
+        }, ms);
+      });
+      return Promise.race([Promise.resolve(promise), timer]).finally(() => {
+        if (tid) clearTimeout(tid);
+      });
+    }
+
+    function resolveSupabaseFetchTimeoutMs(urlStr) {
+      const u = String(urlStr || '').toLowerCase();
+      if (u.includes('rpc_export_full_backup') || u.includes('rpc_restore_full_backup')) return 90000;
+      if (u.includes('rpc_sale_cost_check_v1')) return 6000;
+      if (u.includes('/auth/v1/')) return 15000;
+      if (u.includes('/rest/v1/rpc/rpc_post_') || u.includes('/rest/v1/rpc/rpc_void_') || u.includes('/rest/v1/rpc/rpc_cancel_') || u.includes('/rest/v1/rpc/rpc_send_') || u.includes('/rest/v1/rpc/rpc_resolve_') || u.includes('/rest/v1/rpc/rpc_close_')) return 28000;
+      return 22000;
+    }
+
+    function guardedSupabaseFetch(input, init = {}) {
+      if (typeof AbortController !== 'function') return window.fetch(input, init);
+      const urlStr = typeof input === 'string' ? input : (input?.url || '');
+      const timeoutMs = resolveSupabaseFetchTimeoutMs(urlStr);
+      const ctrl = new AbortController();
+      let timedOut = false;
+      const extSig = init?.signal;
+      const onExtAbort = () => { try { ctrl.abort(); } catch {} };
+      if (extSig) {
+        if (extSig.aborted) ctrl.abort();
+        else extSig.addEventListener('abort', onExtAbort, { once: true });
+      }
+      const tid = setTimeout(() => {
+        timedOut = true;
+        try { ctrl.abort(); } catch {}
+      }, timeoutMs);
+      return window.fetch(input, { ...init, signal: ctrl.signal }).catch((err) => {
+        if (timedOut) {
+          const te = new Error('انتهت مهلة الاتصال بالخادم (timeout)');
+          te.name = 'TimeoutError';
+          throw te;
+        }
+        throw err;
+      }).finally(() => {
+        clearTimeout(tid);
+        if (extSig) {
+          try { extSig.removeEventListener('abort', onExtAbort); } catch {}
+        }
+      });
+    }
+
+    let sbSdkLoadPromise = null;
+    function ensureSupabaseSdkLoaded() {
+      if (window.supabase && typeof window.supabase.createClient === 'function') return Promise.resolve(true);
+      if (!sbSdkLoadPromise) {
+        const urls = [
+          'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1',
+          'https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/supabase/2.49.1/supabase.min.js'
+        ];
+        sbSdkLoadPromise = (typeof loadScriptWithFallback === 'function'
+          ? loadScriptWithFallback(urls, () => Boolean(window.supabase && typeof window.supabase.createClient === 'function'), 9000)
+          : Promise.resolve(false)
+        ).then((ok) => {
+          if (!ok) sbSdkLoadPromise = null;
+          return ok;
+        });
+      }
+      return sbSdkLoadPromise;
+    }
+
     async function ensureFreshSession(forceRefresh = false) {
       if (!sb?.auth) return { ok: false, noClient: true };
       if (!navigator.onLine) return { ok: true, offline: true };
@@ -2920,7 +2996,11 @@
 
       sessionRefreshPromise = (async () => {
         try {
-          const { data: sessData, error: sessErr } = await sb.auth.getSession();
+          const { data: sessData, error: sessErr } = await withPromiseTimeout(
+            sb.auth.getSession(),
+            7000,
+            'انتهت مهلة التحقق من الجلسة (timeout)'
+          );
           const curSess = sessData?.session || null;
 
           if (!forceRefresh && curSess && curSess.access_token) {
@@ -2936,7 +3016,11 @@
             return { ok: false, noSession: true };
           }
 
-          const { data: refData, error: refErr } = await sb.auth.refreshSession();
+          const { data: refData, error: refErr } = await withPromiseTimeout(
+            sb.auth.refreshSession(),
+            10000,
+            'انتهت مهلة تجديد الجلسة (timeout)'
+          );
           if (!refErr && refData?.session?.access_token) {
             currentUser = refData.session.user || currentUser;
             sessionExpiredLocked = false;
@@ -3043,6 +3127,9 @@
             persistSession: true,
             autoRefreshToken: true,
             detectSessionInUrl: false
+          },
+          global: {
+            fetch: guardedSupabaseFetch
           }
         });
       }
@@ -3058,16 +3145,43 @@
       return ensureSupabaseClient();
     }
 
+    let loginInProgress = false;
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (loginInProgress) {
+        toast('جاري تسجيل الدخول... يرجى الانتظار لحظة', 'info');
+        return;
+      }
       const btn = document.getElementById('login-btn');
+      const rawEmail = (document.getElementById('login-email')?.value || '').trim();
+      const password = document.getElementById('login-password')?.value || '';
+      if (!rawEmail || !password) {
+        toast('أدخل اسم المستخدم وكلمة المرور أولاً', 'error');
+        return;
+      }
+      if (!navigator.onLine) {
+        toast('لا يوجد اتصال بالإنترنت حالياً — تحقق من الشبكة ثم أعد المحاولة', 'error');
+        return;
+      }
+      loginInProgress = true;
+      btn.disabled = true;
+      btn.textContent = 'جاري الدخول...';
       try {
-        ensureSupabaseClient();
-        const rawEmail = document.getElementById('login-email').value.trim();
+        if (!ensureSupabaseClient()) {
+          btn.textContent = 'جاري تجهيز الاتصال...';
+          await ensureSupabaseSdkLoaded();
+          if (!ensureSupabaseClient()) {
+            toast('تعذّر تحميل مكتبة الاتصال بالخادم — تحقق من الإنترنت وحدّث الصفحة', 'error');
+            return;
+          }
+        }
+        btn.textContent = 'جاري التحقق من الحساب...';
         const email = rawEmail.includes('@') ? rawEmail : `${rawEmail.toLowerCase()}@company.local`;
-        const password = document.getElementById('login-password').value;
-        btn.disabled = true; btn.textContent = 'جاري الدخول...';
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        const { data, error } = await withPromiseTimeout(
+          sb.auth.signInWithPassword({ email, password }),
+          16000,
+          'انتهت مهلة تسجيل الدخول (timeout) — تحقق من سرعة الشبكة وأعد المحاولة'
+        );
         if (error) { toast('فشل تسجيل الدخول: ' + error.message, 'error'); return; }
         lastLoginPasswordMem = password;
         sessionExpiredLocked = false;
@@ -3078,11 +3192,14 @@
         } else {
           localStorage.removeItem('pos_smart_login_email');
         }
+        btn.textContent = 'جاري تحميل البيانات...';
         await bootApp(data.user);
       } catch (err) {
         toast('حدث خطأ أثناء تسجيل الدخول: ' + (err?.message || err), 'error');
       } finally {
-        btn.disabled = false; btn.textContent = 'تسجيل الدخول';
+        loginInProgress = false;
+        btn.disabled = false;
+        btn.textContent = 'تسجيل الدخول';
       }
     });
 
@@ -3096,7 +3213,11 @@
       location.reload();
     }
 
+    let bootAppInProgress = false;
     async function bootApp(user) {
+      if (bootAppInProgress) return;
+      bootAppInProgress = true;
+      try {
       clearInvoice51();
       currentUser = user;
       const { data: prof, error } = await sb.from('user_profiles').select('*').eq('id', user.id).single();
@@ -3237,6 +3358,9 @@
       restoreInvoiceDraft();
       restoreTransferDraft();
       restoreAdjustmentDraft();
+      } finally {
+        bootAppInProgress = false;
+      }
     }
 
     // =========================================================================
@@ -3720,7 +3844,14 @@
         lastDataSyncAt = Date.now();
         lastSyncStamps = null;
         updateConnBadge('online');
-        if (syncStampsRpcAvailable) checkAndApplyDomainSyncStamps().catch(() => {});
+        if (syncStampsRpcAvailable) {
+          if (window.__posSyncStampInitTimer) clearTimeout(window.__posSyncStampInitTimer);
+          window.__posSyncStampInitTimer = setTimeout(() => {
+            if (navigator.onLine && userProfile && !lastSyncStamps) {
+              checkAndApplyDomainSyncStamps().catch(() => {});
+            }
+          }, 5000);
+        }
         applySystemLockState({
           role: userProfile.role,
           is_active: userProfile.is_active !== false,
@@ -6912,14 +7043,14 @@
     // Server-side sale cost check (v151: live check on adding/editing line & discount change + final check on invoice post).
     // Never caches or displays raw branch cost numbers on the client.
     async function checkSaleCosts(lines, branch, currency, discount) {
-      const {data,error} = await sb.rpc('rpc_sale_cost_check_v1', {
+      const {data,error} = await withPromiseTimeout(sb.rpc('rpc_sale_cost_check_v1', {
         p_branch: branch, p_currency: currency, p_discount: discount,
         p_lines: lines.map(l => ({
           item_id:l.item_id, sale_unit:l.sale_unit || 'base',
           qty:l.sale_unit==='piece' ? l.sale_qty : l.qty,
           amount:getInvLineAmount(l)
         }))
-      });
+      }), 6000, 'cost check timeout');
       if(error || !Array.isArray(data) || data.length!==lines.length ||
         data.some(v=>!['ok','unknown','below'].includes(v))) throw new Error('cost check unavailable');
       return data;
@@ -7871,7 +8002,7 @@
     }
     let confirmingInvoice=false;
     async function submitInvoice(){
-      if(confirmingInvoice) return;
+      if(confirmingInvoice || submitLocks.inv) { toast('جاري ترحيل الفاتورة... يرجى الانتظار لحظة', 'info'); return; }
       confirmingInvoice=true;
       try { await submitInvoiceOnce(); } finally {confirmingInvoice=false;}
     }
@@ -16442,7 +16573,7 @@
       syncMfgOptionalChips();
     }
     async function submitManufacturing() {
-      if (submitLocks.mfg) return;
+      if (submitLocks.mfg) { toast('جاري ترحيل سند التصنيع... يرجى الانتظار لحظة', 'info'); return; }
       const docDate = document.getElementById('mfg-date').value;
       const outputItemId = Number(document.getElementById('mfg-output-item').value);
       const outputQty = Number(document.getElementById('mfg-output-qty').value);
@@ -33930,14 +34061,27 @@ ${reasons.join(' • ')}
       });
     }
 
+    // v180: Optimized Mobile Table Labels & Decimal Styling Observers (rAF-batched, zero feedback loop)
+    function isViewportExcludedEl(el) {
+      if (!el || el.nodeType !== 1 || typeof el.closest !== 'function') return false;
+      const isMob = window.innerWidth < 768;
+      if (isMob && el.closest('.wa-desktop-only')) return true;
+      if (!isMob && el.closest('.wa-mobile-only')) return true;
+      return false;
+    }
+
     function applyMobileTableLabels(root = document) {
+      if (window.innerWidth >= 768) return;
       const tables = root.tagName === 'TABLE' ? [root] : root.querySelectorAll('table');
       tables.forEach(tbl => {
+        if (tbl.closest('.wa-desktop-only') || tbl.offsetParent === null) return;
         const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => th.textContent.trim());
         if (!headers.length) return;
         tbl.querySelectorAll('tbody tr').forEach(tr => {
           Array.from(tr.children).forEach((td, i) => {
-            if (td.tagName === 'TD' && !td.hasAttribute('colspan') && headers[i]) td.setAttribute('data-label', headers[i]);
+            if (td.tagName === 'TD' && !td.hasAttribute('colspan') && headers[i] && td.getAttribute('data-label') !== headers[i]) {
+              td.setAttribute('data-label', headers[i]);
+            }
           });
         });
       });
@@ -33947,7 +34091,7 @@ ${reasons.join(' • ')}
     let isStylingDecimals = false;
 
     function applyDecimalStylingToRoot(root) {
-      if (!root) return;
+      if (!root || (root !== document.body && isViewportExcludedEl(root))) return;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           const v = node.nodeValue;
@@ -33957,6 +34101,7 @@ ${reasons.join(' • ')}
             return NodeFilter.FILTER_REJECT;
           }
           if (p.closest && p.closest('svg, .num-dec, .num-bidi-iso')) return NodeFilter.FILTER_REJECT;
+          if (isViewportExcludedEl(p)) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -34010,16 +34155,28 @@ ${reasons.join(' • ')}
       const flush = () => {
         rafScheduled = false;
         if (!pendingRoots.size) return;
+        // Deduplicate nested roots so a table + its 200 child rows aren't walked twice
+        const roots = Array.from(pendingRoots).filter(r => r && r.isConnected && !isViewportExcludedEl(r));
+        const topRoots = roots.filter(r => {
+          let cur = r.parentElement;
+          while (cur) {
+            if (pendingRoots.has(cur)) return false;
+            cur = cur.parentElement;
+          }
+          return true;
+        });
+        pendingRoots.clear();
         isStylingDecimals = true;
         try {
-          pendingRoots.forEach(r => { if (r && r.isConnected) applyDecimalStylingToRoot(r); });
+          for (const r of topRoots) applyDecimalStylingToRoot(r);
         } finally {
-          pendingRoots.clear();
           isStylingDecimals = false;
         }
       };
       const schedule = (el) => {
         if (!el || el.nodeType !== 1 || DEC_STYLE_SKIP_TAGS.has(el.tagName)) return;
+        if (el.classList?.contains('num-dec') || el.classList?.contains('num-bidi-iso')) return;
+        if (isViewportExcludedEl(el)) return;
         pendingRoots.add(el);
         if (!rafScheduled) {
           rafScheduled = true;
@@ -34036,7 +34193,7 @@ ${reasons.join(' • ')}
           } else if (m.addedNodes && m.addedNodes.length) {
             for (const node of m.addedNodes) {
               if (node.nodeType === 1) {
-                if (!node.classList?.contains('num-dec')) schedule(node);
+                if (!node.classList?.contains('num-dec') && !node.classList?.contains('num-bidi-iso')) schedule(node);
               } else if (node.nodeType === 3 && node.nodeValue?.includes('.')) {
                 schedule(m.target);
               }
@@ -34049,10 +34206,27 @@ ${reasons.join(' • ')}
     function initMobileTableObserver() {
       applyMobileTableLabels(document);
       initDecimalStylingObserver();
+      const pendingTables = new Set();
+      let tblRaf = false;
+      const flushTables = () => {
+        tblRaf = false;
+        if (!pendingTables.size) return;
+        const list = Array.from(pendingTables);
+        pendingTables.clear();
+        for (const t of list) {
+          if (t && t.isConnected) applyMobileTableLabels(t);
+        }
+      };
       new MutationObserver((muts) => {
-        const set = new Set();
-        muts.forEach(m => { const t = m.target?.closest?.('table'); if (t) set.add(t); });
-        set.forEach(t => applyMobileTableLabels(t));
+        if (isStylingDecimals || window.innerWidth >= 768) return;
+        for (const m of muts) {
+          const t = m.target?.closest?.('table');
+          if (t && !t.closest('.wa-desktop-only')) pendingTables.add(t);
+        }
+        if (pendingTables.size && !tblRaf) {
+          tblRaf = true;
+          requestAnimationFrame(flushTables);
+        }
       }).observe(document.body, { childList: true, subtree: true });
     }
 

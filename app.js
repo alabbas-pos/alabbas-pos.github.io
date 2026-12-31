@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v178 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v179 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 178;
-    const APP_VERSION_LABEL = 'v178';
+    const APP_VERSION_NUM = 179;
+    const APP_VERSION_LABEL = 'v179';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -254,9 +254,9 @@
     function formatIdemErrMsg(idem, err) {
       const detail = err?.message || err || '';
       if (idem && idem.persisted === false) {
-        return 'انقطع الاتصال وتعذّر حفظ معرّف المحاولة محلياً — النتيجة غير مؤكدة، راجع السجل قبل إعادة الإرسال: ' + detail;
+        return '⚠️ انقطع الاتصال وتعذّر حفظ معرّف العملية محلياً — النتيجة غير مؤكدة! راجع السجل أولاً قبل إعادة الإرسال: ' + detail;
       }
-      return 'حدث خطأ في الاتصال (معرّف منع التكرار محفوظ محلياً — راجع السجل عند تحديث الصفحة): ' + detail;
+      return '⚠️ انقطع الاتصال ولم يصل رد السيرفر — النتيجة غير مؤكدة! راجع السجل قبل إعادة الإرسال أو تحديث الصفحة: ' + detail;
     }
 
     async function guardAccountingPost(scopeKey, payload, labelAr = 'القيد المحاسبي') {
@@ -12633,7 +12633,7 @@
               return;
             }
             if (kind === 'definite') pendingVchReqId = null;
-            toast('خطأ: ' + error.message, 'error');
+            toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('خطأ: ' + error.message), 'error');
             return;
           }
           idem.clear();
@@ -12812,7 +12812,7 @@
             return;
           }
           if (kind === 'definite') pendingVchReqId = null;
-          toast('خطأ: ' + error.message, 'error');
+          toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('خطأ: ' + error.message), 'error');
           return;
         }
         idem.clear();
@@ -14120,7 +14120,7 @@
             return;
           }
           if (kind === 'definite') pendingCashTrfReqId = null;
-          toast('خطأ: ' + error.message, 'error');
+          toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('خطأ: ' + error.message), 'error');
           return;
         }
         idem.clear();
@@ -15361,11 +15361,18 @@
         document.getElementById('mfg-in-qty')?.focus();
         return;
       }
+      const isPackChk = document.getElementById('mfg-in-is-pack');
+      const isPackaging = Boolean(isPackChk?.checked);
       const cleanQty = isItemIntegerOnly(item, 'base') ? Math.round(qty) : Number(qty.toFixed(4));
       const ex = mfgInputs.find(x => x.item_id === itemId);
-      if (ex) ex.qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.qty + cleanQty) : Number((ex.qty + cleanQty).toFixed(4));
-      else mfgInputs.push({ item_id: itemId, name: item.name, qty: cleanQty, unit_cost_usd: Number(item.avg_cost_usd || 0) });
+      if (ex) {
+        ex.qty = isItemIntegerOnly(item, 'base') ? Math.round(ex.qty + cleanQty) : Number((ex.qty + cleanQty).toFixed(4));
+        if (isPackaging) ex.is_packaging = true;
+      } else {
+        mfgInputs.push({ item_id: itemId, name: item.name, qty: cleanQty, unit_cost_usd: Number(item.avg_cost_usd || 0), is_packaging: isPackaging });
+      }
       document.getElementById('mfg-in-qty').value = '';
+      if (isPackChk) isPackChk.checked = false;
       clearSmartPickerSelection('mfgIn');
       onMfgInSelect();
       renderMfgInputs();
@@ -15490,12 +15497,14 @@
     function setReqLogStatusFilter(st) { reqLogStatusFilter = st || 'all'; renderStockRequestsLists(); }
 
     // =========================================================================
-    // v176: MANUFACTURING PACKAGING + DIRECT LABOR/OVERHEAD + CLOUD TEMPLATES
+    // v179: AUDIT-62 HARDENED MANUFACTURING TEMPLATES, EXPLICIT PACKAGING &
+    //       STRICT CLOUD SYNC + ROUNDING / MISSING-ITEM REVIEW GUARD
     // =========================================================================
     let activeMfgTemplateId = null;
     let activeMfgTemplateScale = 1;
     let mfgTemplatesCloudCache = {}; // { [branchId]: Template[] }
     let mfgTemplatesCloudLoaded = new Set();
+    let mfgTemplateReviewState = null; // { tplName, scale, roundingAlerts: [], missingAlerts: [], reviewed: false }
 
     function getActiveMfgTemplateBranchId() {
       return Number(userProfile?.branch_id || 0);
@@ -15505,12 +15514,15 @@
       return `pos_smart_mfg_templates_v175_br_${getActiveMfgTemplateBranchId()}`;
     }
 
-    function isMfgInputPackaging(inputItem, outItem) {
-      if (!inputItem || !outItem) return false;
-      const inUid = Number(inputItem.unit_id || 0);
-      const outUid = Number(outItem.unit_id || 0);
-      if (inUid > 0 && outUid > 0) return inUid !== outUid;
-      return false;
+    function isMfgLineExplicitPackaging(line) {
+      return Boolean(line && line.is_packaging === true);
+    }
+
+    function toggleMfgInputPackaging(idx) {
+      const line = mfgInputs[idx];
+      if (!line) return;
+      line.is_packaging = !Boolean(line.is_packaging);
+      renderMfgInputs();
     }
 
     function readMfgExtraCostsFromForm() {
@@ -15533,42 +15545,57 @@
       toggleWhOptionalField('mfg-extra-cost-wrap', 'mfg-extra-cost-chip', false);
     }
 
+    function formatUnitMapText(unitMap) {
+      const parts = [];
+      unitMap.forEach((val, uName) => {
+        const isWhole = Math.abs(val - Math.round(val)) < 1e-6;
+        parts.push(`${fmt(val, isWhole ? 0 : 3)} ${uName}`);
+      });
+      return parts.join(' + ');
+    }
+
+    // Never sum different units together, and never label different-unit raw materials as "packaging"
     function computeMfgWeightSummary(inputs, outItem, outQty) {
+      const outUid = Number(outItem?.unit_id || 0);
       const outUnit = outItem ? (getUnitName(outItem.unit_id) || '') : '';
-      let coreQty = 0;
-      let coreCount = 0;
+      let sameUnitCoreQty = 0;
+      let sameUnitCoreCount = 0;
+      let otherUnitCoreCount = 0;
       let packCount = 0;
+      const otherUnitByUnit = new Map();
       const packByUnit = new Map();
 
       (inputs || []).forEach(l => {
         const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
         const q = Number(l.qty || 0);
-        if (isMfgInputPackaging(itObj, outItem)) {
+        const inUid = Number(itObj?.unit_id || 0);
+        const uName = itObj ? (getUnitName(itObj.unit_id) || 'وحدة') : 'وحدة';
+
+        if (isMfgLineExplicitPackaging(l)) {
           packCount += 1;
-          const uName = itObj ? (getUnitName(itObj.unit_id) || 'قطعة') : 'قطعة';
           packByUnit.set(uName, (packByUnit.get(uName) || 0) + q);
+        } else if (outUid > 0 && inUid > 0 && inUid !== outUid) {
+          otherUnitCoreCount += 1;
+          otherUnitByUnit.set(uName, (otherUnitByUnit.get(uName) || 0) + q);
         } else {
-          coreCount += 1;
-          coreQty += q;
+          sameUnitCoreCount += 1;
+          sameUnitCoreQty += q;
         }
       });
 
-      const packParts = [];
-      packByUnit.forEach((val, uName) => {
-        const isWhole = Math.abs(val - Math.round(val)) < 1e-6;
-        packParts.push(`${fmt(val, isWhole ? 0 : 3)} ${uName}`);
-      });
-
-      const diff = Number((Number(outQty || 0) - coreQty).toFixed(4));
-      const hasBoth = Number(outQty || 0) > 0 && coreQty > 0;
+      const diff = Number((Number(outQty || 0) - sameUnitCoreQty).toFixed(4));
+      const hasBoth = Number(outQty || 0) > 0 && sameUnitCoreQty > 0;
       const isExactMatch = hasBoth && Math.abs(diff) <= 0.001;
 
       return {
         outUnit,
-        coreQty: Number(coreQty.toFixed(4)),
-        coreCount,
+        coreQty: Number(sameUnitCoreQty.toFixed(4)),
+        sameUnitCoreCount,
+        otherUnitCoreCount,
+        coreCount: sameUnitCoreCount + otherUnitCoreCount,
+        otherUnitText: formatUnitMapText(otherUnitByUnit),
         packCount,
-        packText: packParts.join(' + '),
+        packText: formatUnitMapText(packByUnit),
         diff,
         hasBoth,
         isExactMatch
@@ -15582,14 +15609,23 @@
       const outputQty = Number(raw.output_qty ?? raw.outputQty ?? 0);
       const inputs = Array.isArray(raw.inputs)
         ? raw.inputs
-            .map(x => ({ item_id: Number(x?.item_id || 0), qty: Number(x?.qty || 0) }))
+            .map(x => ({
+              item_id: Number(x?.item_id || 0),
+              qty: Number(x?.qty || 0),
+              is_packaging: Boolean(x?.is_packaging === true)
+            }))
             .filter(x => x.item_id > 0 && x.qty > 0)
         : [];
       if (!name || !outputItemId || outputQty <= 0 || !inputs.length) return null;
       const rawId = raw.id != null ? String(raw.id) : ('mtpl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+      const dbId = /^\d+$/.test(rawId) ? Number(rawId) : (Number(raw.dbId || 0) > 0 ? Number(raw.dbId) : null);
+      const syncStatus = raw.syncStatus === 'unsynced' ? 'unsynced' : (dbId ? 'synced' : 'unsynced');
+      const pendingAction = raw.pendingAction || (syncStatus === 'unsynced' ? (dbId ? 'update' : 'create') : null);
       return {
-        id: rawId,
-        dbId: /^\d+$/.test(rawId) ? Number(rawId) : null,
+        id: dbId ? String(dbId) : rawId,
+        dbId,
+        syncStatus,
+        pendingAction,
         name,
         outputItemId,
         outputQty,
@@ -15626,10 +15662,38 @@
       return clean;
     }
 
+    function buildMfgTemplateDbRow(tpl, brId) {
+      return {
+        branch_id: brId,
+        name: tpl.name,
+        output_item_id: tpl.outputItemId,
+        output_qty: tpl.outputQty,
+        inputs: (tpl.inputs || []).map(x => ({ item_id: Number(x.item_id), qty: Number(x.qty), is_packaging: Boolean(x.is_packaging) })),
+        direct_labor_syp: tpl.directLaborSyp || 0,
+        direct_labor_usd: tpl.directLaborUsd || 0,
+        overhead_syp: tpl.overheadSyp || 0,
+        overhead_usd: tpl.overheadUsd || 0,
+        extra_cost_note: tpl.extraCostNote || null,
+        notes: tpl.notes || null,
+        created_by: currentUser?.id || null,
+        updated_at: new Date().toISOString()
+      };
+    }
+
     async function loadCloudMfgTemplates(force = false) {
       const brId = getActiveMfgTemplateBranchId();
       if (!brId || !sb) { renderMfgTemplatesUI(); return; }
       if (!force && mfgTemplatesCloudLoaded.has(brId)) { renderMfgTemplatesUI(); return; }
+
+      // Read any local unsynced templates BEFORE overwriting cache so no local edits are ever lost
+      let localStored = [];
+      try {
+        const rawLoc = localStorage.getItem(getMfgTemplatesStorageKey());
+        const parsed = rawLoc ? JSON.parse(rawLoc) : [];
+        if (Array.isArray(parsed)) localStored = parsed.map(normalizeMfgTemplateObj).filter(Boolean);
+      } catch (_) {}
+      const localUnsynced = localStored.filter(t => t.syncStatus === 'unsynced');
+
       try {
         const { data, error } = await sb
           .from('mfg_templates')
@@ -15639,41 +15703,115 @@
           .limit(40);
         if (error) { renderMfgTemplatesUI(); return; }
         mfgTemplatesCloudLoaded.add(brId);
-        let cloudList = (Array.isArray(data) ? data : []).map(normalizeMfgTemplateObj).filter(Boolean);
+        const cloudList = (Array.isArray(data) ? data : []).map(r => normalizeMfgTemplateObj({ ...r, syncStatus: 'synced', pendingAction: null })).filter(Boolean);
 
-        // One-time seamless migration of any v175 local-only templates to cloud
-        if (cloudList.length === 0) {
-          let localOld = [];
-          try {
-            const rawLoc = localStorage.getItem(getMfgTemplatesStorageKey());
-            const parsed = rawLoc ? JSON.parse(rawLoc) : [];
-            if (Array.isArray(parsed)) localOld = parsed.map(normalizeMfgTemplateObj).filter(Boolean).filter(x => !x.dbId);
-          } catch (_) {}
-          if (localOld.length > 0) {
-            const rowsToIns = localOld.map(t => ({
-              branch_id: brId,
-              name: t.name,
-              output_item_id: t.outputItemId,
-              output_qty: t.outputQty,
-              inputs: t.inputs,
-              direct_labor_syp: t.directLaborSyp || 0,
-              direct_labor_usd: t.directLaborUsd || 0,
-              overhead_syp: t.overheadSyp || 0,
-              overhead_usd: t.overheadUsd || 0,
-              extra_cost_note: t.extraCostNote || null,
-              notes: t.notes || null,
-              created_by: currentUser?.id || null
-            }));
-            const { data: migrated, error: migErr } = await sb.from('mfg_templates').insert(rowsToIns).select();
-            if (!migErr && Array.isArray(migrated)) {
-              cloudList = migrated.map(normalizeMfgTemplateObj).filter(Boolean);
-            }
+        // Merge cloud list with any local unsynced items (regardless of whether cloudList is empty or non-empty)
+        const merged = [];
+        const unsyncedByDbId = new Map();
+        const unsyncedCreates = [];
+        localUnsynced.forEach(t => {
+          if (t.dbId) unsyncedByDbId.set(t.dbId, t);
+          else unsyncedCreates.push(t);
+        });
+        unsyncedCreates.forEach(t => merged.push(t));
+        cloudList.forEach(ct => {
+          if (ct.dbId && unsyncedByDbId.has(ct.dbId)) {
+            merged.push(unsyncedByDbId.get(ct.dbId));
+            unsyncedByDbId.delete(ct.dbId);
+          } else {
+            merged.push(ct);
           }
-        }
-        saveMfgTemplatesLocalCache(cloudList);
+        });
+        unsyncedByDbId.forEach(t => merged.push(t));
+        saveMfgTemplatesLocalCache(merged);
       } catch (_) {
         renderMfgTemplatesUI();
       }
+    }
+
+    async function syncPendingMfgTemplates() {
+      const brId = getActiveMfgTemplateBranchId();
+      if (!sb || !brId) { toast('لا يوجد اتصال حالياً للمزامنة السحابية', 'error'); return; }
+      const list = getMfgTemplatesList().slice();
+      const pendingIdxs = list.map((t, i) => t.syncStatus === 'unsynced' ? i : -1).filter(i => i >= 0);
+      if (!pendingIdxs.length) { toast('جميع القوالب متزامنة مع السحابة ✓', 'info'); return; }
+
+      let syncedCnt = 0;
+      let failedCnt = 0;
+      for (const idx of pendingIdxs) {
+        const tpl = list[idx];
+        const rowData = buildMfgTemplateDbRow(tpl, brId);
+        try {
+          if (tpl.dbId) {
+            const { data, error } = await sb
+              .from('mfg_templates')
+              .update(rowData)
+              .eq('id', tpl.dbId)
+              .select('id, branch_id, name, output_item_id, output_qty, inputs, direct_labor_syp, direct_labor_usd, overhead_syp, overhead_usd, extra_cost_note, notes, updated_at');
+            if (!error && Array.isArray(data) && data.length === 1) {
+              list[idx] = normalizeMfgTemplateObj({ ...data[0], syncStatus: 'synced', pendingAction: null });
+              if (activeMfgTemplateId === tpl.id) activeMfgTemplateId = list[idx].id;
+              syncedCnt++;
+              continue;
+            }
+          } else {
+            const { data, error } = await sb
+              .from('mfg_templates')
+              .insert(rowData)
+              .select('id, branch_id, name, output_item_id, output_qty, inputs, direct_labor_syp, direct_labor_usd, overhead_syp, overhead_usd, extra_cost_note, notes, updated_at')
+              .single();
+            if (!error && data) {
+              const oldId = tpl.id;
+              list[idx] = normalizeMfgTemplateObj({ ...data, syncStatus: 'synced', pendingAction: null });
+              if (activeMfgTemplateId === oldId) activeMfgTemplateId = list[idx].id;
+              syncedCnt++;
+              continue;
+            }
+          }
+          failedCnt++;
+        } catch (_) {
+          failedCnt++;
+        }
+      }
+      saveMfgTemplatesLocalCache(list);
+      if (failedCnt === 0) toast(`✓ تمت مزامنة ${fmt(syncedCnt, 0)} قالب مع السحابة بنجاح`, 'success');
+      else toast(`تمت مزامنة ${fmt(syncedCnt, 0)} وبقي ${fmt(failedCnt, 0)} غير متزامن — تحقق من الاتصال أو الصلاحيات`, 'error');
+    }
+
+    function renderMfgTemplateReviewBanner() {
+      const box = document.getElementById('mfg-tpl-review-banner');
+      if (!box) return;
+      const st = mfgTemplateReviewState;
+      if (!st || (!st.missingAlerts.length && !st.roundingAlerts.length)) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const hasMissing = st.missingAlerts.length > 0;
+      box.className = 'mfg-tpl-review-banner' + (st.reviewed ? ' is-acked' : (!hasMissing ? ' is-warn-only' : ''));
+      const parts = [];
+      if (hasMissing) {
+        const names = st.missingAlerts.map(m => `«${escapeHtmlText(m.name)}»`).join('، ');
+        parts.push(`<div><strong>⚠️ مكوّنات مفقودة / موقوفة في القالب (${st.missingAlerts.length}):</strong> ${names} — لم تُضَف للخلطة، يرجى المراجعة أو الاستبدال قبل الترحيل.</div>`);
+      }
+      if (st.roundingAlerts.length > 0) {
+        const itemsHtml = st.roundingAlerts.map(r =>
+          `«${escapeHtmlText(r.name)}» (${fmt(r.exact, 3)} ← قُرّبت إلى <strong>${fmt(r.rounded, 0)}</strong>${r.unit ? ' ' + escapeHtmlText(r.unit) : ''})`
+        ).join(' • ');
+        parts.push(`<div><strong>تنبيه تقريب كميات صحيحة (× ${fmt(st.scale, 2)}):</strong> ${itemsHtml}</div>`);
+      }
+      const ackBtn = st.reviewed
+        ? `<div class="text-xs font-bold mt-1">✓ تم تأكيد مراجعة الخلطة والكميات</div>`
+        : `<div class="mt-2"><button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 10px;font-size:11.8px;background:#ffffff;" onclick="acknowledgeMfgTemplateReview()">✓ راجعت الخلطة والكميات</button></div>`;
+      box.innerHTML = parts.join('') + ackBtn;
+      box.classList.remove('hidden');
+    }
+
+    function acknowledgeMfgTemplateReview() {
+      if (!mfgTemplateReviewState) return;
+      mfgTemplateReviewState.reviewed = true;
+      renderMfgTemplateReviewBanner();
+      toast('تم تسجيل مراجعة الخلطة — يمكنك الترحيل بعد التأكد من المكوّنات', 'info');
     }
 
     function renderMfgTemplatesUI() {
@@ -15682,7 +15820,17 @@
       const chipsWrap = document.getElementById('mfg-templates-chips');
       const activeBar = document.getElementById('mfg-active-tpl-bar');
       const activeLbl = document.getElementById('mfg-active-tpl-lbl');
+      const syncBanner = document.getElementById('mfg-tpl-sync-banner');
+      const syncTxt = document.getElementById('mfg-tpl-sync-txt');
       if (badge) badge.textContent = fmt(list.length, 0);
+
+      const unsyncedCnt = list.filter(t => t.syncStatus === 'unsynced').length;
+      if (syncBanner) {
+        syncBanner.classList.toggle('hidden', unsyncedCnt <= 0);
+        if (syncTxt && unsyncedCnt > 0) {
+          syncTxt.textContent = `⚠️ ${fmt(unsyncedCnt, 0)} قالب محفوظ محلياً فقط (غير متزامن مع السحابة)`;
+        }
+      }
 
       const activeTpl = activeMfgTemplateId ? list.find(t => t.id === activeMfgTemplateId) : null;
       if (!activeTpl) activeMfgTemplateId = null;
@@ -15695,9 +15843,10 @@
             const outIt = (state.items || []).find(i => Number(i.id) === Number(t.outputItemId));
             const uName = outIt ? (getUnitName(outIt.unit_id) || '') : '';
             const isAct = t.id === activeMfgTemplateId;
-            return `<button type="button" class="mfg-tpl-chip ${isAct ? 'is-active' : ''}" onclick="applyMfgTemplate('${escapeHtmlText(t.id)}')">
+            const isUnsync = t.syncStatus === 'unsynced';
+            return `<button type="button" class="mfg-tpl-chip ${isAct ? 'is-active' : ''} ${isUnsync ? 'is-unsynced' : ''}" onclick="applyMfgTemplate('${escapeHtmlText(t.id)}')">
               <span>${escapeHtmlText(t.name)}</span>
-              <span class="mfg-tpl-chip-sub">${fmt(t.outputQty, 2)}${uName ? ' ' + escapeHtmlText(uName) : ''}</span>
+              <span class="mfg-tpl-chip-sub">${fmt(t.outputQty, 2)}${uName ? ' ' + escapeHtmlText(uName) : ''}${isUnsync ? ' ⚠' : ''}</span>
             </button>`;
           }).join('');
         }
@@ -15709,7 +15858,8 @@
           const outIt = (state.items || []).find(i => Number(i.id) === Number(activeTpl.outputItemId));
           const uName = outIt ? (getUnitName(outIt.unit_id) || '') : '';
           const hasExtra = (activeTpl.directLaborSyp > 0 || activeTpl.directLaborUsd > 0 || activeTpl.overheadSyp > 0 || activeTpl.overheadUsd > 0);
-          activeLbl.textContent = `القالب النشط: ${activeTpl.name} (${fmt(activeTpl.outputQty, 2)}${uName ? ' ' + uName : ''} • ${activeTpl.inputs.length} مكوّنات${hasExtra ? ' • يشمل أجور/أعباء' : ''})`;
+          const syncTag = activeTpl.syncStatus === 'unsynced' ? ' • غير متزامن ⚠' : '';
+          activeLbl.textContent = `القالب النشط: ${activeTpl.name} (${fmt(activeTpl.outputQty, 2)}${uName ? ' ' + uName : ''} • ${activeTpl.inputs.length} مكوّنات${hasExtra ? ' • يشمل أجور/أعباء' : ''}${syncTag})`;
         }
         activeBar.querySelectorAll('[data-mscale]').forEach(b => {
           const sc = b.dataset.mscale;
@@ -15719,6 +15869,7 @@
           b.classList.toggle('is-active', isAct);
         });
       }
+      renderMfgTemplateReviewBanner();
     }
 
     function applyMfgTemplate(tplId, scale = 1) {
@@ -15726,14 +15877,21 @@
       const tpl = list.find(t => t.id === tplId);
       if (!tpl) { toast('لم يتم العثور على القالب', 'error'); return; }
       const outIt = (state.items || []).find(i => Number(i.id) === Number(tpl.outputItemId) && i.is_active);
-      if (!outIt) { toast('المنتج التام في هذا القالب غير موجود أو معطّل', 'error'); return; }
+      if (!outIt) { toast('المنتج التام في هذا القالب غير موجود أو معطّل — لا يمكن تطبيق القالب', 'error'); return; }
 
       const mult = Math.max(0.01, Number(scale || 1));
       activeMfgTemplateId = tpl.id;
       activeMfgTemplateScale = mult;
 
+      const roundingAlerts = [];
+      const missingAlerts = [];
+
       const outIsInt = isItemIntegerOnly(outIt, 'base');
-      const scaledOutQty = outIsInt ? Math.max(1, Math.round(tpl.outputQty * mult)) : Number((tpl.outputQty * mult).toFixed(4));
+      const rawOutScaled = Number((tpl.outputQty * mult).toFixed(4));
+      const scaledOutQty = outIsInt ? Math.max(1, Math.round(rawOutScaled)) : rawOutScaled;
+      if (outIsInt && Math.abs(rawOutScaled - scaledOutQty) > 0.0001) {
+        roundingAlerts.push({ name: outIt.name + ' (المنتج التام)', unit: getUnitName(outIt.unit_id) || '', exact: rawOutScaled, rounded: scaledOutQty, isOutput: true });
+      }
 
       const outHid = document.getElementById('mfg-output-item');
       const outQtyEl = document.getElementById('mfg-output-qty');
@@ -15742,20 +15900,32 @@
       syncSmartItemPicker('mfgOut', true);
 
       const loadedLines = [];
-      let skippedCount = 0;
       for (const inp of tpl.inputs) {
         const itObj = (state.items || []).find(i => Number(i.id) === Number(inp.item_id) && i.is_active);
-        if (!itObj) { skippedCount += 1; continue; }
+        const rawInScaled = Number((inp.qty * mult).toFixed(4));
+        if (!itObj) {
+          const inactiveObj = (state.items || []).find(i => Number(i.id) === Number(inp.item_id));
+          missingAlerts.push({ item_id: inp.item_id, name: inactiveObj?.name || ('مادة #' + inp.item_id), qty: rawInScaled });
+          continue;
+        }
         const intOnly = isItemIntegerOnly(itObj, 'base');
-        const q = intOnly ? Math.max(1, Math.round(inp.qty * mult)) : Number((inp.qty * mult).toFixed(4));
+        const q = intOnly ? Math.max(1, Math.round(rawInScaled)) : rawInScaled;
+        if (intOnly && Math.abs(rawInScaled - q) > 0.0001) {
+          roundingAlerts.push({ name: itObj.name, unit: getUnitName(itObj.unit_id) || '', exact: rawInScaled, rounded: q, isOutput: false });
+        }
         loadedLines.push({
           item_id: itObj.id,
           name: itObj.name,
           qty: q,
-          unit_cost_usd: Number(itObj.avg_cost_usd || 0)
+          unit_cost_usd: Number(itObj.avg_cost_usd || 0),
+          is_packaging: Boolean(inp.is_packaging === true)
         });
       }
       mfgInputs = loadedLines;
+
+      mfgTemplateReviewState = (missingAlerts.length || roundingAlerts.length)
+        ? { tplName: tpl.name, scale: mult, roundingAlerts, missingAlerts, reviewed: false }
+        : null;
 
       const lSyp = Math.round((tpl.directLaborSyp || 0) * mult);
       const lUsd = Number(((tpl.directLaborUsd || 0) * mult).toFixed(3));
@@ -15776,12 +15946,12 @@
 
       onMfgOutputChange();
       renderMfgTemplatesUI();
-      toast(
-        skippedCount > 0
-          ? `تم تحميل قالب «${tpl.name}» (مع تجاوز ${skippedCount} مادة غير متاحة) — أضف الأكياس إن لزم`
-          : `✓ تم تحميل قالب «${tpl.name}»${mult !== 1 ? ` (× ${mult})` : ''} — أضف الأكياس إن لزم`,
-        'success'
-      );
+
+      if (missingAlerts.length > 0 || roundingAlerts.length > 0) {
+        toast(`⚠️ تم تحميل قالب «${tpl.name}» مع تنبيهات مراجعة (${missingAlerts.length} مفقود، ${roundingAlerts.length} تقريب) — راجع الصندوق بالأعلى قبل الترحيل`, 'error');
+      } else {
+        toast(`✓ تم تحميل قالب «${tpl.name}»${mult !== 1 ? ` (× ${mult})` : ''} — أضف الأكياس المتغيّرة إن لزم`, 'success');
+      }
     }
 
     function scaleActiveMfgTemplate(mult) {
@@ -15806,17 +15976,21 @@
       applyMfgTemplate(activeMfgTemplateId, mult);
     }
 
-    function buildTemplateInputsFromForm(outItem) {
-      const coreOnly = mfgInputs.filter(l => {
-        const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
-        return !isMfgInputPackaging(itObj, outItem);
-      });
-      const excludedPack = mfgInputs.length - coreOnly.length;
-      const finalInputs = (coreOnly.length > 0 ? coreOnly : mfgInputs).map(l => ({
+    // Only exclude lines EXPLICITLY marked is_packaging === true — NEVER exclude by unit mismatch!
+    function buildTemplateInputsFromForm() {
+      const excluded = mfgInputs.filter(l => isMfgLineExplicitPackaging(l));
+      const kept = mfgInputs.filter(l => !isMfgLineExplicitPackaging(l));
+      const finalSrc = kept.length > 0 ? kept : mfgInputs;
+      const finalInputs = finalSrc.map(l => ({
         item_id: Number(l.item_id),
-        qty: Number(l.qty)
+        qty: Number(l.qty),
+        is_packaging: Boolean(l.is_packaging === true)
       }));
-      return { finalInputs, excludedPack: coreOnly.length > 0 ? excludedPack : 0 };
+      return {
+        finalInputs,
+        savedNames: finalSrc.map(l => l.name),
+        excludedNames: kept.length > 0 ? excluded.map(l => l.name) : []
+      };
     }
 
     async function saveCurrentAsMfgTemplate() {
@@ -15827,13 +16001,13 @@
         toast('اختر المنتج التام والكمية وأضف مكوّنات الخلطة أولاً ثم احفظها كقالب', 'error');
         return;
       }
-      const { finalInputs, excludedPack } = buildTemplateInputsFromForm(outIt);
+      const { finalInputs, savedNames, excludedNames } = buildTemplateInputsFromForm();
       const extra = readMfgExtraCostsFromForm();
       const uName = getUnitName(outIt.unit_id) || '';
       const defName = `${outIt.name} (${fmt(outQty, 0)}${uName ? ' ' + uName : ''})`;
-      const noteTxt = excludedPack > 0
-        ? `سيُحفظ القالب سحابياً بـ ${finalInputs.length} مكوّنات خلطة (مع استثناء ${excludedPack} بند تغليف لتبقى مرنة لكل وجبة).`
-        : `سيُحفظ القالب سحابياً بـ ${finalInputs.length} مكوّنات${extra.extraUsdTot > 0 ? ' + الأجور والأعباء المسجلة' : ''}.`;
+      const noteTxt = excludedNames.length > 0
+        ? `المكوّنات المحفوظة في القالب (${finalInputs.length}): ${savedNames.join('، ')}.\nالمستثناة كتغليف متغيّر (${excludedNames.length}): ${excludedNames.join('، ')}.`
+        : `سيُحفظ القالب بجميع المكوّنات الحالية (${finalInputs.length}): ${savedNames.join('، ')}${extra.extraUsdTot > 0 ? ' + الأجور والأعباء المسجلة' : ''}.`;
       const name = await openAppDialog({
         title: 'حفظ قالب تصنيع جديد',
         message: noteTxt,
@@ -15862,24 +16036,36 @@
       };
 
       let savedObj = null;
-      let syncedCloud = false;
+      let cloudErrMsg = '';
       if (sb && brId > 0) {
         try {
           const { data, error } = await sb.from('mfg_templates').insert(rowData).select().single();
           if (!error && data) {
-            savedObj = normalizeMfgTemplateObj(data);
-            syncedCloud = true;
+            savedObj = normalizeMfgTemplateObj({ ...data, syncStatus: 'synced', pendingAction: null });
+          } else {
+            cloudErrMsg = error?.message || 'لم يُعد السيرفر تأكيد الحفظ';
           }
-        } catch (_) {}
+        } catch (err) {
+          cloudErrMsg = err?.message || String(err);
+        }
+      } else {
+        cloudErrMsg = 'لا يوجد اتصال سحابي';
       }
-      if (!savedObj) savedObj = normalizeMfgTemplateObj(rowData);
+
+      if (!savedObj) {
+        savedObj = normalizeMfgTemplateObj({ ...rowData, syncStatus: 'unsynced', pendingAction: 'create' });
+      }
       if (!savedObj) { toast('تعذر حفظ القالب', 'error'); return; }
 
       const list = [savedObj, ...getMfgTemplatesList().filter(t => t.id !== savedObj.id)];
       activeMfgTemplateId = savedObj.id;
       activeMfgTemplateScale = 1;
       saveMfgTemplatesLocalCache(list);
-      toast(syncedCloud ? `✓ تم حفظ قالب «${savedObj.name}» ومزامنته سحابياً` : `✓ تم حفظ قالب «${savedObj.name}» محلياً`, 'success');
+      if (savedObj.syncStatus === 'synced') {
+        toast(`✓ تم حفظ قالب «${savedObj.name}» ومزامنته سحابياً بنجاح`, 'success');
+      } else {
+        toast(`⚠️ تعذّر الحفظ السحابي (${cloudErrMsg}) — تم حفظ «${savedObj.name}» محلياً فقط (غير متزامن)`, 'error');
+      }
     }
 
     async function updateActiveMfgTemplate() {
@@ -15894,13 +16080,14 @@
         toast('أكمل بيانات المنتج والمكوّنات قبل تحديث القالب', 'error');
         return;
       }
-      const { finalInputs, excludedPack } = buildTemplateInputsFromForm(outIt);
+      const { finalInputs, savedNames, excludedNames } = buildTemplateInputsFromForm();
       const extra = readMfgExtraCostsFromForm();
-      const msg = excludedPack > 0
-        ? `تحديث قالب «${list[idx].name}» بالمكوّنات الحالية (${finalInputs.length} مكوّنات خلطة — دون حفظ الأكياس/التغليف)؟`
-        : `تحديث قالب «${list[idx].name}» بالكمية والمكوّنات والأجور الحالية؟`;
+      const msg = excludedNames.length > 0
+        ? `تحديث قالب «${list[idx].name}» بـ ${finalInputs.length} مكوّنات (${savedNames.join('، ')}) مع استثناء التغليف (${excludedNames.join('، ')})؟`
+        : `تحديث قالب «${list[idx].name}» بجميع المكوّنات الحالية (${finalInputs.length}) والأجور المسجلة؟`;
       if (!(await openAppDialog({ title: 'تحديث القالب', message: msg, okText: 'حفظ التعديل', okClass: 'btn-primary' }))) return;
 
+      const brId = getActiveMfgTemplateBranchId();
       const patchFields = {
         output_item_id: outId,
         output_qty: outQty,
@@ -15913,13 +16100,60 @@
         notes: (document.getElementById('mfg-notes')?.value || '').trim() || null,
         updated_at: new Date().toISOString()
       };
-      if (sb && list[idx].dbId) {
-        try { await sb.from('mfg_templates').update(patchFields).eq('id', list[idx].dbId); } catch (_) {}
+
+      let syncedOk = false;
+      let cloudErrMsg = '';
+      if (sb && brId > 0) {
+        try {
+          if (list[idx].dbId) {
+            const { data, error } = await sb
+              .from('mfg_templates')
+              .update(patchFields)
+              .eq('id', list[idx].dbId)
+              .select('id, branch_id, name, output_item_id, output_qty, inputs, direct_labor_syp, direct_labor_usd, overhead_syp, overhead_usd, extra_cost_note, notes, updated_at');
+            if (!error && Array.isArray(data) && data.length === 1) {
+              list[idx] = normalizeMfgTemplateObj({ ...data[0], syncStatus: 'synced', pendingAction: null });
+              syncedOk = true;
+            } else {
+              cloudErrMsg = error?.message || 'القالب غير موجود على السيرفر أو لا تملك صلاحية تعديله';
+            }
+          } else {
+            const { data, error } = await sb
+              .from('mfg_templates')
+              .insert({ ...patchFields, branch_id: brId, name: list[idx].name, created_by: currentUser?.id || null })
+              .select('id, branch_id, name, output_item_id, output_qty, inputs, direct_labor_syp, direct_labor_usd, overhead_syp, overhead_usd, extra_cost_note, notes, updated_at')
+              .single();
+            if (!error && data) {
+              list[idx] = normalizeMfgTemplateObj({ ...data, syncStatus: 'synced', pendingAction: null });
+              activeMfgTemplateId = list[idx].id;
+              syncedOk = true;
+            } else {
+              cloudErrMsg = error?.message || 'فشل الحفظ السحابي';
+            }
+          }
+        } catch (err) {
+          cloudErrMsg = err?.message || String(err);
+        }
+      } else {
+        cloudErrMsg = 'لا يوجد اتصال سحابي';
       }
-      list[idx] = normalizeMfgTemplateObj({ ...list[idx], ...patchFields });
+
+      if (!syncedOk) {
+        list[idx] = normalizeMfgTemplateObj({
+          ...list[idx],
+          ...patchFields,
+          syncStatus: 'unsynced',
+          pendingAction: list[idx].dbId ? 'update' : 'create'
+        });
+      }
       activeMfgTemplateScale = 1;
+      mfgTemplateReviewState = null;
       saveMfgTemplatesLocalCache(list);
-      toast(`✓ تم تحديث قالب «${list[idx].name}»`, 'success');
+      if (syncedOk) {
+        toast(`✓ تم تحديث قالب «${list[idx].name}» على السحابة بنجاح`, 'success');
+      } else {
+        toast(`⚠️ تعذّر التحديث السحابي (${cloudErrMsg}) — التعديل محفوظ محلياً فقط (غير متزامن)`, 'error');
+      }
     }
 
     async function renameActiveMfgTemplate() {
@@ -15938,13 +16172,34 @@
       });
       if (!newName) return;
       const nowIso = new Date().toISOString();
+      let syncedOk = false;
+      let cloudErrMsg = '';
       if (sb && list[idx].dbId) {
-        try { await sb.from('mfg_templates').update({ name: newName, updated_at: nowIso }).eq('id', list[idx].dbId); } catch (_) {}
+        try {
+          const { data, error } = await sb
+            .from('mfg_templates')
+            .update({ name: newName, updated_at: nowIso })
+            .eq('id', list[idx].dbId)
+            .select('id');
+          if (!error && Array.isArray(data) && data.length === 1) {
+            syncedOk = true;
+          } else {
+            cloudErrMsg = error?.message || 'لم يُعدّل أي صف على السيرفر';
+          }
+        } catch (err) {
+          cloudErrMsg = err?.message || String(err);
+        }
+      } else {
+        cloudErrMsg = list[idx].dbId ? 'لا يوجد اتصال سحابي' : 'القالب محلي غير متزامن بعد';
       }
+
       list[idx].name = newName;
       list[idx].updatedAt = nowIso;
+      list[idx].syncStatus = syncedOk ? 'synced' : 'unsynced';
+      list[idx].pendingAction = syncedOk ? null : (list[idx].dbId ? 'update' : 'create');
       saveMfgTemplatesLocalCache(list);
-      toast('✓ تم تعديل اسم القالب', 'success');
+      if (syncedOk) toast('✓ تم تعديل اسم القالب ومزامنته سحابياً', 'success');
+      else toast(`⚠️ تعذّرت مزامنة الاسم سحابياً (${cloudErrMsg}) — محفوظ محلياً كـ «غير متزامن»`, 'error');
     }
 
     async function deleteActiveMfgTemplate() {
@@ -15953,23 +16208,42 @@
       const tpl = list.find(t => t.id === activeMfgTemplateId);
       if (!tpl) return;
       if (!(await uiConfirm(`هل أنت متأكد من حذف قالب «${tpl.name}» نهائياً؟`, 'حذف قالب تصنيع', 'حذف'))) return;
-      if (sb && tpl.dbId) {
-        try { await sb.from('mfg_templates').delete().eq('id', tpl.dbId); } catch (_) {}
+
+      if (tpl.dbId) {
+        if (!sb) {
+          toast('تعذّر حذف القالب السحابي — لا يوجد اتصال حالياً', 'error');
+          return;
+        }
+        try {
+          const { error } = await sb.from('mfg_templates').delete().eq('id', tpl.dbId).select('id');
+          if (error) {
+            toast(`⚠️ تعذّر حذف القالب من السيرفر (${error.message}) — لم يُحذف القالب`, 'error');
+            return;
+          }
+        } catch (err) {
+          toast(`⚠️ تعذّر حذف القالب من السيرفر (${err?.message || err}) — لم يُحذف القالب`, 'error');
+          return;
+        }
       }
+
       const next = list.filter(t => t.id !== activeMfgTemplateId);
       activeMfgTemplateId = null;
       activeMfgTemplateScale = 1;
+      mfgTemplateReviewState = null;
       saveMfgTemplatesLocalCache(next);
-      toast('تم حذف القالب بنجاح', 'success');
+      toast(tpl.dbId ? '✓ تم حذف القالب من السحابة بنجاح' : 'تم حذف القالب المحلي بنجاح', 'success');
     }
 
     function clearActiveMfgTemplate() {
       activeMfgTemplateId = null;
       activeMfgTemplateScale = 1;
+      mfgTemplateReviewState = null;
       renderMfgTemplatesUI();
     }
 
     function quickAddMfgPackaging() {
+      const chk = document.getElementById('mfg-in-is-pack');
+      if (chk) chk.checked = true;
       openItemPickerSheet('mfgIn');
     }
 
@@ -16005,17 +16279,19 @@
       const isAdmin = userProfile?.role === 'admin';
       const outItemId = Number(document.getElementById('mfg-output-item')?.value || 0);
       const outIt = outItemId ? (state.items || []).find(i => Number(i.id) === outItemId) : null;
+      const outUid = Number(outIt?.unit_id || 0);
       let coreSeq = 0;
 
       if (tbody) {
         tbody.innerHTML = mfgInputs.length ? mfgInputs.map((l, idx) => {
           const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
           const u = itObj ? getUnitName(itObj.unit_id) : '';
-          const isPack = isMfgInputPackaging(itObj, outIt);
-          const packBadge = isPack ? ' <span class="sq-mchip is-amber">تغليف</span>' : '';
+          const isPack = isMfgLineExplicitPackaging(l);
+          const diffUnit = !isPack && outUid > 0 && Number(itObj?.unit_id || 0) > 0 && Number(itObj.unit_id) !== outUid;
+          const typeBtn = `<button type="button" class="mfg-pack-chip-btn ${isPack ? 'is-pack' : ''}" onclick="toggleMfgInputPackaging(${idx})" title="اضغط للتبديل بين مكوّن أساسي وتغليف متغيّر">${isPack ? 'تغليف (مستثنى) ⇄' : (diffUnit ? 'أساسي • وحدة أخرى ⇄' : 'أساسي ⇄')}</button>`;
           return `
           <tr>
-            <td class="font-bold">${escapeHtmlText(l.name)}${packBadge}</td>
+            <td class="font-bold">${escapeHtmlText(l.name)} ${typeBtn}</td>
             <td class="num">${fmt(getStockQty(userProfile?.branch_id, l.item_id), 3)}</td>
             <td class="num font-bold">${fmt(l.qty, 3)}${u ? ' ' + escapeHtmlText(u) : ''}</td>
             <td class="num ${isAdmin ? '' : 'hidden'}">$${fmt(l.unit_cost_usd, 4)}</td>
@@ -16032,12 +16308,13 @@
           const itObj = (state.items || []).find(x => Number(x.id) === Number(l.item_id));
           const u = itObj ? getUnitName(itObj.unit_id) : '';
           const avail = getStockQty(userProfile?.branch_id, l.item_id);
-          const isPack = isMfgInputPackaging(itObj, outIt);
+          const isPack = isMfgLineExplicitPackaging(l);
+          const diffUnit = !isPack && outUid > 0 && Number(itObj?.unit_id || 0) > 0 && Number(itObj.unit_id) !== outUid;
           if (!isPack) coreSeq += 1;
           const chipHtml = isPack
-            ? `<span class="sq-mchip is-amber">تغليف / ملحقات</span>`
-            : `<span class="sq-mchip">مكوّن #${coreSeq}</span>`;
-          return `<div class="sq-card ${isPack ? 'accent-amber' : 'accent-green'}" style="cursor:default;">
+            ? `<button type="button" class="mfg-pack-chip-btn is-pack" onclick="toggleMfgInputPackaging(${idx})">تغليف (مستثنى) ⇄</button>`
+            : `<button type="button" class="mfg-pack-chip-btn" onclick="toggleMfgInputPackaging(${idx})">مكوّن #${coreSeq}${diffUnit ? ' • وحدة أخرى' : ''} ⇄</button>`;
+          return `<div class="sq-card ${isPack ? 'accent-amber' : (diffUnit ? 'accent-sky' : 'accent-green')}" style="cursor:default;">
             <div class="sq-card-row1">
               <div>
                 <div class="sq-card-title">${escapeHtmlText(l.name)}</div>
@@ -16095,13 +16372,24 @@
           recPill.classList.add('hidden');
         } else if (ws.isExactMatch) {
           recPill.className = 'mfg-reconcile-pill is-match';
-          recPill.textContent = `✓ مطابق تماماً (${fmt(ws.coreQty, 3)}${outUnit ? ' ' + outUnit : ''} = ${fmt(outQty, 3)}${outUnit ? ' ' + outUnit : ''})`;
+          recPill.textContent = `✓ مطابق بنفس الوحدة (${fmt(ws.coreQty, 3)}${outUnit ? ' ' + outUnit : ''} = ${fmt(outQty, 3)}${outUnit ? ' ' + outUnit : ''})`;
           recPill.classList.remove('hidden');
         } else {
           recPill.className = 'mfg-reconcile-pill is-diff';
           const signTxt = ws.diff > 0 ? `زيادة مُنتَج: +${fmt(ws.diff, 3)}` : `نقص / هدر: ${fmt(ws.diff, 3)}`;
-          recPill.textContent = `فرق الوزن عن المسحوب: ${signTxt}${outUnit ? ' ' + outUnit : ''}`;
+          recPill.textContent = `فرق بنفس الوحدة عن المسحوب: ${signTxt}${outUnit ? ' ' + outUnit : ''}`;
           recPill.classList.remove('hidden');
+        }
+      }
+
+      const otherRow = document.getElementById('mfg-other-unit-summary-row');
+      const otherVal = document.getElementById('mfg-other-unit-summary-val');
+      if (otherRow && otherVal) {
+        if (ws.otherUnitCoreCount > 0 && ws.otherUnitText) {
+          otherVal.textContent = ws.otherUnitText;
+          otherRow.classList.remove('hidden');
+        } else {
+          otherRow.classList.add('hidden');
         }
       }
 
@@ -16147,6 +16435,7 @@
       setT('mfg-sum-out-name', outIt ? `المنتج التام: ${outIt.name}` : 'اختر المنتج المُصنّع وأضف المكوّنات');
       setT('mfg-sticky-main', outIt && outQty > 0 ? `${fmt(outQty, 2)} ${outUnit} • ${outIt.name}` : `${fmt(mfgInputs.length, 0)} مكوّنات`);
       const stickyParts = [`مسحوب الخلطة: ${fmt(ws.coreQty, 2)}${outUnit ? ' ' + outUnit : ''}`];
+      if (ws.otherUnitText) stickyParts.push(`وحدات أخرى: ${ws.otherUnitText}`);
       if (ws.packText) stickyParts.push(`تغليف: ${ws.packText}`);
       if (extraLines.length) stickyParts.push(`+أجور/أعباء`);
       setT('mfg-sticky-sub', stickyParts.join(' • '));
@@ -16163,6 +16452,29 @@
         toast(`المنتج المُصنّع «${outItemObj.name}» قطع صحيحة ولا يقبل الكسور`, 'error');
         document.getElementById('mfg-output-qty')?.focus();
         return;
+      }
+      // v179 (Audit-62 ت3): Require explicit confirmation if active template had missing items or rounded integer quantities
+      if (mfgTemplateReviewState && !mfgTemplateReviewState.reviewed && (mfgTemplateReviewState.missingAlerts.length || mfgTemplateReviewState.roundingAlerts.length)) {
+        const warnLines = [];
+        if (mfgTemplateReviewState.missingAlerts.length) {
+          warnLines.push(`• مكوّنات مفقودة/موقوفة لم تُضَف (${mfgTemplateReviewState.missingAlerts.length}): ` + mfgTemplateReviewState.missingAlerts.map(m => m.name).join('، '));
+        }
+        if (mfgTemplateReviewState.roundingAlerts.length) {
+          warnLines.push('• كميات صحيحة تم تقريبها: ' + mfgTemplateReviewState.roundingAlerts.map(r => `${r.name} (${fmt(r.exact, 3)} ← ${fmt(r.rounded, 0)})`).join('، '));
+        }
+        const okReview = await openAppDialog({
+          title: '⚠️ مراجعة الخلطة قبل الترحيل',
+          message: `يوجد تنبيه على قالب «${mfgTemplateReviewState.tplName}»:
+${warnLines.join('
+')}
+
+هل راجعت جميع المكوّنات والكميات وتريد المتابعة بالترحيل؟`,
+          okText: 'نعم، راجعت الخلطة — ترحيل',
+          okClass: 'btn-primary'
+        });
+        if (!okReview) return;
+        mfgTemplateReviewState.reviewed = true;
+        renderMfgTemplateReviewBanner();
       }
       const btn = document.getElementById('btn-post-mfg');
       const mfgExtra = readMfgExtraCostsFromForm();
@@ -16191,7 +16503,7 @@
           if (kind === 'duplicate') {
             pendingMfgReqId = null;
             toast('تم ترحيل سند التصنيع مسبقاً على السيرفر — تم منع التكرار ✓', 'info');
-            mfgInputs = []; activeMfgTemplateId = null; activeMfgTemplateScale = 1;
+            mfgInputs = []; activeMfgTemplateId = null; activeMfgTemplateScale = 1; mfgTemplateReviewState = null;
             clearMfgExtraCostFields();
             document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
             clearSmartPickerSelection('mfgIn'); clearSmartPickerSelection('mfgOut');
@@ -16201,13 +16513,13 @@
             return;
           }
           if (kind === 'definite') pendingMfgReqId = null;
-          toast('فشل التصنيع: ' + error.message, 'error');
+          toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('فشل التصنيع: ' + error.message), 'error');
           return;
         }
         idem.clear();
         pendingMfgReqId = null;
         toast(`تم ترحيل سند التصنيع ${data.doc_no} بنجاح!`, 'success');
-        mfgInputs = []; activeMfgTemplateId = null; activeMfgTemplateScale = 1;
+        mfgInputs = []; activeMfgTemplateId = null; activeMfgTemplateScale = 1; mfgTemplateReviewState = null;
         clearMfgExtraCostFields();
         document.getElementById('mfg-output-qty').value = ''; document.getElementById('mfg-notes').value = '';
         clearSmartPickerSelection('mfgIn'); clearSmartPickerSelection('mfgOut');
@@ -16890,6 +17202,10 @@
               return;
             }
             if (kind === 'definite') pendingStockReqSubmitId = null;
+            if (kind === 'uncertain') {
+              toast(formatIdemErrMsg(idem, error), 'error');
+              return;
+            }
           }
           toast('خطأ: ' + error.message, 'error');
           return;
@@ -16993,7 +17309,7 @@
             await fetchStockRequests(false);
             return;
           }
-          toast('خطأ: ' + error.message, 'error');
+          toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('خطأ: ' + error.message), 'error');
           return;
         }
         idem.clear();
@@ -17964,7 +18280,7 @@
         const name = inp.name || it?.name || getItemName(inp.item_id);
         const catName = it ? (getCategoryNameById(it.category_id) || '—') : '—';
         const unitName = it ? (getUnitName(it.unit_id) || '—') : '—';
-        const isPack = isMfgInputPackaging(it, outIt);
+        const isPack = isMfgLineExplicitPackaging(inp);
         const q = Number(inp.qty || 0);
         const uCost = Number(inp.unit_cost_usd ?? it?.avg_cost_usd ?? 0);
         return `
@@ -17989,7 +18305,8 @@
         { label: 'المنتج التام', value: outName },
         { label: 'الكمية المُنتجة', value: `${fmt(outQty, 3)}${outUnit ? ' ' + outUnit : ''}`, accent: true },
         { label: 'مسحوب الخلطة', value: `${fmt(wsPdf.coreQty, 3)}${outUnit ? ' ' + outUnit : ''}${wsPdf.isExactMatch ? ' ✓' : ''}`, num: true },
-        ...(wsPdf.packCount > 0 && wsPdf.packText ? [{ label: 'تغليف / ملحقات', value: wsPdf.packText }] : []),
+        ...(wsPdf.otherUnitCoreCount > 0 && wsPdf.otherUnitText ? [{ label: 'مكوّنات بوحدات أخرى', value: wsPdf.otherUnitText }] : []),
+        ...(wsPdf.packCount > 0 && wsPdf.packText ? [{ label: 'تغليف / أكياس', value: wsPdf.packText }] : []),
         ...(labParts.length ? [{ label: 'أجور مباشرة (من الصندوق)', value: labParts.join(' + ') }] : []),
         ...(ovhParts.length ? [{ label: 'أعباء محمّلة (كهرباء/مولدة)', value: ovhParts.join(' + ') }] : []),
         ...(isAdmin && Number(ordObj.total_cost_usd || 0) > 0 ? [
@@ -18007,9 +18324,12 @@
         const it = (state.items || []).find(x => Number(x.id) === Number(inp.item_id));
         return s + (Number(inp.qty || 0) * Number(inp.unit_cost_usd ?? it?.avg_cost_usd ?? 0));
       }, 0);
-      const mfgFootLbl = wsPdf.packCount > 0
-        ? `مسحوب الخلطة (${fmt(wsPdf.coreCount, 0)} مكوّنات) + تغليف (${wsPdf.packText})`
-        : `إجمالي المسحوب (${fmt(wsPdf.coreCount, 0)} مكوّنات)`;
+      const footExtras = [];
+      if (wsPdf.otherUnitCoreCount > 0 && wsPdf.otherUnitText) footExtras.push(`وحدات أخرى: ${wsPdf.otherUnitText}`);
+      if (wsPdf.packCount > 0 && wsPdf.packText) footExtras.push(`تغليف: ${wsPdf.packText}`);
+      const mfgFootLbl = footExtras.length
+        ? `مسحوب بنفس الوحدة (${fmt(wsPdf.sameUnitCoreCount, 0)}) • ${footExtras.join(' • ')}`
+        : `إجمالي المسحوب (${fmt(wsPdf.sameUnitCoreCount, 0)} مكوّنات)`;
       const mfgFootHtml = (inputs || []).length ? `<tr class="ed-total-row">
         <td colspan="4">${escapeHtmlText(mfgFootLbl)}</td>
         <td class="num">${fmt(wsPdf.coreQty, 3)}${outUnit ? ' ' + escapeHtmlText(outUnit) : ''}</td>
@@ -18063,7 +18383,7 @@
         unit_cost_usd: totCost / outQty,
         notes: (document.getElementById('mfg-notes')?.value || '').trim(),
         status: 'draft'
-      }, mfgInputs.map(l => ({ item_id: l.item_id, name: l.name, qty: l.qty, unit_cost_usd: Number(l.unit_cost_usd ?? l.cost_usd ?? 0) })), { isDraft: true });
+      }, mfgInputs.map(l => ({ item_id: l.item_id, name: l.name, qty: l.qty, unit_cost_usd: Number(l.unit_cost_usd ?? l.cost_usd ?? 0), is_packaging: Boolean(l.is_packaging) })), { isDraft: true });
     }
 
     function openMfgOrderPdfDirect(orderId) {
@@ -18117,7 +18437,7 @@
             return;
           }
           if (kind === 'definite') pendingStockTrfReqId = null;
-          toast('خطأ: ' + error.message, 'error');
+          toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('خطأ: ' + error.message), 'error');
           return;
         }
         idem.clear();
@@ -18461,7 +18781,7 @@
             return;
           }
           if (kind === 'definite') pendingAdjReqId = null;
-          toast('خطأ: ' + error.message, 'error');
+          toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('خطأ: ' + error.message), 'error');
           return;
         }
         idem.clear();
@@ -23733,7 +24053,7 @@ ${parts.join(' • ')}
               return;
             }
             if (kind === 'definite') pendingEmpTxReqId = null;
-            toast('خطأ في الإغلاق: ' + error.message, 'error');
+            toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('خطأ في الإغلاق: ' + error.message), 'error');
             return;
           }
           idem.clear();
@@ -23817,7 +24137,7 @@ ${parts.join(' • ')}
             return;
           }
           if (kind === 'definite') pendingEmpTxReqId = null;
-          toast('خطأ في الترحيل: ' + error.message, 'error');
+          toast(kind === 'uncertain' ? formatIdemErrMsg(idem, error) : ('خطأ في الترحيل: ' + error.message), 'error');
           return;
         }
         idem.clear();

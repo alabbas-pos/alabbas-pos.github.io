@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v178 -->
+<!-- POS SMART HTML Version: v179 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -4226,6 +4226,133 @@
     body.dark-mode .own-profit-row.is-net-loss .own-profit-lbl { color: #fca5a5; }
     body.dark-mode .own-profit-row.is-net-profit .own-profit-usd,
     body.dark-mode .own-profit-row.is-net-profit .own-profit-lbl { color: #86efac; }
+    /* v179: Audit-62 Manufacturing Template Safety, Sync Status & Explicit Packaging */
+    .mfg-tpl-chip.is-unsynced {
+      border-style: dashed;
+      border-color: #d97706;
+    }
+    .mfg-tpl-sync-banner {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      font-size: 11.8px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mfg-tpl-review-banner {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1.5px solid #f87171;
+      color: #991b1b;
+      font-size: 12.2px;
+      line-height: 1.55;
+    }
+    .mfg-tpl-review-banner.is-warn-only {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .mfg-tpl-review-banner.is-acked {
+      background: #eefaf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .mfg-pack-toggle-lbl {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      font-size: 11.8px;
+      font-weight: 700;
+      color: #92400e;
+      cursor: pointer;
+    }
+    .mfg-pack-toggle-lbl input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #d97706;
+      flex-shrink: 0;
+    }
+    .mfg-pack-chip-btn {
+      padding: 2px 8px;
+      min-height: 24px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mfg-pack-chip-btn.is-pack {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .mfg-other-unit-row {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      color: #075985;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    body.dark-mode .mfg-tpl-sync-banner,
+    body.dark-mode .mfg-pack-toggle-lbl {
+      background: rgba(217, 119, 6, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    body.dark-mode .mfg-tpl-review-banner {
+      background: rgba(185, 28, 28, 0.2);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+    body.dark-mode .mfg-tpl-review-banner.is-warn-only {
+      background: rgba(217, 119, 6, 0.18);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+    body.dark-mode .mfg-tpl-review-banner.is-acked {
+      background: #0e2e26;
+      border-color: #10b981;
+      color: #86efac;
+    }
+    body.dark-mode .mfg-pack-chip-btn {
+      background: #132c2f;
+      border-color: #2c595e;
+      color: #cbd5e1;
+    }
+    body.dark-mode .mfg-pack-chip-btn.is-pack {
+      background: rgba(217, 119, 6, 0.24);
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+    body.dark-mode .mfg-other-unit-row {
+      background: #0c273a;
+      border-color: #0369a1;
+      color: #bae6fd;
+    }
 
   </style>
 </head>
@@ -4274,7 +4401,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v178 ' + errList.join(' || ');
+          lastReport = 'POS SMART v179 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -4920,9 +5047,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v178" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v179" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v178</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v179</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -7601,7 +7728,12 @@
                         <button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 9px;font-size:11.5px;border-color:#d97706;color:#92400e;" onclick="quickAddMfgPackaging()">+ إضافة أكياس / تغليف</button>
                       </div>
                     </div>
+                    <div id="mfg-tpl-sync-banner" class="mfg-tpl-sync-banner hidden">
+                      <span id="mfg-tpl-sync-txt">توجد قوالب محفوظة محلياً فقط (غير متزامنة)</span>
+                      <button type="button" class="btn-outline btn-sm" style="min-height:26px;padding:2px 8px;font-size:11.2px;border-color:#d97706;color:#92400e;background:#ffffff;" onclick="syncPendingMfgTemplates()">↻ مزامنة الآن</button>
+                    </div>
                   </div>
+                  <div id="mfg-tpl-review-banner" class="mfg-tpl-review-banner hidden"></div>
 
                   <!-- Output Product & Qty -->
                   <input type="hidden" id="mfg-output-item" value="" />
@@ -7652,6 +7784,10 @@
                         <button type="button" class="btn-primary btn-sm" style="width:100%;min-height:42px;" onclick="addMfgInputLine()">+ إضافة للتصنيع</button>
                       </div>
                     </div>
+                    <label class="mfg-pack-toggle-lbl" for="mfg-in-is-pack">
+                      <input type="checkbox" id="mfg-in-is-pack" />
+                      <span>تغليف / أكياس متغيّرة (تُفصل عن وزن الخلطة وتُستثنى عند حفظ القالب)</span>
+                    </label>
                   </div>
 
                   <!-- Inputs List (Mobile Cards + Desktop Table) -->
@@ -7748,8 +7884,12 @@
                       </div>
                     </div>
                     <div id="mfg-reconcile-pill" class="mfg-reconcile-pill is-match hidden">✓ مطابق تماماً</div>
+                    <div id="mfg-other-unit-summary-row" class="mfg-other-unit-row hidden">
+                      <span>مكوّنات أساسية بوحدات أخرى:</span>
+                      <span id="mfg-other-unit-summary-val" class="num">—</span>
+                    </div>
                     <div id="mfg-pack-summary-row" class="mfg-pack-row hidden">
-                      <span>تغليف / ملحقات (خارج وزن الخلطة):</span>
+                      <span>تغليف / أكياس متغيّرة (خارج وزن الخلطة):</span>
                       <span id="mfg-pack-summary-val" class="num">—</span>
                     </div>
                     <div id="mfg-extra-summary-row" class="mfg-extra-sum-row hidden"></div>
@@ -11453,7 +11593,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v178</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v179</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -13503,8 +13643,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v178) -->
-  <script src="app.js?v=178" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v179) -->
+  <script src="app.js?v=179" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

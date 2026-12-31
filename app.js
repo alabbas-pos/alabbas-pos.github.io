@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v171 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v173 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 171;
-    const APP_VERSION_LABEL = 'v171';
+    const APP_VERSION_NUM = 173;
+    const APP_VERSION_LABEL = 'v173';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1481,6 +1481,7 @@
         discount: document.getElementById('inv-discount')?.value || '',
         paidSyp: document.getElementById('inv-paid-syp')?.value || '',
         paidUsd: document.getElementById('inv-paid-usd')?.value || '',
+        payPresetMode: invPayPresetMode || '',
         paidUsdRate: document.getElementById('inv-paid-usd-rate')?.value || '',
         changeMode: invChangeManualMode || 'auto',
         changeSypInput: document.getElementById('inv-change-syp-input')?.value || '',
@@ -1533,7 +1534,8 @@
       if (partyEl) partyEl.value = '';
       setInvoicePriceTier('retail', { silent: true, skipReprice: true, skipSave: true });
       onInvoiceCurrencyChange();
-      invPayPresetMode = String(typeKey || '').startsWith('purchase') ? 'credit' : 'cash';
+      invPayPresetMode = '';
+      document.getElementById('inv-pay-mode-tabs')?.classList.remove('is-needs-pick');
       if (typeof toggleInvOptionalSection === 'function') {
         toggleInvOptionalSection('disc', false);
         toggleInvOptionalSection('notes', String(typeKey || '').endsWith('return'));
@@ -1589,7 +1591,7 @@
       if (expAllocEl) expAllocEl.value = d.expAlloc === 'qty' ? 'qty' : 'value';
       const hasExp = typeKey === 'purchase' && (parseFormattedNum(d.expSyp) > 0 || parseFormattedNum(d.expUsd) > 0);
       if (typeof togglePurchaseExpensesBox === 'function') togglePurchaseExpensesBox(hasExp);
-      if (typeof detectInvPayPresetFromValues === 'function') detectInvPayPresetFromValues();
+      if (typeof detectInvPayPresetFromValues === 'function') detectInvPayPresetFromValues(d.payPresetMode || '');
       if (typeof toggleInvOptionalSection === 'function') {
         toggleInvOptionalSection('disc', parseFormattedNum(d.discount) > 0);
         toggleInvOptionalSection('notes', typeKey.endsWith('return') || Boolean((d.notes || '').trim()) || Boolean((d.returnReason || '').trim()));
@@ -2528,6 +2530,7 @@
       updateInvoiceHeaderSummary();
       saveInvoiceDraft();
       ensurePartyBalancesFresh(false);
+      if (typeof ensureBranchTopItemsLoaded === 'function') ensureBranchTopItemsLoaded(getActiveBranchId('inv-branch'), type);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory('inv-' + type);
     }
@@ -4311,7 +4314,7 @@
     // =========================================================================
     // v170: POS & PURCHASING INVOICES ENGINE (Sell-by-Amount First + 1-Tap Pay)
     // =========================================================================
-    let invPayPresetMode = 'cash'; // 'cash' | 'credit' | 'mixed'
+    let invPayPresetMode = ''; // '' | 'cash' | 'credit' | 'mixed'
     let lastPostedInvoiceMeta = null;
     let invHistStatusPill = 'all';
     let invHistPreset = 'today';
@@ -4331,6 +4334,217 @@
       });
       document.getElementById('btn-inv-tier-retail')?.classList.toggle('is-active', tier === 'retail');
       document.getElementById('btn-inv-tier-wholesale')?.classList.toggle('is-active', tier === 'wholesale');
+    }
+
+    // =========================================================================
+    // v173: POS SPEED ENGINE (Smart Sync Focus, Quick Qty, Jump & Branch Top Items)
+    // =========================================================================
+    const POS_BRANCH_TOP_ITEMS_KEY = 'pos_smart_branch_top_items_v173';
+    const BRANCH_TOP_ITEMS_TTL_MS = 10 * 60 * 1000; // 10 minutes
+    let branchTopItemsStore = null;
+    const branchTopItemsInFlight = new Set();
+
+    function loadBranchTopItemsStore() {
+      if (branchTopItemsStore && typeof branchTopItemsStore === 'object') return branchTopItemsStore;
+      try {
+        const raw = localStorage.getItem(POS_BRANCH_TOP_ITEMS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        branchTopItemsStore = (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch {
+        branchTopItemsStore = {};
+      }
+      return branchTopItemsStore;
+    }
+
+    function saveBranchTopItemsStore() {
+      try { localStorage.setItem(POS_BRANCH_TOP_ITEMS_KEY, JSON.stringify(branchTopItemsStore || {})); } catch {}
+    }
+
+    function getBranchTopItemsKey(branchId, invType) {
+      const bid = Number(branchId || 0);
+      if (!bid) return '';
+      const side = String(invType || '').startsWith('purchase') ? 'purchase' : 'sale';
+      return `${bid}_${side}`;
+    }
+
+    function getBranchTopItemsScoreMap(branchId, invType) {
+      const k = getBranchTopItemsKey(branchId, invType);
+      const map = new Map();
+      if (!k) return map;
+      const store = loadBranchTopItemsStore();
+      const rec = store[k];
+      if (!rec || typeof rec !== 'object') return map;
+      const srv = rec.serverCounts || {};
+      const loc = rec.localCounts || {};
+      for (const idStr of Object.keys(srv)) {
+        const id = Number(idStr);
+        const v = Number(srv[idStr] || 0);
+        if (id > 0 && v > 0) map.set(id, (map.get(id) || 0) + v);
+      }
+      for (const idStr of Object.keys(loc)) {
+        const id = Number(idStr);
+        const v = Number(loc[idStr] || 0);
+        if (id > 0 && v > 0) map.set(id, (map.get(id) || 0) + v);
+      }
+      return map;
+    }
+
+    function getBranchTopEligibleItems(branchId, invType, eligibleItems, maxCount = 20) {
+      const scoreMap = getBranchTopItemsScoreMap(branchId, invType);
+      if (!scoreMap.size || !Array.isArray(eligibleItems)) return [];
+      const ranked = [];
+      for (const it of eligibleItems) {
+        const sc = scoreMap.get(Number(it.id)) || 0;
+        if (sc > 0) ranked.push({ item: it, score: sc });
+      }
+      ranked.sort((a, b) => b.score - a.score || arAlphaCompare(a.item.name, b.item.name));
+      return ranked.slice(0, maxCount);
+    }
+
+    function recordBranchTopItemsUsage(branchId, invType, lines) {
+      const k = getBranchTopItemsKey(branchId, invType);
+      if (!k || !Array.isArray(lines) || !lines.length) return;
+      const store = loadBranchTopItemsStore();
+      if (!store[k]) store[k] = { serverCounts: {}, localCounts: {}, syncedAt: 0 };
+      if (!store[k].localCounts) store[k].localCounts = {};
+      for (const l of lines) {
+        const id = Number(l?.item_id || 0);
+        if (id > 0) {
+          store[k].localCounts[String(id)] = Number(store[k].localCounts[String(id)] || 0) + 1;
+        }
+      }
+      saveBranchTopItemsStore();
+      renderInvBranchTopItemsStrip();
+    }
+
+    async function ensureBranchTopItemsLoaded(branchId = null, invType = null, force = false) {
+      const bid = Number(branchId || getActiveBranchId('inv-branch') || 0);
+      const t = invType || document.getElementById('inv-type')?.value || 'sale';
+      const k = getBranchTopItemsKey(bid, t);
+      if (!k || !sb) return;
+      const side = String(t).startsWith('purchase') ? 'purchase' : 'sale';
+      const store = loadBranchTopItemsStore();
+      const rec = store[k];
+      if (!force && rec && rec.syncedAt && (Date.now() - Number(rec.syncedAt)) < BRANCH_TOP_ITEMS_TTL_MS) {
+        renderInvBranchTopItemsStrip();
+        return;
+      }
+      if (branchTopItemsInFlight.has(k)) return;
+      branchTopItemsInFlight.add(k);
+      try {
+        const { data: invs, error: invErr } = await sb
+          .from('invoices')
+          .select('id')
+          .eq('branch_id', bid)
+          .eq('status', 'posted')
+          .eq('invoice_type', side)
+          .order('id', { ascending: false })
+          .limit(80);
+        if (invErr || !Array.isArray(invs)) return;
+        const serverCounts = {};
+        if (invs.length > 0) {
+          const invIds = invs.map(x => Number(x.id)).filter(Boolean);
+          const { data: lines, error: lineErr } = await sb
+            .from('invoice_items')
+            .select('item_id')
+            .in('invoice_id', invIds)
+            .limit(800);
+          if (!lineErr && Array.isArray(lines)) {
+            for (const row of lines) {
+              const id = Number(row.item_id || 0);
+              if (id > 0) serverCounts[String(id)] = (serverCounts[String(id)] || 0) + 1;
+            }
+          }
+        }
+        store[k] = { serverCounts, localCounts: {}, syncedAt: Date.now() };
+        saveBranchTopItemsStore();
+        renderInvBranchTopItemsStrip();
+        if (activeItemPickerKey === 'inv') renderItemPickerSheet();
+      } catch (_) {
+        // Silent background optimization — never interrupt billing
+      } finally {
+        branchTopItemsInFlight.delete(k);
+      }
+    }
+
+    function renderInvBranchTopItemsStrip() {
+      const strip = document.getElementById('inv-top-items-strip');
+      if (!strip) return;
+      const selId = Number(document.getElementById('inv-item-select')?.value || 0);
+      const invType = document.getElementById('inv-type')?.value || '';
+      const brId = Number(getActiveBranchId('inv-branch') || 0);
+      if (selId > 0 || !invType || !brId) {
+        strip.classList.add('hidden');
+        return;
+      }
+      const eligible = typeof getEligibleInvoiceItems === 'function' ? getEligibleInvoiceItems() : [];
+      const topList = getBranchTopEligibleItems(brId, invType, eligible, 8);
+      if (!topList.length) {
+        strip.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+      strip.innerHTML = `<span class="inv-top-items-lbl">★ الأكثر:</span>` + topList.map(({ item }) =>
+        `<button type="button" class="inv-top-item-chip" onclick="selectInvSmartItem(${item.id})">${escapeHtmlText(item.name)}</button>`
+      ).join('');
+      strip.classList.remove('hidden');
+    }
+
+    function syncInvQuickQtyChipsUI() {
+      const wrap = document.getElementById('inv-quick-qty-chips');
+      if (!wrap) return;
+      const itemId = Number(document.getElementById('inv-item-select')?.value || 0);
+      const item = itemId ? (state.items || []).find(i => Number(i.id) === itemId) : null;
+      const saleUnit = document.getElementById('inv-sale-unit')?.value === 'piece' ? 'piece' : 'base';
+      const isIntOnly = Boolean(item && isItemIntegerOnly(item, saleUnit));
+      wrap.classList.toggle('hidden', !isIntOnly);
+      if (isIntOnly) {
+        const curQty = Number(document.getElementById('inv-item-qty')?.value || 0);
+        wrap.querySelectorAll('[data-qqty]').forEach(ch => {
+          ch.classList.toggle('is-active', curQty > 0 && Number(ch.dataset.qqty) === curQty);
+        });
+      }
+    }
+
+    function applyInvQuickQty(qtyVal) {
+      const qtyEl = document.getElementById('inv-item-qty');
+      if (!qtyEl) return;
+      qtyEl.value = String(Math.max(1, Math.round(Number(qtyVal || 1))));
+      onInvQtyInput();
+      syncInvQuickQtyChipsUI();
+    }
+
+    function focusSmartInvoiceItemField(itemId) {
+      const invT = document.getElementById('inv-type')?.value || '';
+      const invC = document.getElementById('inv-currency')?.value || 'SYP';
+      const pickedIt = (state.items || []).find(x => Number(x.id) === Number(itemId));
+      const saleU = document.getElementById('inv-sale-unit')?.value === 'piece' ? 'piece' : 'base';
+      const pVal = parseFormattedNum(document.getElementById('inv-item-price')?.value);
+      const caps = typeof getInvLineTotalCapabilities === 'function' ? getInvLineTotalCapabilities() : { locked: false };
+      const preferTotal = Boolean(
+        invT.startsWith('sale')
+        && invC === 'SYP'
+        && pickedIt
+        && !isItemIntegerOnly(pickedIt, saleU)
+        && pVal > 0
+        && !caps.locked
+      );
+      const targetId = preferTotal ? 'inv-item-line-total' : 'inv-item-qty';
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      // Synchronous focus inside user click gesture so Android Chrome opens the numeric keyboard immediately
+      try { target.focus({ preventScroll: true }); } catch { try { target.focus(); } catch {} }
+      try { if (target.value) target.select?.(); } catch {}
+      requestAnimationFrame(() => {
+        try { target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch {}
+      });
+    }
+
+    function jumpToInvoiceSettlement() {
+      const foot = document.getElementById('inv-card-footer');
+      if (!foot) return;
+      try { document.activeElement?.blur?.(); } catch {}
+      try { foot.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' }); } catch {}
     }
 
     function syncInvQuickAmtChipsUI() {
@@ -4474,7 +4688,8 @@
     }
 
     function setInvPayPreset(mode, opts = {}) {
-      invPayPresetMode = ['cash', 'credit', 'mixed'].includes(mode) ? mode : 'cash';
+      invPayPresetMode = ['cash', 'credit', 'mixed'].includes(mode) ? mode : '';
+      document.getElementById('inv-pay-mode-tabs')?.classList.remove('is-needs-pick');
       if (invPayPresetMode === 'cash') {
         syncInvAutoCashIfNeeded();
       } else if (invPayPresetMode === 'credit') {
@@ -4485,9 +4700,26 @@
       syncInvPayModeUI();
       if (!opts.skipRecalc) recalcInvoiceTotals();
       if (!opts.skipSave) saveInvoiceDraft();
-      if (invPayPresetMode === 'mixed' && !opts.silent) {
-        const curr = document.getElementById('inv-currency')?.value || 'SYP';
-        setTimeout(() => document.getElementById(curr === 'USD' ? 'inv-paid-usd' : 'inv-paid-syp')?.focus(), 50);
+
+      if (!opts.silent) {
+        if (invPayPresetMode === 'credit') {
+          const partyId = Number(document.getElementById('inv-party')?.value || 0);
+          const invType = document.getElementById('inv-type')?.value || 'sale';
+          if (!partyId) {
+            toggleInvoiceHeaderCollapse(false);
+            toast(`اختر ${invType.startsWith('sale') ? 'الزبون' : 'المورد'} من الترويسة لتسجيل الآجل`, 'info');
+            setTimeout(() => {
+              const sEl = document.getElementById('inv-party-search');
+              if (sEl) {
+                try { sEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+                try { sEl.focus({ preventScroll: true }); } catch { sEl.focus(); }
+              }
+            }, 90);
+          }
+        } else if (invPayPresetMode === 'mixed') {
+          const curr = document.getElementById('inv-currency')?.value || 'SYP';
+          setTimeout(() => document.getElementById(curr === 'USD' ? 'inv-paid-usd' : 'inv-paid-syp')?.focus(), 50);
+        }
       }
     }
 
@@ -4496,21 +4728,25 @@
       if (invPayPresetMode === 'credit' && !partyId && invLines.length > 0) {
         toggleInvoiceHeaderCollapse(false);
         setTimeout(() => document.getElementById('inv-party-search')?.focus(), 80);
+      } else if (!invPayPresetMode && invLines.length > 0) {
+        const tabs = document.getElementById('inv-pay-mode-tabs');
+        tabs?.classList.add('is-needs-pick');
+        setTimeout(() => tabs?.classList.remove('is-needs-pick'), 1600);
       }
     }
 
     function onInvManualPaidInput() {
       invPayPresetMode = 'mixed';
+      document.getElementById('inv-pay-mode-tabs')?.classList.remove('is-needs-pick');
       recalcInvoiceTotals();
       saveInvoiceDraft();
     }
 
-    function detectInvPayPresetFromValues() {
-      const invType = document.getElementById('inv-type')?.value || 'sale';
+    function detectInvPayPresetFromValues(savedMode = '') {
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
       const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
       if (!invLines.length || subtotal <= 0) {
-        invPayPresetMode = invType.startsWith('purchase') ? 'credit' : 'cash';
+        invPayPresetMode = '';
         return;
       }
       const discCalc = getInvoiceDiscountCalc(subtotal, curr);
@@ -4519,7 +4755,7 @@
       const pUsd = parseFormattedNum(document.getElementById('inv-paid-usd')?.value);
       const tol = curr === 'SYP' ? 1 : 0.005;
       if (pSyp <= 0 && pUsd <= 0) {
-        invPayPresetMode = 'credit';
+        invPayPresetMode = savedMode === 'credit' ? 'credit' : '';
       } else if ((curr === 'SYP' && pUsd <= 0 && Math.abs(pSyp - net) <= tol) || (curr === 'USD' && pSyp <= 0 && Math.abs(pUsd - net) <= tol)) {
         invPayPresetMode = 'cash';
       } else {
@@ -4537,8 +4773,10 @@
       const invType = document.getElementById('inv-type')?.value || 'sale';
 
       document.getElementById('inv-subtotal-row')?.classList.toggle('hidden', isEmpty || discCalc.amount <= 0);
+      const tabsWrap = document.getElementById('inv-pay-mode-tabs');
+      if (tabsWrap && invPayPresetMode) tabsWrap.classList.remove('is-needs-pick');
       document.querySelectorAll('#inv-pay-mode-tabs [data-inv-paymode]').forEach(b => {
-        b.classList.toggle('is-active', b.dataset.invPaymode === invPayPresetMode);
+        b.classList.toggle('is-active', Boolean(invPayPresetMode) && b.dataset.invPaymode === invPayPresetMode);
       });
 
       const inputsWrap = document.getElementById('inv-paid-inputs-wrap');
@@ -4550,6 +4788,10 @@
         if (isEmpty) {
           statusStrip.className = 'inv-pay-status-strip is-empty';
           statusStrip.textContent = 'أضف مادة واحدة على الأقل للبدء';
+          statusStrip.classList.remove('hidden');
+        } else if (!invPayPresetMode) {
+          statusStrip.className = 'inv-pay-status-strip is-warn';
+          statusStrip.textContent = 'اختر طريقة التسديد أعلاه (نقدي كامل / آجل / دفع مختلط) قبل الترحيل';
           statusStrip.classList.remove('hidden');
         } else if (invPayPresetMode === 'cash') {
           statusStrip.className = 'inv-pay-status-strip is-cash';
@@ -5630,19 +5872,33 @@
         .filter(c => catIdsPresent.has(Number(c.id)))
         .sort((a, b) => arAlphaCompare(a.name, b.name));
 
-      if (st.catId !== 'all' && !catIdsPresent.has(Number(st.catId))) {
+      const invBrIdForTop = key === 'inv' ? Number(getActiveBranchId('inv-branch') || 0) : 0;
+      const invTypeForTop = key === 'inv' ? (document.getElementById('inv-type')?.value || 'sale') : '';
+      const invTopRanked = (key === 'inv' && invBrIdForTop > 0)
+        ? getBranchTopEligibleItems(invBrIdForTop, invTypeForTop, allEligible, 24)
+        : [];
+      const invTopRankMap = new Map(invTopRanked.map((x, idx) => [Number(x.item.id), idx]));
+
+      if (st.catId === '__top__' && invTopRanked.length === 0) {
+        st.catId = 'all';
+        if (key === 'inv') invActiveCatId = 'all';
+      } else if (st.catId !== 'all' && st.catId !== '__top__' && !catIdsPresent.has(Number(st.catId))) {
         st.catId = 'all';
         if (key === 'inv') invActiveCatId = 'all';
       }
 
       if (catsWrap) {
-        if (cats.length <= 1) {
+        if (cats.length <= 1 && invTopRanked.length === 0) {
           catsWrap.innerHTML = '';
           catsWrap.classList.add('hidden');
         } else {
           catsWrap.classList.remove('hidden');
+          const topPillHtml = invTopRanked.length > 0
+            ? [`<button type="button" class="inv-cat-pill is-top-pill ${st.catId === '__top__' ? 'active' : ''}" onclick="selectItemPickerSheetCategory('__top__')">★ الأكثر استخداماً (${invTopRanked.length})</button>`]
+            : [];
           catsWrap.innerHTML = [
             `<button type="button" class="inv-cat-pill ${st.catId === 'all' ? 'active' : ''}" onclick="selectItemPickerSheetCategory('all')">الكل (${allEligible.length})</button>`,
+            ...topPillHtml,
             ...cats.map(c => `<button type="button" class="inv-cat-pill ${String(st.catId) === String(c.id) ? 'active' : ''}" onclick="selectItemPickerSheetCategory('${c.id}')">${escapeHtmlText(c.name)}</button>`)
           ].join('');
         }
@@ -5659,7 +5915,9 @@
       const tokens = normQ ? normQ.split(' ').filter(Boolean) : [];
 
       let eligible = allEligible;
-      if (st.catId !== 'all') {
+      if (st.catId === '__top__') {
+        eligible = invTopRanked.map(x => x.item);
+      } else if (st.catId !== 'all') {
         eligible = eligible.filter(i => String(i.category_id || '') === String(st.catId));
       }
 
@@ -5676,10 +5934,15 @@
         else if (normName.startsWith(normQ)) rank = 1;
         else if (normName.includes(normQ)) rank = 2;
 
-        scored.push({ item, catName, unitName, rank });
+        const topOrd = invTopRankMap.has(Number(item.id)) ? invTopRankMap.get(Number(item.id)) : 9999;
+        scored.push({ item, catName, unitName, rank, topOrd });
       }
 
-      scored.sort((a, b) => a.rank - b.rank || arAlphaCompare(a.item.name, b.item.name));
+      if (st.catId === '__top__') {
+        scored.sort((a, b) => a.rank - b.rank || a.topOrd - b.topOrd || arAlphaCompare(a.item.name, b.item.name));
+      } else {
+        scored.sort((a, b) => a.rank - b.rank || arAlphaCompare(a.item.name, b.item.name));
+      }
       st.filtered = scored.map(x => x.item);
       if (key === 'inv') invSmartFilteredItems = st.filtered;
       if (cntBadge) cntBadge.textContent = `${fmt(scored.length, 0)} مادة`;
@@ -5779,13 +6042,8 @@
       if (sel) sel.value = String(itemId);
       closeInvPickerResults();
       onInvItemSelect();
-      if (ipsFocusTimer) clearTimeout(ipsFocusTimer);
-      ipsFocusTimer = setTimeout(() => {
-        ipsFocusTimer = null;
-        if (activeItemPickerKey) return;
-        const qtyEl = document.getElementById('inv-item-qty');
-        if (qtyEl) { qtyEl.focus(); qtyEl.select?.(); }
-      }, 120);
+      if (ipsFocusTimer) { clearTimeout(ipsFocusTimer); ipsFocusTimer = null; }
+      focusSmartInvoiceItemField(itemId);
     }
     function filterInvItems(preserveSelected = false, skipOnSelect = false) {
       const eligible = getEligibleInvoiceItems();
@@ -5814,6 +6072,7 @@
       if (!item) {
         chip.classList.add('hidden');
         if (trig) trig.classList.remove('hidden');
+        if (key === 'inv' && typeof renderInvBranchTopItemsStrip === 'function') renderInvBranchTopItemsStrip();
         return;
       }
       const nameEl = document.getElementById(cfg.chipNameId);
@@ -5822,6 +6081,7 @@
       if (metaEl) metaEl.textContent = cfg.getChipMeta(item);
       chip.classList.remove('hidden');
       if (trig) trig.classList.add('hidden');
+      if (key === 'inv' && typeof renderInvBranchTopItemsStrip === 'function') renderInvBranchTopItemsStrip();
     }
     function closeSmartPickerResults(key) {
       if (activeItemPickerKey === key) closeItemPickerSheet();
@@ -5979,7 +6239,7 @@
       }
       if (typeof syncInvLineTotalUI === 'function') syncInvLineTotalUI();
     }
-    function onInvoiceBranchChange() { filterInvItems(true); updateInvoiceHeaderSummary(); }
+    function onInvoiceBranchChange() { filterInvItems(true); updateInvoiceHeaderSummary(); if (typeof ensureBranchTopItemsLoaded === 'function') ensureBranchTopItemsLoaded(getActiveBranchId('inv-branch'), document.getElementById('inv-type')?.value); }
     function onInvoiceCurrencyChange() {
       const curr = document.getElementById('inv-currency').value;
       document.getElementById('inv-price-curr').textContent = curr;
@@ -6193,11 +6453,16 @@
       if (qtyLbl) qtyLbl.textContent = isDual ? (finalUnit === 'piece' ? 'الكمية (قطعة)' : `الكمية (${baseUName})`) : 'الكمية';
       if (priceLbl) priceLbl.textContent = isDual ? (finalUnit === 'piece' ? 'سعر القطعة' : `سعر ${baseUName}`) : 'سعر الوحدة';
 
+      if (typeof syncInvQuickAmtChipsUI === 'function') syncInvQuickAmtChipsUI();
+      if (typeof syncInvQuickQtyChipsUI === 'function') syncInvQuickQtyChipsUI();
       if (!opts.skipPrice && item && type.startsWith('sale')) {
         const curr = document.getElementById('inv-currency')?.value || 'SYP';
         const tier = getActiveInvLinePriceTier();
         const priceVal = getItemSalePriceForUnit(item, tier, finalUnit, curr);
         document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
+        if (typeof syncInvQuickAmtChipsUI === 'function') syncInvQuickAmtChipsUI();
+        if (typeof syncInvQuickQtyChipsUI === 'function') syncInvQuickQtyChipsUI();
+        if (typeof focusSmartInvoiceItemField === 'function') focusSmartInvoiceItemField(item.id);
         const qty = Number(document.getElementById('inv-item-qty')?.value || 0);
         document.getElementById('inv-item-line-total').value = (qty > 0 && priceVal > 0) ? formatNumForInput(qty * priceVal, curr === 'SYP' ? 0 : 3) : '';
       }
@@ -6236,6 +6501,8 @@
         document.getElementById('inv-item-stock-hint').textContent = '';
         document.getElementById('inv-item-price').value = '';
         document.getElementById('inv-item-line-total').value = '';
+        if (typeof syncInvQuickAmtChipsUI === 'function') syncInvQuickAmtChipsUI();
+        if (typeof syncInvQuickQtyChipsUI === 'function') syncInvQuickQtyChipsUI();
         return;
       }
       const defSaleUnit = (type.startsWith('sale') && isDualPieceItem(item))
@@ -6256,6 +6523,7 @@
       document.getElementById('inv-item-line-total').value = qty > 0 ? formatNumForInput(qty * priceVal, curr === 'SYP' ? 0 : 3) : '';
       syncInvLineTotalUI(qty > 0 ? 'price' : 'qty');
       if (typeof syncInvQuickAmtChipsUI === 'function') syncInvQuickAmtChipsUI();
+      if (typeof syncInvQuickQtyChipsUI === 'function') syncInvQuickQtyChipsUI();
     }
 
     function getInvLineAmount(l) {
@@ -6274,6 +6542,8 @@
       document.getElementById('inv-item-line-total').value = (qty > 0 && price > 0) ? formatNumForInput(qty * price, curr === 'SYP' ? 0 : 3) : '';
       // عند إدخال الكمية يدوياً يتحول حقل الإجمالي تلقائياً لوضع «يعدّل السعر»، وعند تفريغها يعود لـ «يحسب الكمية»
       syncInvLineTotalUI(qty > 0 ? 'price' : 'qty');
+      if (typeof syncInvQuickQtyChipsUI === 'function') syncInvQuickQtyChipsUI();
+      if (typeof syncInvQuickAmtChipsUI === 'function') syncInvQuickAmtChipsUI();
     }
     function onInvPriceInput() {
       const priceEl = document.getElementById('inv-item-price');
@@ -6509,8 +6779,9 @@
         if (totalModeTag) newRow.total_mode = totalModeTag;
       }
 
+      const wasEdit = (invEditLineIdx !== null && invEditLineIdx >= 0 && invEditLineIdx < invLines.length);
       let targetLineIdx = invLines.length;
-      if (invEditLineIdx !== null && invEditLineIdx >= 0 && invEditLineIdx < invLines.length) {
+      if (wasEdit) {
         targetLineIdx = invEditLineIdx;
         invLines[invEditLineIdx] = newRow;
         invEditLineIdx = null;
@@ -6520,6 +6791,7 @@
         // v131: إضافة كل سطر بشكل مستقل وبنفس تسلسل الإدخال دون دمج المواد المتشابهة
         targetLineIdx = invLines.length;
         invLines.push(newRow);
+        toast(`✓ أُضيفت «${item.name}»`, 'success');
       }
       invLineInputMode = 'qty';
       invTotalCalcTarget = 'qty';
@@ -6532,11 +6804,21 @@
       setInvSaleUnit('base', { skipPrice: true });
       renderInvSelectedItemChip();
       updateInvItemStockHintOnly();
+      if (typeof syncInvQuickAmtChipsUI === 'function') syncInvQuickAmtChipsUI();
+      if (typeof syncInvQuickQtyChipsUI === 'function') syncInvQuickQtyChipsUI();
       renderInvoiceLines();
       saveInvoiceDraft();
       if (document.getElementById('inv-type')?.value === 'sale') {
         scheduleLiveSaleCostCheck({ immediate: true, toastLineIdx: targetLineIdx });
       }
+      // v173: Close mobile keyboard & smoothly return to "اختر مادة" trigger for rapid next entry
+      try { if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch {}
+      requestAnimationFrame(() => {
+        const pickRoot = document.getElementById('inv-smart-picker-root') || document.getElementById('inv-card-body');
+        if (pickRoot) {
+          try { pickRoot.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' }); } catch {}
+        }
+      });
     }
 
     function removeInvoiceLine(idx) {
@@ -6918,6 +7200,7 @@
 
       invChangeSplitInvalid = false;
 
+      document.getElementById('btn-inv-jump-settle')?.classList.toggle('hidden', isEmpty);
       if (isEmpty) {
         if (typeof syncInvPayModeUI === 'function') syncInvPayModeUI();
         if (typeof syncInvOptChipsState === 'function') syncInvOptChipsState();
@@ -7262,6 +7545,9 @@
         } else if (remCredit <= (curr === 'SYP' ? 0.5 : 0.001)) {
           footBadge.className = 'badge badge-success';
           footBadge.textContent = 'مسدّدة نقداً ✓';
+        } else if (!invPayPresetMode) {
+          footBadge.className = 'badge badge-warning';
+          footBadge.textContent = 'اختر طريقة التسديد';
         } else if (totPaidEq > 0) {
           footBadge.className = 'badge badge-warning';
           footBadge.textContent = 'دفع جزئي + ذمة';
@@ -7288,6 +7574,7 @@
         return;
       }
       invChangeManualMode = 'auto';
+      invPayPresetMode = 'cash';
       if (curr === 'SYP') {
         document.getElementById('inv-paid-syp').value = net > 0 ? formatNumForInput(net, 0) : '';
         document.getElementById('inv-paid-usd').value = '';
@@ -7454,6 +7741,15 @@
     async function submitInvoiceOnce() {
       if (submitLocks.inv) return;
       if (!invLines.length) { toast('أضف مادة واحدة على الأقل قبل الترحيل', 'error'); return; }
+      if (!invPayPresetMode) {
+        const tabs = document.getElementById('inv-pay-mode-tabs');
+        if (tabs) {
+          tabs.classList.add('is-needs-pick');
+          try { tabs.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+        }
+        toast('يرجى اختيار طريقة التسديد أولاً (نقدي كامل أو آجل أو دفع مختلط)', 'error');
+        return;
+      }
       const invType = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-currency').value;
       const subtotal = invLines.reduce((s, l) => s + getInvLineAmount(l), 0);
@@ -7741,6 +8037,7 @@
         pendingInvReqId = null;
         const postedDocNo = data?.doc_no || '';
         toast(isNonAdminFriendlyUI() ? `تم حفظ الفاتورة (${formatFriendlyDocNo(postedDocNo, 'invoice', '', { invoiceType: invType })}) بنجاح!` : `تم ترحيل الفاتورة ${postedDocNo} وتوليد القيد ${data?.journal_doc_no || ''} بنجاح!`, 'success');
+        if (typeof recordBranchTopItemsUsage === 'function') recordBranchTopItemsUsage(branchId, invType, linesToPost);
         if (typeof showLastPostedInvoiceBar === 'function') showLastPostedInvoiceBar(data?.invoice_id || data?.id || 0, postedDocNo, invType);
         resetInvoiceFormToDefaults(invType);
         await refreshPartialData({ cash: true, stock: true, items: isPurchasePost }, { branchId, ledger: true });

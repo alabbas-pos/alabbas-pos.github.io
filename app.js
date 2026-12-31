@@ -16464,11 +16464,7 @@
         }
         const okReview = await openAppDialog({
           title: '⚠️ مراجعة الخلطة قبل الترحيل',
-          message: `يوجد تنبيه على قالب «${mfgTemplateReviewState.tplName}»:
-${warnLines.join('
-')}
-
-هل راجعت جميع المكوّنات والكميات وتريد المتابعة بالترحيل؟`,
+          message: `يوجد تنبيه على قالب «${mfgTemplateReviewState.tplName}»:\n${warnLines.join('\n')}\n\nهل راجعت جميع المكوّنات والكميات وتريد المتابعة بالترحيل؟`,
           okText: 'نعم، راجعت الخلطة — ترحيل',
           okClass: 'btn-primary'
         });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v166 -->
+<!-- POS SMART HTML Version: v167 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -3391,6 +3391,81 @@
       color: #a7f3d0;
     }
 
+    /* =====================================================================
+       v167: PARTIES, STATEMENTS & BAD DEBTS SUITE (Square POS + Odoo)
+    ===================================================================== */
+    body.role-purchasing #parties-menu > .tile-btn:nth-child(3) {
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 768px) {
+      #rep-party-mobile-feed.stmt-mobile-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+    .ps-rcpt-mini {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f4faf8;
+      border: 1px solid #d5ebe4;
+      font-size: 11.8px;
+    }
+    .ps-rcpt-mini-hdr {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      color: #0f5250;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed #c4e1d8;
+    }
+    .ps-rcpt-mini-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(15, 118, 110, 0.06);
+    }
+    .ps-rcpt-mini-row:last-child { border-bottom: none; }
+    body.dark-mode .ps-rcpt-mini {
+      background: #102427;
+      border-color: #214548;
+    }
+    body.dark-mode .ps-rcpt-mini-hdr { color: #5eead4; border-bottom-color: #24514b; }
+    /* Editorial A4 support for Party Statement sub-rows */
+    #pdf-a4-sheet.is-editorial tr.row-opening td {
+      background: #f8fafc !important;
+      font-weight: 700 !important;
+    }
+    #pdf-a4-sheet.is-editorial tr.row-totals td {
+      background: #f0fdfa !important;
+      border-top: 1.8px solid #0f766e !important;
+      border-bottom: 1.5px solid #0f766e !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+    }
+    #pdf-a4-sheet.is-editorial tr.ps-pdf-detail-row td {
+      background: #fafcfd !important;
+      padding: 4px 12px 8px 12px !important;
+    }
+    #pdf-a4-sheet.is-editorial table.ps-pdf-mini-tbl {
+      margin: 0 !important;
+      font-size: 10.2px !important;
+      border: 1px solid #dbe5e8 !important;
+    }
+    #pdf-a4-sheet.is-editorial table.ps-pdf-mini-tbl thead th {
+      background: #f1f5f9 !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      padding: 4px 6px !important;
+    }
+    #pdf-a4-sheet.is-editorial table.ps-pdf-mini-tbl tbody td {
+      padding: 4px 6px !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -3438,7 +3513,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v166 ' + errList.join(' || ');
+          lastReport = 'POS SMART v167 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -4084,9 +4159,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v166" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v167" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v166</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v167</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -8118,133 +8193,235 @@
           </button>
         </div>
 
-        <!-- Step B: Dedicated Sub-Panel View -->
+        <!-- Step B: Dedicated Sub-Panel View (v167: Square POS + Odoo + Editorial A4) -->
         <div id="parties-detail-wrap" class="hidden">
 
-          <!-- Sub-Panel 1A: إضافة / تعديل بطاقة زبون أو مورد (مستقلة تماماً عن الدليل) -->
+          <!-- Sub-Panel 1A: إضافة / تعديل بطاقة زبون أو مورد -->
           <div id="parties-add-panel" class="sub-panel hidden">
-            <div class="card" id="party-form-card">
-              <div class="card-title">
-                <span id="party-form-title">➕ إضافة زبون أو مورد جديد</span>
+            <div class="card sq-has-sticky-bar" id="party-form-card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" id="party-form-title" style="font-size:15.5px;color:var(--secondary);">إضافة زبون أو مورد جديد</div>
+                  <div class="text-xs text-muted">فحص تلقائي لمنع التكرار بالاسم أو رقم الهاتف</div>
+                </div>
                 <button type="button" id="btn-party-reset" class="btn-outline btn-sm hidden" onclick="cancelPartyForm()">إلغاء التعديل</button>
               </div>
               <input type="hidden" id="party-edit-id" value="" />
-              <div class="grid grid-2 mb-2" style="gap:10px;">
-                <div id="party-type-wrap">
-                  <label>النوع</label>
-                  <select id="party-type" onchange="onPartyTypeChange();schedulePartyDuplicateCheck();">
-                    <option value="customer">زبون</option>
-                    <option value="supplier">مورد</option>
-                  </select>
+              <select id="party-type" class="hidden" onchange="onPartyTypeChange();schedulePartyDuplicateCheck();">
+                <option value="customer">زبون</option>
+                <option value="supplier">مورد</option>
+              </select>
+              <select id="party-currency" class="hidden" onchange="syncPartyFormVisualState()">
+                <option value="SYP">ليرة سورية (SYP)</option>
+                <option value="USD">دولار أمريكي (USD)</option>
+              </select>
+              <input type="hidden" id="party-price-tier" value="retail" />
+
+              <div class="od-dual-layout">
+                <div class="od-main-col">
+                  <!-- One-Tap Party Type Tabs -->
+                  <div id="party-type-wrap" class="mb-2">
+                    <label class="text-xs">نوع الحساب</label>
+                    <div class="sq-tabs" style="margin-bottom:0;">
+                      <button type="button" class="sq-tab-btn is-active" data-party-type-opt="customer" onclick="setPartyTypeTap('customer')">زبون</button>
+                      <button type="button" class="sq-tab-btn" data-party-type-opt="supplier" onclick="setPartyTypeTap('supplier')">مورد</button>
+                    </div>
+                  </div>
+
+                  <!-- Name & Phone -->
+                  <div class="grid grid-2 mb-2" style="gap:8px;">
+                    <div>
+                      <label class="text-xs" id="party-name-label">الاسم *</label>
+                      <input type="text" id="party-name" placeholder="اسم الزبون أو المورد..." oninput="schedulePartyDuplicateCheck();updatePartyCardLivePreview();" />
+                    </div>
+                    <div>
+                      <label class="text-xs" id="party-phone-label">الهاتف (اختياري — لمنع التكرار)</label>
+                      <input type="text" id="party-phone" dir="ltr" placeholder="09xx..." oninput="schedulePartyDuplicateCheck();updatePartyCardLivePreview();" />
+                    </div>
+                  </div>
+
+                  <!-- One-Tap Currency Tabs -->
+                  <div id="party-currency-wrap" class="mb-2">
+                    <label class="text-xs">عملة الحساب</label>
+                    <div class="sq-tabs" style="margin-bottom:0;">
+                      <button type="button" class="sq-tab-btn is-active" data-party-curr-opt="SYP" onclick="setPartyCurrencyTap('SYP')">ليرة سورية (ل.س)</button>
+                      <button type="button" class="sq-tab-btn" data-party-curr-opt="USD" onclick="setPartyCurrencyTap('USD')">دولار أمريكي ($)</button>
+                    </div>
+                  </div>
+
+                  <!-- One-Tap Price Tier Tabs (Customers only) -->
+                  <div id="party-price-tier-wrap" class="mb-2">
+                    <label class="text-xs">فئة تسعير الزبون</label>
+                    <div class="sq-tabs" style="margin-bottom:0;">
+                      <button type="button" id="btn-party-tier-retail" class="sq-tab-btn is-active" onclick="setPartyPriceTier('retail')">مفرق (الافتراضي)</button>
+                      <button type="button" id="btn-party-tier-wholesale" class="sq-tab-btn" onclick="setPartyPriceTier('wholesale')">جملة</button>
+                    </div>
+                  </div>
+
+                  <!-- Admin Customer Branch Selector -->
+                  <div id="party-branch-row" class="mb-2">
+                    <div id="party-branch-wrap">
+                      <label class="text-xs">الفرع التابع له الزبون (إلزامي)</label>
+                      <select id="party-branch" onchange="schedulePartyDuplicateCheck();updatePartyCardLivePreview();"></select>
+                    </div>
+                  </div>
+
+                  <div id="party-dup-warning" class="hidden mb-2" style="border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;"></div>
                 </div>
-                <div id="party-currency-wrap">
-                  <label>العملة</label>
-                  <select id="party-currency">
-                    <option value="SYP">ليرة سورية (SYP)</option>
-                    <option value="USD">دولار أمريكي (USD)</option>
-                  </select>
+
+                <!-- Side Column: Live Party Card Preview + Sticky Save Bar -->
+                <div class="od-side-col">
+                  <div class="sq-impact-card">
+                    <div class="sq-impact-head">
+                      <span class="sq-impact-title">معاينة البطاقة</span>
+                      <span class="sq-mchip is-green" id="party-prev-type-badge">زبون</span>
+                    </div>
+                    <div class="font-bold mb-1" id="party-prev-name" style="font-size:15px;color:var(--text);">حساب جديد</div>
+                    <div class="text-xs text-muted mb-2" id="party-prev-phone">بدون رقم هاتف</div>
+                    <div class="sq-impact-grid">
+                      <div class="sq-impact-box is-accent">
+                        <div class="sq-impact-lbl">العملة</div>
+                        <div class="sq-impact-val" id="party-prev-curr">ل.س</div>
+                      </div>
+                      <div class="sq-impact-box">
+                        <div class="sq-impact-lbl">الفئة</div>
+                        <div class="sq-impact-val" id="party-prev-tier">مفرق</div>
+                      </div>
+                    </div>
+                    <div class="sq-impact-route" id="party-prev-branch">—</div>
+                  </div>
+
+                  <div class="sq-sticky-bar">
+                    <div class="sq-sticky-meta">
+                      <div class="sq-sticky-main" id="party-sticky-main">بطاقة حساب جديد</div>
+                      <div class="sq-sticky-sub" id="party-sticky-sub">أدخل الاسم والبيانات ثم احفظ</div>
+                    </div>
+                    <div class="sq-sticky-acts">
+                      <button type="button" id="btn-save-party" class="btn-primary" onclick="saveParty()">حفظ البطاقة</button>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label id="party-name-label">الاسم</label>
-                  <input type="text" id="party-name" placeholder="اسم الزبون أو المورد" oninput="schedulePartyDuplicateCheck()" />
-                </div>
-                <div>
-                  <label id="party-phone-label">الهاتف (اختياري — يُفحص لمنع التكرار)</label>
-                  <input type="text" id="party-phone" dir="ltr" placeholder="09xx..." oninput="schedulePartyDuplicateCheck()" />
-                </div>
-              </div>
-              <div id="party-price-tier-wrap" class="mb-2" style="background:#eaf5f1;border:1.5px solid #b7dcd0;border-radius:11px;padding:10px 12px;">
-                <input type="hidden" id="party-price-tier" value="retail" />
-                <label style="margin-bottom:7px;color:var(--secondary);">🏷️ فئة تسعير الزبون (مفرق / جملة)</label>
-                <div class="flex gap-2">
-                  <button type="button" id="btn-party-tier-retail" class="btn-primary btn-sm" style="flex:1;" onclick="setPartyPriceTier('retail')">🛒 مفرق (الافتراضي)</button>
-                  <button type="button" id="btn-party-tier-wholesale" class="btn-outline btn-sm" style="flex:1;" onclick="setPartyPriceTier('wholesale')">📦 جملة</button>
-                </div>
-              </div>
-              <div id="party-branch-row" class="grid grid-2 mb-2">
-                <div id="party-branch-wrap">
-                  <label>الفرع التابع له الزبون (إلزامي)</label>
-                  <select id="party-branch" onchange="schedulePartyDuplicateCheck()"></select>
-                </div>
-              </div>
-              <div id="party-dup-warning" class="hidden mb-2" style="border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;"></div>
-              <div class="flex gap-2 flex-wrap">
-                <button type="button" id="btn-save-party" class="btn-primary" style="flex:1;" onclick="saveParty()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ البطاقة</button>
               </div>
             </div>
           </div>
 
-          <!-- Sub-Panel 1B: دليل الزبائن والموردين (مستقل بالكامل مع زر إضافة سريع) -->
+          <!-- Sub-Panel 1B: دليل الزبائن والموردين -->
           <div id="parties-list-panel" class="sub-panel hidden">
-            <div class="card">
-              <div class="card-title">
-                <span id="parties-list-heading">دليل الزبائن والموردين (بالأرصدة الفعلية)</span>
-                <div class="flex gap-1 flex-wrap">
+            <div class="card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" id="parties-list-heading" style="font-size:15.5px;color:var(--secondary);">دليل الزبائن والموردين</div>
+                  <div id="parties-dir-sub" class="text-xs text-muted">الأرصدة الفعلية وآخر فاتورة لكل حساب</div>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
                   <button type="button" id="btn-parties-list-add" class="btn-primary btn-sm" onclick="openAddNewPartyPanel(true)"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة</button>
-                  <button type="button" class="btn-outline btn-sm" onclick="fetchPartyBalances()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                  <button type="button" class="btn-secondary btn-sm" onclick="exportPartiesDirectoryPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportPartiesDirectoryPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
                   <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('parties')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchPartyBalances()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
                 </div>
               </div>
 
-              <!-- v135: Live Summary Strip for Filtered Parties -->
-              <div class="v135-dir-kpi-grid" id="parties-dir-kpi-strip">
-                <div class="v135-dir-kpi">
-                  <div class="v135-dir-kpi-lbl">عدد الحسابات</div>
-                  <div class="v135-dir-kpi-val num" id="pdir-kpi-count">0</div>
+              <!-- Odoo Smart Compact Filter Bar -->
+              <div class="od-filter-bar">
+                <div class="od-filter-row">
+                  <button type="button" id="pdir-chip-sort" class="od-filter-chip is-active" onclick="cyclePartiesDirectorySort()">
+                    <span id="pdir-chip-sort-lbl">الاسم (أ–ي) ↑</span>
+                  </button>
+                  <button type="button" id="pdir-chip-curr" class="od-filter-chip" onclick="cyclePartiesDirectoryCurr()">
+                    <span id="pdir-chip-curr-lbl">كل العملات</span>
+                  </button>
+                  <button type="button" id="pdir-chip-drawer" class="od-filter-chip" onclick="togglePartiesFilterDrawer()">
+                    <span>تصفية ▾</span>
+                  </button>
                 </div>
-                <div class="v135-dir-kpi">
-                  <div class="v135-dir-kpi-lbl">صافي الليرة (SYP)</div>
-                  <div class="v135-dir-kpi-val num" id="pdir-kpi-syp">0 ل.س</div>
-                </div>
-                <div class="v135-dir-kpi">
-                  <div class="v135-dir-kpi-lbl">صافي الدولار ($)</div>
-                  <div class="v135-dir-kpi-val num" id="pdir-kpi-usd">$0</div>
-                </div>
-                <div class="v135-dir-kpi is-accent">
-                  <div class="v135-dir-kpi-lbl">الإجمالي المعادل ($)</div>
-                  <div class="v135-dir-kpi-val num" id="pdir-kpi-eq">$0</div>
+                <div id="pdir-filter-drawer" class="od-filter-drawer hidden">
+                  <div class="grid grid-3" style="gap:8px;">
+                    <div id="pdir-type-sel-wrap">
+                      <label class="text-xs">نوع الحساب</label>
+                      <select id="parties-table-filter" onchange="renderPartiesTable()">
+                        <option value="all">الكل (زبائن وموردون)</option>
+                        <option value="customer">الزبائن فقط</option>
+                        <option value="supplier">الموردون فقط</option>
+                      </select>
+                    </div>
+                    <div class="non-purch-tile">
+                      <label class="text-xs">فئة التسعير</label>
+                      <select id="parties-tier-filter" onchange="renderPartiesTable()">
+                        <option value="all">مفرق + جملة</option>
+                        <option value="retail">مفرق فقط</option>
+                        <option value="wholesale">جملة فقط</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-xs">العملة</label>
+                      <select id="parties-curr-filter" onchange="renderPartiesTable()">
+                        <option value="all">كل العملات</option>
+                        <option value="SYP">ليرة (SYP)</option>
+                        <option value="USD">دولار (USD)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-xs">حالة الرصيد</label>
+                      <select id="parties-bal-filter" onchange="renderPartiesTable()">
+                        <option value="all">جميع الأرصدة</option>
+                        <option value="nonzero">أصحاب الأرصدة فقط</option>
+                        <option value="debt">مدين (لنا عليه) فقط</option>
+                        <option value="zero">خالص (0) فقط</option>
+                      </select>
+                    </div>
+                    <div class="admin-only">
+                      <label class="text-xs">الفرع</label>
+                      <select id="parties-branch-filter" onchange="renderPartiesTable()">
+                        <option value="all">كافة الفروع</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-xs">الترتيب</label>
+                      <select id="parties-sort-filter" onchange="renderPartiesTable()">
+                        <option value="name">الاسم (أ – ي)</option>
+                        <option value="bal_desc">الأعلى رصيداً</option>
+                        <option value="inv_desc">الأحدث فاتورة</option>
+                        <option value="inv_asc">الأقدم فاتورة</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <!-- v135: Smart Filters (Search + Type + Tier + Currency + Balance + Branch + Sort) -->
+              <!-- Hero KPI Card (Preserving exact IDs #pdir-kpi-count, #pdir-kpi-syp, #pdir-kpi-usd, #pdir-kpi-eq) -->
+              <div class="sq-hero-card" id="parties-dir-kpi-strip">
+                <div class="sq-hero-top">
+                  <div>
+                    <div class="sq-hero-lbl">الإجمالي المعادل بالدولار</div>
+                    <div class="sq-hero-sub" id="pdir-hero-sub">حسب الفلاتر النشطة</div>
+                  </div>
+                  <div class="sq-hero-val" id="pdir-kpi-eq">$0</div>
+                </div>
+                <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">عدد الحسابات</div>
+                    <div class="sq-hero-stat-val"><bdi class="sq-num" id="pdir-kpi-count">0</bdi></div>
+                  </div>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">صافي الليرة</div>
+                    <div class="sq-hero-stat-val" id="pdir-kpi-syp">0 ل.س</div>
+                  </div>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">صافي الدولار</div>
+                    <div class="sq-hero-stat-val" id="pdir-kpi-usd">$0</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Instant Search + Quick Balance/Type Pills -->
               <div class="mb-2">
-                <input type="text" id="parties-table-search" placeholder="🔍 ابحث بالاسم أو رقم الهاتف..." oninput="renderPartiesTable()" />
+                <input type="text" id="parties-table-search" placeholder="ابحث باسم الزبون أو المورد أو رقم الهاتف..." oninput="renderPartiesTable()" />
               </div>
-              <div class="v135-filter-grid">
-                <select id="parties-table-filter" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">الكل (زبائن وموردون)</option>
-                  <option value="customer">الزبائن فقط</option>
-                  <option value="supplier">الموردون فقط</option>
-                </select>
-                <select id="parties-tier-filter" class="non-purch-tile" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">مفرق + جملة</option>
-                  <option value="retail">🛒 مفرق فقط</option>
-                  <option value="wholesale">📦 جملة فقط</option>
-                </select>
-                <select id="parties-curr-filter" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">كل العملات</option>
-                  <option value="SYP">ليرة (SYP)</option>
-                  <option value="USD">دولار (USD)</option>
-                </select>
-                <select id="parties-bal-filter" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">جميع الأرصدة</option>
-                  <option value="nonzero">أصحاب الأرصدة فقط</option>
-                  <option value="debt">مدين (لنا عليه) فقط</option>
-                  <option value="zero">خالص (0) فقط</option>
-                </select>
-                <select id="parties-branch-filter" class="admin-only" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="all">كافة الفروع</option>
-                </select>
-                <select id="parties-sort-filter" onchange="renderPartiesTable()" style="min-height:38px;padding:6px 10px;font-size:13px;">
-                  <option value="name">ترتيب: الاسم (أ - ي)</option>
-                  <option value="bal_desc">ترتيب: الأعلى رصيداً</option>
-                  <option value="inv_desc">ترتيب: الأحدث فاتورة</option>
-                  <option value="inv_asc">ترتيب: الأقدم فاتورة</option>
-                </select>
-              </div>
+              <div id="pdir-quick-pills" class="sq-pills-row"></div>
 
-              <div class="table-wrap">
+              <!-- Mobile 2-Line Expandable Cards + Desktop Straight Odoo Table -->
+              <div id="parties-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div class="table-wrap wa-desktop-only">
                 <table>
                   <thead>
                     <tr>
@@ -8268,64 +8445,112 @@
             <div id="parties-statement-slot"></div>
           </div>
 
-          <!-- Sub-Panel 3: Bad Debts (Branch Request -> Admin Approval / Direct / Reversal) -->
+          <!-- Sub-Panel 3: Bad Debts (Square POS + Odoo + Editorial A4) -->
           <div id="parties-bad-debts-panel" class="sub-panel hidden">
-            <div class="card" style="border:1.5px solid #dc2626;background:#fffdfd;">
-              <div class="card-title">
-                <span id="bd-form-heading">⚠️ إعدام دين معدوم لزبون</span>
-                <span class="badge badge-danger" id="bd-form-badge">قيد غير نقدي (52800 / 11601)</span>
-              </div>
-              <div class="grid grid-3 mb-2">
+            <div class="card sq-has-sticky-bar" style="padding:12px 13px;border-top:3px solid #dc2626;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
                 <div>
-                  <label>اختر الزبون (من أصحاب الذمم المدينة)</label>
-                  <input type="text" id="bd-party-search" placeholder="🔍 ابحث بالاسم أو الهاتف..." oninput="filterBadDebtCustomers()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                  <select id="bd-party-select" onchange="onBadDebtCustomerChange()"></select>
+                  <div class="font-bold" id="bd-form-heading" style="font-size:15.5px;color:#b91c1c;">إعدام دين معدوم لزبون</div>
+                  <div class="text-xs text-muted">قيد محاسبي غير نقدي — لا يؤثر على رصيد الصندوق</div>
                 </div>
-                <div class="admin-only">
-                  <label>الفرع الذي يُحمّل عليه المصروف</label>
-                  <select id="bd-branch-select"></select>
-                </div>
-                <div class="admin-only">
-                  <label>تاريخ قيد الإعدام</label>
-                  <input type="date" id="bd-date" />
-                </div>
+                <span class="sq-mchip is-red" id="bd-form-badge">52800 / 11601</span>
               </div>
 
-              <div id="bd-party-bal-box" class="hidden mb-2" style="background:#eaf5f1;border:1px solid #b7dcd0;border-radius:10px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <span class="text-sm font-bold" id="bd-party-bal-text" style="color:var(--secondary);">—</span>
-                <button type="button" class="btn-outline btn-sm" onclick="fillFullBadDebtAmount()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> إعدام كامل الرصيد المستحق</button>
-              </div>
+              <div class="od-dual-layout">
+                <div class="od-main-col">
+                  <div class="mb-2">
+                    <label class="text-xs">اختر الزبون (من أصحاب الذمم المدينة)</label>
+                    <input type="text" id="bd-party-search" placeholder="ابحث بالاسم أو الهاتف..." oninput="filterBadDebtCustomers()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                    <select id="bd-party-select" onchange="onBadDebtCustomerChange()"></select>
+                  </div>
 
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>المبلغ المراد إعدامه (<span id="bd-curr-lbl">SYP</span>)</label>
-                  <input type="text" id="bd-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this)" />
+                  <div id="bd-party-bal-box" class="hidden mb-2" style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <span class="text-sm font-bold" id="bd-party-bal-text" style="color:#991b1b;">—</span>
+                    <button type="button" class="btn-outline btn-sm" style="border-color:#fca5a5;color:#b91c1c;" onclick="fillFullBadDebtAmount()">تعبئة كامل الرصيد</button>
+                  </div>
+
+                  <div class="sq-input-zone" style="margin-bottom:10px;">
+                    <div class="grid grid-2" style="gap:8px;">
+                      <div>
+                        <label class="text-xs">المبلغ المراد إعدامه (<span id="bd-curr-lbl">SYP</span>)</label>
+                        <input type="text" id="bd-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);syncBadDebtImpactCard();" />
+                      </div>
+                      <div class="admin-only">
+                        <label class="text-xs">الفرع المحمّل عليه المصروف</label>
+                        <select id="bd-branch-select" onchange="syncBadDebtImpactCard()"></select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mb-2">
+                    <label class="text-xs">سبب الإعدام (إلزامي)</label>
+                    <div class="sq-reason-chips">
+                      <button type="button" class="sq-reason-chip" onclick="pickBadDebtReasonChip('تعذّر التحصيل نهائياً')">تعذّر التحصيل</button>
+                      <button type="button" class="sq-reason-chip" onclick="pickBadDebtReasonChip('سفر الزبون وانقطاع التواصل')">سفر الزبون</button>
+                      <button type="button" class="sq-reason-chip" onclick="pickBadDebtReasonChip('إفلاس أو إغلاق نشاط الزبون')">إفلاس / إغلاق</button>
+                      <button type="button" class="sq-reason-chip" onclick="pickBadDebtReasonChip('تصفية وتسوية حساب قديم')">تصفية حساب</button>
+                    </div>
+                    <input type="text" id="bd-reason" placeholder="اختر سبباً أعلاه أو اكتب السبب..." oninput="syncBadDebtImpactCard()" />
+                  </div>
+
+                  <div class="admin-only mb-2">
+                    <div class="sq-opt-chips">
+                      <button type="button" id="bd-date-chip" class="sq-opt-chip" onclick="toggleWhOptionalField('bd-date-wrap', 'bd-date-chip')">
+                        <span id="bd-date-chip-lbl">التاريخ: اليوم</span>
+                      </button>
+                    </div>
+                    <div id="bd-date-wrap" class="hidden">
+                      <label class="text-xs">تاريخ قيد الإعدام</label>
+                      <input type="date" id="bd-date" onchange="syncBadDebtImpactCard()" />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label>سبب الإعدام (إلزامي)</label>
-                  <input type="text" id="bd-reason" placeholder="مثال: تعذّر التحصيل / سفر الزبون / إفلاس..." />
+
+                <div class="od-side-col">
+                  <div class="sq-impact-card">
+                    <div class="sq-impact-head">
+                      <span class="sq-impact-title">أثر إعدام الدين على الزبون</span>
+                      <span class="sq-mchip is-red">قيد غير نقدي</span>
+                    </div>
+                    <div class="sq-impact-route" id="bd-impact-party" style="margin-top:0;">اختر زبوناً لمعاينة الأثر</div>
+                    <div class="cb-ba-list" id="bd-impact-ba-list"></div>
+                  </div>
+
+                  <div class="sq-sticky-bar">
+                    <div class="sq-sticky-meta">
+                      <div class="sq-sticky-main" id="bd-sticky-main" style="color:#b91c1c;">0</div>
+                      <div class="sq-sticky-sub" id="bd-sticky-sub">إعدام دين معدوم</div>
+                    </div>
+                    <div class="sq-sticky-acts">
+                      <button type="button" id="btn-submit-bad-debt" class="btn-danger" onclick="submitBadDebtForm()">تنفيذ الإعدام</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <button type="button" id="btn-submit-bad-debt" class="btn-danger" style="width:100%;" onclick="submitBadDebtForm()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> تنفيذ إعدام الدين</button>
             </div>
 
-            <div class="card">
-              <div class="card-title">
-                <span id="bd-list-heading">📋 طلبات وسجل الديون المعدومة</span>
+            <div class="card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" id="bd-list-heading" style="font-size:15.5px;color:var(--secondary);">طلبات وسجل الديون المعدومة</div>
+                  <div class="text-xs text-muted">اعتماد طلبات الفروع • مراجعة السجل • الإلغاء العكسي</div>
+                </div>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <select id="bd-status-filter" onchange="fetchBadDebtRequests()" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto;">
-                    <option value="all">الكل</option>
-                    <option value="pending">⏳ بانتظار الاعتماد</option>
-                    <option value="approved">✅ معتمد ومعدوم</option>
-                    <option value="rejected">❌ مرفوض</option>
-                    <option value="reversed">↩️ ملغى عكسياً</option>
-                  </select>
-                  <select id="bd-branch-filter" class="admin-only" onchange="fetchBadDebtRequests()" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto;"></select>
-                  <button type="button" class="btn-outline btn-sm" onclick="fetchBadDebtRequests()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
+                  <select id="bd-branch-filter" class="admin-only" onchange="fetchBadDebtRequests()" style="min-height:34px;padding:4px 9px;font-size:12.5px;width:auto;"></select>
+                  <button type="button" class="btn-primary btn-sm" onclick="exportBadDebtsLogPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchBadDebtRequests()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
                 </div>
               </div>
-              <div class="table-wrap">
+              <select id="bd-status-filter" class="hidden" onchange="fetchBadDebtRequests()">
+                <option value="all">الكل</option>
+                <option value="pending">بانتظار الاعتماد</option>
+                <option value="approved">معتمد ومعدوم</option>
+                <option value="rejected">مرفوض</option>
+                <option value="reversed">ملغى عكسياً</option>
+              </select>
+              <div id="bd-status-pills" class="sq-pills-row"></div>
+              <div id="bd-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div class="table-wrap wa-desktop-only">
                 <table>
                   <thead>
                     <tr>
@@ -9536,76 +9761,97 @@
           </div>
         </div>
 
-        <!-- Party Statement Lookup -->
-        <div id="party-statement-card" class="card">
-          <div class="card-title">
-            <span id="party-stmt-card-title">👤 كشف حساب زبون أو مورد</span>
+        <!-- Party Statement Lookup (v167: Square POS + Odoo + Editorial A4) -->
+        <div id="party-statement-card" class="card" style="padding:12px 13px;">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <div>
+              <div class="font-bold" id="party-stmt-card-title" style="font-size:15.5px;color:var(--secondary);">كشف حساب زبون أو مورد</div>
+              <div id="rep-ps-scope-sub" class="text-xs text-muted">اختر حساباً لعرض كشفه التفصيلي أو الإجمالي</div>
+            </div>
             <div class="flex items-center gap-1 flex-wrap">
-              <button type="button" class="btn-outline btn-sm" onclick="openPartiesSubPanel('parties-list-panel')" title="عرض جدول أرصدة جميع الزبائن وآخر فاتورة">📋 جدول أرصدة الجميع</button>
-              <button type="button" class="btn-secondary btn-sm" onclick="exportPartyStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
-              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('party_statement')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير الكشف Excel</button>
+              <button type="button" class="btn-outline btn-sm" onclick="openPartiesSubPanel('parties-list-panel')" title="جدول أرصدة جميع الحسابات">الأرصدة</button>
+              <button type="button" class="btn-primary btn-sm" onclick="exportPartyStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+              <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('party_statement')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
             </div>
           </div>
+
           <div class="mb-2">
-            <label id="rep-party-label">اختر الزبون أو المورد لعرض حركاته</label>
-            <input type="text" id="rep-party-search" placeholder="🔍 ابحث عن زبون أو مورد بالاسم..." oninput="filterRepParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+            <label class="text-xs" id="rep-party-label">اختر الزبون أو المورد لعرض حركاته</label>
+            <input type="text" id="rep-party-search" placeholder="ابحث بالاسم أو رقم الهاتف..." oninput="filterRepParties()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
             <select id="rep-party-select" onchange="fetchPartyStatement()"></select>
           </div>
-          <div class="stmt-controls-wrap">
-            <div class="stmt-date-grid">
-              <div>
-                <label>من تاريخ</label>
-                <input type="date" id="rep-ps-date-from" onchange="markStmtPresetActive('ps-range-seg','');fetchPartyStatement();" />
+
+          <!-- One-Tap Capsule Mode Tabs (إجمالي | تفصيلي بالمواد) -->
+          <input type="hidden" id="rep-ps-view-mode" value="summary" />
+          <input type="hidden" id="rep-ps-scope-mode" value="all" />
+          <div id="rep-ps-mode-bar" class="sq-tabs">
+            <button type="button" id="btn-ps-mode-summary" class="sq-tab-btn is-active" onclick="setPartyStatementViewMode('summary')">كشف إجمالي</button>
+            <button type="button" id="btn-ps-mode-detailed" class="sq-tab-btn" onclick="setPartyStatementViewMode('detailed')">تفصيلي بالمواد</button>
+          </div>
+
+          <!-- Odoo Smart Compact Filter Bar -->
+          <div class="od-filter-bar">
+            <div class="od-filter-row">
+              <button type="button" id="ps-chip-period" class="od-filter-chip is-active" onclick="togglePsFilterDrawer()">
+                <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span id="ps-chip-period-lbl">الكل</span>
+              </button>
+              <button type="button" id="btn-ps-scope-toggle" class="od-filter-chip" onclick="togglePartyStatementScopeMode()" title="التبديل بين عرض جميع الحركات (النقدي والآجل) أو الآجل والدفعات فقط">الكل (نقدي + آجل)</button>
+              <button type="button" id="btn-ps-sort-toggle" class="od-filter-chip" onclick="toggleStmtSortOrder('party')" title="تبديل الترتيب">⬇️ الأحدث أولاً</button>
+              <button type="button" id="ps-chip-drawer" class="od-filter-chip" onclick="togglePsFilterDrawer()">
+                <span>تصفية ▾</span>
+              </button>
+            </div>
+            <div id="ps-filter-drawer" class="od-filter-drawer hidden">
+              <div id="ps-range-seg" class="stmt-seg-bar seg-4 mb-2">
+                <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setPartyStatementRange('today')">اليوم</button>
+                <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setPartyStatementRange('week')">7 أيام</button>
+                <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setPartyStatementRange('month')">الشهر</button>
+                <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setPartyStatementRange('all')">الكل</button>
               </div>
-              <div>
-                <label>إلى تاريخ</label>
-                <input type="date" id="rep-ps-date-to" onchange="markStmtPresetActive('ps-range-seg','');fetchPartyStatement();" />
+              <div class="grid grid-2" style="gap:8px;">
+                <div>
+                  <label class="text-xs">من تاريخ</label>
+                  <input type="date" id="rep-ps-date-from" onchange="markStmtPresetActive('ps-range-seg','');syncPsFilterChips();fetchPartyStatement();" />
+                </div>
+                <div>
+                  <label class="text-xs">إلى تاريخ</label>
+                  <input type="date" id="rep-ps-date-to" onchange="markStmtPresetActive('ps-range-seg','');syncPsFilterChips();fetchPartyStatement();" />
+                </div>
               </div>
-            </div>
-            <div id="ps-range-seg" class="stmt-seg-bar seg-4">
-              <button type="button" class="stmt-seg-btn" data-preset="today" onclick="setPartyStatementRange('today')">اليوم</button>
-              <button type="button" class="stmt-seg-btn" data-preset="week" onclick="setPartyStatementRange('week')">7 أيام</button>
-              <button type="button" class="stmt-seg-btn" data-preset="month" onclick="setPartyStatementRange('month')">الشهر</button>
-              <button type="button" class="stmt-seg-btn is-active" data-preset="all" onclick="setPartyStatementRange('all')">الكل</button>
-            </div>
-            <div id="rep-ps-mode-bar" class="stmt-seg-bar seg-2">
-              <input type="hidden" id="rep-ps-view-mode" value="summary" />
-              <input type="hidden" id="rep-ps-scope-mode" value="all" />
-              <button type="button" id="btn-ps-mode-summary" class="stmt-seg-btn is-active" onclick="setPartyStatementViewMode('summary')">📋 كشف إجمالي</button>
-              <button type="button" id="btn-ps-mode-detailed" class="stmt-seg-btn" onclick="setPartyStatementViewMode('detailed')">📦 تفصيلي بالمواد</button>
-            </div>
-            <div class="stmt-chip-grid">
-              <button type="button" id="btn-ps-scope-toggle" class="stmt-chip-btn" onclick="togglePartyStatementScopeMode()" title="التبديل بين عرض جميع الحركات (النقدي والآجل) أو الآجل والدفعات فقط">📋 الكل (نقدي + آجل)</button>
-              <button type="button" id="btn-ps-sort-toggle" class="stmt-chip-btn" onclick="toggleStmtSortOrder('party')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
             </div>
           </div>
 
           <div id="rep-ps-stale-banner" class="ps-live-banner hidden">
-            <span>🔄 وصلت حركات جديدة على الحسابات — الكشف المعروض قد لا يشمل أحدث حركة</span>
+            <span>وصلت حركات جديدة على الحسابات — الكشف المعروض قد لا يشمل أحدث حركة</span>
             <button type="button" class="btn-primary btn-sm" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="refreshOpenPartyStatementNow()">تحديث الكشف</button>
           </div>
           <div id="rep-ps-stage-banner" class="ps-stage-banner hidden"></div>
 
-          <div id="rep-party-summary" class="stmt-hero-box hidden">
-            <div class="stmt-hero-top" id="rep-ps-final-box">
-              <span class="stmt-hero-lbl" id="rep-ps-final-lbl">صافي الرصيد النهائي</span>
-              <div class="stmt-hero-val-col">
-                <span class="stmt-hero-val" id="rep-ps-final">0</span>
-                <span class="stmt-hero-syp-sub hidden" id="rep-ps-final-syp"></span>
+          <!-- Hero KPI Card (Preserving exact IDs #rep-party-summary, #rep-ps-final, #rep-ps-opening, #rep-ps-dr-sum, #rep-ps-cr-sum) -->
+          <div id="rep-party-summary" class="sq-hero-card hidden">
+            <div class="sq-hero-top" id="rep-ps-final-box">
+              <div>
+                <div class="sq-hero-lbl" id="rep-ps-final-lbl">صافي الرصيد النهائي</div>
+                <div class="sq-hero-sub" id="rep-ps-hero-sub">—</div>
+              </div>
+              <div style="text-align:left;">
+                <div class="sq-hero-val" id="rep-ps-final">0</div>
+                <div class="text-xs hidden" style="opacity:0.85;" id="rep-ps-final-syp"></div>
               </div>
             </div>
-            <div class="stmt-hero-metrics">
-              <div class="stmt-metric-col">
-                <span class="stmt-metric-lbl" id="rep-ps-opening-lbl">رصيد سابق</span>
-                <span class="stmt-metric-val" id="rep-ps-opening">0</span>
+            <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+              <div class="sq-hero-stat">
+                <div class="sq-hero-stat-lbl" id="rep-ps-opening-lbl">رصيد سابق</div>
+                <div class="sq-hero-stat-val" id="rep-ps-opening">0</div>
               </div>
-              <div class="stmt-metric-col">
-                <span class="stmt-metric-lbl" id="rep-ps-dr-sum-lbl">عليه</span>
-                <span class="stmt-metric-val is-debit num" id="rep-ps-dr-sum">0</span>
+              <div class="sq-hero-stat">
+                <div class="sq-hero-stat-lbl" id="rep-ps-dr-sum-lbl">عليه</div>
+                <div class="sq-hero-stat-val" id="rep-ps-dr-sum">0</div>
               </div>
-              <div class="stmt-metric-col">
-                <span class="stmt-metric-lbl" id="rep-ps-cr-sum-lbl">له</span>
-                <span class="stmt-metric-val is-credit num" id="rep-ps-cr-sum">0</span>
+              <div class="sq-hero-stat">
+                <div class="sq-hero-stat-lbl" id="rep-ps-cr-sum-lbl">له</div>
+                <div class="sq-hero-stat-val" id="rep-ps-cr-sum">0</div>
               </div>
             </div>
           </div>
@@ -10282,7 +10528,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v166</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v167</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -12069,8 +12315,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v166) -->
-  <script src="app.js?v=166" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v167) -->
+  <script src="app.js?v=167" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

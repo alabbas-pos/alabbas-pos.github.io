@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v166 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v167 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 166;
-    const APP_VERSION_LABEL = 'v166';
+    const APP_VERSION_NUM = 167;
+    const APP_VERSION_LABEL = 'v167';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -16242,6 +16242,8 @@
         ],
         headers: ['#', 'الاسم', 'الفئة', 'العملة', 'الرصيد الفعلي', 'تاريخ آخر فاتورة'],
         rowsHtml,
+        tableFootHtml: `<tr class="ed-total-row"><td colspan="4">الإجمالي (${fmt(filtered.length, 0)} حساب)</td><td>${escapeHtmlText(fmtSypText(Math.round(sumSyp), 0))}${Math.abs(sumUsd) > 0.005 ? ' • $' + fmt(sumUsd, 3) : ''}</td><td class="num">≈ $${fmt(totalEqUsd, 2)}</td></tr>`,
+        editorial: true,
         showSignatures: false
       });
     }
@@ -17767,15 +17769,74 @@
       return data;
     }
 
+    function setPartyTypeTap(val) {
+      if (userProfile?.role === 'branch' || userProfile?.role === 'purchasing') return;
+      const sel = document.getElementById('party-type');
+      if (sel) sel.value = val === 'supplier' ? 'supplier' : 'customer';
+      onPartyTypeChange();
+      schedulePartyDuplicateCheck();
+    }
+
+    function setPartyCurrencyTap(val) {
+      const sel = document.getElementById('party-currency');
+      if (sel) sel.value = val === 'USD' ? 'USD' : 'SYP';
+      syncPartyFormVisualState();
+    }
+
     function setPartyPriceTier(tier) {
       const t = tier === 'wholesale' ? 'wholesale' : 'retail';
       const el = document.getElementById('party-price-tier');
       if (el) el.value = t;
       const bRet = document.getElementById('btn-party-tier-retail');
       const bWh = document.getElementById('btn-party-tier-wholesale');
-      if (bRet) bRet.className = t === 'retail' ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
-      if (bWh) bWh.className = t === 'wholesale' ? 'btn-warning btn-sm' : 'btn-outline btn-sm';
+      if (bRet) bRet.classList.toggle('is-active', t === 'retail');
+      if (bWh) bWh.classList.toggle('is-active', t === 'wholesale');
+      updatePartyCardLivePreview();
     }
+
+    function syncPartyFormVisualState() {
+      const isBranch = userProfile?.role === 'branch';
+      const isPurch = userProfile?.role === 'purchasing';
+      const pt = isBranch ? 'customer' : (isPurch ? 'supplier' : (document.getElementById('party-type')?.value || 'customer'));
+      const curr = document.getElementById('party-currency')?.value || 'SYP';
+      document.querySelectorAll('#parties-add-panel [data-party-type-opt]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.partyTypeOpt === pt);
+      });
+      document.querySelectorAll('#parties-add-panel [data-party-curr-opt]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.partyCurrOpt === curr);
+      });
+      updatePartyCardLivePreview();
+    }
+
+    function updatePartyCardLivePreview() {
+      const isBranch = userProfile?.role === 'branch';
+      const isPurch = userProfile?.role === 'purchasing';
+      const pt = isBranch ? 'customer' : (isPurch ? 'supplier' : (document.getElementById('party-type')?.value || 'customer'));
+      const curr = document.getElementById('party-currency')?.value || 'SYP';
+      const tier = document.getElementById('party-price-tier')?.value === 'wholesale' ? 'wholesale' : 'retail';
+      const nameVal = (document.getElementById('party-name')?.value || '').trim();
+      const phoneVal = (document.getElementById('party-phone')?.value || '').trim();
+      const brSel = document.getElementById('party-branch');
+      const brName = pt === 'supplier'
+        ? 'حساب مورد مركزي (عام لكل الشركة)'
+        : (isBranch ? getBranchName(userProfile?.branch_id) : (brSel?.value ? getBranchName(Number(brSel.value)) : 'اختر الفرع التابع له الزبون'));
+      const isEdit = Boolean(document.getElementById('party-edit-id')?.value);
+
+      const tb = document.getElementById('party-prev-type-badge');
+      if (tb) {
+        tb.textContent = pt === 'supplier' ? 'مورد' : 'زبون';
+        tb.className = `sq-mchip ${pt === 'supplier' ? 'is-sky' : 'is-green'}`;
+      }
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setT('party-prev-name', nameVal || (isEdit ? 'تعديل بطاقة' : (pt === 'supplier' ? 'مورد جديد' : 'زبون جديد')));
+      setT('party-prev-phone', phoneVal ? `هاتف: ${phoneVal}` : 'بدون رقم هاتف');
+      setT('party-prev-curr', curr === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)');
+      setT('party-prev-tier', pt === 'supplier' ? 'مورد' : (tier === 'wholesale' ? 'جملة' : 'مفرق'));
+      setT('party-prev-branch', brName);
+      setT('party-sticky-main', nameVal || (pt === 'supplier' ? 'بطاقة مورد جديد' : 'بطاقة زبون جديد'));
+      setT('party-sticky-sub', `${curr === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)'} • ${pt === 'supplier' ? 'مورد' : (tier === 'wholesale' ? 'جملة' : 'مفرق')}`);
+    }
+
     function onPartyTypeChange() {
       const isBranch = userProfile?.role === 'branch';
       const isPurch = userProfile?.role === 'purchasing';
@@ -17790,6 +17851,7 @@
         const curTier = document.getElementById('party-price-tier')?.value || 'retail';
         setPartyPriceTier(curTier);
       }
+      syncPartyFormVisualState();
     }
     function editParty(id) {
       const role = userProfile?.role;
@@ -18026,15 +18088,93 @@
       return { rows, fType, fTier, fCurr, fBal, fBranch, fSort, q };
     }
 
+    let partiesDirExpanded = new Set();
+    const PDIR_SORT_MODES = [
+      { key: 'name', label: 'الاسم (أ–ي) ↑' },
+      { key: 'bal_desc', label: 'الأعلى رصيداً ↓' },
+      { key: 'inv_desc', label: 'الأحدث فاتورة ↓' },
+      { key: 'inv_asc', label: 'الأقدم فاتورة ↑' }
+    ];
+
+    function togglePartiesFilterDrawer(forceState = null) {
+      const dr = document.getElementById('pdir-filter-drawer');
+      const btn = document.getElementById('pdir-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) { btn.classList.toggle('is-active', open); btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>'; }
+    }
+
+    function cyclePartiesDirectorySort() {
+      const sel = document.getElementById('parties-sort-filter');
+      const cur = sel?.value || 'name';
+      const idx = PDIR_SORT_MODES.findIndex(m => m.key === cur);
+      const next = PDIR_SORT_MODES[(idx + 1) % PDIR_SORT_MODES.length];
+      if (sel) sel.value = next.key;
+      renderPartiesTable();
+    }
+
+    function cyclePartiesDirectoryCurr() {
+      const sel = document.getElementById('parties-curr-filter');
+      const order = ['all', 'SYP', 'USD'];
+      const cur = sel?.value || 'all';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      if (sel) sel.value = next;
+      renderPartiesTable();
+    }
+
+    function setPartiesQuickPill(kind, val) {
+      if (kind === 'type') {
+        const el = document.getElementById('parties-table-filter');
+        if (el) el.value = val;
+      } else if (kind === 'bal') {
+        const el = document.getElementById('parties-bal-filter');
+        if (el) el.value = val;
+      }
+      renderPartiesTable();
+    }
+
+    function togglePartyDirCardExpand(partyId) {
+      const k = String(partyId);
+      if (partiesDirExpanded.has(k)) partiesDirExpanded.delete(k);
+      else partiesDirExpanded.add(k);
+      const el = document.querySelector(`#parties-mobile-feed .sq-card[data-party-key="${CSS.escape(k)}"]`);
+      if (el) el.classList.toggle('is-expanded', partiesDirExpanded.has(k));
+    }
+
     function renderPartiesTable() {
       const isAdmin = userProfile?.role === 'admin';
       const isBranch = userProfile?.role === 'branch';
       const isPurch = userProfile?.role === 'purchasing';
       const sysRate = Math.max(1, Number(state.settings?.exchange_rate || 15000));
-      const { rows: filtered, fType } = getFilteredPartiesDirectoryRows();
+      const { rows: filtered, fType, fCurr, fBal, fSort } = getFilteredPartiesDirectoryRows();
 
       const tierSel = document.getElementById('parties-tier-filter');
       if (tierSel) tierSel.classList.toggle('hidden', isPurch || fType === 'supplier');
+      document.getElementById('pdir-type-sel-wrap')?.classList.toggle('hidden', isBranch || isPurch);
+
+      // Sync filter bar chips
+      const sLbl = document.getElementById('pdir-chip-sort-lbl');
+      const sm = PDIR_SORT_MODES.find(m => m.key === fSort) || PDIR_SORT_MODES[0];
+      if (sLbl) sLbl.textContent = sm.label;
+      const cLbl = document.getElementById('pdir-chip-curr-lbl');
+      if (cLbl) cLbl.textContent = fCurr === 'SYP' ? 'الليرة فقط' : (fCurr === 'USD' ? 'الدولار فقط' : 'كل العملات');
+
+      // Horizontal Quick Filter Pills
+      const pillsEl = document.getElementById('pdir-quick-pills');
+      if (pillsEl) {
+        const pills = [];
+        if (isAdmin) {
+          pills.push(`<button type="button" class="sq-pill ${fType === 'all' ? 'is-active' : ''}" onclick="setPartiesQuickPill('type','all')">الكل</button>`);
+          pills.push(`<button type="button" class="sq-pill ${fType === 'customer' ? 'is-active' : ''}" onclick="setPartiesQuickPill('type','customer')">الزبائن</button>`);
+          pills.push(`<button type="button" class="sq-pill tone-sky ${fType === 'supplier' ? 'is-active' : ''}" onclick="setPartiesQuickPill('type','supplier')">الموردون</button>`);
+        }
+        pills.push(`<button type="button" class="sq-pill ${fBal === 'all' ? 'is-active' : ''}" onclick="setPartiesQuickPill('bal','all')">كل الأرصدة</button>`);
+        pills.push(`<button type="button" class="sq-pill tone-amber ${fBal === 'nonzero' ? 'is-active' : ''}" onclick="setPartiesQuickPill('bal','nonzero')">بأرصدة</button>`);
+        pills.push(`<button type="button" class="sq-pill tone-red ${fBal === 'debt' ? 'is-active' : ''}" onclick="setPartiesQuickPill('bal','debt')">مدين (لنا عليه)</button>`);
+        pills.push(`<button type="button" class="sq-pill ${fBal === 'zero' ? 'is-active' : ''}" onclick="setPartiesQuickPill('bal','zero')">خالص (0)</button>`);
+        pillsEl.innerHTML = pills.join('');
+      }
 
       let sumSyp = 0;
       let sumUsd = 0;
@@ -18050,58 +18190,125 @@
       const usdEl = document.getElementById('pdir-kpi-usd');
       const eqEl = document.getElementById('pdir-kpi-eq');
       if (cntEl) cntEl.textContent = fmt(filtered.length, 0);
-      if (sypEl) sypEl.innerHTML = `${sumSyp < 0 ? '−' : ''}${fmtSypHtml(Math.abs(Math.round(sumSyp)), 0)}`;
-      if (usdEl) usdEl.textContent = `${sumUsd < 0 ? '-' : ''}$${fmt(Math.abs(sumUsd), 3)}`;
-      if (eqEl) eqEl.textContent = `${sumEqUsd < 0 ? '-' : ''}$${fmt(Math.abs(sumEqUsd), 3)}`;
+      if (sypEl) sypEl.innerHTML = `${sqBdi((sumSyp < 0 ? '−' : '') + fmt(Math.abs(Math.round(sumSyp)), 0))} ل.س`;
+      if (usdEl) usdEl.innerHTML = sqBdi(`${sumUsd < 0 ? '−' : ''}$${fmt(Math.abs(sumUsd), 2)}`);
+      if (eqEl) eqEl.innerHTML = sqBdi(`${sumEqUsd < 0 ? '−' : ''}$${fmt(Math.abs(sumEqUsd), 2)}`);
+      const subEl = document.getElementById('pdir-hero-sub');
+      if (subEl) subEl.textContent = `${fmt(filtered.length, 0)} حساب مطابق • صرف ${fmt(sysRate, 0)} ل.س`;
 
       const allowCustMgmt = !isBranch || myBranchPerm('allow_customers_mgmt', true);
       const canEditAny = isAdmin || isPurch;
       document.getElementById('parties-th-edit')?.classList.toggle('hidden', !canEditAny);
 
-      document.getElementById('parties-list-body').innerHTML = filtered.map((p, idx) => {
-        const b = state.partyBalances.get(Number(p.id));
-        const balNat = Number(b?.balance_native || 0);
-        const balUsd = Number(b?.balance_usd || 0);
-        const dec = p.currency === 'SYP' ? 0 : 3;
-        const eqSubLine = p.currency === 'USD'
-          ? (Math.abs(balNat) >= 0.005 ? `<div class="text-xs text-muted" style="direction:rtl;font-weight:700;">≈ ${fmtSypHtml(Math.round(Math.abs(balNat) * sysRate), 0)}</div>` : '')
-          : (Math.abs(balUsd) >= 0.005 ? `<div class="text-xs text-muted num">≈ $${fmt(Math.abs(balUsd), 3)}</div>` : '');
-        const dirLbl = !isNonAdminFriendlyUI()
-          ? (Math.abs(balNat) < 0.01 ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)'))
-          : (Math.abs(balNat) < 0.01 ? 'خالص' : (p.party_type === 'supplier' ? (balNat > 0 ? 'لنا عنده' : 'له علينا') : (balNat > 0 ? 'لنا عليه' : 'له عندنا')));
-        const scopeBadge = (p.party_type === 'customer' && isAdmin && p.branch_id)
-          ? `<span class="badge badge-gray">${escapeHtmlText(getBranchName(p.branch_id))}</span>`
-          : '';
-        const categoryBadge = p.party_type === 'customer'
-          ? (p.price_tier === 'wholesale' ? '<span class="badge badge-warning">📦 جملة</span>' : '<span class="badge badge-success">🛒 مفرق</span>')
-          : '<span class="badge badge-info">🚚 مورد</span>';
-        const phoneHtml = p.phone ? `<div class="td-phone-line">📞 ${escapeHtmlText(p.phone)}</div>` : '';
+      const tbody = document.getElementById('parties-list-body');
+      if (tbody) {
+        tbody.innerHTML = filtered.map((p, idx) => {
+          const b = state.partyBalances.get(Number(p.id));
+          const balNat = Number(b?.balance_native || 0);
+          const balUsd = Number(b?.balance_usd || 0);
+          const dec = p.currency === 'SYP' ? 0 : 3;
+          const eqSubLine = p.currency === 'USD'
+            ? (Math.abs(balNat) >= 0.005 ? `<div class="text-xs text-muted" style="direction:rtl;font-weight:700;">≈ ${fmtSypHtml(Math.round(Math.abs(balNat) * sysRate), 0)}</div>` : '')
+            : (Math.abs(balUsd) >= 0.005 ? `<div class="text-xs text-muted num">≈ $${fmt(Math.abs(balUsd), 3)}</div>` : '');
+          const dirLbl = !isNonAdminFriendlyUI()
+            ? (Math.abs(balNat) < 0.01 ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)'))
+            : (Math.abs(balNat) < 0.01 ? 'خالص' : (p.party_type === 'supplier' ? (balNat > 0 ? 'لنا عنده' : 'له علينا') : (balNat > 0 ? 'لنا عليه' : 'له عندنا')));
+          const scopeBadge = (p.party_type === 'customer' && isAdmin && p.branch_id)
+            ? `<span class="sq-mchip">${escapeHtmlText(getBranchName(p.branch_id))}</span>`
+            : '';
+          const categoryBadge = p.party_type === 'customer'
+            ? (p.price_tier === 'wholesale' ? '<span class="sq-mchip is-amber">جملة</span>' : '<span class="sq-mchip is-green">مفرق</span>')
+            : '<span class="sq-mchip is-sky">مورد</span>';
+          const phoneHtml = p.phone ? `<div class="td-phone-line">${escapeHtmlText(p.phone)}</div>` : '';
 
-        const lastInvDate = b?.last_invoice_date || null;
-        const daysAgo = b?.days_since_last_invoice;
-        let lastInvHtml = '<span class="text-xs text-muted">—</span>';
-        if (lastInvDate) {
-          const ageTxt = formatLastInvoiceAgeText(daysAgo);
-          const ageCls = Number(daysAgo) >= 30 ? 'is-old' : (Number(daysAgo) >= 14 ? 'is-stale' : '');
-          lastInvHtml = `<div class="td-stack"><span class="num text-xs font-bold">${escapeHtmlText(lastInvDate)}</span>${ageTxt ? `<span class="v135-inv-age ${ageCls}">${escapeHtmlText(ageTxt)}</span>` : ''}</div>`;
-        }
+          const lastInvDate = b?.last_invoice_date || null;
+          const daysAgo = b?.days_since_last_invoice;
+          let lastInvHtml = '<span class="text-xs text-muted">—</span>';
+          if (lastInvDate) {
+            const ageTxt = formatLastInvoiceAgeText(daysAgo);
+            const ageCls = Number(daysAgo) >= 30 ? 'is-old' : (Number(daysAgo) >= 14 ? 'is-stale' : '');
+            lastInvHtml = `<div class="td-stack"><span class="num text-xs font-bold">${escapeHtmlText(lastInvDate)}</span>${ageTxt ? `<span class="v135-inv-age ${ageCls}">${escapeHtmlText(ageTxt)}</span>` : ''}</div>`;
+          }
 
-        const balColor = Math.abs(balNat) < (p.currency === 'SYP' ? 1 : 0.005)
-          ? 'color:var(--muted);'
-          : (balNat > 0 ? 'color:#0f766e;' : 'color:#b91c1c;');
+          const balColor = Math.abs(balNat) < (p.currency === 'SYP' ? 1 : 0.005)
+            ? 'color:var(--muted);'
+            : (balNat > 0 ? 'color:#0f766e;' : 'color:#b91c1c;');
+          const balMainHtml = p.currency === 'SYP'
+            ? `${sqBdi(fmt(Math.abs(balNat), 0))} ل.س`
+            : sqBdi('$' + fmt(Math.abs(balNat), 3));
 
-        return `
-          <tr>
-            <td class="num text-xs text-muted" style="text-align:center;">${idx + 1}</td>
-            <td><div class="td-stack"><div class="font-bold td-stack-inline">${escapeHtmlText(p.name)} ${scopeBadge}</div>${phoneHtml}</div></td>
-            <td>${categoryBadge}</td>
-            <td class="num text-xs font-bold">${p.currency === 'SYP' ? 'ل.س' : '$ USD'}</td>
-            <td class="num font-bold" style="${balColor}"><div class="td-stack"><div class="td-stack-inline"><span>${fmt(Math.abs(balNat), dec)} ${p.currency === 'SYP' ? 'ل.س' : '$'}</span><span class="text-xs text-muted" style="direction:rtl;">(${dirLbl})</span></div>${eqSubLine}</div></td>
-            <td>${lastInvHtml}</td>
-            <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="openPartyStatementDirect(${p.id})">${uiIcon('book')} كشف</button>${(p.party_type === 'customer' && balNat > (p.currency === 'SYP' ? 1 : 0.01) && (isAdmin || (isBranch && allowCustMgmt))) ? `<button type="button" class="btn-outline btn-sm" style="border-color:#fca5a5;color:#b91c1c;" onclick="openBadDebtDirect(${p.id})">${uiIcon('alert')} إعدام</button>` : ''}</div></td>
-            <td class="${canEditAny ? '' : 'hidden'}">${(isAdmin || (isPurch && p.party_type === 'supplier')) ? `<button type="button" class="btn-outline btn-sm" onclick="editParty(${p.id})">${uiIcon('edit')} تعديل</button>` : '—'}</td>
-          </tr>`;
-      }).join('') || `<tr><td colspan="${canEditAny ? 8 : 7}" class="text-muted" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>`;
+          return `
+            <tr style="cursor:pointer;" onclick="openPartyStatementDirect(${p.id})">
+              <td class="num center text-xs text-muted">${idx + 1}</td>
+              <td><div class="td-stack"><div class="font-bold td-stack-inline">${escapeHtmlText(p.name)} ${scopeBadge}</div>${phoneHtml}</div></td>
+              <td>${categoryBadge}</td>
+              <td class="text-xs font-bold">${p.currency === 'SYP' ? 'ل.س' : '$ USD'}</td>
+              <td class="td-qty-rtl font-bold" style="${balColor}"><div class="td-stack"><div class="td-stack-inline"><span>${balMainHtml}</span> <span class="text-xs text-muted">(${dirLbl})</span></div>${eqSubLine}</div></td>
+              <td>${lastInvHtml}</td>
+              <td><div class="flex gap-1 flex-wrap"><button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();openPartyStatementDirect(${p.id})">كشف</button>${(p.party_type === 'customer' && balNat > (p.currency === 'SYP' ? 1 : 0.01) && (isAdmin || (isBranch && allowCustMgmt))) ? `<button type="button" class="btn-outline btn-sm" style="border-color:#fca5a5;color:#b91c1c;" onclick="event.stopPropagation();openBadDebtDirect(${p.id})">إعدام</button>` : ''}</div></td>
+              <td class="${canEditAny ? '' : 'hidden'}">${(isAdmin || (isPurch && p.party_type === 'supplier')) ? `<button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();editParty(${p.id})">تعديل</button>` : '—'}</td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="${canEditAny ? 8 : 7}" class="text-muted" style="text-align:center;padding:18px;">لا توجد نتائج مطابقة</td></tr>`;
+      }
+
+      // Mobile 2-Line Expandable Square Cards
+      const mobFeed = document.getElementById('parties-mobile-feed');
+      if (mobFeed) {
+        mobFeed.innerHTML = filtered.length ? filtered.map(p => {
+          const b = state.partyBalances.get(Number(p.id));
+          const balNat = Number(b?.balance_native || 0);
+          const balUsd = Number(b?.balance_usd || 0);
+          const tol = p.currency === 'SYP' ? 1 : 0.005;
+          const isZero = Math.abs(balNat) < tol;
+          const dirLbl = !isNonAdminFriendlyUI()
+            ? (isZero ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)'))
+            : (isZero ? 'خالص' : (p.party_type === 'supplier' ? (balNat > 0 ? 'لنا عنده' : 'له علينا') : (balNat > 0 ? 'لنا عليه' : 'له عندنا')));
+          const balHtml = p.currency === 'SYP'
+            ? `${sqBdi(fmt(Math.abs(balNat), 0))} ل.س`
+            : sqBdi('$' + fmt(Math.abs(balNat), 3));
+          const eqTxt = p.currency === 'USD'
+            ? (Math.abs(balNat) >= 0.005 ? `≈ ${fmt(Math.abs(Math.round(balNat * sysRate)), 0)} ل.س` : '')
+            : (Math.abs(balUsd) >= 0.005 ? `≈ $${fmt(Math.abs(balUsd), 2)}` : '');
+          const acc = isZero ? 'accent-slate' : (balNat > 0 ? 'accent-green' : 'accent-red');
+          const catChip = p.party_type === 'customer'
+            ? (p.price_tier === 'wholesale' ? '<span class="sq-mchip is-amber">جملة</span>' : '<span class="sq-mchip is-green">مفرق</span>')
+            : '<span class="sq-mchip is-sky">مورد</span>';
+          const lastInvDate = b?.last_invoice_date || '';
+          const ageTxt = lastInvDate ? formatLastInvoiceAgeText(b?.days_since_last_invoice) : '';
+          const k = String(p.id);
+          const exp = partiesDirExpanded.has(k);
+          const canEditThis = isAdmin || (isPurch && p.party_type === 'supplier');
+          const canBdThis = p.party_type === 'customer' && balNat > (p.currency === 'SYP' ? 1 : 0.01) && (isAdmin || (isBranch && allowCustMgmt));
+
+          return `<div class="sq-card ${acc} ${exp ? 'is-expanded' : ''}" data-party-key="${k}" onclick="togglePartyDirCardExpand('${k}')">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(p.name)}</div>
+                <div class="sq-card-cat">${p.party_type === 'customer' && isAdmin && p.branch_id ? escapeHtmlText(getBranchName(p.branch_id)) + ' • ' : ''}${p.currency === 'SYP' ? 'ليرة (ل.س)' : 'دولار ($)'}${p.phone ? ' • ' + escapeHtmlText(p.phone) : ''}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:${isZero ? 'var(--muted)' : (balNat > 0 ? '#0f766e' : '#b91c1c')};">${balHtml}</div>
+                <div class="text-xs text-muted">${dirLbl}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                ${catChip}
+                ${lastInvDate ? `<span class="sq-mchip">آخر فاتورة: ${sqBdi(lastInvDate)}${ageTxt ? ' • ' + escapeHtmlText(ageTxt) : ''}</span>` : ''}
+              </div>
+              <button type="button" class="btn-primary btn-sm" style="padding:3px 10px;min-height:28px;font-size:11.5px;" onclick="event.stopPropagation();openPartyStatementDirect(${p.id})">كشف</button>
+            </div>
+            <div class="sq-card-expand">
+              ${eqTxt ? `<div class="text-xs text-muted mb-2">المعادل التقريبي: <strong>${escapeHtmlText(eqTxt)}</strong></div>` : ''}
+              <div class="flex gap-1 flex-wrap">
+                <button type="button" class="btn-primary btn-sm" onclick="event.stopPropagation();openPartyStatementDirect(${p.id})">كشف الحساب</button>
+                ${canEditThis ? `<button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();editParty(${p.id})">تعديل البطاقة</button>` : ''}
+                ${canBdThis ? `<button type="button" class="btn-danger btn-sm" onclick="event.stopPropagation();openBadDebtDirect(${p.id})">إعدام دين</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد نتائج مطابقة</div>`;
+      }
     }
 
     function openPartyStatementDirect(partyId) {
@@ -18180,6 +18387,108 @@
       onBadDebtCustomerChange();
     }
 
+    function pickBadDebtReasonChip(text) {
+      const el = document.getElementById('bd-reason');
+      if (el) el.value = text;
+      syncBadDebtImpactCard();
+    }
+
+    function setBadDebtStatusPill(st) {
+      const sel = document.getElementById('bd-status-filter');
+      if (sel) sel.value = st || 'all';
+      fetchBadDebtRequests();
+    }
+
+    function syncBadDebtImpactCard() {
+      const pid = Number(document.getElementById('bd-party-select')?.value || 0);
+      const p = (state.parties || []).find(x => Number(x.id) === pid);
+      const amt = parseFormattedNum(document.getElementById('bd-amount')?.value);
+      const todayIso = getLocalIsoDate(new Date().toISOString());
+      const dVal = document.getElementById('bd-date')?.value || todayIso;
+      const dLbl = document.getElementById('bd-date-chip-lbl');
+      if (dLbl) dLbl.textContent = dVal === todayIso ? 'التاريخ: اليوم' : `التاريخ: ${dVal}`;
+      const curReason = (document.getElementById('bd-reason')?.value || '').trim();
+      document.querySelectorAll('#parties-bad-debts-panel .sq-reason-chip').forEach(ch => {
+        ch.classList.toggle('is-active', curReason && curReason.includes(ch.textContent.trim()));
+      });
+
+      const pLbl = document.getElementById('bd-impact-party');
+      const baList = document.getElementById('bd-impact-ba-list');
+      const stMain = document.getElementById('bd-sticky-main');
+      const stSub = document.getElementById('bd-sticky-sub');
+      if (!p) {
+        if (pLbl) pLbl.textContent = 'اختر زبوناً لمعاينة الأثر';
+        if (baList) baList.innerHTML = '';
+        if (stMain) stMain.textContent = '0';
+        if (stSub) stSub.textContent = 'إعدام دين معدوم';
+        return;
+      }
+      const isSyp = p.currency === 'SYP';
+      const balNat = Math.max(0, Number(state.partyBalances.get(Number(p.id))?.balance_native || 0));
+      const afterBal = balNat - amt;
+      const fmtP = (v) => isSyp ? `${sqBdi(fmt(v, 0))} ل.س` : sqBdi('$' + fmt(v, 3));
+      if (pLbl) pLbl.textContent = `${p.name} (${isSyp ? 'ليرة سورية' : 'دولار أمريكي'})`;
+      if (baList) {
+        baList.innerHTML = `<div class="cb-ba-row ${afterBal < -0.01 ? 'is-neg' : ''}">
+          <span class="cb-ba-lbl">ذمة الزبون</span>
+          <span class="cb-ba-vals"><span class="cb-ba-old">${fmtP(balNat)}</span><span class="cb-ba-arr">←</span><span>${fmtP(afterBal)}</span></span>
+        </div>`;
+      }
+      if (stMain) stMain.textContent = isSyp ? `${fmt(amt, 0)} ل.س` : `$${fmt(amt, 3)}`;
+      if (stSub) stSub.textContent = p.name;
+    }
+
+    function exportBadDebtsLogPdf() {
+      if (!Array.isArray(cachedBadDebts) || !cachedBadDebts.length) {
+        toast('لا توجد طلبات أو ديون معدومة للتصدير', 'info');
+        return;
+      }
+      const isAdmin = userProfile?.role === 'admin';
+      const stMap = { pending: 'بانتظار الاعتماد', approved: 'معتمد ومعدوم', rejected: 'مرفوض', reversed: 'ملغى عكسياً' };
+      const pillCls = { pending: 'is-amber', approved: 'is-green', rejected: 'is-red', reversed: '' };
+      const totUsd = cachedBadDebts.filter(r => r.status === 'approved').reduce((s, r) => s + Number(r.amount_usd || 0), 0);
+      const headers = isAdmin
+        ? ['#', 'الرقم', 'التاريخ', 'الفرع', 'الزبون', 'المبلغ', 'المعادل ($)', 'السبب', 'الحالة']
+        : ['#', 'الرقم', 'التاريخ', 'الزبون', 'المبلغ', 'المعادل ($)', 'السبب', 'الحالة'];
+      const rowsHtml = cachedBadDebts.map((r, i) => {
+        const dec = r.currency === 'SYP' ? 0 : 3;
+        const dt = r.writeoff_date || getLocalIsoDate(r.requested_at);
+        return `<tr>
+          <td class="num center">${i + 1}</td>
+          <td class="num bold">${escapeHtmlText(r.doc_no || ('BD-' + r.id))}</td>
+          <td class="num">${escapeHtmlText(dt)}</td>
+          ${isAdmin ? `<td>${escapeHtmlText(r.branch_name || '—')}</td>` : ''}
+          <td class="bold">${escapeHtmlText(r.party_name || '—')}</td>
+          <td class="num bold">${fmt(r.amount, dec)} ${escapeHtmlText(r.currency)}</td>
+          <td class="num">$${fmt(r.amount_usd, 3)}</td>
+          <td>${escapeHtmlText(r.reason || '—')}</td>
+          <td><span class="ed-pill ${pillCls[r.status] || ''}">${stMap[r.status] || r.status}</span></td>
+        </tr>`;
+      }).join('');
+      const tableFootHtml = `<tr class="ed-total-row">
+        <td colspan="${isAdmin ? 6 : 5}">إجمالي المعتمد والمعدوم (${fmt(cachedBadDebts.filter(r => r.status === 'approved').length, 0)} سند)</td>
+        <td class="num">$${fmt(totUsd, 3)}</td>
+        <td colspan="2"></td>
+      </tr>`;
+      openStyledPrintPdf({
+        reportTitle: 'سجل وطلبات الديون المعدومة',
+        metaItems: [
+          { label: 'التاريخ', value: getLocalIsoDate(new Date().toISOString()) },
+          { label: 'عدد السجلات', value: fmt(cachedBadDebts.length, 0) }
+        ],
+        summaryBoxes: [
+          { label: 'إجمالي السجلات', value: fmt(cachedBadDebts.length, 0), num: true },
+          { label: 'بانتظار الاعتماد', value: fmt(cachedBadDebts.filter(r => r.status === 'pending').length, 0), num: true },
+          { label: 'إجمالي المعتمد ($)', value: `$${fmt(totUsd, 3)}`, num: true, accent: true }
+        ],
+        headers,
+        rowsHtml,
+        tableFootHtml,
+        editorial: true,
+        footerNote: 'سجل الديون المعدومة صادر عن ' + getCompanyName()
+      });
+    }
+
     function onBadDebtCustomerChange() {
       const pid = Number(document.getElementById('bd-party-select')?.value || 0);
       const box = document.getElementById('bd-party-bal-box');
@@ -18189,6 +18498,7 @@
       if (!p) {
         box?.classList.add('hidden');
         if (currLbl) currLbl.textContent = 'SYP';
+        syncBadDebtImpactCard();
         return;
       }
       const b = state.partyBalances.get(Number(p.id));
@@ -18205,6 +18515,7 @@
           brSel.value = String(p.branch_id);
         }
       }
+      syncBadDebtImpactCard();
     }
 
     function fillFullBadDebtAmount() {
@@ -18215,6 +18526,7 @@
       const dec = p.currency === 'SYP' ? 0 : 3;
       const amtEl = document.getElementById('bd-amount');
       if (amtEl) amtEl.value = balNat > 0 ? formatNumForInput(balNat, dec) : '';
+      syncBadDebtImpactCard();
     }
 
     async function submitBadDebtForm() {
@@ -18307,11 +18619,23 @@
       cachedBadDebts = data?.rows || [];
       if (pBr === null) updateBadDebtAlertBadges(data?.pending_count || 0, data?.unacked_rejected_count ?? null);
 
+      const pillsEl = document.getElementById('bd-status-pills');
+      if (pillsEl) {
+        const mk = (k, lbl, tone = '') => `<button type="button" class="sq-pill ${tone} ${st === k ? 'is-active' : ''}" onclick="setBadDebtStatusPill('${k}')">${lbl}</button>`;
+        pillsEl.innerHTML = [
+          mk('all', 'الكل'),
+          mk('pending', 'بانتظار الاعتماد', 'tone-amber'),
+          mk('approved', 'معتمد ومعدوم'),
+          mk('rejected', 'مرفوض', 'tone-red'),
+          mk('reversed', 'ملغى عكسياً')
+        ].join('');
+      }
+
       const stBadgeMap = {
-        pending: '<span class="badge badge-warning">⏳ بانتظار الاعتماد</span>',
-        approved: '<span class="badge badge-success">✅ معتمد ومعدوم</span>',
-        rejected: '<span class="badge badge-danger">❌ مرفوض</span>',
-        reversed: '<span class="badge badge-gray">↩️ ملغى عكسياً</span>'
+        pending: '<span class="sq-mchip is-amber">بانتظار الاعتماد</span>',
+        approved: '<span class="sq-mchip is-green">معتمد ومعدوم</span>',
+        rejected: '<span class="sq-mchip is-red">مرفوض</span>',
+        reversed: '<span class="sq-mchip">ملغى عكسياً</span>'
       };
 
       tbody.innerHTML = cachedBadDebts.map(r => {
@@ -18320,30 +18644,68 @@
         let actions = '—';
         if (isAdmin && r.status === 'pending') {
           actions = `<div class="flex gap-1 flex-wrap">
-            <button type="button" class="btn-success btn-sm" onclick="reviewBadDebtRequest(${r.id}, 'approve', '${escapeHtmlText(r.doc_no)}')">${uiIcon('check')} اعتماد</button>
-            <button type="button" class="btn-danger btn-sm" onclick="reviewBadDebtRequest(${r.id}, 'reject', '${escapeHtmlText(r.doc_no)}')">${uiIcon('x')} رفض</button>
+            <button type="button" class="btn-success btn-sm" onclick="reviewBadDebtRequest(${r.id}, 'approve', '${escapeHtmlText(r.doc_no)}')">اعتماد</button>
+            <button type="button" class="btn-danger btn-sm" onclick="reviewBadDebtRequest(${r.id}, 'reject', '${escapeHtmlText(r.doc_no)}')">رفض</button>
           </div>`;
         } else if (isAdmin && r.status === 'approved') {
-          actions = `<button type="button" class="btn-danger btn-sm" onclick="reverseBadDebtRequest(${r.id}, '${escapeHtmlText(r.doc_no)}', '${dt}')">${uiIcon('undo')} إلغاء عكسي</button>`;
+          actions = `<button type="button" class="btn-danger btn-sm" onclick="reverseBadDebtRequest(${r.id}, '${escapeHtmlText(r.doc_no)}', '${dt}')">إلغاء عكسي</button>`;
         } else if (!isAdmin && r.status === 'rejected' && !r.sender_ack_at) {
-          actions = `<button type="button" class="btn-warning btn-sm" onclick="ackRejectedAlert('bad_debt', ${r.id})">✓ تم الاطلاع</button>`;
+          actions = `<button type="button" class="btn-warning btn-sm" onclick="ackRejectedAlert('bad_debt', ${r.id})">تم الاطلاع</button>`;
         }
         const notesHtml = `<div class="text-xs">${escapeHtmlText(r.reason)}</div>`
-          + (r.review_notes ? `<div class="text-xs text-muted">💬 ${escapeHtmlText(r.review_notes)}</div>` : '')
-          + (r.void_reason ? `<div class="text-xs" style="color:#b91c1c;">↩️ ${escapeHtmlText(r.void_reason)}</div>` : '');
+          + (r.review_notes ? `<div class="text-xs text-muted">${escapeHtmlText(r.review_notes)}</div>` : '')
+          + (r.void_reason ? `<div class="text-xs" style="color:#b91c1c;">إلغاء: ${escapeHtmlText(r.void_reason)}</div>` : '');
+        const amtHtml = r.currency === 'SYP' ? `${sqBdi(fmt(r.amount, 0))} ل.س` : sqBdi('$' + fmt(r.amount, 3));
         return `
-          <tr class="${isAdmin ? 'tr-br-accent ' + getBranchColorClass(r.branch_id, r.branch_name) : ''}" style="${r.status === 'pending' ? 'background:#fffbeb;' : ''}">
+          <tr class="${isAdmin ? 'tr-br-accent ' + getBranchColorClass(r.branch_id, r.branch_name) : ''}">
             <td class="num font-bold">${escapeHtmlText(r.doc_no || ('BD-' + r.id))}</td>
             <td class="num text-xs">${formatDocDateTime(dt, r.requested_at)}</td>
             <td class="${isAdmin ? '' : 'hidden'}">${renderBranchBadge(r.branch_id, r.branch_name)}</td>
             <td class="font-bold">${escapeHtmlText(r.party_name)}</td>
-            <td class="num font-bold" style="color:#b91c1c;">${fmt(r.amount, dec)} ${r.currency}</td>
+            <td class="td-qty-rtl font-bold" style="color:#b91c1c;">${amtHtml}</td>
             <td class="num">$${fmt(r.amount_usd, 3)}</td>
             <td>${notesHtml}</td>
             <td>${stBadgeMap[r.status] || r.status}</td>
             <td>${actions}</td>
           </tr>`;
-      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد طلبات أو ديون معدومة مطابقة</td></tr>`;
+      }).join('') || `<tr><td colspan="9" class="text-muted" style="text-align:center;padding:18px;">لا توجد طلبات أو ديون معدومة مطابقة</td></tr>`;
+
+      const bdMob = document.getElementById('bd-mobile-feed');
+      if (bdMob) {
+        bdMob.innerHTML = cachedBadDebts.length ? cachedBadDebts.map(r => {
+          const dt = r.writeoff_date || getLocalIsoDate(r.requested_at);
+          const amtHtml = r.currency === 'SYP' ? `${sqBdi(fmt(r.amount, 0))} ل.س` : sqBdi('$' + fmt(r.amount, 3));
+          const acc = r.status === 'pending' ? 'accent-amber' : (r.status === 'approved' ? 'accent-green' : (r.status === 'rejected' ? 'accent-red' : 'accent-slate'));
+          let actHtml = '';
+          if (isAdmin && r.status === 'pending') {
+            actHtml = `<button type="button" class="btn-success btn-sm" style="min-height:28px;padding:3px 9px;font-size:11.5px;" onclick="reviewBadDebtRequest(${r.id}, 'approve', '${escapeHtmlText(r.doc_no)}')">اعتماد</button><button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:3px 9px;font-size:11.5px;" onclick="reviewBadDebtRequest(${r.id}, 'reject', '${escapeHtmlText(r.doc_no)}')">رفض</button>`;
+          } else if (isAdmin && r.status === 'approved') {
+            actHtml = `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:3px 9px;font-size:11.5px;" onclick="reverseBadDebtRequest(${r.id}, '${escapeHtmlText(r.doc_no)}', '${dt}')">إلغاء عكسي</button>`;
+          } else if (!isAdmin && r.status === 'rejected' && !r.sender_ack_at) {
+            actHtml = `<button type="button" class="btn-warning btn-sm" style="min-height:28px;padding:3px 9px;font-size:11.5px;" onclick="ackRejectedAlert('bad_debt', ${r.id})">تم الاطلاع</button>`;
+          }
+          return `<div class="sq-card ${acc}" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(r.party_name || '')}</div>
+                <div class="sq-card-cat">${escapeHtmlText(r.doc_no || ('BD-' + r.id))} • ${formatDocDateTime(dt, r.requested_at)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:#b91c1c;">${amtHtml}</div>
+                <div class="text-xs text-muted">${sqBdi('$' + fmt(r.amount_usd, 2))}</div>
+              </div>
+            </div>
+            <div class="text-xs text-muted mt-1">${escapeHtmlText(r.reason || '')}${r.review_notes ? ' • ' + escapeHtmlText(r.review_notes) : ''}</div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                ${stBadgeMap[r.status] || r.status}
+                ${isAdmin ? renderBranchBadge(r.branch_id, r.branch_name) : ''}
+              </div>
+              <div class="flex gap-1">${actHtml}</div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:18px;">لا توجد طلبات أو ديون معدومة مطابقة</div>`;
+      }
     }
 
     async function reviewBadDebtRequest(reqId, decision, docNo) {
@@ -18692,13 +19054,60 @@
       return allRows;
     }
 
+    function togglePsFilterDrawer(forceState = null) {
+      const dr = document.getElementById('ps-filter-drawer');
+      const btn = document.getElementById('ps-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) { btn.classList.toggle('is-active', open); btn.innerHTML = open ? '<span>تصفية ▴</span>' : '<span>تصفية ▾</span>'; }
+    }
+
+    function syncPsFilterChips() {
+      const activeBtn = document.querySelector('#ps-range-seg .stmt-seg-btn.is-active');
+      const dFrom = document.getElementById('rep-ps-date-from')?.value || '';
+      const dTo = document.getElementById('rep-ps-date-to')?.value || '';
+      const pLbl = document.getElementById('ps-chip-period-lbl');
+      if (pLbl) {
+        if (activeBtn) pLbl.textContent = activeBtn.textContent.trim();
+        else if (dFrom || dTo) pLbl.textContent = `${dFrom ? dFrom.slice(5) : '...'} ← ${dTo ? dTo.slice(5) : '...'}`;
+        else pLbl.textContent = 'الكل';
+      }
+    }
+
+    function resolvePartyStmtSourceTarget(r) {
+      const invKey = getPartyStmtInvoiceKey(r);
+      if (invKey) return { kind: 'invoice', id: Number(r.source_id || 0), docNo: invKey };
+      const code = extractRealDocCode(r.doc_no, r.description);
+      if (r.source_type === 'voucher' || (code && ['RC', 'PC', 'PY', 'VCH'].includes(code.prefix))) {
+        return { kind: 'voucher', id: Number(r.voucher_id || r.source_id || 0), docNo: code ? code.raw.toUpperCase() : String(r.doc_no || '').trim().toUpperCase() };
+      }
+      return null;
+    }
+
+    async function openPartyStatementSourceDoc(kind, sourceId, docNo = '') {
+      const id = Number(sourceId || 0);
+      const cleanDoc = String(docNo || '').trim().toUpperCase();
+      if (kind === 'invoice') {
+        await openInvoiceDetailModal(id, { docNo: cleanDoc });
+      } else if (kind === 'voucher') {
+        if (id > 0) {
+          await openVoucherPdfById(id);
+        } else if (cleanDoc && sb) {
+          const { data } = await sb.from('vouchers').select('*').eq('doc_no', cleanDoc).maybeSingle();
+          if (data) renderVoucherReceiptPdfDoc(data, { isDraft: false });
+          else toast('تعذر فتح السند أو لا تملك صلاحية عرضه', 'info');
+        }
+      }
+    }
+
     function syncPartyStatementScopeButton() {
       const scope = document.getElementById('rep-ps-scope-mode')?.value || 'all';
       const btn = document.getElementById('btn-ps-scope-toggle');
       if (!btn) return;
       const isCred = scope === 'credit_only';
-      btn.classList.toggle('is-active-warn', isCred);
-      btn.textContent = isCred ? '📌 الآجل والدفعات فقط' : '📋 الكل (نقدي + آجل)';
+      btn.classList.toggle('is-active', isCred);
+      btn.textContent = isCred ? 'الآجل والدفعات فقط' : 'الكل (نقدي + آجل)';
     }
 
     function togglePartyStatementScopeMode() {
@@ -18749,6 +19158,11 @@
 
       updatePartyStatementSummaryBoxes(data, filteredRows);
       syncPartyStatementScopeButton();
+      syncPsFilterChips();
+      const psSub = document.getElementById('rep-ps-scope-sub');
+      const psHeroSub = document.getElementById('rep-ps-hero-sub');
+      if (psSub) psSub.textContent = `${data.party_name || ''} • ${fmtFriendlyCurr(data.currency)}`;
+      if (psHeroSub) psHeroSub.textContent = `${data.party_name || ''} • ${fmt(filteredRows.length, 0)} حركة`;
 
       const distinctBrs = [...new Set(filteredRows.map(r => (r.branch_name || '').trim()).filter(Boolean))];
       const showBranchCol = userProfile.role !== 'branch' && distinctBrs.length > 1;
@@ -18799,12 +19213,14 @@
         newestFirst: stmtSortOrder.party === 'desc',
         renderRow: r => {
           const { isInvPay, isCustFreight, docDisp, descDisp, descSub, isDiscRow, isBdRow, tagHtml, det } = buildRowCtx(r);
+          const srcTgt = resolvePartyStmtSourceTarget(r);
+          const openCall = srcTgt ? `openPartyStatementSourceDoc('${srcTgt.kind}', ${srcTgt.id}, '${escapeHtmlText(srcTgt.docNo)}')` : '';
           const rowBg = isBdRow
             ? 'background:#fef2f2;'
             : ((isDiscRow || isCustFreight) ? 'background:#fffbeb;' : (isInvPay ? 'background:#f0fdf4;' : ''));
           const subLineHtml = descSub ? `<div class="ps-ref-sub">${escapeHtmlText(descSub)}</div>` : '';
           let mainRow = `
-        <tr class="${showBranchCol && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}" style="${rowBg}">
+        <tr class="${showBranchCol && r.branch_name ? 'tr-br-accent ' + getBranchColorClass(null, r.branch_name) : ''}" style="${rowBg}${openCall ? 'cursor:pointer;' : ''}" ${openCall ? `onclick="${openCall}"` : ''}>
           <td class="text-xs num">${formatDocDateTime(r.entry_date, r.created_at)}</td>
           <td class="${friendly ? 'font-bold text-xs' : 'num font-bold'}">${escapeHtmlText(docDisp)}</td>
           <td class="${showBranchCol ? '' : 'hidden'}">${r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}</td>
@@ -18840,62 +19256,54 @@
           const { isInvPay, isCustFreight, docDisp, descDisp, descSub, isDiscRow, isBdRow, tagHtml, det } = buildRowCtx(r);
           const isDr = Number(r.debit_native || 0) > 0;
           const isCr = Number(r.credit_native || 0) > 0;
-          const cardCls = isBdRow ? 'tx-bd' : ((isDiscRow || isCustFreight) ? 'tx-warn' : (isInvPay ? 'tx-pay' : (isDr ? 'tx-debit' : (isCr ? 'tx-credit' : ''))));
-          const amtText = isDr
-            ? `${fmt(r.debit_native, dec)} ${currUnit}`
-            : (isCr ? `${fmt(r.credit_native, dec)} ${currUnit}` : '0');
-          const amtCls = isDr ? 'is-debit' : (isCr ? 'is-credit' : '');
+          const isSyp = data.currency === 'SYP';
+          const amtVal = isDr ? r.debit_native : (isCr ? r.credit_native : 0);
+          const amtHtml = isSyp ? `${sqBdi(fmt(amtVal, 0))} ل.س` : sqBdi('$' + fmt(amtVal, 3));
           const amtLbl = isDr ? drShortLbl : (isCr ? crShortLbl : '');
+          const acc = isBdRow ? 'accent-red' : ((isDiscRow || isCustFreight) ? 'accent-amber' : (isCr ? 'accent-green' : (isDr ? 'accent-red' : 'accent-slate')));
+          const srcTgt = resolvePartyStmtSourceTarget(r);
+          const openCall = srcTgt ? `openPartyStatementSourceDoc('${srcTgt.kind}', ${srcTgt.id}, '${escapeHtmlText(srcTgt.docNo)}')` : '';
 
           let receiptHtml = '';
           if (det && det.lines?.length) {
             const linesHtml = det.lines.map(li => `
-              <div class="stmt-rcpt-item">
-                <div class="stmt-rcpt-row1">
-                  <span class="stmt-rcpt-name">${escapeHtmlText(li.name)}</span>
-                  <span class="stmt-rcpt-tot num">${fmt(li.line_total, dec)} ${currUnit}</span>
+              <div class="ps-rcpt-mini-row">
+                <div>
+                  <div class="font-bold">${escapeHtmlText(li.name)}</div>
+                  <div class="text-xs text-muted">${sqQtyHtml(li.qty, li.unit || '')} × ${isSyp ? sqBdi(fmt(li.unit_price, 0)) + ' ل.س' : sqBdi('$' + fmt(li.unit_price, priceDec))}</div>
                 </div>
-                <div class="stmt-rcpt-calc">
-                  <span class="num">${fmt(li.qty, 4)}</span>${li.unit ? `<span>${escapeHtmlText(li.unit)}</span>` : ''}
-                  <span>×</span>
-                  <span class="num">${fmt(li.unit_price, priceDec)} ${currUnit}</span>
-                </div>
+                <div class="font-bold" style="color:var(--primary-dark);white-space:nowrap;">${isSyp ? sqBdi(fmt(li.line_total, 0)) + ' ل.س' : sqBdi('$' + fmt(li.line_total, dec))}</div>
               </div>`).join('');
             const discHtml = det.discount_amount > 0
-              ? `<div class="stmt-rcpt-disc"><span>🏷️ حسم على الفاتورة</span><span class="num">-${fmt(det.discount_amount, dec)} ${currUnit}</span></div>`
+              ? `<div class="ps-rcpt-mini-row" style="color:#b45309;font-weight:700;"><span>حسم على الفاتورة</span><span>${isSyp ? sqBdi('−' + fmt(det.discount_amount, 0)) + ' ل.س' : sqBdi('−$' + fmt(det.discount_amount, dec))}</span></div>`
               : '';
-            receiptHtml = `
-              <div class="stmt-rcpt-box">
-                <div class="stmt-rcpt-hdr">
-                  <span>📦 تفاصيل المواد (${det.lines.length})</span>
-                  <span>الإجمالي</span>
-                </div>
-                ${linesHtml}
-                ${discHtml}
-              </div>`;
+            receiptHtml = `<div class="ps-rcpt-mini">
+              <div class="ps-rcpt-mini-hdr"><span>تفاصيل المواد (${fmt(det.lines.length, 0)})</span><span>الإجمالي</span></div>
+              ${linesHtml}${discHtml}
+            </div>`;
           }
 
           return `
-            <div class="stmt-tx-card ${cardCls}">
-              <div class="stmt-tx-top">
-                <div class="stmt-tx-main">
-                  <div class="stmt-tx-title">${escapeHtmlText(descDisp)}</div>
+            <div class="sq-card ${acc}" ${openCall ? `onclick="${openCall}"` : 'style="cursor:default;"'}>
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(descDisp)}</div>
                   ${descSub ? `<div class="ps-ref-sub">${escapeHtmlText(descSub)}</div>` : ''}
-                  <div class="stmt-tx-tags">
-                    <span class="stmt-tx-doc">${escapeHtmlText(docDisp)}</span>
-                    ${tagHtml}
-                    ${showBranchCol && r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}
-                  </div>
+                  <div class="sq-card-cat">${escapeHtmlText(docDisp)} • ${formatDocDateTime(r.entry_date, r.created_at)}</div>
                 </div>
-                <div class="stmt-tx-amt-col">
-                  <span class="stmt-tx-amt num ${amtCls}">${amtText}</span>
-                  ${amtLbl ? `<span class="stmt-tx-amt-lbl">${amtLbl}</span>` : ''}
+                <div class="sq-card-primary">
+                  <div class="sq-card-val" style="color:${isDr ? '#b91c1c' : (isCr ? '#15803d' : 'var(--text)')};">${amtHtml}</div>
+                  ${amtLbl ? `<div class="text-xs text-muted">${amtLbl}</div>` : ''}
                 </div>
               </div>
               ${receiptHtml}
-              <div class="stmt-tx-foot">
-                <span class="text-xs text-muted">${formatDocDateTime(r.entry_date, r.created_at)}</span>
-                <span class="stmt-tx-bal">الرصيد: ${escapeHtmlText(fmtDir(r.balance_native))}</span>
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">
+                  ${tagHtml}
+                  ${showBranchCol && r.branch_name ? renderBranchBadge(null, r.branch_name) : ''}
+                  <span class="sq-mchip">الرصيد: ${escapeHtmlText(fmtDir(r.balance_native))}</span>
+                </div>
+                ${openCall ? `<span class="sq-tx-open-pill">المستند ◂</span>` : ''}
               </div>
             </div>`;
         }
@@ -19128,6 +19536,7 @@
         ],
         headers: isSupp ? ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'] : ['التاريخ', 'البيان', 'عليه', 'له', 'الرصيد'],
         rowsHtml: openingRowHtml + txRowsHtml + totalsRowHtml,
+        editorial: true,
         footerNote: isUsdCustBlank ? '' : 'يرجى مراجعة هذا الكشف ومطابقته مع سجلاتكم، وإشعارنا بأي ملاحظة.',
         preferFooterNote: true
       });

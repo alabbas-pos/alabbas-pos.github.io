@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v181 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v182 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 181;
-    const APP_VERSION_LABEL = 'v181';
+    const APP_VERSION_NUM = 182;
+    const APP_VERSION_LABEL = 'v182';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1945,7 +1945,9 @@
           document.getElementById('rep-detail-wrap').classList.remove('hidden');
           document.getElementById('rep-shared-filter-card').classList.remove('hidden');
           document.querySelectorAll('#sec-reports .rep-sub-panel').forEach(p => p.classList.add('hidden'));
+          activeAdminReportPanel = 'rep-panel-summary';
           document.getElementById('rep-panel-summary').classList.remove('hidden');
+          syncReportsSharedFilterChips();
           fetchDashboardSummary();
         }
       }
@@ -2518,6 +2520,7 @@
 
       const hideFilter = (panelId === 'rep-panel-accounts' || panelId === 'rep-panel-adjusting' || panelId === 'rep-panel-manual-je');
       document.getElementById('rep-shared-filter-card').classList.toggle('hidden', hideFilter);
+      syncReportsSharedFilterChips();
 
       if (panelId === 'rep-panel-accounts') {
         if (typeof openAccountsSubView === 'function') openAccountsSubView('menu', true);
@@ -2564,15 +2567,120 @@
       else if (activeAdminReportPanel === 'rep-panel-journal') fetchJournalEntries();
     }
 
+    // =========================================================================
+    // v182: ADMIN FINANCIAL REPORTS PHASE 1 CONTROLS (Odoo Filter + Currency)
+    // =========================================================================
+    let repSharedPreset = 'today';
+    let repSharedCurrency = 'USD'; // 'USD' | 'SYP'
+    let tbGroupFilter = 'all';
+    let bsSideView = 'all';
+    let anSectionView = 'all';
+    const REP_CURR_PANELS = new Set(['rep-panel-summary', 'rep-panel-trial', 'rep-panel-income', 'rep-panel-balance', 'rep-panel-analytics']);
+
+    function toggleReportsFilterDrawer(forceState = null) {
+      const dr = document.getElementById('rep-shared-filter-drawer');
+      const btn = document.getElementById('rep-chip-drawer');
+      if (!dr) return;
+      const open = forceState === null ? dr.classList.contains('hidden') : Boolean(forceState);
+      dr.classList.toggle('hidden', !open);
+      if (btn) {
+        btn.classList.toggle('is-active', open);
+        btn.innerHTML = `<span>${open ? 'تصفية ▴' : 'تصفية ▾'}</span>`;
+      }
+    }
+
+    function syncReportsSharedFilterChips() {
+      const fromVal = (document.getElementById('rep-date-from')?.value || '').trim();
+      const toVal = (document.getElementById('rep-date-to')?.value || '').trim();
+      const map = { today: 'اليوم', week: 'آخر 7 أيام', month: 'هذا الشهر', year: 'هذه السنة', all: 'الكل' };
+      let pTxt = (repSharedPreset && repSharedPreset !== 'custom' && map[repSharedPreset]) ? map[repSharedPreset] : '';
+      if (!pTxt) {
+        if (!fromVal && !toVal) pTxt = 'الكل';
+        else if (fromVal && toVal && fromVal === toVal) pTxt = fromVal;
+        else pTxt = `${fromVal ? fromVal.slice(5) : '...'} ← ${toVal ? toVal.slice(5) : '...'}`;
+      }
+      const pLbl = document.getElementById('rep-chip-period-lbl');
+      if (pLbl) pLbl.textContent = pTxt;
+      document.querySelectorAll('#rep-shared-filter-drawer [data-rep-preset]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.repPreset === repSharedPreset);
+      });
+      const brSel = document.getElementById('rep-branch-filter');
+      const brLbl = document.getElementById('rep-chip-br-lbl');
+      if (brSel && brLbl) {
+        brLbl.textContent = brSel.options[brSel.selectedIndex]?.textContent || 'كافة الفروع';
+      }
+      const currBar = document.getElementById('rep-shared-curr-bar');
+      if (currBar) {
+        const showCurr = userProfile?.role === 'admin' && REP_CURR_PANELS.has(activeAdminReportPanel);
+        currBar.classList.toggle('hidden', !showCurr);
+        currBar.querySelectorAll('[data-rep-curr]').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.repCurr === repSharedCurrency);
+        });
+      }
+    }
+
+    function setAdminReportsCurrency(curr) {
+      repSharedCurrency = curr === 'SYP' ? 'SYP' : 'USD';
+      ['tb-currency', 'inc-currency', 'bs-currency', 'an-currency'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = repSharedCurrency;
+      });
+      syncReportsSharedFilterChips();
+      if (activeAdminReportPanel === 'rep-panel-summary' && cachedDashboardSummary) renderDashboardSummaryUI();
+      else if (activeAdminReportPanel === 'rep-panel-trial' && cachedTrialBalance) renderTrialBalance();
+      else if (activeAdminReportPanel === 'rep-panel-income' && cachedIncomeStmt) renderIncomeStatementUI();
+      else if (activeAdminReportPanel === 'rep-panel-balance' && cachedBalanceSheet) renderBalanceSheetUI();
+      else if (activeAdminReportPanel === 'rep-panel-analytics' && cachedFinancialAnalytics) renderFinancialAnalyticsUI();
+    }
+
+    function onReportsDateManual() {
+      repSharedPreset = 'custom';
+      syncReportsSharedFilterChips();
+      onReportsFilterChange();
+    }
+
+    function onReportsBranchManual() {
+      syncReportsSharedFilterChips();
+      onReportsFilterChange();
+    }
+
     function setReportsDateRange(mode) {
+      repSharedPreset = mode || 'today';
       const fromEl = document.getElementById('rep-date-from');
       const toEl = document.getElementById('rep-date-to');
       const today = getLocalIsoDate(new Date().toISOString());
       if (mode === 'today') { fromEl.value = today; toEl.value = today; }
+      else if (mode === 'week') { const r = getDateRangePreset('week'); fromEl.value = r.from; toEl.value = r.to; }
       else if (mode === 'month') { fromEl.value = today.slice(0, 8) + '01'; toEl.value = today; }
       else if (mode === 'year') { fromEl.value = today.slice(0, 5) + '01-01'; toEl.value = today; }
       else { fromEl.value = ''; toEl.value = ''; }
+      syncReportsSharedFilterChips();
       onReportsFilterChange();
+    }
+
+    function setTrialBalanceGroupFilter(grp) {
+      tbGroupFilter = grp || 'all';
+      renderTrialBalance();
+    }
+
+    function setBalanceSheetSideView(side) {
+      bsSideView = ['all', 'assets', 'liab'].includes(side) ? side : 'all';
+      document.querySelectorAll('#bs-side-pills [data-bs-side]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.bsSide === bsSideView);
+      });
+      document.getElementById('bs-side-assets-card')?.classList.toggle('hidden', bsSideView === 'liab');
+      document.getElementById('bs-side-liab-card')?.classList.toggle('hidden', bsSideView === 'assets');
+    }
+
+    function setAnalyticsSectionView(sec) {
+      anSectionView = ['all', 'profit', 'liq', 'eff', 'solv', 'fx', 'branches'].includes(sec) ? sec : 'all';
+      document.querySelectorAll('#an-sec-pills [data-an-sec]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.anSec === anSectionView);
+      });
+      document.querySelectorAll('#rep-panel-analytics .an-sec-block').forEach(el => {
+        const blk = el.dataset.anBlock || '';
+        el.classList.toggle('hidden', anSectionView !== 'all' && blk !== anSectionView);
+      });
     }
 
     const ADJ_SUB_TITLES = {
@@ -24926,7 +25034,7 @@ ${parts.join(' • ')}
       });
     }
 
-    // Dashboard Summary
+    // Dashboard Summary (v182)
     async function fetchDashboardSummary() {
       const f = getReportFilters();
       document.getElementById('rep-today-date').textContent = `${f.periodLabel} • ${f.scopeLabel}`;
@@ -24935,20 +25043,38 @@ ${parts.join(' • ')}
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       cachedDashboardSummary = { ...data, ...f };
+      renderDashboardSummaryUI();
+    }
+
+    function renderDashboardSummaryUI() {
+      const data = cachedDashboardSummary;
+      if (!data) return;
+      document.getElementById('rep-today-date').textContent = `${data.periodLabel || ''} • ${data.scopeLabel || ''}`;
       if (data.net_sales_syp !== null) document.getElementById('rep-sales-syp').innerHTML = fmtSypHtml(data.net_sales_syp, 0);
       if (data.net_sales_usd !== null) document.getElementById('rep-sales-usd').textContent = `$${fmt(data.net_sales_usd, 3)}`;
       if (data.net_purch_syp !== null) document.getElementById('rep-purch-syp').innerHTML = fmtSypHtml(data.net_purch_syp, 0);
       if (data.net_purch_usd !== null) document.getElementById('rep-purch-usd').textContent = `$${fmt(data.net_purch_usd, 3)}`;
-      if (userProfile.role === 'admin') {
+      if (userProfile?.role === 'admin') {
         const pUsd = Number(data.net_profit_usd || 0);
         const pSyp = Number(data.net_profit_syp || 0);
+        const isLoss = pUsd < -0.0005;
+        const isSyp = repSharedCurrency === 'SYP';
+        const heroCard = document.getElementById('rep-profit-wrap');
+        if (heroCard) heroCard.classList.toggle('is-loss', isLoss);
+        const lblEl = document.getElementById('rep-profit-hero-lbl');
+        const subEl = document.getElementById('rep-profit-hero-sub');
+        const mainEl = document.getElementById('rep-profit-hero-main');
         const uEl = document.getElementById('rep-profit-usd');
         const sEl = document.getElementById('rep-profit-syp');
-        uEl.textContent = `${pUsd < 0 ? '-' : ''}$${fmt(Math.abs(pUsd), 3)}`;
-        sEl.innerHTML = fmtSypHtml(pSyp, 0);
-        uEl.style.color = pUsd >= 0 ? '#14532d' : '#b91c1c';
-        sEl.style.color = pSyp >= 0 ? '#14532d' : '#b91c1c';
+        const usdTxt = `${pUsd < -0.0005 ? '-' : ''}$${fmt(Math.abs(pUsd), 3)}`;
+        const sypTxt = `${pSyp < 0 ? '-' : ''}${fmt(Math.abs(pSyp), 0)} ل.س`;
+        if (lblEl) lblEl.textContent = isLoss ? 'صافي الخسارة التشغيلية' : 'صافي الربح التشغيلي';
+        if (mainEl) mainEl.innerHTML = isSyp ? fmtSypHtml(pSyp, 0) : sqBdi(usdTxt);
+        if (subEl) subEl.textContent = isSyp ? `المعادل بالدولار: ${usdTxt}` : `المعادل بالليرة: ${sypTxt}`;
+        if (uEl) uEl.textContent = usdTxt;
+        if (sEl) sEl.innerHTML = fmtSypHtml(pSyp, 0);
       }
+      syncReportsSharedFilterChips();
     }
 
     // Trial Balance
@@ -24965,19 +25091,53 @@ ${parts.join(' • ')}
     function renderTrialBalance() {
       if (!cachedTrialBalance) return;
       const d = cachedTrialBalance;
-      const curr = document.getElementById('tb-currency')?.value || 'USD';
+      const curr = document.getElementById('tb-currency')?.value || repSharedCurrency || 'USD';
       const r = d.exchange_rate || state.settings.exchange_rate || 15000;
       const fVal = (v) => Math.abs(v) < 0.0001 ? '—' : fmtMoney(v, curr, r);
-      const t = d.totals;
+      const t = d.totals || {};
 
-      document.getElementById('tb-tot-dr').textContent = fmtMoney(t.ending_debit_usd, curr, r);
-      document.getElementById('tb-tot-cr').textContent = fmtMoney(t.ending_credit_usd, curr, r);
-      document.getElementById('tb-tot-diff').textContent = fmtMoney(t.diff_usd, curr, r);
+      document.getElementById('tb-tot-dr').textContent = fmtMoney(t.ending_debit_usd || 0, curr, r);
+      document.getElementById('tb-tot-cr').textContent = fmtMoney(t.ending_credit_usd || 0, curr, r);
+      document.getElementById('tb-tot-diff').textContent = fmtMoney(t.diff_usd || 0, curr, r);
       const badge = document.getElementById('tb-status-badge');
       badge.textContent = t.is_balanced ? 'متوازن 100% ✓' : 'غير متوازن!';
       badge.className = t.is_balanced ? 'badge badge-success' : 'badge badge-danger';
+      const heroCard = document.getElementById('tb-hero-card');
+      if (heroCard) heroCard.classList.toggle('is-loss', !t.is_balanced);
 
-      document.getElementById('tb-list-body').innerHTML = (d.rows || []).map(row => `
+      const allRows = Array.isArray(d.rows) ? d.rows : [];
+      const subEl = document.getElementById('tb-scope-sub');
+      if (subEl) subEl.textContent = `${d.periodLabel || ''} • ${d.scopeLabel || ''} — اضغط على أي حساب لفتح أستاذه`;
+
+      // Group filter pills with counts
+      const grpDefs = [
+        { k: 'all', lbl: 'الكل' },
+        { k: '1', lbl: 'الأصول (1)' },
+        { k: '2', lbl: 'الالتزامات (2)' },
+        { k: '3', lbl: 'الملكية (3)' },
+        { k: '4', lbl: 'الإيرادات (4)' },
+        { k: '5', lbl: 'المصاريف (5)' }
+      ];
+      const pillsEl = document.getElementById('tb-group-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = grpDefs.map(g => {
+          const cnt = g.k === 'all' ? allRows.length : allRows.filter(x => String(x.code || '').startsWith(g.k)).length;
+          return `<button type="button" class="sq-pill ${tbGroupFilter === g.k ? 'is-active' : ''}" onclick="setTrialBalanceGroupFilter('${g.k}')"><span>${g.lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+        }).join('');
+      }
+
+      const q = (document.getElementById('tb-search')?.value || '').trim().toLowerCase();
+      const rows = allRows.filter(row => {
+        if (tbGroupFilter !== 'all' && !String(row.code || '').startsWith(tbGroupFilter)) return false;
+        if (!q) return true;
+        return String(row.code || '').toLowerCase().includes(q) || String(row.name || '').toLowerCase().includes(q);
+      });
+
+      const cntSub = document.getElementById('tb-hero-cnt-sub');
+      if (cntSub) cntSub.textContent = `${fmt(rows.length, 0)} حساب${rows.length !== allRows.length ? ' من ' + fmt(allRows.length, 0) : ''} • عملة العرض: ${curr === 'SYP' ? 'ل.س' : '$'}`;
+
+      // Desktop 8-column table
+      document.getElementById('tb-list-body').innerHTML = rows.map(row => `
         <tr style="cursor:pointer;" onclick="openAccountStatementPanel(${row.account_id})">
           <td class="num font-bold">${row.code}</td>
           <td class="font-bold" style="color:var(--primary-dark);">${escapeHtmlText(row.name)}</td>
@@ -24987,26 +25147,64 @@ ${parts.join(' • ')}
           <td class="num">${fVal(row.period_credit_usd)}</td>
           <td class="num font-bold" style="color:#b91c1c;">${fVal(row.ending_debit_usd)}</td>
           <td class="num font-bold" style="color:#15803d;">${fVal(row.ending_credit_usd)}</td>
-        </tr>`).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد قيود مرحّلة بعد</td></tr>`;
+        </tr>`).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد حسابات مطابقة</td></tr>`;
+
+      // Mobile 2-line cards
+      const mobEl = document.getElementById('tb-mobile-feed');
+      if (mobEl) {
+        mobEl.innerHTML = rows.length ? rows.map(row => {
+          const endDr = Number(row.ending_debit_usd || 0);
+          const endCr = Number(row.ending_credit_usd || 0);
+          const hasDr = Math.abs(endDr) >= 0.0001;
+          const hasCr = Math.abs(endCr) >= 0.0001;
+          const accCls = hasDr ? 'accent-red' : (hasCr ? 'accent-green' : '');
+          const primVal = hasDr ? fVal(endDr) : (hasCr ? fVal(endCr) : '0');
+          const primLbl = hasDr ? 'رصيد مدين' : (hasCr ? 'رصيد دائن' : 'متوازن');
+          const primCol = hasDr ? '#b91c1c' : (hasCr ? '#15803d' : 'var(--muted)');
+          const chips = [];
+          if (Math.abs(row.opening_debit_usd || 0) >= 0.0001) chips.push(`<span class="sq-mchip">افتتاحي مدين: ${sqBdi(fVal(row.opening_debit_usd))}</span>`);
+          if (Math.abs(row.opening_credit_usd || 0) >= 0.0001) chips.push(`<span class="sq-mchip">افتتاحي دائن: ${sqBdi(fVal(row.opening_credit_usd))}</span>`);
+          if (Math.abs(row.period_debit_usd || 0) >= 0.0001) chips.push(`<span class="sq-mchip is-red">حركة مدين: ${sqBdi(fVal(row.period_debit_usd))}</span>`);
+          if (Math.abs(row.period_credit_usd || 0) >= 0.0001) chips.push(`<span class="sq-mchip is-green">حركة دائن: ${sqBdi(fVal(row.period_credit_usd))}</span>`);
+          return `<div class="sq-card ${accCls}" onclick="openAccountStatementPanel(${row.account_id})">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(row.name)}</div>
+                <div class="sq-card-cat num">[${escapeHtmlText(row.code)}] • اضغط لكشف الحساب</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:${primCol};">${sqBdi(primVal)}</div>
+                <div class="text-xs text-muted">${primLbl}</div>
+              </div>
+            </div>
+            ${chips.length ? `<div class="sq-card-row2"><div class="sq-metric-chips">${chips.join('')}</div></div>` : ''}
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حسابات مطابقة</div>`;
+      }
+      syncReportsSharedFilterChips();
     }
     function exportTrialBalancePdf() {
       if (!cachedTrialBalance) return;
       const d = cachedTrialBalance;
-      const curr = document.getElementById('tb-currency')?.value || 'USD';
+      const curr = document.getElementById('tb-currency')?.value || repSharedCurrency || 'USD';
       const r = d.exchange_rate || 15000;
       const fVal = (v) => Math.abs(v) < 0.0001 ? '—' : fmtMoney(v, curr, r);
       const rowsHtml = (d.rows || []).map(row => `
-        <tr><td class="num bold">${row.code}</td><td>${escapeHtmlText(row.name)}</td><td class="num">${fVal(row.opening_debit_usd)}</td><td class="num">${fVal(row.opening_credit_usd)}</td><td class="num">${fVal(row.period_debit_usd)}</td><td class="num">${fVal(row.period_credit_usd)}</td><td class="num bold">${fVal(row.ending_debit_usd)}</td><td class="num bold">${fVal(row.ending_credit_usd)}</td></tr>`).join('');
+        <tr><td class="num bold">${row.code}</td><td style="text-align:right;">${escapeHtmlText(row.name)}</td><td class="num">${fVal(row.opening_debit_usd)}</td><td class="num">${fVal(row.opening_credit_usd)}</td><td class="num">${fVal(row.period_debit_usd)}</td><td class="num">${fVal(row.period_credit_usd)}</td><td class="num bold">${fVal(row.ending_debit_usd)}</td><td class="num bold">${fVal(row.ending_credit_usd)}</td></tr>`).join('');
+      const tableFootHtml = `<tr class="ed-total-row"><td colspan="6">إجمالي الأرصدة النهائية (${fmt((d.rows || []).length, 0)} حساب)</td><td class="num">${fmtMoney(d.totals.ending_debit_usd, curr, r)}</td><td class="num">${fmtMoney(d.totals.ending_credit_usd, curr, r)}</td></tr>`;
       openStyledPrintPdf({
-        reportTitle: `ميزان المراجعة (${curr})`,
-        metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }],
+        reportTitle: `ميزان المراجعة (${curr === 'SYP' ? 'ل.س' : '$'})`,
+        metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }, { label: 'سعر الصرف', value: `${fmt(r, 0)} ل.س` }],
         summaryBoxes: [
-          { label: 'إجمالي الأرصدة المدينة', value: fmtMoney(d.totals.ending_debit_usd, curr, r), num: true },
-          { label: 'إجمالي الأرصدة الدائنة', value: fmtMoney(d.totals.ending_credit_usd, curr, r), num: true },
+          { label: 'إجمالي الأرصدة المدينة', value: fmtMoney(d.totals.ending_debit_usd, curr, r), num: curr === 'USD' },
+          { label: 'إجمالي الأرصدة الدائنة', value: fmtMoney(d.totals.ending_credit_usd, curr, r), num: curr === 'USD' },
           { label: 'الحالة', value: d.totals.is_balanced ? 'متوازن 100% ✓' : 'غير متوازن', accent: true }
         ],
         headers: ['الرمز', 'الحساب', 'افتتاحي مدين', 'افتتاحي دائن', 'حركة مدين', 'حركة دائن', 'رصيد مدين', 'رصيد دائن'],
-        rowsHtml, footerNote: 'ميزان المراجعة الرسمي — ' + getCompanyName()
+        rowsHtml,
+        tableFootHtml,
+        editorial: true,
+        footerNote: 'ميزان المراجعة الرسمي — ' + getCompanyName()
       });
     }
 
@@ -25031,6 +25229,22 @@ ${parts.join(' • ')}
 
       document.getElementById('inc-stmt-scope').textContent = `${d.periodLabel} • ${d.scopeLabel}`;
       document.getElementById('inc-hdr-curr').textContent = `المبلغ (${curr === 'SYP' ? 'ل.س' : '$ USD'}) / % من المبيعات`;
+
+      // v182: 3-Box Hero Profitability Strip
+      const setIncT = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+      const isIncLoss = Number(d.net_profit_usd || 0) < -0.0005;
+      setIncT('inc-kpi-sales', fVal(d.net_sales_usd || 0));
+      setIncT('inc-kpi-gross', fVal(d.gross_profit_usd || 0));
+      setIncT('inc-kpi-gross-pct', `هامش: ${pct(d.gross_profit_usd || 0)}`);
+      setIncT('inc-kpi-net-lbl', isIncLoss ? 'صافي الخسارة الإجمالية' : 'صافي الربح الإجمالي');
+      setIncT('inc-kpi-net', fVal(d.net_profit_usd || 0));
+      setIncT('inc-kpi-net-pct', `هامش: ${pct(d.net_profit_usd || 0)}`);
+      const incNetBox = document.getElementById('inc-kpi-net-box');
+      if (incNetBox) {
+        incNetBox.classList.toggle('is-net-neg', isIncLoss);
+        incNetBox.classList.toggle('is-net-pos', !isIncLoss);
+      }
+      syncReportsSharedFilterChips();
 
       const rows = [
         { key: 'gross_sales', sign: '+', signType: 'plus', label: '[41100] إجمالي المبيعات', usd: d.gross_sales_usd, style: 'bold' },
@@ -25152,8 +25366,19 @@ ${parts.join(' • ')}
       document.getElementById('bs-liab-col-hdr').textContent = curr === 'SYP' ? 'القيمة (ل.س)' : 'القيمة ($ USD)';
 
       const stBadge = document.getElementById('bs-balance-status');
-      stBadge.textContent = d.totals.is_balanced ? `متوازنة 100% ✓ (حتى ${d.as_of_date})` : `فرق: $${fmt(d.totals.diff_usd, 3)}`;
+      stBadge.textContent = d.totals.is_balanced ? `متوازنة 100% ✓` : `فرق: $${fmt(d.totals.diff_usd, 3)}`;
       stBadge.className = d.totals.is_balanced ? 'badge badge-success' : 'badge badge-danger';
+      const bsSub = document.getElementById('bs-scope-sub');
+      if (bsSub) bsSub.textContent = `حتى تاريخ ${d.as_of_date || ''} • ${d.scopeLabel || ''} — اضغط على أي حساب لفتح أستاذه`;
+
+      // v182: 3-Box Balance Equation Strip
+      const setBsT = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+      setBsT('bs-kpi-assets', fVal(totAssets));
+      setBsT('bs-kpi-liab', fVal(d.totals.total_liabilities_usd || 0));
+      setBsT('bs-kpi-liab-pct', `${calcPct(d.totals.total_liabilities_usd || 0)}%`);
+      setBsT('bs-kpi-equity', fVal(d.totals.total_equity_usd || 0));
+      setBsT('bs-kpi-equity-pct', `${calcPct(d.totals.total_equity_usd || 0)}%`);
+      syncReportsSharedFilterChips();
 
       const bsAssetsSections = [
         {
@@ -25161,19 +25386,19 @@ ${parts.join(' • ')}
           total: d.totals.current_assets_usd,
           pct: calcPct(d.totals.current_assets_usd),
           rows: (d.current_assets || []).length
-            ? d.current_assets.map(a => ({ label: `[${a.code}] ${a.name}`, value: a.value_usd, pct: calcPct(a.value_usd) }))
+            ? d.current_assets.map(a => ({ label: `[${a.code}] ${a.name}`, value: a.value_usd, pct: calcPct(a.value_usd), account_id: a.account_id || (state.accounts || []).find(x => x.code === a.code)?.id || null }))
             : [{ label: 'لا توجد أرصدة أصول متداولة', value: 0, pct: 0, muted: true }]
         },
         ...(d.fixed_assets?.length ? [{
           title: '🏢 [12000] الأصول الثابتة (بالصافي بعد الإهلاك)',
           total: d.totals.fixed_assets_usd,
           pct: calcPct(d.totals.fixed_assets_usd),
-          rows: d.fixed_assets.map(a => ({ label: `[${a.code}] ${a.name}`, value: a.value_usd, pct: calcPct(a.value_usd), isProfit: a.value_usd < 0 }))
+          rows: d.fixed_assets.map(a => ({ label: `[${a.code}] ${a.name}`, value: a.value_usd, pct: calcPct(a.value_usd), isProfit: a.value_usd < 0, account_id: a.account_id || (state.accounts || []).find(x => x.code === a.code)?.id || null }))
         }] : [])
       ];
 
       const eqRows = [
-        ...(d.equity_accounts || []).map(a => ({ label: `[${a.code}] ${a.name}`, value: a.value_usd, pct: calcPct(a.value_usd), isProfit: a.value_usd < 0 })),
+        ...(d.equity_accounts || []).map(a => ({ label: `[${a.code}] ${a.name}`, value: a.value_usd, pct: calcPct(a.value_usd), isProfit: a.value_usd < 0, account_id: a.account_id || (state.accounts || []).find(x => x.code === a.code)?.id || null })),
         ...(Math.abs(d.unclosed_profit_usd || 0) >= 0.005 ? [{ label: '[39000] صافي أرباح / خسائر الفترة غير المقفلة', value: d.unclosed_profit_usd, pct: calcPct(d.unclosed_profit_usd), isProfit: true }] : [])
       ];
       if (!eqRows.length) eqRows.push({ label: 'لا توجد أرصدة حقوق ملكية بعد', value: 0, pct: 0, muted: true });
@@ -25184,7 +25409,7 @@ ${parts.join(' • ')}
           total: d.totals.total_liabilities_usd,
           pct: calcPct(d.totals.total_liabilities_usd),
           rows: (d.liabilities || []).length
-            ? d.liabilities.map(a => ({ label: `[${a.code}] ${a.name}`, value: a.value_usd, pct: calcPct(a.value_usd) }))
+            ? d.liabilities.map(a => ({ label: `[${a.code}] ${a.name}`, value: a.value_usd, pct: calcPct(a.value_usd), account_id: a.account_id || (state.accounts || []).find(x => x.code === a.code)?.id || null }))
             : [{ label: 'لا توجد التزامات مسجلة', value: 0, pct: 0, muted: true }]
         },
         {
@@ -25199,7 +25424,8 @@ ${parts.join(' • ')}
         <div class="bs-sec-hdr"><span>${sec.title}</span><span class="num">${fVal(sec.total)} (${sec.pct}%)</span></div>
         ${sec.rows.map(row => {
           const col = row.muted ? 'var(--muted)' : (row.isProfit ? (row.value >= 0 ? '#15803d' : '#b91c1c') : 'var(--secondary)');
-          return `<div class="bs-row"><span class="bs-row-lbl" style="${row.muted ? 'color:var(--muted);' : ''}">${row.label}</span><div class="bs-row-val-wrap"><span class="bs-row-val num" style="color:${col};">${fVal(row.value)}</span>${!row.muted ? `<span class="bs-row-pct">${row.pct}%</span>` : ''}</div></div>`;
+          const clkAttr = row.account_id ? ` onclick="openAccountStatementPanel(${Number(row.account_id)})" title="اضغط لفتح كشف حركة الحساب"` : '';
+          return `<div class="bs-row ${row.account_id ? 'is-clickable' : ''}"${clkAttr}><span class="bs-row-lbl" style="${row.muted ? 'color:var(--muted);' : ''}">${escapeHtmlText(row.label)}</span><div class="bs-row-val-wrap"><span class="bs-row-val num" style="color:${col};">${fVal(row.value)}</span>${!row.muted ? `<span class="bs-row-pct">${row.pct}%</span>` : ''}</div></div>`;
         }).join('')}`).join('') + `<div class="bs-side-total"><span>${totalLabel}</span><span class="num">${fVal(totalVal)}</span></div>`;
 
       document.getElementById('bs-assets-body').innerHTML = renderSide(bsAssetsSections, 'إجمالي الأصول (الموجودات)', totAssets);
@@ -25236,8 +25462,11 @@ ${parts.join(' • ')}
       const fx = d.fx_exposure || {};
       const alloc = d.allocation || { cash_usd: 0, stock_usd: 0, rec_usd: 0, fixed_usd: 0 };
 
-      document.getElementById('an-scope-lbl').textContent = `النطاق: ${d.scopeLabel} • الفترة: ${d.periodLabel}`;
+      document.getElementById('an-scope-lbl').textContent = `${d.scopeLabel} • ${d.periodLabel}`;
       document.getElementById('an-days-lbl').textContent = `مدة التحليل: ${d.period_days || 1} يوم • سعر الصرف: ${fmt(r, 0)} ل.س`;
+      const anCurrBadge = document.getElementById('an-curr-badge');
+      if (anCurrBadge) anCurrBadge.textContent = `العملة: ${curr === 'SYP' ? 'ليرة (ل.س)' : 'دولار ($)'}`;
+      syncReportsSharedFilterChips();
 
       // Pending FX revaluation smart alert
       const pendFx = Number(fx.pending_fx_diff_usd || 0);
@@ -25457,8 +25686,33 @@ ${parts.join(' • ')}
         })
       ].join('');
 
-      // 6) Branch Performance Comparison Table
+      // 6) Branch Performance Comparison (Mobile 2-Line Cards + Desktop Table)
       const brRows = d.branches_performance || [];
+      const mobAnBr = document.getElementById('an-branches-mobile-feed');
+      if (mobAnBr) {
+        mobAnBr.innerHTML = brRows.length ? brRows.map(b => {
+          const isNeg = Number(b.net_profit_usd || 0) < 0;
+          return `<div class="sq-card ${isNeg ? 'accent-red' : 'accent-green'}" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(b.branch_name || getBranchName(b.branch_id))}</div>
+                <div class="sq-card-cat">المبيعات: ${sqBdi(fVal(b.net_sales_usd))} • مجمل: ${sqBdi(fVal(b.gross_profit_usd))}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:${isNeg ? '#b91c1c' : '#15803d'};">${sqBdi(fVal(b.net_profit_usd))}</div>
+                <div class="text-xs text-muted">صافي (${b.net_margin_pct == null ? '—' : b.net_margin_pct + '%'})</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">
+                <span class="sq-mchip is-red">مصاريف: ${sqBdi(fVal(b.opex_usd))}</span>
+                <span class="sq-mchip is-sky">سيولة: ${sqBdi(fVal(b.cash_usd))}</span>
+                <span class="sq-mchip">مخزون: ${sqBdi(fVal(b.stock_usd))}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات فروع في الفترة المختارة</div>`;
+      }
       document.getElementById('an-branches-body').innerHTML = brRows.map(b => `
         <tr class="tr-br-accent ${getBranchColorClass(b.branch_id, b.branch_name)}">
           <td class="font-bold">${renderBranchBadge(b.branch_id, b.branch_name)}</td>
@@ -27611,6 +27865,7 @@ ${parts.join(' • ')}
     function exportAdminReportPdf(kind) {
       if (kind === 'summary' && cachedDashboardSummary) {
         const d = cachedDashboardSummary;
+        const isSyp = repSharedCurrency === 'SYP';
         const rows = [
           { l: 'صافي المبيعات (ل.س)', v: `${fmt(d.net_sales_syp, 0)} ل.س` },
           { l: 'صافي المبيعات ($)', v: `$${fmt(d.net_sales_usd, 3)}` },
@@ -27620,53 +27875,72 @@ ${parts.join(' • ')}
           { l: 'المعادل بالليرة السورية', v: `${fmt(d.net_profit_syp, 0)} ل.س` }
         ];
         openStyledPrintPdf({
-          reportTitle: 'ملخص الأرباح والحركة',
+          reportTitle: `ملخص الأرباح والحركة (${isSyp ? 'ل.س' : '$'})`,
           metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }],
-          summaryBoxes: [{ label: 'صافي الربح ($)', value: `$${fmt(d.net_profit_usd, 3)}`, num: true, accent: true }],
+          summaryBoxes: [
+            { label: 'صافي الربح ($)', value: `$${fmt(d.net_profit_usd, 3)}`, num: true, accent: !isSyp },
+            { label: 'المعادل بالليرة', value: `${fmt(d.net_profit_syp, 0)} ل.س`, num: false, accent: isSyp }
+          ],
           headers: ['#', 'البند', 'القيمة'],
-          rowsHtml: rows.map((r, i) => `<tr><td class="center num">${i + 1}</td><td class="bold">${r.l}</td><td class="num bold">${r.v}</td></tr>`).join('')
+          rowsHtml: rows.map((r, i) => `<tr><td class="center num">${i + 1}</td><td class="bold" style="text-align:right;">${r.l}</td><td class="num bold">${r.v}</td></tr>`).join(''),
+          editorial: true,
+          footerNote: 'تقرير الأرباح والحركة — ' + getCompanyName()
         });
       } else if (kind === 'income' && cachedIncomeStmt) {
         const d = cachedIncomeStmt;
-        const curr = document.getElementById('inc-currency')?.value || 'USD';
+        const curr = document.getElementById('inc-currency')?.value || repSharedCurrency || 'USD';
         const r = d.exchange_rate || 15000;
         const fVal = (v) => fmtMoney(v, curr, r);
+        const pct = (v) => d.net_sales_usd > 0 ? `${Number(((v / d.net_sales_usd) * 100).toFixed(1))}%` : '—';
         const rows = lastFinancialReportSnapshot?.incomeRows || [];
+        const expBreak = d.exp_breakdown || [];
+        const bodyRows = [];
+        rows.forEach(x => {
+          bodyRows.push(`<tr class="${x.style === 'final' ? 'ed-total-row' : (x.style === 'subtotal' ? 'row-opening' : '')}"><td class="center bold">${x.sign}</td><td class="bold" style="text-align:right;">${escapeHtmlText(x.label)}</td><td class="num bold">${fVal(x.usd)}</td><td class="num">${pct(x.usd)}</td></tr>`);
+          if (x.expandable && expBreak.length) {
+            expBreak.forEach(g => {
+              bodyRows.push(`<tr style="color:#475569;"><td class="center">↳</td><td style="text-align:right;padding-right:18px;">[${escapeHtmlText(g.code)}] ${escapeHtmlText(g.name)} (${g.count})</td><td class="num">${fVal(g.amount_usd)}</td><td class="num">${pct(g.amount_usd)}</td></tr>`);
+            });
+          }
+        });
         openStyledPrintPdf({
-          reportTitle: `قائمة الدخل (${curr})`,
-          metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }],
+          reportTitle: `قائمة الدخل (${curr === 'SYP' ? 'ل.س' : '$'})`,
+          metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }, { label: 'سعر الصرف', value: `${fmt(r, 0)} ل.س` }],
           summaryBoxes: [
-            { label: 'صافي المبيعات', value: fVal(d.net_sales_usd), num: true },
-            { label: 'مجمل الربح', value: fVal(d.gross_profit_usd), num: true },
-            { label: 'صافي الربح / الخسارة', value: fVal(d.net_profit_usd), num: true, accent: true }
+            { label: 'صافي المبيعات', value: fVal(d.net_sales_usd), num: curr === 'USD' },
+            { label: 'مجمل الربح', value: `${fVal(d.gross_profit_usd)} (${pct(d.gross_profit_usd)})`, num: false },
+            { label: d.net_profit_usd >= 0 ? 'صافي الربح' : 'صافي الخسارة', value: `${fVal(d.net_profit_usd)} (${pct(d.net_profit_usd)})`, num: false, accent: true }
           ],
-          headers: ['الإشارة', 'البند المحاسبي', `المبلغ (${curr})`],
-          rowsHtml: rows.map(x => `<tr class="${x.style === 'final' ? 'row-opening' : ''}"><td class="center bold">${x.sign}</td><td class="bold">${escapeHtmlText(x.label)}</td><td class="num bold">${fVal(x.usd)}</td></tr>`).join('')
+          headers: ['الإشارة', 'البند المحاسبي', `المبلغ (${curr === 'SYP' ? 'ل.س' : '$'})`, '% من المبيعات'],
+          rowsHtml: bodyRows.join(''),
+          editorial: true,
+          footerNote: 'قائمة الدخل الرسمية — ' + getCompanyName()
         });
       } else if (kind === 'balance' && lastFinancialReportSnapshot?.bs) {
         const s = lastFinancialReportSnapshot;
-        const d = s.bs; const curr = s.bsCurr; const r = d.exchange_rate || 15000;
+        const d = s.bs; const curr = s.bsCurr || repSharedCurrency || 'USD'; const r = d.exchange_rate || 15000;
         const fVal = (v) => fmtMoney(v, curr, r);
         const buildCol = (sections, title, footLbl, cls = '') => `
           <div class="pdf-t-col ${cls}">
-            <table><thead><tr><th style="text-align:right;">${title}</th><th style="text-align:left;">القيمة (${curr})</th></tr></thead>
+            <table><thead><tr><th style="text-align:right;">${title}</th><th style="text-align:left;">القيمة (${curr === 'SYP' ? 'ل.س' : '$'})</th></tr></thead>
             <tbody>${sections.map(sec => `<tr class="pdf-t-sec"><td>${escapeHtmlText(sec.title)}</td><td class="num">${fVal(sec.total)}</td></tr>` + sec.rows.map(row => `<tr><td>${escapeHtmlText(row.label)}</td><td class="num bold">${fVal(row.value)}</td></tr>`).join('')).join('')}</tbody></table>
             <div class="pdf-t-foot"><span>${footLbl}</span><span class="num">${s.bsTotalFormatted}</span></div>
           </div>`;
         openStyledPrintPdf({
-          reportTitle: `الميزانية العمومية التاريخية حتى ${d.as_of_date} (${curr})`,
-          metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'حتى تاريخ', value: d.as_of_date }],
+          reportTitle: `الميزانية العمومية التاريخية حتى ${d.as_of_date} (${curr === 'SYP' ? 'ل.س' : '$'})`,
+          metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'حتى تاريخ', value: d.as_of_date }, { label: 'سعر الصرف', value: `${fmt(r, 0)} ل.س` }],
           summaryBoxes: [
-            { label: 'السيولة', value: fVal(d.allocation.cash_usd), num: true },
-            { label: 'المخزون', value: fVal(d.allocation.stock_usd), num: true },
-            { label: 'إجمالي الميزانية (متوازنة 100% ✓)', value: s.bsTotalFormatted, num: true, accent: true }
+            { label: 'إجمالي الأصول', value: fVal(d.totals.total_assets_usd), num: curr === 'USD' },
+            { label: 'الالتزامات', value: fVal(d.totals.total_liabilities_usd), num: curr === 'USD' },
+            { label: 'حقوق الملكية', value: fVal(d.totals.total_equity_usd), num: curr === 'USD', accent: true }
           ],
           customBodyHtml: `<div class="pdf-t-grid">${buildCol(s.bsAssetsSections, 'الموجودات (الأصول)', 'إجمالي الأصول')}${buildCol(s.bsLiabSections, 'الالتزامات وحقوق الملكية', 'إجمالي الالتزامات والملكية', 'liab')}</div>`,
+          editorial: true,
           footerNote: 'قائمة المركز المالي الحقيقية (بصيغة حرف T) — ' + getCompanyName()
         });
       } else if (kind === 'analytics' && cachedFinancialAnalytics) {
         const d = cachedFinancialAnalytics;
-        const curr = document.getElementById('an-currency')?.value || 'USD';
+        const curr = document.getElementById('an-currency')?.value || repSharedCurrency || 'USD';
         const r = d.exchange_rate || 15000;
         const fVal = (v) => fmtMoney(v, curr, r);
         const tot = d.totals, liq = d.liquidity, prof = d.profitability, eff = d.efficiency, solv = d.solvency, fx = d.fx_exposure;
@@ -27693,15 +27967,16 @@ ${parts.join(' • ')}
           ['مخاطر الصرف', 'أثر ارتفاع الصرف +10% / انخفاضه −10%', `${fx.stress_rate_up_10_usd >= 0 ? '+' : '-'}$${fmt(Math.abs(fx.stress_rate_up_10_usd), 3)} / ${fx.stress_rate_down_10_usd >= 0 ? '+' : '-'}$${fmt(Math.abs(fx.stress_rate_down_10_usd), 3)}`]
         ];
         openStyledPrintPdf({
-          reportTitle: `تقرير التحليل المالي والمؤشرات العالمية (${curr})`,
-          metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: `${d.periodLabel} (${d.period_days} يوم)` }],
+          reportTitle: `تقرير التحليل المالي والمؤشرات (${curr === 'SYP' ? 'ل.س' : '$'})`,
+          metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: `${d.periodLabel} (${d.period_days} يوم)` }, { label: 'سعر الصرف', value: `${fmt(r, 0)} ل.س` }],
           summaryBoxes: [
-            { label: 'صافي المبيعات', value: fVal(tot.net_sales_usd), num: true },
-            { label: 'صافي الربح', value: fVal(tot.net_profit_usd), num: true },
-            { label: 'رأس المال العامل', value: fVal(liq.working_capital_usd), num: true, accent: true }
+            { label: 'صافي المبيعات', value: fVal(tot.net_sales_usd), num: curr === 'USD' },
+            { label: 'صافي الربح', value: fVal(tot.net_profit_usd), num: curr === 'USD' },
+            { label: 'رأس المال العامل', value: fVal(liq.working_capital_usd), num: curr === 'USD', accent: true }
           ],
           headers: ['#', 'المحور', 'المؤشر المالي', 'القيمة'],
-          rowsHtml: rows.map((row, i) => `<tr><td class="center num">${i + 1}</td><td>${escapeHtmlText(row[0])}</td><td class="bold">${escapeHtmlText(row[1])}</td><td class="num bold">${escapeHtmlText(row[2])}</td></tr>`).join(''),
+          rowsHtml: rows.map((row, i) => `<tr><td class="center num">${i + 1}</td><td>${escapeHtmlText(row[0])}</td><td class="bold" style="text-align:right;">${escapeHtmlText(row[1])}</td><td class="num bold">${escapeHtmlText(row[2])}</td></tr>`).join(''),
+          editorial: true,
           footerNote: 'تقرير التحليل المالي والمؤشرات — ' + getCompanyName()
         });
       }

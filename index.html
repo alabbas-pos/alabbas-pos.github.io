@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v177 -->
+<!-- POS SMART HTML Version: v178 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -4274,7 +4274,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v177 ' + errList.join(' || ');
+          lastReport = 'POS SMART v178 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -4920,9 +4920,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v177" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v178" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v177</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v178</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -5198,7 +5198,7 @@
       <path d="M12 19L23 12.5L34 7.5M29 7.5H34V12.5" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
             <div class="tile-title">الموقف المالي</div>
-            <div class="tile-sub">رأس المال • النقدية • الذمم • المخزون • الأرباح</div>
+            <div class="tile-sub">رأس المال • النقدية • الذمم • ربح البضاعة والأرباح</div>
           </button>
 
           <button type="button" id="own-tile-liquidity" class="tile-btn" onclick="openOwnerReport('own-panel-liquidity', 'توزيع الصناديق والفروع')">
@@ -5222,27 +5222,16 @@
             <div class="tile-sub">تعديلات الأسعار • حسومات السداد • الديون المعدومة</div>
           </button>
 
-          <button type="button" id="own-tile-wh-analytics" class="tile-btn" onclick="openWarehouseAnalytics('owner')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M8 39H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
-      <rect x="10" y="25" width="7" height="14" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
-      <rect x="20.5" y="18" width="7" height="21" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
-      <rect x="31" y="12" width="7" height="27" rx="2" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.4"/>
-      <path d="M12 19L23 12L34 8M30 8H34V12" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">تحليلات ومبيعات المخزن</div>
-            <div class="tile-sub">المبيعات التجميعية • الدوران • ABC • الراكد</div>
-          </button>
-
-          <button type="button" id="own-tile-low-stock" class="tile-btn" onclick="openOwnerLowStock()">
+          <button type="button" id="own-tile-stock-sales" class="tile-btn" onclick="openOwnerStockSalesHub()">
             <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-home-owner">0</span>
-            <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M24 7L42 39H6L24 7Z" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M24 18V28" stroke="var(--ico-dark)" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="24" cy="34" r="2.2" fill="var(--ico-dark)"/>
+            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 7L41 16V32L24 41L7 32V16L24 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M7 16L24 25L41 16" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M24 25V41" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M15.5 11.5L32.5 20.5" stroke="var(--ico-accent)" stroke-width="2.5" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">النواقص والمنخفضة</div>
-            <div class="tile-sub">مواد وصلت للحد الأدنى أو نفدت</div>
+            <div class="tile-title">المخزون والمبيعات</div>
+            <div class="tile-sub">تحليل المبيعات والمخزن • المواد المنخفضة</div>
           </button>
         </div>
       </section>
@@ -11464,7 +11453,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v177</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v178</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -12755,6 +12744,33 @@
             </div>
           </div>
         </div>
+        <!-- Panel 6 (v178): المخزون والمبيعات (تحليل المبيعات والمخزن + المواد المنخفضة) -->
+        <div id="own-panel-stock-sales" class="own-sub-panel hidden">
+          <div id="own-ss-menu" class="home-grid">
+            <button type="button" id="own-sub-wh-analytics" class="tile-btn" onclick="openWarehouseAnalytics('owner-hub')">
+              <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M8 39H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
+      <rect x="10" y="25" width="7" height="14" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="20.5" y="18" width="7" height="21" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="31" y="12" width="7" height="27" rx="2" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.4"/>
+      <path d="M12 19L23 12L34 8M30 8H34V12" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+              <div class="tile-title">تحليل المبيعات والمخزن</div>
+              <div class="tile-sub">المبيعات التجميعية • الدوران • ABC • الراكد</div>
+            </button>
+
+            <button type="button" id="own-sub-low-stock" class="tile-btn" onclick="openOwnerLowStock('owner-hub')">
+              <span class="tile-alert-badge low-stock-badge num hidden" id="badge-low-own-sub">0</span>
+              <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 7L42 39H6L24 7Z" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M24 18V28" stroke="var(--ico-dark)" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="24" cy="34" r="2.2" fill="var(--ico-dark)"/>
+    </svg></div>
+              <div class="tile-title">المواد المنخفضة والنواقص</div>
+              <div class="tile-sub">مواد وصلت للحد الأدنى أو نفدت</div>
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- =========================================================
@@ -13487,8 +13503,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v177) -->
-  <script src="app.js?v=177" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v178) -->
+  <script src="app.js?v=178" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

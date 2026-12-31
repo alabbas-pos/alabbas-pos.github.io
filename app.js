@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v177 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v178 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 177;
-    const APP_VERSION_LABEL = 'v177';
+    const APP_VERSION_NUM = 178;
+    const APP_VERSION_LABEL = 'v178';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -2273,7 +2273,20 @@
     }
 
     function backToWarehouseMenu() {
-      if (userProfile?.role === 'owner') { renderHomeUI(true); return; }
+      if (userProfile?.role === 'owner') {
+        const p = getOwnerPermissions();
+        const canBoth = (p.exec_summary || p.liquidity || p.low_stock) && p.low_stock;
+        const onAnalytics = !document.getElementById('wh-analytics')?.classList.contains('hidden');
+        const onLowStock = !document.getElementById('wh-low-stock')?.classList.contains('hidden');
+        if (canBoth && ((onAnalytics && whAnalyticsOrigin === 'owner-hub') || (onLowStock && ownerLowStockOrigin === 'owner-hub'))) {
+          whAnalyticsOrigin = 'warehouse';
+          ownerLowStockOrigin = 'home';
+          openOwnerReport('own-panel-stock-sales', 'المخزون والمبيعات', true);
+          return;
+        }
+        renderHomeUI(true);
+        return;
+      }
       if (!document.getElementById('wh-analytics')?.classList.contains('hidden')) {
         if (whAnalyticsOrigin === 'reports' && userProfile?.role === 'admin') {
           whAnalyticsOrigin = 'warehouse';
@@ -4082,9 +4095,10 @@
     function updateLowStockAlertBadges(overrideCount = null) {
       const count = overrideCount !== null ? Number(overrideCount || 0) : computeLowStockRowsFromState(null).length;
       const text = count > 99 ? '99+' : String(count);
+      const ownerHideLow = userProfile?.role === 'owner' && !getOwnerPermissions().low_stock;
       document.querySelectorAll('.low-stock-badge').forEach(el => {
         el.textContent = text;
-        el.classList.toggle('hidden', count <= 0);
+        el.classList.toggle('hidden', count <= 0 || ownerHideLow);
       });
     }
 
@@ -9881,7 +9895,7 @@
         openSection('sec-warehouse', 'تحليلات ومبيعات المخزن', true);
       }
       openWarehouseSubPanel('wh-analytics', 'تحليلات ومبيعات المخزن', skipPush);
-      if (origin === 'owner' && userProfile?.role === 'owner') {
+      if ((origin === 'owner' || origin === 'owner-hub') && userProfile?.role === 'owner') {
         setActiveBottomNav('low');
       } else if (origin === 'reports' && userProfile?.role === 'admin') {
         setActiveBottomNav('reports');
@@ -30162,8 +30176,12 @@ ${reasons.join(' • ')}
       document.getElementById('own-tile-exec')?.classList.toggle('hidden', !canFin);
       document.getElementById('own-tile-liquidity')?.classList.toggle('hidden', !canFin);
       document.getElementById('own-tile-price-audit')?.classList.toggle('hidden', !p.price_audit);
-      document.getElementById('own-tile-low-stock')?.classList.toggle('hidden', !p.low_stock);
-      document.getElementById('own-tile-wh-analytics')?.classList.toggle('hidden', !(p.exec_summary || p.liquidity || p.low_stock));
+      const canAnalytics = Boolean(p.exec_summary || p.liquidity || p.low_stock);
+      const canLowStock = Boolean(p.low_stock);
+      document.getElementById('own-tile-stock-sales')?.classList.toggle('hidden', !(canAnalytics || canLowStock));
+      document.getElementById('own-sub-wh-analytics')?.classList.toggle('hidden', !canAnalytics);
+      document.getElementById('own-sub-low-stock')?.classList.toggle('hidden', !canLowStock);
+      if (!canLowStock) document.getElementById('badge-low-home-owner')?.classList.add('hidden');
       // v160: Auto-balance Owner home grid when visible tile count is odd (e.g. 5 tiles -> 2+2+1)
       const ownGrid = document.getElementById('owner-home-grid');
       if (ownGrid) {
@@ -30222,7 +30240,8 @@ ${reasons.join(' • ')}
         const permMap = {
           'own-panel-exec': (p.exec_summary || p.liquidity),
           'own-panel-price-audit': p.price_audit,
-          'own-panel-liquidity': (p.liquidity || p.exec_summary)
+          'own-panel-liquidity': (p.liquidity || p.exec_summary),
+          'own-panel-stock-sales': (p.exec_summary || p.liquidity || p.low_stock)
         };
         if (permMap[panelId] === false) {
           toast('هذا التقرير غير مفعّل لحسابك حالياً — راجع المحاسب الرئيسي', 'error');
@@ -30264,7 +30283,8 @@ ${reasons.join(' • ')}
         const navMap = {
           'own-panel-exec': 'exec',
           'own-panel-liquidity': 'liquidity',
-          'own-panel-price-audit': 'audit'
+          'own-panel-price-audit': 'audit',
+          'own-panel-stock-sales': 'low'
         };
         setActiveBottomNav(navMap[panelId] || 'home');
       }
@@ -30279,13 +30299,37 @@ ${reasons.join(' • ')}
       if (!skipPush) pushNavHistory(panelId);
     }
 
-    function openOwnerLowStock() {
+    let ownerLowStockOrigin = 'home';
+
+    function openOwnerStockSalesHub() {
+      if (userProfile?.role === 'owner') {
+        const p = getOwnerPermissions();
+        const canAnalytics = Boolean(p.exec_summary || p.liquidity || p.low_stock);
+        const canLowStock = Boolean(p.low_stock);
+        if (!canAnalytics && !canLowStock) {
+          toast('تقارير المخزون والمبيعات غير مفعّلة لحسابك حالياً — راجع المحاسب الرئيسي', 'error');
+          return;
+        }
+        if (canAnalytics && !canLowStock) {
+          openWarehouseAnalytics('owner');
+          return;
+        }
+        if (!canAnalytics && canLowStock) {
+          openOwnerLowStock('home');
+          return;
+        }
+      }
+      openOwnerReport('own-panel-stock-sales', 'المخزون والمبيعات');
+    }
+
+    function openOwnerLowStock(origin = 'home') {
       if (userProfile?.role === 'owner' && !getOwnerPermissions().low_stock) {
         toast('تقرير المواد المنخفضة غير مفعّل لحسابك حالياً', 'error');
         return;
       }
-      openSection('sec-warehouse', 'النواقص والمواد المنخفضة', true);
-      openWarehouseSubPanel('wh-low-stock', 'تقرير المواد المنخفضة');
+      ownerLowStockOrigin = origin || 'home';
+      openSection('sec-warehouse', 'المواد المنخفضة والنواقص', true);
+      openWarehouseSubPanel('wh-low-stock', 'المواد المنخفضة والنواقص');
       if (userProfile?.role === 'owner') setActiveBottomNav('low');
     }
 

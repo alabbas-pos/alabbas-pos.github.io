@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v173 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v174 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 173;
-    const APP_VERSION_LABEL = 'v173';
+    const APP_VERSION_NUM = 174;
+    const APP_VERSION_LABEL = 'v174';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -4540,11 +4540,24 @@
       });
     }
 
+    function scrollElementBelowTopbar(el, extraGap = 10) {
+      if (!el) return;
+      const topbar = document.querySelector('header.topbar');
+      const topbarH = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
+      const rect = el.getBoundingClientRect();
+      const targetY = Math.max(0, Math.round(window.scrollY + rect.top - topbarH - extraGap));
+      try {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      } catch {
+        window.scrollTo(0, targetY);
+      }
+    }
+
     function jumpToInvoiceSettlement() {
       const foot = document.getElementById('inv-card-footer');
       if (!foot) return;
       try { document.activeElement?.blur?.(); } catch {}
-      try { foot.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' }); } catch {}
+      requestAnimationFrame(() => scrollElementBelowTopbar(foot, 10));
     }
 
     function syncInvQuickAmtChipsUI() {
@@ -6811,14 +6824,21 @@
       if (document.getElementById('inv-type')?.value === 'sale') {
         scheduleLiveSaleCostCheck({ immediate: true, toastLineIdx: targetLineIdx });
       }
-      // v173: Close mobile keyboard & smoothly return to "اختر مادة" trigger for rapid next entry
+      // v174: Close mobile keyboard & scroll #inv-card-body ("اختر مادة" + ★ الأكثر) cleanly BELOW sticky topbar
+      const hadKbFocus = Boolean(document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName));
       try { if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch {}
-      requestAnimationFrame(() => {
-        const pickRoot = document.getElementById('inv-smart-picker-root') || document.getElementById('inv-card-body');
-        if (pickRoot) {
-          try { pickRoot.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' }); } catch {}
-        }
-      });
+      const doScrollToPicker = () => {
+        if (activeItemPickerKey) return;
+        const cardBody = document.getElementById('inv-card-body') || document.getElementById('inv-smart-picker-root');
+        if (cardBody) scrollElementBelowTopbar(cardBody, 10);
+      };
+      requestAnimationFrame(doScrollToPicker);
+      if (hadKbFocus) {
+        setTimeout(() => {
+          const ae = document.activeElement;
+          if (!ae || !['INPUT', 'TEXTAREA'].includes(ae.tagName)) doScrollToPicker();
+        }, 220);
+      }
     }
 
     function removeInvoiceLine(idx) {

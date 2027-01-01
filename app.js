@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v185 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v186 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 185;
-    const APP_VERSION_LABEL = 'v185';
+    const APP_VERSION_NUM = 186;
+    const APP_VERSION_LABEL = 'v186';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1902,6 +1902,7 @@
         document.getElementById('settings-detail-wrap')?.classList.add('hidden');
         document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
         if (isAdmin) {
+          syncAdminSettingsProfileCard();
           document.getElementById('settings-hub-menu')?.classList.remove('hidden');
           document.getElementById('user-settings-hub')?.classList.add('hidden');
         } else {
@@ -2097,26 +2098,95 @@
       if (inSettings && !inDetail) return;
       openSection('sec-settings', 'الإعدادات');
     }
+    // v186: Settings Option B (4 Balanced 2x2 Portals + Internal Tabs + Account Strip)
+    const SETTINGS_PORTAL_DEFS = {
+      system: {
+        title: 'النظام والمالية',
+        tabs: [
+          { id: 'set-sub-rate', label: '💱 سعر الصرف والنظام' },
+          { id: 'set-sub-maint', label: '🛠️ الصيانة والإصدارات' }
+        ]
+      },
+      controls: {
+        title: 'الصلاحيات والرقابة',
+        tabs: [{ id: 'set-sub-controls', label: 'الصلاحيات والرقابة' }]
+      },
+      identity: {
+        title: 'الهوية والمظهر',
+        tabs: [
+          { id: 'set-sub-company', label: '🏢 بطاقة الشركة وPDF' },
+          { id: 'set-sub-seasonal', label: '✨ الثيم الموسمي' }
+        ]
+      },
+      security: {
+        title: 'البيانات والأمان',
+        tabs: [
+          { id: 'set-sub-backup', label: '💾 النسخ الاحتياطي' },
+          { id: 'set-sub-pass', label: '🔐 كلمة مرور المحاسب' }
+        ]
+      }
+    };
+
+    function syncAdminSettingsProfileCard() {
+      const nameEl = document.getElementById('set-admin-acct-name');
+      const metaEl = document.getElementById('set-admin-acct-meta');
+      if (nameEl) nameEl.textContent = userProfile?.full_name || getCompanyName() || 'المحاسب الرئيسي';
+      if (metaEl) metaEl.textContent = `${userProfile?.username || 'admin'} • الإصدار ${APP_VERSION_LABEL} • صلاحيات كاملة`;
+    }
+
+    function renderSettingsPortalTabs(panelId) {
+      const bar = document.getElementById('set-group-tabs');
+      if (!bar) return;
+      if (userProfile?.role !== 'admin') {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const portalEntry = Object.values(SETTINGS_PORTAL_DEFS).find(p => p.tabs.some(t => t.id === panelId));
+      if (!portalEntry || portalEntry.tabs.length <= 1) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.innerHTML = portalEntry.tabs.map(t =>
+        `<button type="button" class="sq-tab-btn ${t.id === panelId ? 'is-active' : ''}" onclick="openSettingsSubPanel('${t.id}', '${escapeHtmlText(portalEntry.title)}', true)">${t.label}</button>`
+      ).join('');
+      bar.classList.remove('hidden');
+    }
+
+    function openSettingsPortal(portalKey, skipPush = false) {
+      const p = SETTINGS_PORTAL_DEFS[portalKey];
+      if (!p || !p.tabs.length) return;
+      openSettingsSubPanel(p.tabs[0].id, p.title, skipPush);
+    }
+
     function openSettingsSubPanel(panelId, titleText, skipPush = false) {
       document.getElementById('settings-hub-menu')?.classList.add('hidden');
       document.getElementById('user-settings-hub')?.classList.add('hidden');
       document.getElementById('settings-detail-wrap')?.classList.remove('hidden');
       setSubScreenTitle(titleText);
+      renderSettingsPortalTabs(panelId);
       document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId)?.classList.remove('hidden');
       if (panelId === 'set-sub-maint') renderMaintenanceSettingsUI();
-      if (panelId === 'set-sub-controls') renderBranchPermissionsConsole(true);
+      if (panelId === 'set-sub-controls') {
+        renderBranchPermissionsConsole(true);
+        if (typeof populateOwnerPermissionCheckboxes === 'function') populateOwnerPermissionCheckboxes();
+      }
       if (panelId === 'set-sub-display-name') populateUserDisplayNamePanel();
       if (panelId === 'set-sub-seasonal' && typeof renderSeasonalSettingsUI === 'function') renderSeasonalSettingsUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
     }
+
     function backToSettingsHubMenu() {
       settingsDirectRateFromHeader = false;
       if (typeof applySeasonalThemeFromSettings === 'function') applySeasonalThemeFromSettings();
       document.getElementById('settings-detail-wrap')?.classList.add('hidden');
+      document.getElementById('set-group-tabs')?.classList.add('hidden');
       document.querySelectorAll('#sec-settings .set-sub-panel').forEach(p => p.classList.add('hidden'));
       if (userProfile?.role === 'admin') {
+        syncAdminSettingsProfileCard();
         document.getElementById('settings-hub-menu')?.classList.remove('hidden');
         document.getElementById('user-settings-hub')?.classList.add('hidden');
       } else {
@@ -2125,6 +2195,23 @@
       }
       setSubScreenTitle('الإعدادات');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleBranchAddCard(cardId, forceShow = null) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      const show = forceShow === null ? card.classList.contains('hidden') : Boolean(forceShow);
+      card.classList.toggle('hidden', !show);
+      if (show) {
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+      }
+    }
+
+    function openOwnerPermsDirect() {
+      bpActiveTab = 'owners';
+      openSection('sec-settings', 'الإعدادات', true);
+      openSettingsSubPanel('set-sub-controls', 'الصلاحيات والرقابة');
+      switchBranchPermsTab('owners');
     }
     function openRateFromHeader() {
       const role = userProfile?.role;
@@ -31194,13 +31281,56 @@ ${reasons.join(' • ')}
         const elS = document.getElementById('hq-sum-syp'); if (elS) elS.textContent = `${fmt(hqSyp, 0)} SYP`;
         const elU = document.getElementById('hq-sum-usd'); if (elU) elU.textContent = `$${fmt(hqUsd, 3)} USD`;
       }
+      const renderBrMobileCard = (b) => {
+        const syp = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0;
+        const usd = state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0;
+        const prof = state.profiles.find(p => p.branch_id === b.id && (p.role === 'branch' || p.role === 'purchasing'));
+        const isAct = (b.is_active !== false) && (prof ? (prof.is_active !== false) : true);
+        const pwdBadge = prof?.must_change_password === true ? ' <span class="badge badge-warning">⏳ رمز مؤقت</span>' : '';
+        const mainWh = (b.branch_type === 'branch' && b.can_view_all_stock === true) ? '<span class="sq-mchip is-sky">👁️ مستودع رئيسي</span>' : '';
+        const resetBtn = prof
+          ? `<button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(b.name)}" data-user="${escapeHtmlText(prof.username || '')}" onclick="adminResetUserPassword('${prof.id}', this.dataset.label, this.dataset.user)">${uiIcon('key')} تعيين</button>`
+          : '';
+        const togBtn = prof
+          ? `<button type="button" class="${isAct ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(b.name)}" onclick="quickToggleUserActive('${prof.id}', ${!isAct}, this.dataset.label)">${isAct ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button>`
+          : '';
+        return `<div class="sq-card ${isAct ? 'accent-green' : 'accent-red'}" style="cursor:default;${isAct ? '' : 'opacity:0.82;'}">
+          <div class="sq-card-row1">
+            <div>
+              <div class="sq-card-title">${escapeHtmlText(b.name)} ${isAct ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}${pwdBadge}</div>
+              <div class="sq-card-cat num">${escapeHtmlText(prof?.username || b.code || '')}${b.phone ? ` • ${escapeHtmlText(b.phone)}` : ''}</div>
+            </div>
+            <div class="sq-card-primary">
+              <div class="sq-card-val">${sqBdi(fmt(syp, 0))} <span class="text-xs">ل.س</span></div>
+              <div class="text-xs num font-bold" style="color:#0369a1;">$${fmt(usd, 3)}</div>
+            </div>
+          </div>
+          <div class="sq-card-row2">
+            ${mainWh ? `<div class="sq-metric-chips">${mainWh}</div>` : ''}
+            <div class="acc-card-acts">
+              <button type="button" class="btn-outline btn-sm" onclick="openEditBranch(${b.id})">${uiIcon('edit')} تعديل</button>
+              ${b.branch_type === 'branch' ? `<button type="button" class="btn-secondary btn-sm" onclick="openBranchPermsDirect(${b.id})">🛡️ صلاحيات</button>` : ''}
+              ${resetBtn}${togBtn}
+            </div>
+          </div>
+        </div>`;
+      };
+
+      const posBrList = state.branches.filter(b => b.branch_type === 'branch');
       const brBody = document.getElementById('branches-list-body');
-      if (brBody) brBody.innerHTML = state.branches.filter(b => b.branch_type === 'branch').map(renderBrRow).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد فروع مسجّلة</td></tr>`;
+      if (brBody) brBody.innerHTML = posBrList.map(renderBrRow).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد فروع مسجّلة</td></tr>`;
+      const brMob = document.getElementById('branches-mobile-feed');
+      if (brMob) brMob.innerHTML = posBrList.length ? posBrList.map(renderBrMobileCard).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد فروع مسجّلة</div>`;
+
+      const purBrList = state.branches.filter(b => b.branch_type === 'purchasing');
       const purBody = document.getElementById('purchasing-list-body');
-      if (purBody) purBody.innerHTML = state.branches.filter(b => b.branch_type === 'purchasing').map(renderBrRow).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا يوجد مستخدمو مشتريات</td></tr>`;
+      if (purBody) purBody.innerHTML = purBrList.map(renderBrRow).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا يوجد مستخدمو مشتريات</td></tr>`;
+      const purMob = document.getElementById('purchasing-mobile-feed');
+      if (purMob) purMob.innerHTML = purBrList.length ? purBrList.map(renderBrMobileCard).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا يوجد مستخدمو مشتريات</div>`;
+
+      const owners = (state.profiles || []).filter(p => p.role === 'owner');
       const ownBody = document.getElementById('owners-list-body');
       if (ownBody) {
-        const owners = (state.profiles || []).filter(p => p.role === 'owner');
         ownBody.innerHTML = owners.map(p => `
           <tr>
             <td class="font-bold">👑 ${escapeHtmlText(p.full_name || p.username)}</td>
@@ -31208,6 +31338,28 @@ ${reasons.join(' • ')}
             <td>${p.is_active ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}</td>
             <td class="tbl-actions-cell"><div class="tbl-actions-row"><button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">${uiIcon('edit')} تعديل</button><button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" data-user="${escapeHtmlText(p.username || '')}" onclick="adminResetUserPassword('${p.id}', this.dataset.label, this.dataset.user)" title="إعادة تعيين كلمة المرور برمز مؤقت">${uiIcon('key')} تعيين</button><button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button></div></td>
           </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لا يوجد حسابات لصاحب العمل بعد</td></tr>`;
+      }
+      const ownMob = document.getElementById('owners-mobile-feed');
+      if (ownMob) {
+        ownMob.innerHTML = owners.length ? owners.map(p => `
+          <div class="sq-card ${p.is_active ? 'accent-sky' : 'accent-red'}" style="cursor:default;${p.is_active ? '' : 'opacity:0.8;'}">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">👑 ${escapeHtmlText(p.full_name || p.username)}</div>
+                <div class="sq-card-cat num">${escapeHtmlText(p.username || '')}${p.must_change_password === true ? ' • ⏳ رمز مؤقت' : ''}</div>
+              </div>
+              <div class="sq-card-primary">
+                ${p.is_active ? '<span class="badge badge-success">فعّال</span>' : '<span class="badge badge-danger">موقوف</span>'}
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="acc-card-acts">
+                <button type="button" class="btn-outline btn-sm" onclick="openEditOwner('${p.id}')">${uiIcon('edit')} تعديل</button>
+                <button type="button" class="btn-warning btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" data-user="${escapeHtmlText(p.username || '')}" onclick="adminResetUserPassword('${p.id}', this.dataset.label, this.dataset.user)">${uiIcon('key')} تعيين</button>
+                <button type="button" class="${p.is_active ? 'btn-danger' : 'btn-success'} btn-sm" data-label="${escapeHtmlText(p.full_name || p.username)}" onclick="quickToggleUserActive('${p.id}', ${!p.is_active}, this.dataset.label)">${p.is_active ? `${uiIcon('pause')} إيقاف` : `${uiIcon('play')} تفعيل`}</button>
+              </div>
+            </div>
+          </div>`).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا يوجد حسابات للمالكين بعد</div>`;
       }
     }
 
@@ -31276,11 +31428,16 @@ ${reasons.join(' • ')}
     }
 
     function switchBranchPermsTab(tab) {
-      bpActiveTab = tab === 'presets' ? 'presets' : 'matrix';
+      bpActiveTab = ['matrix', 'owners', 'presets'].includes(tab) ? tab : 'matrix';
       document.getElementById('bp-tab-matrix')?.classList.toggle('is-active', bpActiveTab === 'matrix');
+      document.getElementById('bp-tab-owners')?.classList.toggle('is-active', bpActiveTab === 'owners');
       document.getElementById('bp-tab-presets')?.classList.toggle('is-active', bpActiveTab === 'presets');
       document.getElementById('bp-view-matrix')?.classList.toggle('hidden', bpActiveTab !== 'matrix');
+      document.getElementById('bp-view-owners')?.classList.toggle('hidden', bpActiveTab !== 'owners');
       document.getElementById('bp-view-presets')?.classList.toggle('hidden', bpActiveTab !== 'presets');
+      if (bpActiveTab === 'owners' && typeof populateOwnerPermissionCheckboxes === 'function') {
+        populateOwnerPermissionCheckboxes();
+      }
       if (bpActiveTab === 'presets') {
         populateBranchPermsPresetAndAuditSelectors();
         renderBranchPermsAuditLog();

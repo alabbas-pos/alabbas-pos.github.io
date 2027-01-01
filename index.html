@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v185 -->
+<!-- POS SMART HTML Version: v186 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -4850,6 +4850,159 @@
     body.dark-mode .prt-live-box-lbl { color: #94a3b8; }
     body.dark-mode .prt-live-box-val { color: #5eead4; }
     body.dark-mode .prt-share-bar { background: #1e3a3c; }
+    /* v186: Accountant Phase 4 — Settings Option B (Account Strip + 2x2 Portals) & Branches Mobile Cards */
+    .set-admin-profile-card {
+      background: linear-gradient(135deg, #0d5c55 0%, #0f766e 60%, #115e59 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .set-admin-prof-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .set-admin-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(153, 246, 228, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+    .set-admin-name {
+      font-size: 15.5px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .set-admin-meta {
+      font-size: 11.8px;
+      font-weight: 700;
+      color: rgba(230, 255, 250, 0.88);
+      margin-top: 2px;
+    }
+    .set-admin-quick-acts {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .set-theme-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      min-height: 38px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .set-theme-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .set-theme-pill-ico {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .set-theme-pill-ico svg {
+      width: 20px !important;
+      height: 20px !important;
+      --ico-main: #fde68a;
+      --ico-dark: #ffffff;
+      --ico-accent: #fde68a;
+    }
+    .set-logout-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      min-height: 38px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(254, 202, 202, 0.55);
+      background: rgba(185, 28, 28, 0.26);
+      color: #fff1f2;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .set-logout-pill-btn:hover {
+      background: rgba(185, 28, 28, 0.42);
+    }
+    .operm-list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .operm-item-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #f4faf8;
+      border: 1.5px solid #cde5dc;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f3d39;
+      margin: 0 !important;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .operm-item-card:hover {
+      border-color: #0f766e;
+      background: #eaf7f2;
+    }
+    .operm-item-card input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      min-height: auto;
+      flex-shrink: 0;
+      accent-color: #0f766e;
+    }
+    @media (max-width: 640px) {
+      .operm-list-grid { grid-template-columns: 1fr; }
+      .set-admin-profile-card { padding: 12px; }
+      .set-admin-quick-acts { width: 100%; }
+      .set-theme-pill-btn, .set-logout-pill-btn { flex: 1; justify-content: center; }
+    }
+    body.dark-mode .set-admin-profile-card {
+      background: linear-gradient(135deg, #0b3634 0%, #0f4c49 100%);
+      border: 1px solid #1d6460;
+    }
+    body.dark-mode .operm-item-card {
+      background: #102528;
+      border-color: #214e50;
+      color: #e2e8f0;
+    }
+    body.dark-mode .operm-item-card:hover {
+      border-color: #14b8a6;
+      background: #133034;
+    }
 
   </style>
 </head>
@@ -4898,7 +5051,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v185 ' + errList.join(' || ');
+          lastReport = 'POS SMART v186 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -5544,9 +5697,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v185" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v186" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v185</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v186</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -9455,7 +9608,7 @@
       <circle cx="37.5" cy="14" r="2" fill="var(--ico-dark)"/>
     </svg></div>
             <div class="tile-title">المالكون (الشركاء)</div>
-            <div class="tile-sub">حسابات قراءة فقط • صلاحيات التقارير</div>
+            <div class="tile-sub">حسابات قراءة فقط للشركاء والمالكين</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-employees', 'العمال والرواتب')">
@@ -9513,8 +9666,52 @@
 
           <!-- Sub-panel 1: نقاط البيع (الفروع) -->
           <div id="br-sub-pos" class="br-sub-panel hidden">
-            <div class="card">
-              <div class="card-title"><span>➕ إضافة فرع (نقطة بيع) جديد مع حساب دخول وصناديق تلقائية</span></div>
+            <div class="card" style="background:#f0fdfa;border:1.5px solid #99d1bf;padding:12px 14px;">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <div class="font-bold text-sm" style="color:var(--primary-dark);">🏛️ الخزينة المركزية (الإدارة — HQ)</div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="badge badge-info num" id="hq-sum-syp">0 SYP</span>
+                  <span class="badge badge-success num" id="hq-sum-usd">$0.000 USD</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">الفروع ومستخدمو نقاط البيع</div>
+                  <div class="text-xs text-muted">الأرصدة الحالية • الصلاحيات • تعديل الحساب وكلمة المرور</div>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-primary btn-sm" onclick="toggleBranchAddCard('br-add-pos-card')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> فرع جديد</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('branches')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                </div>
+              </div>
+              <div id="branches-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div class="table-wrap wa-desktop-only">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الرمز</th>
+                      <th>الفرع</th>
+                      <th>اسم المستخدم</th>
+                      <th>صندوق الليرة (SYP)</th>
+                      <th>صندوق الدولار (USD)</th>
+                      <th>التعديل وكلمة المرور</th>
+                    </tr>
+                  </thead>
+                  <tbody id="branches-list-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="br-add-pos-card" class="card hidden" style="border:1.5px solid var(--primary);">
+              <div class="card-title">
+                <span>➕ إضافة فرع (نقطة بيع) جديد مع حساب دخول وصناديق تلقائية</span>
+                <button type="button" class="btn-outline btn-sm" onclick="toggleBranchAddCard('br-add-pos-card', false)">إخفاء</button>
+              </div>
               <div class="grid grid-4 mb-2" style="align-items:end;">
                 <div>
                   <label>اسم الفرع الجديد</label>
@@ -9535,46 +9732,41 @@
               </div>
               <button type="button" id="btn-create-branch" class="btn-primary" style="width:100%;" onclick="saveBranchWithUser()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/></svg> إنشاء الفرع وحساب الدخول معاً</button>
             </div>
-
-            <div class="card" style="background:#f0fdfa;border:1.5px solid #99d1bf;padding:12px 14px;">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <div class="font-bold text-sm" style="color:var(--primary-dark);">🏛️ الخزينة المركزية (الإدارة — HQ)</div>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="badge badge-info num" id="hq-sum-syp">0 SYP</span>
-                  <span class="badge badge-success num" id="hq-sum-usd">$0.000 USD</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-title">
-                <span>🏪 الفروع ومستخدمو نقاط البيع</span>
-                <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('branches')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>الرمز</th>
-                      <th>الفرع</th>
-                      <th>اسم المستخدم</th>
-                      <th>صندوق الليرة (SYP)</th>
-                      <th>صندوق الدولار (USD)</th>
-                      <th>التعديل وكلمة المرور</th>
-                    </tr>
-                  </thead>
-                  <tbody id="branches-list-body"></tbody>
-                </table>
-              </div>
-            </div>
           </div>
 
           <!-- Sub-panel 2: المشتريات -->
           <div id="br-sub-purchasing" class="br-sub-panel hidden">
-            <div class="card" style="border:1.5px solid #0f766e;">
-              <div class="card-title"><span>🛒 إضافة مستخدم لقسم المشتريات (يُفتح له صندوق عهدة مستقل تلقائياً)</span></div>
+            <div class="card" style="border:1.5px solid #0f766e;padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">مستخدمو قسم المشتريات وصناديق العهدة</div>
+                  <div class="text-xs text-muted">صناديق العهدة بالليرة والدولار • تعديل وإعادة تعيين كلمة المرور</div>
+                </div>
+                <button type="button" class="btn-secondary btn-sm" onclick="toggleBranchAddCard('br-add-purch-card')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> مستخدم مشتريات</button>
+              </div>
+              <div id="purchasing-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div class="table-wrap wa-desktop-only">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الرمز</th>
+                      <th>اسم الصندوق / الموظف</th>
+                      <th>اسم المستخدم</th>
+                      <th>عهدة الليرة (SYP)</th>
+                      <th>عهدة الدولار (USD)</th>
+                      <th>التعديل وكلمة المرور</th>
+                    </tr>
+                  </thead>
+                  <tbody id="purchasing-list-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="br-add-purch-card" class="card hidden" style="border:1.5px solid #0f766e;">
+              <div class="card-title">
+                <span>🛒 إضافة مستخدم لقسم المشتريات (يُفتح له صندوق عهدة مستقل تلقائياً)</span>
+                <button type="button" class="btn-outline btn-sm" onclick="toggleBranchAddCard('br-add-purch-card', false)">إخفاء</button>
+              </div>
               <div class="grid grid-4 mb-2" style="align-items:end;">
                 <div>
                   <label>اسم الصندوق / الموظف</label>
@@ -9595,50 +9787,10 @@
               </div>
               <button type="button" id="btn-create-purch-user" class="btn-secondary" style="width:100%;" onclick="createPurchasingUser()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> إنشاء حساب وصندوق مشتريات مستقل</button>
             </div>
-
-            <div class="card" style="border:1.5px solid #0f766e;">
-              <div class="card-title">
-                <span>🛒 مستخدمو قسم المشتريات وصناديق العهدة</span>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>الرمز</th>
-                      <th>اسم الصندوق / الموظف</th>
-                      <th>اسم المستخدم</th>
-                      <th>عهدة الليرة (SYP)</th>
-                      <th>عهدة الدولار (USD)</th>
-                      <th>التعديل وكلمة المرور</th>
-                    </tr>
-                  </thead>
-                  <tbody id="purchasing-list-body"></tbody>
-                </table>
-              </div>
-            </div>
           </div>
 
-          <!-- Sub-panel 3: المالكون (الشركاء — قراءة فقط) -->
+          <!-- Sub-panel 3: المالكون (الشركاء — قراءة فقط؛ الصلاحيات انتقلت إلى الإعدادات ← الصلاحيات والرقابة) -->
           <div id="br-sub-owners" class="br-sub-panel hidden">
-            <div class="card" style="border:1.5px solid #b45309;background:#fffdf7;">
-              <div class="card-title"><span>👑 إضافة حساب لمالك / شريك (تقارير فقط — قراءة فقط)</span></div>
-              <div class="grid grid-3 mb-2" style="align-items:end;">
-                <div>
-                  <label>اسم المالك / الشريك</label>
-                  <input type="text" id="owner-fullname" placeholder="مثال: أبو محمد" />
-                </div>
-                <div>
-                  <label>اسم المستخدم</label>
-                  <input type="text" id="owner-username" dir="ltr" placeholder="owner1" />
-                </div>
-                <div>
-                  <label>كلمة المرور (6 أحرف+)</label>
-                  <input type="text" id="owner-password" dir="ltr" placeholder="123456" />
-                </div>
-              </div>
-              <button type="button" id="btn-create-owner-user" class="btn-warning" style="width:100%;" onclick="createOwnerUser()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-7 3 7 5-4 2 11H2z"/><line x1="3" y1="21" x2="21" y2="21"/></svg> إنشاء حساب مالك / شريك (قراءة فقط)</button>
-            </div>
-
             <!-- Edit Existing Owner Card -->
             <div id="edit-owner-card" class="card hidden" style="border:2px solid #b45309;background:#fffbeb;">
               <div class="card-title">
@@ -9670,9 +9822,19 @@
               <button type="button" id="btn-update-owner" class="btn-warning" style="width:100%;" onclick="submitEditOwner()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ تعديلات حساب المالك</button>
             </div>
 
-            <div class="card" style="border:1.5px solid #b45309;">
-              <div class="card-title"><span>👑 حسابات المالكين والشركاء المسجّلة (قراءة فقط)</span></div>
-              <div class="table-wrap">
+            <div class="card" style="border:1.5px solid #b45309;padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">حسابات المالكين والشركاء (قراءة فقط)</div>
+                  <div class="text-xs text-muted">صلاحيات إظهار وإخفاء التقارير أصبحت موحّدة داخل «الإعدادات ← الصلاحيات والرقابة»</div>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-warning btn-sm" onclick="toggleBranchAddCard('br-add-owner-card')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> مالك جديد</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="openOwnerPermsDirect()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> صلاحيات التقارير</button>
+                </div>
+              </div>
+              <div id="owners-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div class="table-wrap wa-desktop-only">
                 <table>
                   <thead>
                     <tr>
@@ -9689,39 +9851,26 @@
               </div>
             </div>
 
-            <!-- Owner Report Visibility Controls (Unified for all owners) -->
-            <div class="card" style="border:1.5px solid var(--primary);">
+            <div id="br-add-owner-card" class="card hidden" style="border:1.5px solid #b45309;background:#fffdf7;">
               <div class="card-title">
-                <span>🎛️ صلاحيات التقارير الموحّدة لكافة المالكين (إظهار / إخفاء)</span>
-                <span class="badge badge-info">تُطبّق فوراً على السيرفر والواجهة</span>
+                <span>👑 إضافة حساب لمالك / شريك (تقارير فقط — قراءة فقط)</span>
+                <button type="button" class="btn-outline btn-sm" onclick="toggleBranchAddCard('br-add-owner-card', false)">إخفاء</button>
               </div>
-              <div class="grid grid-2 mb-2" style="gap:8px;background:#eaf5f1;padding:12px;border-radius:10px;border:1px solid #c5e3d9;">
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="operm-exec_summary" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>📊 حركة الفترة ومقارنة الفروع (المبيعات • الأداء)</span>
-                </label>
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="operm-show_profit" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>💵 إظهار بطاقة الأرباح والهوامش في الموقف المالي</span>
-                </label>
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="operm-show_purchases" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>🛒 إظهار بطاقة صافي المشتريات في الموقف المالي</span>
-                </label>
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="operm-price_audit" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>🔍 رقابة مبيعات الفروع وتعديلات الأسعار اليدوية</span>
-                </label>
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="operm-liquidity" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>💰 أرصدة النقدية والذمم وتوزيع الصناديق</span>
-                </label>
-                <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
-                  <input type="checkbox" id="operm-low_stock" checked style="width:18px;height:18px;min-height:auto;" />
-                  <span>⚠️ تقرير النواقص والمواد المنخفضة وعدّاد التنبيه</span>
-                </label>
+              <div class="grid grid-3 mb-2" style="align-items:end;">
+                <div>
+                  <label>اسم المالك / الشريك</label>
+                  <input type="text" id="owner-fullname" placeholder="مثال: أبو محمد" />
+                </div>
+                <div>
+                  <label>اسم المستخدم</label>
+                  <input type="text" id="owner-username" dir="ltr" placeholder="owner1" />
+                </div>
+                <div>
+                  <label>كلمة المرور (6 أحرف+)</label>
+                  <input type="text" id="owner-password" dir="ltr" placeholder="123456" />
+                </div>
               </div>
-              <button type="button" id="btn-save-owner-perms" class="btn-primary" style="width:100%;" onclick="saveOwnerPermissions()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ صلاحيات تقارير المالكين</button>
+              <button type="button" id="btn-create-owner-user" class="btn-warning" style="width:100%;" onclick="createOwnerUser()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-7 3 7 5-4 2 11H2z"/><line x1="3" y1="21" x2="21" y2="21"/></svg> إنشاء حساب مالك / شريك (قراءة فقط)</button>
             </div>
           </div>
 
@@ -12176,93 +12325,70 @@
       </section>
 
       <section id="sec-settings" class="sec-panel hidden">
-        <!-- Step A: 6-Tile Settings Hub (Admin Only) -->
-        <div id="settings-hub-menu" class="home-grid admin-only">
-          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-rate', 'سعر الصرف والنظام')">
-            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="15.5" cy="17.5" r="8.5" fill="var(--ico-accent)" fill-opacity="0.18" stroke="var(--ico-accent)" stroke-width="2.6"/>
-      <path d="M15.5 13.5V21.5M13.5 15.8C13.5 14.8 14.4 14.2 15.5 14.2C16.6 14.2 17.5 14.8 17.5 15.8C17.5 16.9 13.5 17.5 13.5 18.6C13.5 19.6 14.4 20.2 15.5 20.2C16.6 20.2 17.5 19.6 17.5 18.6" stroke="var(--ico-accent)" stroke-width="1.9" stroke-linecap="round"/>
-      <circle cx="32.5" cy="30.5" r="8.5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.6"/>
-      <path d="M32.5 26.5V34.5M30.5 28.8C30.5 27.8 31.4 27.2 32.5 27.2C33.6 27.2 34.5 27.8 34.5 28.8C34.5 29.9 30.5 30.5 30.5 31.6C30.5 32.6 31.4 33.2 32.5 33.2C33.6 33.2 34.5 32.6 34.5 31.6" stroke="var(--ico-main)" stroke-width="1.9" stroke-linecap="round"/>
-      <path d="M26.5 14H33.5V20M21.5 34H14.5V28" stroke="var(--ico-dark)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">سعر الصرف والنظام</div>
-            <div class="tile-sub">الصرف • التقريب • الإقفال</div>
-          </button>
+        <!-- Step A (v186 — Option B): Accountant Account Strip + 4 Balanced 2x2 Portals -->
+        <div id="settings-hub-menu" class="admin-only">
+          <!-- Top Accountant Profile, Dark Mode & Logout Strip -->
+          <div class="set-admin-profile-card">
+            <div class="set-admin-prof-info">
+              <div class="set-admin-avatar" aria-hidden="true">🧾</div>
+              <div>
+                <div class="set-admin-name" id="set-admin-acct-name">المحاسب الرئيسي</div>
+                <div class="set-admin-meta" id="set-admin-acct-meta">الإصدار v186 • صلاحيات كاملة</div>
+              </div>
+            </div>
+            <div class="set-admin-quick-acts">
+              <button type="button" id="tile-theme-admin" class="set-theme-pill-btn" onclick="toggleDarkMode()">
+                <span class="set-theme-pill-ico" id="tile-theme-admin-ico"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M36 29.5A14.5 14.5 0 1 1 18.5 12a11.5 11.5 0 0 0 17.5 17.5z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span id="tile-theme-admin-title">الوضع الليلي</span>
+                <span id="tile-theme-admin-sub" class="hidden"></span>
+              </button>
+              <button type="button" class="set-logout-pill-btn" onclick="confirmLogoutUser()">
+                <svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>تسجيل الخروج</span>
+              </button>
+            </div>
+          </div>
 
-          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-controls', 'صلاحيات الفروع والرقابة')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M24 6L39 12V24C39 33.5 32.5 39.8 24 42C15.5 39.8 9 33.5 9 24V12L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M18 24L22.5 28.5L31 19.5" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">صلاحيات الفروع والرقابة</div>
-            <div class="tile-sub">14 ضابطاً • القوالب • الصندوق السالب</div>
-          </button>
+          <!-- 4 Balanced 2x2 Settings Portals -->
+          <div class="home-grid">
+            <button type="button" class="tile-btn" onclick="openSettingsPortal('system')">
+              <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="24" cy="24" r="15" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.7"/>
+                <path d="M24 14V34M29 19C29 16.8 26.8 15.5 24 15.5C21.2 15.5 19 16.8 19 19C19 21.2 21.2 22.3 24 23C26.8 23.7 29 24.8 29 27C29 29.2 26.8 30.5 24 30.5C21.2 30.5 19 29.2 19 27" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
+              </svg></div>
+              <div class="tile-title">النظام والمالية</div>
+              <div class="tile-sub">سعر الصرف • التقريب • القفل • الصيانة والإصدارات</div>
+            </button>
 
-          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-company', 'بطاقة الشركة وPDF')">
-            <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="9" y="7" width="30" height="34" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
-      <path d="M16 15H32M16 22H32M16 29H24" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="31.5" cy="31.5" r="4.5" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-accent)" stroke-width="2.2"/>
-    </svg></div>
-            <div class="tile-title">بطاقة الشركة وPDF</div>
-            <div class="tile-sub">الاسم • هاتف الإدارة • الشعار</div>
-          </button>
+            <button type="button" class="tile-btn" onclick="openSettingsPortal('controls')">
+              <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M24 7L39 13V24C39 33 32.5 39 24 42C15.5 39 9 33 9 24V13L24 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.7" stroke-linejoin="round"/>
+                <path d="M18 24.5L22.5 29L31 19.5" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg></div>
+              <div class="tile-title">الصلاحيات والرقابة</div>
+              <div class="tile-sub">الفروع (14) • المالكون (6) • القوالب والتدقيق</div>
+            </button>
 
-          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-maint', 'الصيانة والإصدارات')">
-            <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linejoin="round"/>
-      <circle cx="24" cy="23.5" r="5.5" stroke="var(--ico-accent)" stroke-width="2.8"/>
-    </svg></div>
-            <div class="tile-title">الصيانة والإصدارات</div>
-            <div class="tile-sub">وضع الصيانة • أدنى إصدار</div>
-          </button>
+            <button type="button" id="tile-seasonal-admin" class="tile-btn" onclick="openSettingsPortal('identity')">
+              <div class="tile-icon ti-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="8" y="9" width="32" height="30" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.7"/>
+                <circle cx="18" cy="20" r="3.5" fill="var(--ico-accent)" fill-opacity="0.35" stroke="var(--ico-main)" stroke-width="2.3"/>
+                <path d="M13 33L21 25L27 31L31 27L35 33" stroke="var(--ico-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg></div>
+              <div class="tile-title">الهوية والمظهر</div>
+              <div class="tile-sub">بطاقة الشركة وPDF • <span id="tile-seasonal-admin-sub">ثيم عادي</span></div>
+            </button>
 
-          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-pass', 'كلمة مرور المحاسب')">
-            <div class="tile-icon ti-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="17" cy="27" r="9" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
-      <path d="M24 20L39 9M33 13.5L38 18.5" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">كلمة مرور المحاسب</div>
-            <div class="tile-sub">تغيير كلمة المرور الخاصة بك</div>
-          </button>
-
-          <button type="button" class="tile-btn" onclick="openSettingsSubPanel('set-sub-backup', 'النسخ الاحتياطي والاستعادة')">
-            <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M24 6L39 12V24C39 33.5 32.5 39.8 24 42C15.5 39.8 9 33.5 9 24V12L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M18 24L22.5 28.5L31 19.5" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title">النسخ الاحتياطي</div>
-            <div class="tile-sub">تحميل JSON • استعادة كاملة</div>
-          </button>
-
-          <button type="button" id="tile-seasonal-admin" class="tile-btn" onclick="openSettingsSubPanel('set-sub-seasonal', 'الثيم الموسمي للمناسبات')">
-            <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M24 6L27.5 17.5L39 21L27.5 24.5L24 36L20.5 24.5L9 21L20.5 17.5L24 6Z" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linejoin="round"/>
-      <circle cx="37" cy="11" r="3" fill="var(--ico-main)"/>
-      <circle cx="11" cy="34" r="2.5" fill="var(--ico-main)"/>
-    </svg></div>
-            <div class="tile-title">الثيم الموسمي</div>
-            <div class="tile-sub" id="tile-seasonal-admin-sub">عادي (بدون زينة) • تحكم لكافة المستخدمين</div>
-          </button>
-
-          <button type="button" id="tile-theme-admin" class="tile-btn" onclick="toggleDarkMode()">
-            <div class="tile-icon ti-amber" id="tile-theme-admin-ico"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M36 29.5A14.5 14.5 0 1 1 18.5 12a11.5 11.5 0 0 0 17.5 17.5z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg></div>
-            <div class="tile-title" id="tile-theme-admin-title">الوضع الليلي</div>
-            <div class="tile-sub" id="tile-theme-admin-sub">الوضع النهاري مفعّل • اضغط لليلي</div>
-          </button>
-
-          <button type="button" class="tile-btn" onclick="confirmLogoutUser()">
-            <div class="tile-icon ti-red"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M20 9H12C9.8 9 8 10.8 8 13V35C8 37.2 9.8 39 12 39H20" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M31 16L39 24L31 32" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M39 24H18" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round"/>
-    </svg></div>
-            <div class="tile-title" style="color:var(--danger);">تسجيل الخروج</div>
-            <div class="tile-sub">إغلاق الجلسة الحالية بأمان</div>
-          </button>
+            <button type="button" class="tile-btn" onclick="openSettingsPortal('security')">
+              <div class="tile-icon ti-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="11" y="21" width="26" height="19" rx="4.5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.7"/>
+                <path d="M17 21V15C17 11.1 20.1 8 24 8C27.9 8 31 11.1 31 15V21" stroke="var(--ico-main)" stroke-width="2.8" stroke-linecap="round"/>
+                <circle cx="24" cy="30" r="2.6" fill="var(--ico-dark)"/>
+              </svg></div>
+              <div class="tile-title">البيانات والأمان</div>
+              <div class="tile-sub">النسخ الاحتياطي JSON • كلمة مرور المحاسب</div>
+            </button>
+          </div>
         </div>
 
         <!-- Step A2: Unified User Settings Hub (Branch / Purchasing / Owner — 4 Balanced Tiles, Logout LAST) -->
@@ -12306,8 +12432,9 @@
           </button>
         </div>
 
-        <!-- Step B: Settings Sub-Panels -->
+        <!-- Step B: Settings Sub-Panels (with Portal Internal Tabs for Option B) -->
         <div id="settings-detail-wrap" class="hidden">
+          <div id="set-group-tabs" class="sq-tabs admin-only hidden mb-2"></div>
 
           <!-- Sub-panel 1: سعر الصرف والنظام -->
           <div id="set-sub-rate" class="set-sub-panel hidden">
@@ -12368,10 +12495,11 @@
 
           <!-- Sub-panel 2: صلاحيات الفروع والرقابة (v136 Option-1 Compact Picker RBAC) -->
           <div id="set-sub-controls" class="set-sub-panel admin-only hidden">
-            <!-- Mode Tabs -->
-            <div class="v134-tabs">
-              <button type="button" id="bp-tab-matrix" class="v134-tab-btn is-active" onclick="switchBranchPermsTab('matrix')">🛡️ صلاحيات الفروع (14)</button>
-              <button type="button" id="bp-tab-presets" class="v134-tab-btn" onclick="switchBranchPermsTab('presets')">⚡ القوالب وسجل التدقيق</button>
+            <!-- Mode Tabs (v186: 3 Unified RBAC Tabs: Branches 14 | Owners 6 | Presets & Audit) -->
+            <div class="v134-tabs" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+              <button type="button" id="bp-tab-matrix" class="v134-tab-btn is-active" onclick="switchBranchPermsTab('matrix')">🛡️ الفروع (14)</button>
+              <button type="button" id="bp-tab-owners" class="v134-tab-btn" onclick="switchBranchPermsTab('owners')">👑 المالكون (6)</button>
+              <button type="button" id="bp-tab-presets" class="v134-tab-btn" onclick="switchBranchPermsTab('presets')">⚡ القوالب والتدقيق</button>
             </div>
 
             <!-- TAB 1: Compact Permission-First List (Popup Picker — Zero Repeated Branch Names) -->
@@ -12398,6 +12526,46 @@
                   </label>
                   <button type="button" class="btn-secondary btn-sm" onclick="saveGeneralSettings()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ</button>
                 </div>
+              </div>
+            </div>
+
+            <!-- TAB 2 (v186): Unified Owner Report Visibility Permissions (Moved cleanly from Owners Accounts screen) -->
+            <div id="bp-view-owners" class="hidden">
+              <div class="card" style="border:1.5px solid var(--primary);padding:13px;">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                  <div>
+                    <div class="font-bold" style="font-size:15px;color:var(--secondary);">صلاحيات التقارير الموحّدة لكافة المالكين</div>
+                    <div class="text-xs text-muted">تتحكم بإظهار أو إخفاء البطاقات والتقارير لجميع حسابات المالكين وتُطبّق فوراً على السيرفر والواجهة</div>
+                  </div>
+                  <span class="badge badge-info">تطبيق فوري</span>
+                </div>
+                <div class="operm-list-grid">
+                  <label class="operm-item-card">
+                    <input type="checkbox" id="operm-exec_summary" checked />
+                    <span>📊 حركة الفترة ومقارنة الفروع (المبيعات • الأداء)</span>
+                  </label>
+                  <label class="operm-item-card">
+                    <input type="checkbox" id="operm-show_profit" checked />
+                    <span>💵 إظهار بطاقة الأرباح والهوامش في الموقف المالي</span>
+                  </label>
+                  <label class="operm-item-card">
+                    <input type="checkbox" id="operm-show_purchases" checked />
+                    <span>🛒 إظهار بطاقة صافي المشتريات في الموقف المالي</span>
+                  </label>
+                  <label class="operm-item-card">
+                    <input type="checkbox" id="operm-price_audit" checked />
+                    <span>🔍 رقابة مبيعات الفروع وتعديلات الأسعار اليدوية</span>
+                  </label>
+                  <label class="operm-item-card">
+                    <input type="checkbox" id="operm-liquidity" checked />
+                    <span>💰 أرصدة النقدية والذمم وتوزيع الصناديق</span>
+                  </label>
+                  <label class="operm-item-card">
+                    <input type="checkbox" id="operm-low_stock" checked />
+                    <span>⚠️ تقرير النواقص والمواد المنخفضة وعدّاد التنبيه</span>
+                  </label>
+                </div>
+                <button type="button" id="btn-save-owner-perms" class="btn-primary" style="width:100%;" onclick="saveOwnerPermissions()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ صلاحيات تقارير المالكين</button>
               </div>
             </div>
 
@@ -12501,7 +12669,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v185</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v186</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -14556,8 +14724,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v185) -->
-  <script src="app.js?v=185" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v186) -->
+  <script src="app.js?v=186" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v192 — CORE ENGINE (Compact Invoice Layout: Qty & Price Side-by-Side + Total Below)
+// POS SMART ERP v193 — CORE ENGINE (Clean Blank Invoice Inputs: Zero Placeholders/Zeros in Qty, Price & Total)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 192;
-    const APP_VERSION_LABEL = 'v192';
+    const APP_VERSION_NUM = 193;
+    const APP_VERSION_LABEL = 'v193';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -5862,7 +5862,7 @@
             : 'base';
           setInvSaleUnit(targetSaleUnit, { skipPrice: true });
           const priceVal = getItemSalePriceForUnit(item, normTier, targetSaleUnit, curr);
-          document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
+          document.getElementById('inv-item-price').value = priceVal > 0 ? formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4) : '';
           const qtyEl = document.getElementById('inv-item-qty');
           const qty = Number(qtyEl?.value || 0);
           const totEl = document.getElementById('inv-item-line-total');
@@ -7334,8 +7334,7 @@
       const qtyLbl = document.getElementById('inv-qty-lbl');
       const priceLbl = document.getElementById('inv-price-lbl');
       if (qtyEl) {
-        const intPh = finalUnit === 'piece' ? 'عدد القطع...' : 'عدد صحيح...';
-        applyQtyInputMode(qtyEl, isIntOnly, intPh, 'أدخل الكمية...');
+        applyQtyInputMode(qtyEl, isIntOnly, '', '');
         if (isIntOnly && qtyEl.value && !isStrictIntegerQty(Number(qtyEl.value))) {
           const roundedQ = Math.max(1, Math.round(Number(qtyEl.value)));
           qtyEl.value = String(roundedQ);
@@ -7352,7 +7351,7 @@
         const curr = document.getElementById('inv-currency')?.value || 'SYP';
         const tier = getActiveInvLinePriceTier();
         const priceVal = getItemSalePriceForUnit(item, tier, finalUnit, curr);
-        document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
+        document.getElementById('inv-item-price').value = priceVal > 0 ? formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4) : '';
         if (typeof syncInvQuickAmtChipsUI === 'function') syncInvQuickAmtChipsUI();
         if (typeof syncInvQuickQtyChipsUI === 'function') syncInvQuickQtyChipsUI();
         if (typeof focusSmartInvoiceItemField === 'function') focusSmartInvoiceItemField(item.id);
@@ -7411,9 +7410,9 @@
         priceVal = curr === 'USD' ? costUsd : roundSyp(costUsd * rate);
       }
       invLineInputMode = 'qty';
-      document.getElementById('inv-item-price').value = formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4);
+      document.getElementById('inv-item-price').value = priceVal > 0 ? formatNumForInput(priceVal, curr === 'SYP' ? 0 : 4) : '';
       const qty = Number(document.getElementById('inv-item-qty').value || 0);
-      document.getElementById('inv-item-line-total').value = qty > 0 ? formatNumForInput(qty * priceVal, curr === 'SYP' ? 0 : 3) : '';
+      document.getElementById('inv-item-line-total').value = (qty > 0 && priceVal > 0) ? formatNumForInput(qty * priceVal, curr === 'SYP' ? 0 : 3) : '';
       syncInvLineTotalUI(qty > 0 ? 'price' : 'qty');
       if (typeof syncInvQuickAmtChipsUI === 'function') syncInvQuickAmtChipsUI();
       if (typeof syncInvQuickQtyChipsUI === 'function') syncInvQuickQtyChipsUI();

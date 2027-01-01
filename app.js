@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v193 — CORE ENGINE (Clean Blank Invoice Inputs: Zero Placeholders/Zeros in Qty, Price & Total)
+// POS SMART ERP v194 — CORE ENGINE (Always Focus Quantity Immediately After Item Selection in All Invoices)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 193;
-    const APP_VERSION_LABEL = 'v193';
+    const APP_VERSION_NUM = 194;
+    const APP_VERSION_LABEL = 'v194';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -5388,22 +5388,8 @@
     }
 
     function focusSmartInvoiceItemField(itemId) {
-      const invT = document.getElementById('inv-type')?.value || '';
-      const invC = document.getElementById('inv-currency')?.value || 'SYP';
-      const pickedIt = (state.items || []).find(x => Number(x.id) === Number(itemId));
-      const saleU = document.getElementById('inv-sale-unit')?.value === 'piece' ? 'piece' : 'base';
-      const pVal = parseFormattedNum(document.getElementById('inv-item-price')?.value);
-      const caps = typeof getInvLineTotalCapabilities === 'function' ? getInvLineTotalCapabilities() : { locked: false };
-      const preferTotal = Boolean(
-        invT.startsWith('sale')
-        && invC === 'SYP'
-        && pickedIt
-        && !isItemIntegerOnly(pickedIt, saleU)
-        && pVal > 0
-        && !caps.locked
-      );
-      const targetId = preferTotal ? 'inv-item-line-total' : 'inv-item-qty';
-      const target = document.getElementById(targetId);
+      // v194: Always focus Quantity (#inv-item-qty) immediately in all invoice cases
+      const target = document.getElementById('inv-item-qty');
       if (!target) return;
       // Synchronous focus inside user click gesture so Android Chrome opens the numeric keyboard immediately
       try { target.focus({ preventScroll: true }); } catch { try { target.focus(); } catch {} }
@@ -6990,18 +6976,11 @@
       closeSmartPickerResults(key);
       renderSmartPickerChip(key);
       if (typeof cfg.onSelect === 'function') cfg.onSelect(itemId);
-      let focusTargetId = cfg.focusAfterId;
+      const focusTargetId = cfg.focusAfterId;
       if (key === 'inv') {
-        const invT = document.getElementById('inv-type')?.value || '';
-        const invC = document.getElementById('inv-currency')?.value || 'SYP';
-        const pickedIt = (state.items || []).find(x => Number(x.id) === Number(itemId));
-        const saleU = document.getElementById('inv-sale-unit')?.value === 'piece' ? 'piece' : 'base';
-        const pVal = parseFormattedNum(document.getElementById('inv-item-price')?.value);
-        if (invT.startsWith('sale') && invC === 'SYP' && pickedIt && !isItemIntegerOnly(pickedIt, saleU) && pVal > 0) {
-          focusTargetId = 'inv-item-line-total';
-        }
-      }
-      if (focusTargetId) {
+        if (ipsFocusTimer) { clearTimeout(ipsFocusTimer); ipsFocusTimer = null; }
+        focusSmartInvoiceItemField(itemId);
+      } else if (focusTargetId) {
         if (ipsFocusTimer) clearTimeout(ipsFocusTimer);
         ipsFocusTimer = setTimeout(() => {
           ipsFocusTimer = null;

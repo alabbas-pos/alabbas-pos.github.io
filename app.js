@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v188 — CORE ENGINE (4-FILE ARCHITECTURE: index.html + styles.css + app.js + lazy app-reports.js)
+// POS SMART ERP v189 — CORE ENGINE (4-FILE ARCHITECTURE: Non-Blocking Lazy Reports + Version Guard + Strict Template Delete)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 188;
-    const APP_VERSION_LABEL = 'v188';
+    const APP_VERSION_NUM = 189;
+    const APP_VERSION_LABEL = 'v189';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -1926,7 +1926,10 @@
         document.getElementById('parties-detail-wrap').classList.add('hidden');
       } else if (secId === 'sec-partners') {
         if (!isAdmin) { renderHomeUI(true); return; }
-        runWithReportsModule(() => { if (typeof fetchPartnersDashboard === 'function') fetchPartnersDashboard(); }, 'جاري تجهيز شاشة الشركاء...');
+        runWithReportsModule(
+          () => { if (typeof fetchPartnersDashboard === 'function') fetchPartnersDashboard(); },
+          { hostId: 'sec-partners', title: 'شاشة الشركاء وتوزيع الأرباح' }
+        );
       } else if (secId === 'sec-employees') {
         if (!['admin', 'branch', 'owner'].includes(userProfile?.role)) { renderHomeUI(true); return; }
         if (userProfile?.role === 'branch' && !myBranchPerm('allow_employees', true)) {
@@ -2653,6 +2656,8 @@
       syncReportsSharedFilterChips();
 
       if (panelId === 'rep-panel-summary') {
+        reportsGateSeq++;
+        clearReportsGateUI('rep-detail-wrap');
         fetchDashboardSummary();
       } else {
         runWithReportsModule(() => {
@@ -2674,7 +2679,7 @@
           }
           else if (panelId === 'rep-panel-adjusting') { openAdjSubView('menu', true); }
           else if (panelId === 'rep-panel-journal' && typeof fetchJournalEntries === 'function') { fetchJournalEntries(); }
-        });
+        }, { hostId: 'rep-detail-wrap', title: titleText || 'وحدة التقارير المالية' });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(panelId);
@@ -2690,10 +2695,12 @@
         if (typeof filterRepAccounts === 'function') filterRepAccounts(false);
         const sel = document.getElementById('rep-acc-select');
         if (sel && accountId) { sel.value = String(accountId); if (typeof fetchAccountStatement === 'function') fetchAccountStatement(); }
-      }, '');
+      }, { hostId: 'rep-detail-wrap', title: 'كشف حركة حساب (الأستاذ)' });
     }
 
     function backToReportsMenu() {
+      reportsGateSeq++;
+      clearReportsGateUI('rep-detail-wrap');
       if (activeAdminReportCategory === 'reports') {
         openReportsCategory('reports', true, activeAdminReportsSubGroup === 'hub' ? 'hub' : activeAdminReportsSubGroup);
       } else {
@@ -2703,14 +2710,16 @@
 
     function onReportsFilterChange() {
       if (userProfile?.role !== 'admin') { fetchDashboardSummary(); return; }
-      if (activeAdminReportPanel === 'rep-panel-summary') fetchDashboardSummary();
-      else if (activeAdminReportPanel === 'rep-panel-trial' && typeof fetchTrialBalance === 'function') fetchTrialBalance();
-      else if (activeAdminReportPanel === 'rep-panel-income' && typeof fetchIncomeStatement === 'function') fetchIncomeStatement();
-      else if (activeAdminReportPanel === 'rep-panel-balance' && typeof fetchBalanceSheet === 'function') fetchBalanceSheet();
-      else if (activeAdminReportPanel === 'rep-panel-cashflow' && typeof fetchCashFlowStatement === 'function') fetchCashFlowStatement();
-      else if (activeAdminReportPanel === 'rep-panel-analytics' && typeof fetchFinancialAnalytics === 'function') fetchFinancialAnalytics();
-      else if (activeAdminReportPanel === 'rep-panel-account-stmt' && typeof fetchAccountStatement === 'function') fetchAccountStatement();
-      else if (activeAdminReportPanel === 'rep-panel-journal' && typeof fetchJournalEntries === 'function') fetchJournalEntries();
+      if (activeAdminReportPanel === 'rep-panel-summary') { fetchDashboardSummary(); return; }
+      runWithReportsModule(() => {
+        if (activeAdminReportPanel === 'rep-panel-trial' && typeof fetchTrialBalance === 'function') fetchTrialBalance();
+        else if (activeAdminReportPanel === 'rep-panel-income' && typeof fetchIncomeStatement === 'function') fetchIncomeStatement();
+        else if (activeAdminReportPanel === 'rep-panel-balance' && typeof fetchBalanceSheet === 'function') fetchBalanceSheet();
+        else if (activeAdminReportPanel === 'rep-panel-cashflow' && typeof fetchCashFlowStatement === 'function') fetchCashFlowStatement();
+        else if (activeAdminReportPanel === 'rep-panel-analytics' && typeof fetchFinancialAnalytics === 'function') fetchFinancialAnalytics();
+        else if (activeAdminReportPanel === 'rep-panel-account-stmt' && typeof fetchAccountStatement === 'function') fetchAccountStatement();
+        else if (activeAdminReportPanel === 'rep-panel-journal' && typeof fetchJournalEntries === 'function') fetchJournalEntries();
+      }, { hostId: 'rep-detail-wrap', title: 'وحدة التقارير المالية' });
     }
 
     // =========================================================================
@@ -2900,20 +2909,22 @@
       if (hub) hub.classList.add('hidden');
       document.getElementById(tabId)?.classList.remove('hidden');
       setSubScreenTitle(ADJ_SUB_TITLES[tabId] || 'التسويات والافتتاحي والإقفال');
-      if (tabId === 'adj-tab-entries') {
-        syncAcctFormCurrencyTabs('adj-ent-currency', 'adj-ent-curr-tabs');
-        if (typeof onAdjustingTypeChange === 'function') onAdjustingTypeChange();
-      } else if (tabId === 'adj-tab-cashbox') {
-        syncAcctFormCurrencyTabs('cbadj-currency', 'cbadj-curr-tabs');
-        if (typeof initCashboxAdjustmentTab === 'function') initCashboxAdjustmentTab();
-      } else if (tabId === 'adj-tab-opening') {
-        syncAcctFormCurrencyTabs('opn-currency', 'opn-curr-tabs');
-        if (typeof onOpeningKindChange === 'function') onOpeningKindChange();
-      } else if (tabId === 'adj-tab-fx-reval') {
-        const rEl = document.getElementById('fxr-rate');
-        if (rEl) rEl.value = state.settings.exchange_rate || 15000;
-        if (typeof previewFxRevaluation === 'function') previewFxRevaluation();
-      }
+      runWithReportsModule(() => {
+        if (tabId === 'adj-tab-entries') {
+          syncAcctFormCurrencyTabs('adj-ent-currency', 'adj-ent-curr-tabs');
+          if (typeof onAdjustingTypeChange === 'function') onAdjustingTypeChange();
+        } else if (tabId === 'adj-tab-cashbox') {
+          syncAcctFormCurrencyTabs('cbadj-currency', 'cbadj-curr-tabs');
+          if (typeof initCashboxAdjustmentTab === 'function') initCashboxAdjustmentTab();
+        } else if (tabId === 'adj-tab-opening') {
+          syncAcctFormCurrencyTabs('opn-currency', 'opn-curr-tabs');
+          if (typeof onOpeningKindChange === 'function') onOpeningKindChange();
+        } else if (tabId === 'adj-tab-fx-reval') {
+          const rEl = document.getElementById('fxr-rate');
+          if (rEl) rEl.value = state.settings.exchange_rate || 15000;
+          if (typeof previewFxRevaluation === 'function') previewFxRevaluation();
+        }
+      }, { hostId: 'rep-detail-wrap', title: ADJ_SUB_TITLES[tabId] || 'التسويات والافتتاحي والإقفال' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!skipPush) pushNavHistory(tabId);
     }
@@ -3622,56 +3633,205 @@
     }
 
     // =========================================================================
-    // v188: ROLE-AWARE LAZY LOADER FOR app-reports.js (Admin & Owner Only)
+    // v189: NON-BLOCKING LAZY LOADER, VERSION-MATCH GUARD & RETRY GATE FOR app-reports.js
     // =========================================================================
     let reportsModuleLoadPromise = null;
+    let lastReportsModuleErrorReason = null; // null | 'network' | 'version_mismatch'
+    let reportsGateSeq = 0;
+    let lastReportsGateRetryCtx = null;
+
+    function isReportsModuleReady() {
+      return window.__posSmartReportsReady === true
+        && Number(window.__posSmartReportsVersion || 0) === APP_VERSION_NUM;
+    }
+
+    function showAppVersionMismatchGuard(detailsText, targetVer = APP_VERSION_NUM) {
+      if (typeof window.__posSmartShowVersionMismatchGuard === 'function') {
+        window.__posSmartShowVersionMismatchGuard(detailsText, targetVer);
+        return;
+      }
+      // Fallback when an older cached index.html (without v189 inline helper) loaded newer app.js
+      window.__posSmartVersionMismatchLocked = true;
+      saveAllActiveDraftsSafe();
+      document.documentElement.classList.remove('boot-checking');
+      const overlay = document.getElementById('system-lock-overlay');
+      if (overlay) {
+        const ico = document.getElementById('sys-lock-ico');
+        const ttl = document.getElementById('sys-lock-title');
+        const msg = document.getElementById('sys-lock-msg');
+        const note = document.getElementById('sys-lock-note');
+        const act = document.getElementById('sys-lock-actions');
+        if (ico) ico.textContent = '🔄';
+        if (ttl) ttl.textContent = 'تحديث جديد جاهز للواجهة';
+        if (msg) msg.textContent = `تم اكتشاف اختلاف إصدار بين ملفات الواجهة المخزّنة في المتصفح (${detailsText || 'نسخة مختلطة'}). يرجى التحديث الآن لضمان تطابق جميع الشاشات ومنع أي تعارض.`;
+        if (note) note.textContent = '💾 مسوداتك وفواتيرك غير المرحّلة محفوظة بأمان على جهازك، ولن يتم إعادة إرسال أي مستند عند التحديث.';
+        if (act) {
+          act.innerHTML =
+            `<button type="button" class="btn-primary" style="min-width:170px;" onclick="forceReloadNewVersion(${Number(targetVer || APP_VERSION_NUM)})">🔄 تحديث الواجهة الآن</button>` +
+            `<button type="button" class="btn-outline" onclick="dismissAppVersionMismatchGuard()">لاحقاً</button>`;
+        }
+        overlay.classList.remove('hidden');
+      } else if (typeof toast === 'function') {
+        toast('تحديث جديد جاهز للواجهة — مسوداتك محفوظة، يرجى تحديث الصفحة', 'warning');
+      }
+    }
+
+    function dismissAppVersionMismatchGuard() {
+      window.__posSmartVersionMismatchLocked = false;
+      document.getElementById('system-lock-overlay')?.classList.add('hidden');
+    }
+
+    function clearReportsGateUI(hostId = null) {
+      const hosts = hostId ? [hostId] : ['rep-detail-wrap', 'sec-partners', 'sec-owner'];
+      hosts.forEach(hid => {
+        const hostEl = document.getElementById(hid);
+        if (!hostEl) return;
+        const gateEl = hostEl.querySelector(':scope > .rep-lazy-gate-card');
+        if (gateEl) gateEl.remove();
+        hostEl.querySelectorAll('[data-rep-gate-hidden="1"]').forEach(el => {
+          el.classList.remove('hidden');
+          delete el.dataset.repGateHidden;
+        });
+      });
+    }
+
+    function showReportsGateUI(hostId, mode, titleText = 'وحدة التقارير المالية') {
+      const hostEl = hostId ? document.getElementById(hostId) : null;
+      if (!hostEl) return;
+      // Hide currently visible sibling children so an empty report never looks "ready"
+      Array.from(hostEl.children).forEach(ch => {
+        if (ch.classList.contains('rep-lazy-gate-card')) return;
+        if (!ch.classList.contains('hidden')) {
+          ch.classList.add('hidden');
+          ch.dataset.repGateHidden = '1';
+        }
+      });
+      let gateEl = hostEl.querySelector(':scope > .rep-lazy-gate-card');
+      if (!gateEl) {
+        gateEl = document.createElement('div');
+        gateEl.className = 'card rep-lazy-gate-card';
+        gateEl.style.cssText = 'text-align:center;padding:22px 16px;margin-bottom:12px;';
+        hostEl.prepend(gateEl);
+      }
+      const safeTitle = escapeHtmlText(titleText || 'وحدة التقارير المالية');
+      if (mode === 'loading') {
+        gateEl.innerHTML = `
+          <div style="font-size:28px;margin-bottom:6px;">⏳</div>
+          <div class="font-bold" style="font-size:15px;color:var(--secondary);margin-bottom:4px;">جاري تجهيز ${safeTitle}...</div>
+          <div class="text-xs text-muted">يتم تحميل وحدة التقارير المالية (app-reports.js) تلقائياً — يرجى الانتظار لحظات</div>`;
+      } else if (mode === 'version_mismatch') {
+        gateEl.innerHTML = `
+          <div style="font-size:28px;margin-bottom:6px;">🔄</div>
+          <div class="font-bold" style="font-size:15px;color:var(--warning);margin-bottom:6px;">تعارض في إصدار ملف التقارير المخزّن</div>
+          <div class="text-xs text-muted mb-2">يحمل المتصفح نسخة قديمة من وحدة التقارير لا تطابق الإصدار الحالي (${APP_VERSION_LABEL}). مسوداتك محفوظة بأمان.</div>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button type="button" class="btn-primary btn-sm" onclick="forceReloadNewVersion(${APP_VERSION_NUM})">🔄 تحديث الواجهة الآن</button>
+            <button type="button" class="btn-outline btn-sm" onclick="retryActiveReportsGate()">إعادة المحاولة</button>
+          </div>`;
+      } else {
+        gateEl.innerHTML = `
+          <div style="font-size:28px;margin-bottom:6px;">📡</div>
+          <div class="font-bold" style="font-size:15px;color:var(--danger);margin-bottom:6px;">تعذّر تحميل ${safeTitle}</div>
+          <div class="text-xs text-muted mb-2">تقطّع الاتصال أو تأخّر تحميل ملف التقارير (app-reports.js). تحقق من الشبكة ثم اضغط «إعادة المحاولة».</div>
+          <button type="button" class="btn-primary btn-sm" style="min-width:165px;" onclick="retryActiveReportsGate()">🔄 إعادة المحاولة</button>`;
+      }
+    }
+
+    function retryActiveReportsGate() {
+      const ctx = lastReportsGateRetryCtx;
+      if (!ctx || typeof ctx.fn !== 'function') {
+        ensureReportsModuleLoaded(false);
+        return;
+      }
+      runWithReportsModule(ctx.fn, ctx.opts);
+    }
+
     function ensureReportsModuleLoaded(silent = false) {
-      if (window.__posSmartReportsReady === true) return Promise.resolve(true);
+      if (isReportsModuleReady()) return Promise.resolve(true);
       if (reportsModuleLoadPromise) return reportsModuleLoadPromise;
 
       const loadOnce = (url, timeoutMs) => new Promise((resolve) => {
         const sc = document.createElement('script');
         let done = false;
-        const finish = (ok) => {
+        const finish = (status) => {
           if (done) return;
           done = true;
           clearTimeout(tid);
-          if (!ok) { try { sc.remove(); } catch {} }
-          resolve(ok);
+          if (status !== 'ok') { try { sc.remove(); } catch {} }
+          resolve(status);
         };
-        const tid = setTimeout(() => finish(false), timeoutMs);
+        const tid = setTimeout(() => finish('network'), timeoutMs);
         sc.src = url;
         sc.async = true;
-        sc.onload = () => finish(window.__posSmartReportsReady === true);
-        sc.onerror = () => finish(false);
+        sc.onload = () => {
+          if (window.__posSmartReportsReady === true) {
+            const repVer = Number(window.__posSmartReportsVersion || 0);
+            if (repVer === APP_VERSION_NUM) {
+              finish('ok');
+            } else {
+              window.__posSmartReportsReady = false;
+              finish('version_mismatch');
+            }
+          } else {
+            finish('network');
+          }
+        };
+        sc.onerror = () => finish('network');
         document.body.appendChild(sc);
       });
 
       reportsModuleLoadPromise = (async () => {
-        let ok = await loadOnce(`app-reports.js?v=${APP_VERSION_NUM}`, 20000);
-        if (!ok && navigator.onLine) {
-          await new Promise(r => setTimeout(r, 900));
-          ok = await loadOnce(`app-reports.js?v=${APP_VERSION_NUM}&r=${Date.now()}`, 22000);
+        lastReportsModuleErrorReason = null;
+        let st = await loadOnce(`app-reports.js?v=${APP_VERSION_NUM}`, 12000);
+        if (st !== 'ok' && navigator.onLine) {
+          await new Promise(r => setTimeout(r, 600));
+          st = await loadOnce(`app-reports.js?v=${APP_VERSION_NUM}&r=${Date.now()}`, 14000);
         }
-        if (!ok) {
-          reportsModuleLoadPromise = null;
-          if (!silent && typeof toast === 'function') {
-            toast('تعذّر تحميل وحدة التقارير المالية (app-reports.js) — تحقق من الإنترنت وأعد المحاولة', 'error');
-          }
+        if (st === 'ok') {
+          lastReportsModuleErrorReason = null;
+          return true;
         }
-        return ok;
+        reportsModuleLoadPromise = null;
+        lastReportsModuleErrorReason = st;
+        if (st === 'version_mismatch') {
+          showAppVersionMismatchGuard(`app.js v${APP_VERSION_NUM} ≠ app-reports.js v${window.__posSmartReportsVersion || '?'}`, APP_VERSION_NUM);
+        } else if (!silent && typeof toast === 'function') {
+          toast('تعذّر تحميل وحدة التقارير المالية (app-reports.js) — تحقق من الإنترنت وأعد المحاولة', 'error');
+        }
+        return false;
       })();
       return reportsModuleLoadPromise;
     }
 
-    function runWithReportsModule(fn, loadingMsg = 'جاري تجهيز وحدة التقارير...') {
-      if (window.__posSmartReportsReady === true) {
+    function runWithReportsModule(fn, optsOrMsg = 'جاري تجهيز وحدة التقارير...') {
+      const opts = (optsOrMsg && typeof optsOrMsg === 'object')
+        ? optsOrMsg
+        : { loadingMsg: typeof optsOrMsg === 'string' ? optsOrMsg : '' };
+      const hostId = opts.hostId || null;
+      const titleText = opts.title || 'وحدة التقارير المالية';
+
+      if (isReportsModuleReady()) {
+        if (hostId) clearReportsGateUI(hostId);
         if (typeof fn === 'function') fn();
         return;
       }
-      if (loadingMsg && typeof toast === 'function') toast(loadingMsg, 'info');
-      ensureReportsModuleLoaded(false).then((ok) => {
-        if (ok && typeof fn === 'function') fn();
+
+      const mySeq = ++reportsGateSeq;
+      lastReportsGateRetryCtx = { fn, opts };
+      if (hostId) {
+        showReportsGateUI(hostId, 'loading', titleText);
+      } else if (opts.loadingMsg && typeof toast === 'function') {
+        toast(opts.loadingMsg, 'info');
+      }
+
+      ensureReportsModuleLoaded(Boolean(hostId)).then((ok) => {
+        if (mySeq !== reportsGateSeq) return;
+        if (ok) {
+          if (hostId) clearReportsGateUI(hostId);
+          if (typeof fn === 'function') fn();
+        } else if (hostId) {
+          showReportsGateUI(hostId, lastReportsModuleErrorReason === 'version_mismatch' ? 'version_mismatch' : 'error', titleText);
+        }
       });
     }
 
@@ -3698,7 +3858,12 @@
       const isPurch = role === 'purchasing';
       const isBranch = role === 'branch';
       const isOwner = role === 'owner';
-      const reportsModTask = (isAdmin || isOwner) ? ensureReportsModuleLoaded(false) : Promise.resolve(true);
+      // v189: Check HTML/JS version alignment (catches stale cached index.html loading newer app.js)
+      if (typeof window.__posSmartHtmlVersion !== 'number' || Number(window.__posSmartHtmlVersion) !== APP_VERSION_NUM) {
+        showAppVersionMismatchGuard(`HTML v${window.__posSmartHtmlVersion || 'قديم'} ≠ JS v${APP_VERSION_NUM}`, APP_VERSION_NUM);
+      }
+      // v189: Non-blocking background preload of app-reports.js for Admin & Owner (never delays boot)
+      if (isAdmin || isOwner) ensureReportsModuleLoaded(true);
 
       document.body.classList.toggle('role-purchasing', isPurch);
       document.getElementById('admin-home-grid').classList.toggle('hidden', !isAdmin);
@@ -3799,7 +3964,6 @@
       });
 
       document.documentElement.classList.remove('boot-checking');
-      if (isAdmin || isOwner) await reportsModTask;
       await refreshAllData();
       startSystemStatusWatcher();
       if (typeof ensureRealtimeSyncChannel === 'function') ensureRealtimeSyncChannel();
@@ -16935,9 +17099,28 @@
           return;
         }
         try {
-          const { error } = await sb.from('mfg_templates').delete().eq('id', tpl.dbId).select('id');
+          const { data: delRows, error } = await sb.from('mfg_templates').delete().eq('id', tpl.dbId).select('id');
           if (error) {
             toast(`⚠️ تعذّر حذف القالب من السيرفر (${error.message}) — لم يُحذف القالب`, 'error');
+            return;
+          }
+          if (!Array.isArray(delRows) || delRows.length === 0) {
+            // v189: 0 rows deleted -> verify actual server state before modifying local list
+            const { data: chkRows, error: chkErr } = await sb.from('mfg_templates').select('id').eq('id', tpl.dbId).limit(1);
+            if (chkErr) {
+              toast('⚠️ لم يؤكّد السيرفر حذف القالب (0 صفوف متأثرة) — أعد التحميل للتحقق قبل المحاولة مجدداً', 'warning');
+              return;
+            }
+            if (Array.isArray(chkRows) && chkRows.length > 0) {
+              toast('⚠️ لم يتم حذف القالب من السيرفر (تحقق من صلاحية الحذف) — بقي القالب محفوظاً', 'error');
+              return;
+            }
+            const syncedNext = list.filter(t => t.id !== activeMfgTemplateId);
+            activeMfgTemplateId = null;
+            activeMfgTemplateScale = 1;
+            mfgTemplateReviewState = null;
+            saveMfgTemplatesLocalCache(syncedNext);
+            toast('القالب محذوف مسبقاً من السيرفر — تمت مزامنة القائمة المحلية', 'info');
             return;
           }
         } catch (err) {
@@ -22890,10 +23073,11 @@ ${parts.join(' • ')}
     }
 
     function forceReloadNewVersion(targetVer) {
+      saveAllActiveDraftsSafe();
       try {
         const u = new URL(window.location.href);
-        u.searchParams.set('v', String(targetVer || APP_VERSION_NUM));
-        u.searchParams.set('t', String(Date.now()));
+        u.searchParams.set('_v', String(targetVer || APP_VERSION_NUM));
+        u.searchParams.set('_t', String(Date.now()));
         window.location.replace(u.toString());
       } catch {
         window.location.reload();
@@ -22901,7 +23085,7 @@ ${parts.join(' • ')}
     }
 
     function applySystemLockState(st) {
-      if (sessionExpiredLocked) return;
+      if (sessionExpiredLocked || window.__posSmartVersionMismatchLocked) return;
       if (!st || !userProfile) return;
       const isAdmin = userProfile.role === 'admin';
       const banner = document.getElementById('admin-maint-banner');
@@ -28389,14 +28573,22 @@ ${reasons.join(' • ')}
         setActiveBottomNav(navMap[panelId] || 'home');
       }
 
-      if (panelId === 'own-panel-major-units') renderMajorUnitPriceList();
-      else if (panelId === 'own-panel-custom-prices') renderCustomPriceListScreen();
-      else if (panelId === 'own-panel-exec' || panelId === 'own-panel-price-audit' || panelId === 'own-panel-liquidity') {
+      if (panelId === 'own-panel-major-units') {
+        reportsGateSeq++;
+        clearReportsGateUI('sec-owner');
+        renderMajorUnitPriceList();
+      } else if (panelId === 'own-panel-custom-prices') {
+        reportsGateSeq++;
+        clearReportsGateUI('sec-owner');
+        renderCustomPriceListScreen();
+      } else if (panelId === 'own-panel-exec' || panelId === 'own-panel-price-audit' || panelId === 'own-panel-liquidity') {
         runWithReportsModule(() => {
           if (panelId === 'own-panel-exec' && typeof fetchOwnerFinancialCockpit === 'function') fetchOwnerFinancialCockpit();
           else if (panelId === 'own-panel-price-audit' && typeof backToAuditHubMenu === 'function') backToAuditHubMenu(true);
           else if (panelId === 'own-panel-liquidity' && typeof fetchOwnerDistAndBranches === 'function') fetchOwnerDistAndBranches();
-        });
+        }, { hostId: 'sec-owner', title: titleText || 'تقارير المالك والرقابة' });
+      } else {
+        clearReportsGateUI('sec-owner');
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });

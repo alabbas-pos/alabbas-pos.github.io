@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v188 — LAZY MODULE: ERP ACCOUNTING REPORTS, PARTNERS & OWNER SUITE
+// POS SMART ERP v189 — LAZY MODULE: ERP ACCOUNTING REPORTS, PARTNERS & OWNER SUITE
 // Loaded automatically on-demand for Admin & Owner roles (Zero download for POS Branches / Purchasing)
 // =========================================================================
 
@@ -5935,5 +5935,6 @@
     }
 
 
-// Signal readiness to Core loader (ensureReportsModuleLoaded)
+// Signal readiness and exact version to Core loader (ensureReportsModuleLoaded)
+window.__posSmartReportsVersion = 189;
 window.__posSmartReportsReady = true;

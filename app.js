@@ -26033,7 +26033,11 @@ ${parts.join(' • ')}
       const r = Number(d.exchange_rate || state.settings?.exchange_rate || 15000);
       const fVal = (v) => fmtMoney(v || 0, curr, r);
 
-      // Pure numeric cell formatter (no repeated unit -> fits cleanly inside A4 & keeps minus sign attached)
+      // Pure numeric cell formatter + zero detector (centered, dimmed zeros, BiDi-safe minus)
+      const isZeroNum = (usdVal) => {
+        const n = Number(usdVal || 0);
+        return isSyp ? roundSyp(n * r) === 0 : Math.abs(n) < 0.0005;
+      };
       const fCellNum = (usdVal) => {
         const n = Number(usdVal || 0);
         if (isSyp) {
@@ -26074,18 +26078,26 @@ ${parts.join(' • ')}
       };
 
       const currUnit = isSyp ? 'ل.س' : '$';
-      const bodyRowsHtml = enriched.map((b, i) => `
+      const bodyRowsHtml = enriched.map((b, i) => {
+        const zSales = isZeroNum(b.net_sales_usd);
+        const zGross = isZeroNum(b.gross_profit_usd);
+        const zOpex = isZeroNum(b.opex_usd);
+        const zNet = isZeroNum(b.net_profit_usd);
+        const zStock = isZeroNum(b.stock_usd);
+        const zMargin = b.net_margin_pct == null;
+        return `
         <tr>
           <td class="center" style="width:22px;"><bdi dir="ltr">${i + 1}</bdi></td>
           <td class="bold" style="text-align:right;white-space:nowrap;">${escapeHtmlText(b.branch_name || getBranchName(b.branch_id))}</td>
-          <td class="ed-num-col bold">${fCellNum(b.net_sales_usd)}</td>
-          <td class="ed-num-col">${fCellNum(b.gross_profit_usd)}</td>
-          <td class="ed-num-col" style="color:#b91c1c;">${fCellNum(b.opex_usd)}</td>
-          <td class="ed-num-col bold" style="color:${Number(b.net_profit_usd || 0) >= 0 ? '#15803d' : '#b91c1c'};">${fCellNum(b.net_profit_usd)}</td>
-          <td class="ed-num-col bold">${b.net_margin_pct == null ? '—' : b.net_margin_pct + '%'}</td>
-          <td class="bold" style="text-align:left;line-height:1.4;white-space:nowrap;">${fmtPdfLiq(b._sypNat, b._usdNat)}</td>
-          <td class="ed-num-col">${fCellNum(b.stock_usd)}</td>
-        </tr>`).join('');
+          <td class="ed-num-col ${zSales ? 'ed-zero-val' : 'bold'}">${fCellNum(b.net_sales_usd)}</td>
+          <td class="ed-num-col ${zGross ? 'ed-zero-val' : ''}">${fCellNum(b.gross_profit_usd)}</td>
+          <td class="ed-num-col ${zOpex ? 'ed-zero-val' : ''}" style="${zOpex ? '' : 'color:#b91c1c;'}">${fCellNum(b.opex_usd)}</td>
+          <td class="ed-num-col ${zNet ? 'ed-zero-val' : 'bold'}" style="${zNet ? '' : `color:${Number(b.net_profit_usd || 0) >= 0 ? '#15803d' : '#b91c1c'};`}">${fCellNum(b.net_profit_usd)}</td>
+          <td class="ed-num-col ${zMargin ? 'ed-zero-val' : 'bold'}">${zMargin ? '—' : b.net_margin_pct + '%'}</td>
+          <td class="ed-liq-col bold">${fmtPdfLiq(b._sypNat, b._usdNat)}</td>
+          <td class="ed-num-col ${zStock ? 'ed-zero-val' : ''}">${fCellNum(b.stock_usd)}</td>
+        </tr>`;
+      }).join('');
 
       const footHtml = `
         <tr class="ed-total-row">
@@ -26095,7 +26107,7 @@ ${parts.join(' • ')}
           <td class="ed-num-col" style="color:#b91c1c;">${fCellNum(tot.opex)}</td>
           <td class="ed-num-col" style="color:${tot.net >= 0 ? '#14532d' : '#b91c1c'};">${fCellNum(tot.net)}</td>
           <td class="ed-num-col">${totMargin}</td>
-          <td style="text-align:left;line-height:1.4;white-space:nowrap;">${fmtPdfLiq(tot.cashSyp, tot.cashUsd)}</td>
+          <td class="ed-liq-col">${fmtPdfLiq(tot.cashSyp, tot.cashUsd)}</td>
           <td class="ed-num-col">${fCellNum(tot.stock)}</td>
         </tr>`;
 
@@ -26111,7 +26123,7 @@ ${parts.join(' • ')}
               <th class="ed-num-col">المصاريف</th>
               <th class="ed-num-col">صافي الربح</th>
               <th class="ed-num-col">الهامش</th>
-              <th style="text-align:left;">السيولة (ل.س / $)</th>
+              <th class="ed-liq-col">السيولة (ل.س / $)</th>
               <th class="ed-num-col">المخزون</th>
             </tr>
           </thead>

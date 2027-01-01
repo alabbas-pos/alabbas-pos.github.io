@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v189 — CORE ENGINE (4-FILE ARCHITECTURE: Non-Blocking Lazy Reports + Version Guard + Strict Template Delete)
+// POS SMART ERP v190 — CORE ENGINE (Audit 64: Backup v3 + Non-Retry Mismatch + Strict Version Lock + Verified Drafts + RPC Template Delete)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 189;
-    const APP_VERSION_LABEL = 'v189';
+    const APP_VERSION_NUM = 190;
+    const APP_VERSION_LABEL = 'v190';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -3286,15 +3286,67 @@
     }
 
     function saveAllActiveDraftsSafe() {
-      try { if (typeof saveInvoiceDraft === 'function' && invLines?.length) saveInvoiceDraft(); } catch {}
-      try { if (typeof saveTransferDraft === 'function' && trfLines?.length) saveTransferDraft(); } catch {}
-      try { if (typeof saveAdjustmentDraft === 'function' && adjLines?.length) saveAdjustmentDraft(); } catch {}
+      const saved = [];
+      const failed = [];
+      const trySaveAndVerify = (label, hasData, saveFn, getKeyFn) => {
+        if (!hasData || typeof saveFn !== 'function') return;
+        try {
+          saveFn();
+          const key = typeof getKeyFn === 'function' ? getKeyFn() : null;
+          if (key) {
+            const verifyRaw = localStorage.getItem(key);
+            if (!verifyRaw) throw new Error('Storage verify failed');
+          }
+          saved.push(label);
+        } catch {
+          failed.push(label);
+        }
+      };
+
+      trySaveAndVerify('مسودة الفاتورة', Array.isArray(invLines) && invLines.length > 0, typeof saveInvoiceDraft === 'function' ? saveInvoiceDraft : null, typeof getDraftStorageKey === 'function' ? getDraftStorageKey : null);
+      trySaveAndVerify('مسودة التحويل المخزني', Array.isArray(trfLines) && trfLines.length > 0, typeof saveTransferDraft === 'function' ? saveTransferDraft : null, typeof getTrfDraftKey === 'function' ? getTrfDraftKey : null);
+      trySaveAndVerify('مسودة التسوية المخزنية', Array.isArray(adjLines) && adjLines.length > 0, typeof saveAdjustmentDraft === 'function' ? saveAdjustmentDraft : null, typeof getAdjDraftKey === 'function' ? getAdjDraftKey : null);
+
+      return {
+        ok: failed.length === 0,
+        hadDrafts: (saved.length + failed.length) > 0,
+        saved,
+        failed
+      };
+    }
+
+    function formatDraftSaveNotice(res) {
+      if (res && Array.isArray(res.failed) && res.failed.length > 0) {
+        return {
+          isWarn: true,
+          text: `⚠️ تعذّر حفظ (${res.failed.join('، ')}) في ذاكرة المتصفح — قد تكون مساحة التخزين ممتلئة أو التصفح الخاص مفعّلاً؛ انسخ البيانات المهمة قبل التحديث.`
+        };
+      }
+      if (res && Array.isArray(res.saved) && res.saved.length > 0) {
+        return {
+          isWarn: false,
+          text: `✓ تم تأكيد حفظ (${res.saved.join('، ')}) محلياً على جهازك، ولن يُعاد إرسال أي مستند تلقائياً. (الحقول المؤقتة في الشاشات الأخرى غير المحفوظة تُفرَّغ عند التحديث).`
+        };
+      }
+      return {
+        isWarn: false,
+        text: 'ℹ️ لا توجد مسودات فواتير أو تحويلات أو تسويات نشطة حالياً — لن يُعاد إرسال أي مستند تلقائياً. (أي مدخلات مؤقتة لم تُحفظ في النماذج الأخرى ستُفرَّغ عند التحديث).'
+      };
+    }
+
+    function applyLockOverlayDraftNotice(noteEl, saveRes) {
+      if (!noteEl) return;
+      const notice = formatDraftSaveNotice(saveRes);
+      noteEl.textContent = notice.text;
+      noteEl.style.background = notice.isWarn ? '#fef2f2' : '';
+      noteEl.style.borderColor = notice.isWarn ? '#fca5a5' : '';
+      noteEl.style.color = notice.isWarn ? '#991b1b' : '';
     }
 
     function showSessionExpiredOverlay() {
       if (sessionExpiredLocked) return;
       sessionExpiredLocked = true;
-      saveAllActiveDraftsSafe();
+      const saveRes = saveAllActiveDraftsSafe();
       const overlay = document.getElementById('system-lock-overlay');
       const icoEl = document.getElementById('sys-lock-ico');
       const titleEl = document.getElementById('sys-lock-title');
@@ -3302,13 +3354,13 @@
       const noteEl = document.getElementById('sys-lock-note');
       const actEl = document.getElementById('sys-lock-actions');
       if (!overlay) {
-        toast('انتهت جلسة الدخول — مسوداتك محفوظة، يرجى إعادة تسجيل الدخول', 'error');
+        toast(saveRes.ok ? 'انتهت جلسة الدخول — يرجى إعادة تسجيل الدخول' : 'انتهت جلسة الدخول — ⚠️ تعذّر حفظ بعض المسودات محلياً، انسخ بياناتك قبل إعادة الدخول', 'error');
         return;
       }
       icoEl.textContent = '🔐';
       titleEl.textContent = 'انتهت جلسة الدخول';
       msgEl.textContent = 'انتهت صلاحية الجلسة الحالية (أو تم فتح الحساب من جهاز/متصفح آخر). اضغط الزر أدناه لإعادة تسجيل الدخول والمتابعة فوراً.';
-      noteEl.textContent = '💾 مسوداتك وفواتيرك غير المرحّلة محفوظة بأمان على هذا الجهاز ولن تضيع.';
+      applyLockOverlayDraftNotice(noteEl, saveRes);
       actEl.innerHTML = `<button type="button" class="btn-primary" style="min-width:190px;" onclick="reloginAfterSessionExpired()">إعادة تسجيل الدخول الآن</button>`;
       overlay.classList.remove('hidden');
     }
@@ -3633,15 +3685,18 @@
     }
 
     // =========================================================================
-    // v189: NON-BLOCKING LAZY LOADER, VERSION-MATCH GUARD & RETRY GATE FOR app-reports.js
+    // v190: NON-BLOCKING LAZY LOADER, STRICT VERSION GUARD & SAFE RETRY GATE FOR app-reports.js
     // =========================================================================
     let reportsModuleLoadPromise = null;
     let lastReportsModuleErrorReason = null; // null | 'network' | 'version_mismatch'
+    let reportsVersionMismatchDetected = false;
+    let reportsMismatchDetailText = '';
     let reportsGateSeq = 0;
     let lastReportsGateRetryCtx = null;
 
     function isReportsModuleReady() {
-      return window.__posSmartReportsReady === true
+      return !reportsVersionMismatchDetected
+        && window.__posSmartReportsReady === true
         && Number(window.__posSmartReportsVersion || 0) === APP_VERSION_NUM;
     }
 
@@ -3650,9 +3705,9 @@
         window.__posSmartShowVersionMismatchGuard(detailsText, targetVer);
         return;
       }
-      // Fallback when an older cached index.html (without v189 inline helper) loaded newer app.js
+      // Strict non-dismissible fallback when an older cached index.html loaded newer app.js
       window.__posSmartVersionMismatchLocked = true;
-      saveAllActiveDraftsSafe();
+      const saveRes = saveAllActiveDraftsSafe();
       document.documentElement.classList.remove('boot-checking');
       const overlay = document.getElementById('system-lock-overlay');
       if (overlay) {
@@ -3662,23 +3717,16 @@
         const note = document.getElementById('sys-lock-note');
         const act = document.getElementById('sys-lock-actions');
         if (ico) ico.textContent = '🔄';
-        if (ttl) ttl.textContent = 'تحديث جديد جاهز للواجهة';
-        if (msg) msg.textContent = `تم اكتشاف اختلاف إصدار بين ملفات الواجهة المخزّنة في المتصفح (${detailsText || 'نسخة مختلطة'}). يرجى التحديث الآن لضمان تطابق جميع الشاشات ومنع أي تعارض.`;
-        if (note) note.textContent = '💾 مسوداتك وفواتيرك غير المرحّلة محفوظة بأمان على جهازك، ولن يتم إعادة إرسال أي مستند عند التحديث.';
+        if (ttl) ttl.textContent = 'تحديث إلزامي لتوحيد إصدار الواجهة';
+        if (msg) msg.textContent = `تم اكتشاف اختلاف إصدار بين ملفات الواجهة المخزّنة في المتصفح (${detailsText || 'نسخة مختلطة'}). تم إيقاف التشغيل مؤقتاً منعاً لأي تعارض — يرجى التحديث الآن للمتابعة بأمان.`;
+        applyLockOverlayDraftNotice(note, saveRes);
         if (act) {
-          act.innerHTML =
-            `<button type="button" class="btn-primary" style="min-width:170px;" onclick="forceReloadNewVersion(${Number(targetVer || APP_VERSION_NUM)})">🔄 تحديث الواجهة الآن</button>` +
-            `<button type="button" class="btn-outline" onclick="dismissAppVersionMismatchGuard()">لاحقاً</button>`;
+          act.innerHTML = `<button type="button" class="btn-primary" style="width:100%;max-width:260px;" onclick="forceReloadNewVersion(${Number(targetVer || APP_VERSION_NUM)})">🔄 تحديث الواجهة الآن</button>`;
         }
         overlay.classList.remove('hidden');
       } else if (typeof toast === 'function') {
-        toast('تحديث جديد جاهز للواجهة — مسوداتك محفوظة، يرجى تحديث الصفحة', 'warning');
+        toast('تحديث إلزامي لتوحيد إصدار الواجهة — يرجى تحديث الصفحة الآن', 'error');
       }
-    }
-
-    function dismissAppVersionMismatchGuard() {
-      window.__posSmartVersionMismatchLocked = false;
-      document.getElementById('system-lock-overlay')?.classList.add('hidden');
     }
 
     function clearReportsGateUI(hostId = null) {
@@ -3698,7 +3746,6 @@
     function showReportsGateUI(hostId, mode, titleText = 'وحدة التقارير المالية') {
       const hostEl = hostId ? document.getElementById(hostId) : null;
       if (!hostEl) return;
-      // Hide currently visible sibling children so an empty report never looks "ready"
       Array.from(hostEl.children).forEach(ch => {
         if (ch.classList.contains('rep-lazy-gate-card')) return;
         if (!ch.classList.contains('hidden')) {
@@ -3723,11 +3770,8 @@
         gateEl.innerHTML = `
           <div style="font-size:28px;margin-bottom:6px;">🔄</div>
           <div class="font-bold" style="font-size:15px;color:var(--warning);margin-bottom:6px;">تعارض في إصدار ملف التقارير المخزّن</div>
-          <div class="text-xs text-muted mb-2">يحمل المتصفح نسخة قديمة من وحدة التقارير لا تطابق الإصدار الحالي (${APP_VERSION_LABEL}). مسوداتك محفوظة بأمان.</div>
-          <div class="flex items-center justify-center gap-2 flex-wrap">
-            <button type="button" class="btn-primary btn-sm" onclick="forceReloadNewVersion(${APP_VERSION_NUM})">🔄 تحديث الواجهة الآن</button>
-            <button type="button" class="btn-outline btn-sm" onclick="retryActiveReportsGate()">إعادة المحاولة</button>
-          </div>`;
+          <div class="text-xs text-muted mb-2">حُمّلت نسخة غير مطابقة من ملف التقارير (${escapeHtmlText(reportsMismatchDetailText || ('≠ ' + APP_VERSION_LABEL))}). يرجى تحديث الصفحة بالكامل لتوحيد الإصدار.</div>
+          <button type="button" class="btn-primary btn-sm" style="min-width:190px;" onclick="forceReloadNewVersion(${APP_VERSION_NUM})">🔄 تحديث الواجهة الآن</button>`;
       } else {
         gateEl.innerHTML = `
           <div style="font-size:28px;margin-bottom:6px;">📡</div>
@@ -3738,6 +3782,10 @@
     }
 
     function retryActiveReportsGate() {
+      if (reportsVersionMismatchDetected) {
+        showAppVersionMismatchGuard(reportsMismatchDetailText || `app.js v${APP_VERSION_NUM} ≠ app-reports.js`, APP_VERSION_NUM);
+        return;
+      }
       const ctx = lastReportsGateRetryCtx;
       if (!ctx || typeof ctx.fn !== 'function') {
         ensureReportsModuleLoaded(false);
@@ -3748,9 +3796,16 @@
 
     function ensureReportsModuleLoaded(silent = false) {
       if (isReportsModuleReady()) return Promise.resolve(true);
+      if (reportsVersionMismatchDetected) {
+        lastReportsModuleErrorReason = 'version_mismatch';
+        showAppVersionMismatchGuard(reportsMismatchDetailText || `app.js v${APP_VERSION_NUM} ≠ app-reports.js`, APP_VERSION_NUM);
+        return Promise.resolve(false);
+      }
       if (reportsModuleLoadPromise) return reportsModuleLoadPromise;
 
       const loadOnce = (url, timeoutMs) => new Promise((resolve) => {
+        window.__posSmartReportsReady = false;
+        window.__posSmartReportsVersion = 0;
         const sc = document.createElement('script');
         let done = false;
         const finish = (status) => {
@@ -3783,7 +3838,8 @@
       reportsModuleLoadPromise = (async () => {
         lastReportsModuleErrorReason = null;
         let st = await loadOnce(`app-reports.js?v=${APP_VERSION_NUM}`, 12000);
-        if (st !== 'ok' && navigator.onLine) {
+        // v190 (M2): NEVER inject a second script on version_mismatch — only retry pure network failures
+        if (st === 'network' && navigator.onLine) {
           await new Promise(r => setTimeout(r, 600));
           st = await loadOnce(`app-reports.js?v=${APP_VERSION_NUM}&r=${Date.now()}`, 14000);
         }
@@ -3794,7 +3850,10 @@
         reportsModuleLoadPromise = null;
         lastReportsModuleErrorReason = st;
         if (st === 'version_mismatch') {
-          showAppVersionMismatchGuard(`app.js v${APP_VERSION_NUM} ≠ app-reports.js v${window.__posSmartReportsVersion || '?'}`, APP_VERSION_NUM);
+          reportsVersionMismatchDetected = true;
+          const gotVer = Number(window.__posSmartReportsVersion || 0);
+          reportsMismatchDetailText = `app.js v${APP_VERSION_NUM} ≠ app-reports.js ${gotVer ? ('v' + gotVer) : 'نسخة قديمة'}`;
+          showAppVersionMismatchGuard(reportsMismatchDetailText, APP_VERSION_NUM);
         } else if (!silent && typeof toast === 'function') {
           toast('تعذّر تحميل وحدة التقارير المالية (app-reports.js) — تحقق من الإنترنت وأعد المحاولة', 'error');
         }
@@ -3858,9 +3917,10 @@
       const isPurch = role === 'purchasing';
       const isBranch = role === 'branch';
       const isOwner = role === 'owner';
-      // v189: Check HTML/JS version alignment (catches stale cached index.html loading newer app.js)
+      // v190 (M3): Strict HTML/JS version alignment — halt boot immediately if files are mixed
       if (typeof window.__posSmartHtmlVersion !== 'number' || Number(window.__posSmartHtmlVersion) !== APP_VERSION_NUM) {
         showAppVersionMismatchGuard(`HTML v${window.__posSmartHtmlVersion || 'قديم'} ≠ JS v${APP_VERSION_NUM}`, APP_VERSION_NUM);
+        return;
       }
       // v189: Non-blocking background preload of app-reports.js for Admin & Owner (never delays boot)
       if (isAdmin || isOwner) ensureReportsModuleLoaded(true);
@@ -17099,32 +17159,31 @@
           return;
         }
         try {
-          const { data: delRows, error } = await sb.from('mfg_templates').delete().eq('id', tpl.dbId).select('id');
+          const { data: res, error } = await sb.rpc('rpc_delete_mfg_template', { p_template_id: Number(tpl.dbId) });
           if (error) {
             toast(`⚠️ تعذّر حذف القالب من السيرفر (${error.message}) — لم يُحذف القالب`, 'error');
             return;
           }
-          if (!Array.isArray(delRows) || delRows.length === 0) {
-            // v189: 0 rows deleted -> verify actual server state before modifying local list
-            const { data: chkRows, error: chkErr } = await sb.from('mfg_templates').select('id').eq('id', tpl.dbId).limit(1);
-            if (chkErr) {
-              toast('⚠️ لم يؤكّد السيرفر حذف القالب (0 صفوف متأثرة) — أعد التحميل للتحقق قبل المحاولة مجدداً', 'warning');
-              return;
-            }
-            if (Array.isArray(chkRows) && chkRows.length > 0) {
-              toast('⚠️ لم يتم حذف القالب من السيرفر (تحقق من صلاحية الحذف) — بقي القالب محفوظاً', 'error');
-              return;
-            }
+          const st = res?.status;
+          if (st === 'forbidden') {
+            toast(`⛔ ${res?.message || 'لا تملك صلاحية حذف هذا القالب'} — بقي القالب محفوظاً`, 'error');
+            return;
+          }
+          if (st === 'not_found') {
             const syncedNext = list.filter(t => t.id !== activeMfgTemplateId);
             activeMfgTemplateId = null;
             activeMfgTemplateScale = 1;
             mfgTemplateReviewState = null;
             saveMfgTemplatesLocalCache(syncedNext);
-            toast('القالب محذوف مسبقاً من السيرفر — تمت مزامنة القائمة المحلية', 'info');
+            toast('القالب غير موجود على السيرفر (محذوف مسبقاً) — تمت مزامنة القائمة المحلية', 'info');
+            return;
+          }
+          if (st !== 'deleted' || res?.deleted !== true) {
+            toast('⚠️ لم يؤكّد السيرفر نتيجة حذف القالب — أعد التحميل للتحقق قبل المحاولة مجدداً', 'warning');
             return;
           }
         } catch (err) {
-          toast(`⚠️ تعذّر حذف القالب من السيرفر (${err?.message || err}) — لم يُحذف القالب`, 'error');
+          toast(`⚠️ تعذّر تأكيد حذف القالب من السيرفر (${err?.message || err}) — أعد التحميل للتحقق`, 'error');
           return;
         }
       }
@@ -23129,10 +23188,11 @@ ${parts.join(' • ')}
 
       const minVer = Number(st.min_app_version || 1);
       if (minVer > APP_VERSION_NUM) {
+        const saveRes = saveAllActiveDraftsSafe();
         icoEl.textContent = '🚀';
         titleEl.textContent = `يتوفر تحديث جديد إلزامي (v${minVer})`;
         msgEl.textContent = `التطبيق مفتوح لديك على نسخة قديمة (v${APP_VERSION_NUM}). يرجى تحديث الصفحة الآن للانتقال إلى النسخة الجديدة (v${minVer}) قبل تنفيذ أي عمليات.`;
-        noteEl.textContent = '💾 مسوداتك محفوظة محلياً ولن تضيع عند التحديث.';
+        applyLockOverlayDraftNotice(noteEl, saveRes);
         actEl.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="forceReloadNewVersion(${minVer})">${uiIcon('refresh')} تحديث التطبيق الآن إلى v${minVer}</button>`;
         overlay.classList.remove('hidden');
         return;
@@ -23228,13 +23288,30 @@ ${parts.join(' • ')}
     }
 
     function isValidBackupPayload(obj) {
-      const expected=["accounts", "bad_debt_requests", "branch_stock", "branches", "cashboxes", "categories", "employee_transactions", "employees", "exchange_rate_history", "invoice_items", "invoices", "item_last_input_cost", "item_price_history", "items", "journal_entries", "journal_lines", "manufacturing_inputs", "manufacturing_orders", "parties", "partner_distributions", "partner_share_history", "partners", "price_list_snapshots", "settings", "stock_adjustment_items", "stock_adjustments", "stock_ledger", "stock_request_items", "stock_requests", "transfer_items", "transfers", "units", "vouchers"];
-      const t=obj?.tables;
-      return Boolean(obj?.app==='POS_SMART_ERP' && obj.format_version===2 && t && obj.counts &&
-        Object.keys(t).length===expected.length && expected.every(k=>Array.isArray(t[k]) && t[k].length===obj.counts[k]) &&
-        t.settings.length===1 && t.branches.length>0 && t.accounts.length>=5 && t.items.length>0 &&
-        t.item_last_input_cost.every(r=>Number(r.cost_usd)>0 && t.items.some(i=>i.id===r.item_id && i.unit_id===r.unit_id)) &&
-        new Set(t.item_last_input_cost.map(r=>r.item_id)).size===t.item_last_input_cost.length);
+      const baseExpected=["accounts", "bad_debt_requests", "branch_stock", "branches", "cashboxes", "categories", "employee_transactions", "employees", "exchange_rate_history", "invoice_items", "invoices", "item_last_input_cost", "item_price_history", "items", "journal_entries", "journal_lines", "manufacturing_inputs", "manufacturing_orders", "parties", "partner_distributions", "partner_share_history", "partners", "price_list_snapshots", "settings", "stock_adjustment_items", "stock_adjustments", "stock_ledger", "stock_request_items", "stock_requests", "transfer_items", "transfers", "units", "vouchers"];
+      const fmtVer = Number(obj?.format_version);
+      if (obj?.app !== 'POS_SMART_ERP' || (fmtVer !== 2 && fmtVer !== 3)) return false;
+      const expected = fmtVer === 3 ? [...baseExpected, 'mfg_templates'] : baseExpected;
+      const t = obj?.tables;
+      if (!t || !obj.counts || Object.keys(t).length !== expected.length) return false;
+      if (!expected.every(k => Array.isArray(t[k]) && t[k].length === obj.counts[k])) return false;
+      if (t.settings.length !== 1 || t.branches.length <= 0 || t.accounts.length < 5 || t.items.length <= 0) return false;
+      if (!t.item_last_input_cost.every(r => Number(r.cost_usd) > 0 && t.items.some(i => i.id === r.item_id && i.unit_id === r.unit_id))) return false;
+      if (new Set(t.item_last_input_cost.map(r => r.item_id)).size !== t.item_last_input_cost.length) return false;
+      if (fmtVer === 3) {
+        const brIds = new Set(t.branches.map(b => Number(b.id)));
+        const itIds = new Set(t.items.map(i => Number(i.id)));
+        const tplIds = new Set();
+        for (const mt of t.mfg_templates) {
+          const tid = Number(mt?.id);
+          if (!Number.isFinite(tid) || tplIds.has(tid)) return false;
+          tplIds.add(tid);
+          if (!brIds.has(Number(mt?.branch_id)) || !itIds.has(Number(mt?.output_item_id))) return false;
+          if (!String(mt?.name || '').trim() || !(Number(mt?.output_qty) > 0)) return false;
+          if (mt?.inputs != null && !Array.isArray(mt.inputs)) return false;
+        }
+      }
+      return true;
     }
 
     async function downloadFullBackupJson(silent = false, prefix = 'POS_SMART_Backup') {
@@ -23257,7 +23334,7 @@ ${parts.join(' • ')}
         const c = data.counts || {};
         const statusEl = document.getElementById('backup-last-status');
         if (statusEl && !silent) {
-          statusEl.textContent = `بدأ تنزيل النسخة • آخر تكلفة ${c.item_last_input_cost} (${fname}) — القيود: ${fmt(c.journal_entries, 0)} | الفواتير: ${fmt(c.invoices, 0)} | السندات: ${fmt(c.vouchers, 0)} | المواد: ${fmt(c.items, 0)} | الأطراف: ${fmt(c.parties, 0)} | الشركاء: ${fmt(c.partners, 0)}`;
+          statusEl.textContent = `بدأ تنزيل النسخة (إصدار ${data.format_version}) • آخر تكلفة ${c.item_last_input_cost} | قوالب التصنيع: ${fmt(c.mfg_templates || 0, 0)} (${fname}) — القيود: ${fmt(c.journal_entries, 0)} | الفواتير: ${fmt(c.invoices, 0)} | السندات: ${fmt(c.vouchers, 0)} | المواد: ${fmt(c.items, 0)} | الأطراف: ${fmt(c.parties, 0)} | الشركاء: ${fmt(c.partners, 0)}`;
           statusEl.classList.remove('hidden');
         }
         if (!silent) toast('بدأ تنزيل نسخة بيانات التطبيق. تحقّق من حفظ الملف محلياً.', 'success');
@@ -23287,15 +23364,19 @@ ${parts.join(' • ')}
         try {
           const parsed = JSON.parse(String(reader.result || ''));
           if (!isValidBackupPayload(parsed)) {
-            toast('مطلوب ملف الإصدار 2 بجميع الجداول ومرجع التكلفة. احتفظ بملفات الإصدار السابق منفصلة.','error');
+            toast('مطلوب ملف نسخة احتياطية صالح (الإصدار 3 الشامل لقوالب التصنيع أو الإصدار 2 المتوافق).','error');
             clearBackupRestoreSelection();
             return;
           }
           pendingRestoreBackupObj = parsed;
           const t = parsed.tables;
+          const fmtVer = Number(parsed.format_version || 2);
           const expTime = parsed.exported_at ? formatStmtDateTime(parsed.exported_at) : 'غير محدد';
+          const tplNote = fmtVer === 3
+            ? `قوالب التصنيع: <span class="num">${fmt((t.mfg_templates || []).length, 0)}</span>`
+            : `<span style="color:var(--warning);font-weight:800;">نسخة إصدار 2 (بلا قوالب تصنيع — ستُصفّر القوالب السحابية عند الاستعادة)</span>`;
           document.getElementById('backup-preview-meta').innerHTML = `
-            <div>• إصدار 2 · مراجع آخر تكلفة ${t.item_last_input_cost.length} · تبقى ملفات المستخدمين في الوجهة</div>
+            <div>• إصدار ${fmtVer} · مراجع آخر تكلفة ${t.item_last_input_cost.length} · ${tplNote} · تبقى ملفات المستخدمين في الوجهة</div>
             <div>• <strong>الشركة:</strong> ${escapeHtmlText(parsed.company_name || '—')} &nbsp;|&nbsp; <strong>تاريخ النسخة:</strong> <span class="num">${escapeHtmlText(expTime)}</span></div>
             <div>• <strong>الفروع:</strong> <span class="num">${fmt((t.branches || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الحسابات:</strong> <span class="num">${fmt((t.accounts || []).length, 0)}</span> &nbsp;|&nbsp; <strong>المواد:</strong> <span class="num">${fmt((t.items || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الزبائن والموردون:</strong> <span class="num">${fmt((t.parties || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الشركاء:</strong> <span class="num">${fmt((t.partners || []).length, 0)}</span></div>
             <div>• <strong>القيود المحاسبية:</strong> <span class="num">${fmt((t.journal_entries || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الفواتير:</strong> <span class="num">${fmt((t.invoices || []).length, 0)}</span> &nbsp;|&nbsp; <strong>السندات:</strong> <span class="num">${fmt((t.vouchers || []).length, 0)}</span></div>
@@ -23354,7 +23435,7 @@ ${parts.join(' • ')}
         clearInvoice51();
         clearBackupRestoreSelection();
         clearLocalPriceListSnapshotCache();
-        let msg = `تمت الاستعادة بنجاح! (قيود: ${fmt(data?.journal_entries, 0)} • فواتير: ${fmt(data?.invoices, 0)} • سندات: ${fmt(data?.vouchers, 0)})`;
+        let msg = `تمت الاستعادة بنجاح! (قيود: ${fmt(data?.journal_entries, 0)} • فواتير: ${fmt(data?.invoices, 0)} • سندات: ${fmt(data?.vouchers, 0)} • قوالب تصنيع: ${fmt(data?.mfg_templates || 0, 0)})`;
         if (Number(data?.disabled_orphan_profiles || 0) > 0) {
           msg += ` — تنبيه: تم إيقاف ${data.disabled_orphan_profiles} حساب موظف أُنشئ بعد تاريخ النسخة.`;
         }

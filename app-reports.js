@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v189 — LAZY MODULE: ERP ACCOUNTING REPORTS, PARTNERS & OWNER SUITE
+// POS SMART ERP v190 — LAZY MODULE: ERP ACCOUNTING REPORTS, PARTNERS & OWNER SUITE (Re-Eval Safe var Globals)
 // Loaded automatically on-demand for Admin & Owner roles (Zero download for POS Branches / Purchasing)
 // =========================================================================
 
@@ -1657,8 +1657,8 @@
     }
 
     // Cashbox Count Adjustment (تسوية الصندوق — v107.2)
-    let cbadjLiveBookBalance = null;
-    let cbadjLastDirection = null;
+    var cbadjLiveBookBalance = null;
+    var cbadjLastDirection = null;
 
     function initCashboxAdjustmentTab() {
       const dateEl = document.getElementById('cbadj-date');
@@ -2204,12 +2204,12 @@
     // =========================================================================
     // MANUAL COMPOUND JOURNAL ENTRY ENGINE (سند قيد محاسبي يدوي — v107.3)
     // =========================================================================
-    const MJE_BLOCKED_ROLES = new Set([
+    var MJE_BLOCKED_ROLES = new Set([
       'cash_usd', 'cash_syp', 'cash_in_transit',
       'inventory', 'stock_in_transit',
       'interbranch', 'sales', 'sales_return', 'cogs', 'income_summary'
     ]);
-    let mjeLines = [];
+    var mjeLines = [];
 
     function createBlankMjeLine() {
       return { account_id: '', party_id: '', branch_id: '', debit: '', credit: '', memo: '' };
@@ -2802,7 +2802,7 @@
     }
 
     // General Journal Viewer (v107.1 — Expandable Classic Cards + KPIs + Search + A4 PDF)
-    const JE_SOURCE_META = {
+    var JE_SOURCE_META = {
       invoice: { label: 'فاتورة', cls: 'je-src-inv' },
       voucher: { label: 'سند', cls: 'je-src-vch' },
       transfer_send: { label: 'تحويل صادر', cls: 'je-src-trf' },
@@ -2820,9 +2820,9 @@
       bad_debt: { label: 'دين معدوم', cls: 'je-src-rev' },
       payroll: { label: 'رواتب وعمال', cls: 'je-src-vch' }
     };
-    let jeHideReversed = false;
-    let jeExpandedIds = new Set();
-    let jeAllExpanded = false;
+    var jeHideReversed = false;
+    var jeExpandedIds = new Set();
+    var jeAllExpanded = false;
 
     function getJeSourceMeta(srcType) {
       return JE_SOURCE_META[srcType] || { label: srcType || 'قيد', cls: 'je-src-sys' };
@@ -3246,8 +3246,8 @@
     // =========================================================================
     // v185: PARTNERS & PROFIT DISTRIBUTION ENGINE (Phase 3 — Dual Currency + Mobile + Editorial A4)
     // =========================================================================
-    let prtDisplayCurr = 'USD'; // 'USD' | 'SYP'
-    let prtTxStatusFilter = 'all'; // 'all' | 'posted' | 'reversed'
+    var prtDisplayCurr = 'USD'; // 'USD' | 'SYP'
+    var prtTxStatusFilter = 'all'; // 'all' | 'posted' | 'reversed'
 
     function getPartnersRate() {
       return Math.max(1, Number(cachedPartnersData?.exchange_rate || state.settings?.exchange_rate || 15000));
@@ -4322,8 +4322,8 @@
     // =========================================================================
     // v177: OWNER SUITE UI HELPERS (Odoo Filter Drawers + Commercial Profit)
     // =========================================================================
-    let ownerExecPreset = 'today';
-    let ownerExecDisplayCurr = 'USD'; // 'USD' | 'SYP'
+    var ownerExecPreset = 'today';
+    var ownerExecDisplayCurr = 'USD'; // 'USD' | 'SYP'
 
     function setOwnerCockpitCurrency(curr) {
       ownerExecDisplayCurr = curr === 'SYP' ? 'SYP' : 'USD';
@@ -4333,9 +4333,9 @@
       syncOwnerExecFilterChips();
       if (cachedOwnerCockpit) renderOwnerFinancialCockpitUI();
     }
-    let ownerBrPreset = 'today';
-    let ownerAudPreset = 'month';
-    let ownerDistActiveView = 'all';
+    var ownerBrPreset = 'today';
+    var ownerAudPreset = 'month';
+    var ownerDistActiveView = 'all';
 
     function toggleOwnerFilterDrawer(scope, forceState = null) {
       const dr = document.getElementById(`own-${scope}-filter-drawer`);
@@ -4810,7 +4810,7 @@
       renderOwnerBranchesComparisonUI();
     }
 
-    let ownerOverheadMode = 'direct'; // 'direct' | 'sales' | 'equal'
+    var ownerOverheadMode = 'direct'; // 'direct' | 'sales' | 'equal'
     function setOwnerOverheadMode(mode) {
       ownerOverheadMode = ['direct', 'sales', 'equal'].includes(mode) ? mode : 'direct';
       renderOwnerBranchesComparisonUI();
@@ -4915,8 +4915,8 @@
 // PART 4: AUDIT HUB & OWNER LIQUIDITY
 // -------------------------------------------------------------------------
     // --- 4) Audit Hub (3 Dedicated Sub-Panels: Price Overrides • Settlement Discounts • Approved Bad Debts) ---
-    let activeAuditSubPanel = 'aud-sub-prices';
-    let cachedOwnerDiscBd = null;
+    var activeAuditSubPanel = 'aud-sub-prices';
+    var cachedOwnerDiscBd = null;
 
     function backToAuditHubMenu(silent = false) {
       document.getElementById('aud-detail-wrap')?.classList.add('hidden');
@@ -4955,7 +4955,7 @@
       if (!skipPush) pushNavHistory(subId);
     }
 
-    let cachedSalesInvoiceDiscounts = null;
+    var cachedSalesInvoiceDiscounts = null;
 
     function refreshActiveAuditPanel() {
       if (activeAuditSubPanel === 'aud-sub-prices') {
@@ -5936,5 +5936,5 @@
 
 
 // Signal readiness and exact version to Core loader (ensureReportsModuleLoaded)
-window.__posSmartReportsVersion = 189;
+window.__posSmartReportsVersion = 190;
 window.__posSmartReportsReady = true;

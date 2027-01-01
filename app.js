@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v196 — CORE ENGINE (Invoice Input Polish: Centered Blank Discount/Payment Inputs, Unified ل.س/$ Labels & Enter-to-Collapse Discount)
+// POS SMART ERP v197 — CORE ENGINE (Fix Empty-Invoice Ghost Discount Chip & Keep Collapsed Discount Drawer Closed)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 196;
-    const APP_VERSION_LABEL = 'v196';
+    const APP_VERSION_NUM = 197;
+    const APP_VERSION_LABEL = 'v197';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -5474,7 +5474,8 @@
         if (!w) return;
         const open = forceOpen === null ? w.classList.contains('hidden') : Boolean(forceOpen);
         w.classList.toggle('hidden', !open);
-        if (c) c.classList.toggle('is-open', open);
+        const hasDisc = parseFormattedNum(document.getElementById('inv-discount')?.value) > 0;
+        if (c) c.classList.toggle('is-open', open || hasDisc);
         if (open && forceOpen === null) setTimeout(() => document.getElementById('inv-discount')?.focus(), 40);
       } else if (kind === 'notes') {
         const w = document.getElementById('inv-notes-opt-wrap');
@@ -5504,8 +5505,12 @@
       const expUsd = parseFormattedNum(document.getElementById('inv-exp-usd')?.value);
 
       const discChip = document.getElementById('inv-opt-disc-chip');
-      if (discChip) discChip.classList.toggle('hidden', discBlocked);
       if (discBlocked) toggleInvOptionalSection('disc', false);
+      const discOpen = !document.getElementById('inv-disc-opt-wrap')?.classList.contains('hidden');
+      if (discChip) {
+        discChip.classList.toggle('hidden', discBlocked);
+        discChip.classList.toggle('is-open', !discBlocked && (discOpen || discVal > 0));
+      }
 
       const cfChip = document.getElementById('inv-opt-cf-chip');
       const expChip = document.getElementById('inv-opt-exp-chip');
@@ -5522,7 +5527,6 @@
       if (invType !== 'sale') document.getElementById('inv-cust-freight-wrap')?.classList.add('hidden');
       if (invType !== 'purchase') document.getElementById('inv-purch-exp-wrap')?.classList.add('hidden');
 
-      if (!discBlocked && discVal > 0) toggleInvOptionalSection('disc', true);
       if (isReturn || notesVal || retReason) toggleInvOptionalSection('notes', true);
 
       const dLbl = document.getElementById('inv-opt-disc-lbl');
@@ -8081,8 +8085,7 @@
 
       document.getElementById('btn-inv-jump-settle')?.classList.toggle('hidden', isEmpty);
       if (isEmpty) {
-        if (typeof syncInvPayModeUI === 'function') syncInvPayModeUI();
-        if (typeof syncInvOptChipsState === 'function') syncInvOptChipsState();
+        // v197: Clear financial inputs & collapse drawers FIRST, then sync chips so no ghost discount/freight/expense label remains
         if (discEl && discEl.value) discEl.value = '';
         if (discHint) { discHint.textContent = ''; discHint.classList.add('hidden'); }
         if (paidSypEl && paidSypEl.value) paidSypEl.value = '';
@@ -8096,6 +8099,11 @@
         if (cfNoteEl && cfNoteEl.value) cfNoteEl.value = '';
         cfBadge?.classList.add('hidden');
         if (cfHint) { cfHint.textContent = ''; cfHint.classList.add('hidden'); }
+        if (typeof toggleInvOptionalSection === 'function') toggleInvOptionalSection('disc', false);
+        if (typeof togglePurchaseExpensesBox === 'function') togglePurchaseExpensesBox(false);
+        if (typeof toggleCustomerFreightBox === 'function') toggleCustomerFreightBox(false);
+        if (typeof syncInvPayModeUI === 'function') syncInvPayModeUI();
+        if (typeof syncInvOptChipsState === 'function') syncInvOptChipsState();
         invChangeManualMode = 'auto';
         document.getElementById('inv-change-syp').value = 0;
         document.getElementById('inv-change-usd').value = 0;

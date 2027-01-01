@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v196 — LAZY MODULE: ERP ACCOUNTING REPORTS, PARTNERS & OWNER SUITE (Re-Eval Safe var Globals)
+// POS SMART ERP v197 — LAZY MODULE: ERP ACCOUNTING REPORTS, PARTNERS & OWNER SUITE (Re-Eval Safe var Globals)
 // Loaded automatically on-demand for Admin & Owner roles (Zero download for POS Branches / Purchasing)
 // =========================================================================
 
@@ -5936,5 +5936,5 @@
 
 
 // Signal readiness and exact version to Core loader (ensureReportsModuleLoaded)
-window.__posSmartReportsVersion = 196;
+window.__posSmartReportsVersion = 197;
 window.__posSmartReportsReady = true;

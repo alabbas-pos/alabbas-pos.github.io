@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v184 -->
+<!-- POS SMART HTML Version: v185 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -4757,6 +4757,99 @@
       font-weight: 800 !important;
       border-top: 1.4px solid #99d1bf !important;
     }
+    /* v185: Accountant Phase 3 — Partners & Profit Distribution */
+    .prt-tx-type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .prt-tx-type-btn {
+      padding: 8px 10px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+    .prt-tx-type-btn.is-active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22);
+    }
+    .prt-tx-type-btn.is-active.is-out {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.22);
+    }
+    .prt-live-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .prt-live-box {
+      background: #f0fdfa;
+      border: 1px solid #bfe3d9;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .prt-live-box-lbl {
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .prt-live-box-val {
+      color: #0f5250;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+    .prt-share-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .prt-share-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #14b8a6);
+      border-radius: 999px;
+    }
+    @media (max-width: 640px) {
+      .prt-live-strip { grid-template-columns: 1fr; }
+    }
+    body.dark-mode .prt-tx-type-btn {
+      background: #102528;
+      border-color: #234f52;
+      color: #cbd5e1;
+    }
+    body.dark-mode .prt-tx-type-btn.is-active {
+      background: #0d9488;
+      border-color: #14b8a6;
+      color: #ffffff;
+    }
+    body.dark-mode .prt-tx-type-btn.is-active.is-out {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+    body.dark-mode .prt-live-box {
+      background: #102629;
+      border-color: #214e50;
+    }
+    body.dark-mode .prt-live-box-lbl { color: #94a3b8; }
+    body.dark-mode .prt-live-box-val { color: #5eead4; }
+    body.dark-mode .prt-share-bar { background: #1e3a3c; }
 
   </style>
 </head>
@@ -4805,7 +4898,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v184 ' + errList.join(' || ');
+          lastReport = 'POS SMART v185 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -5451,9 +5544,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v184" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v185" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v184</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v185</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -11699,23 +11792,34 @@
           <button type="button" class="btn-warning btn-sm" onclick="openSection('sec-reports','التسويات والإقفال');openReportSubPanel('rep-panel-adjusting','التسويات والافتتاحي والإقفال');switchAdjTab('adj-tab-fx-reval',document.getElementById('pill-fxr-tab'));"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> تشغيل إعادة التقييم</button>
         </div>
 
-        <!-- Top Executive Strip -->
-        <div class="grid grid-4 mb-2" style="gap:8px;">
-          <div class="stat-box">
-            <div class="stat-label">رأس المال الافتتاحي [31000]</div>
-            <div class="stat-val num" id="prt-sum-31000" style="font-size:16px;">$0.000</div>
+        <!-- v185: 1-Tap Display Currency Switcher (USD / SYP) -->
+        <div id="prt-display-curr-bar" class="own-exec-curr-bar mb-2" style="margin-top:0;">
+          <button type="button" class="own-exec-curr-btn is-active" data-prt-curr="USD" onclick="setPartnersDisplayCurrency('USD')">عرض بالدولار ($)</button>
+          <button type="button" class="own-exec-curr-btn" data-prt-curr="SYP" onclick="setPartnersDisplayCurrency('SYP')">عرض بالليرة (ل.س)</button>
+        </div>
+
+        <!-- v185: Executive Hero KPI Card (Retained Earnings + Capital Pool / Open Profit / Liquidity) -->
+        <div id="prt-hero-card" class="sq-hero-card mb-2">
+          <div class="sq-hero-top">
+            <div>
+              <div class="sq-hero-lbl">الأرباح المدوّرة المتاحة للتوزيع [33000]</div>
+              <div class="sq-hero-sub" id="prt-hero-sub">جاري تحميل بيانات الشركاء...</div>
+            </div>
+            <div class="sq-hero-val num" id="prt-sum-33000">$0.000</div>
           </div>
-          <div class="stat-box" style="background:#dcfce7;border-color:#15803d;">
-            <div class="stat-label" style="color:#14532d;">الأرباح المدوّرة المتاحة [33000]</div>
-            <div class="stat-val num" id="prt-sum-33000" style="font-size:16px;color:#14532d;">$0.000</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">أرباح الفترة المفتوحة (غير مقفلة)</div>
-            <div class="stat-val num" id="prt-sum-unclosed" style="font-size:16px;">$0.000</div>
-          </div>
-          <div class="stat-box" style="background:#e0f2fe;border-color:#0284c7;">
-            <div class="stat-label" style="color:#0369a1;">السيولة النقدية المتوفرة</div>
-            <div class="stat-val num" id="prt-sum-cash" style="font-size:16px;color:#0369a1;">$0.000</div>
+          <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="sq-hero-stat">
+              <div class="sq-hero-stat-lbl">رأس المال [31000]</div>
+              <div class="sq-hero-stat-val num" id="prt-sum-31000">$0.000</div>
+            </div>
+            <div class="sq-hero-stat">
+              <div class="sq-hero-stat-lbl">أرباح مفتوحة</div>
+              <div class="sq-hero-stat-val num" id="prt-sum-unclosed">$0.000</div>
+            </div>
+            <div class="sq-hero-stat">
+              <div class="sq-hero-stat-lbl">السيولة المتوفرة</div>
+              <div class="sq-hero-stat-val num" id="prt-sum-cash">$0.000</div>
+            </div>
           </div>
         </div>
 
@@ -11734,18 +11838,27 @@
 
         <!-- TAB 1: Partner Cards, Balances & Ratio Management -->
         <div id="prt-tab-cards" class="prt-sub-tab">
-          <div class="card">
-            <div class="card-title">
-              <span>👥 ملخص حسابات الشركاء (تقرأ مباشرةً من دفتر الأستاذ)</span>
+          <div class="card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold" style="font-size:15.5px;color:var(--secondary);">حصص وأرصدة الشركاء</span>
+                  <span class="badge badge-info" id="prt-share-sum-badge">مجموع النسب: 0%</span>
+                </div>
+                <div class="text-xs text-muted">تُقرأ مباشرةً من دفتر الأستاذ — اضغط الجاري أو رأس المال لفتح الكشف</div>
+              </div>
               <div class="flex items-center gap-1 flex-wrap">
-                <span class="badge badge-info" id="prt-share-sum-badge">مجموع النسب: 0%</span>
-                <button type="button" class="btn-outline btn-sm" onclick="fetchPartnersDashboard()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="exportPartnersPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
-                <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('partners')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
+                <button type="button" class="btn-primary btn-sm" onclick="exportPartnersPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('partners')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                <button type="button" class="btn-outline btn-sm" onclick="fetchPartnersDashboard()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
               </div>
             </div>
 
-            <div class="table-wrap mb-2">
+            <!-- Mobile 2-Line Partner Cards -->
+            <div id="prt-mobile-feed" class="sq-feed wa-mobile-only mb-2"></div>
+
+            <!-- Desktop Full Table with Grand Totals Footer -->
+            <div class="table-wrap wa-desktop-only mb-2">
               <table>
                 <thead>
                   <tr>
@@ -11755,17 +11868,19 @@
                     <th>الجاري والمسحوبات [32xxx]</th>
                     <th>إجمالي حقوق الشريك</th>
                     <th>نصيبه التقديري المفتوح</th>
-                    <th>كشف الحساب</th>
+                    <th>إجراء سريع</th>
                   </tr>
                 </thead>
                 <tbody id="prt-list-body">
                   <tr><td colspan="7" class="text-muted" style="text-align:center;">لا يوجد شركاء مسجّلون بعد</td></tr>
                 </tbody>
+                <tfoot id="prt-list-foot"></tfoot>
               </table>
             </div>
 
             <div class="flex gap-2 flex-wrap">
               <button type="button" class="btn-outline btn-sm" onclick="toggleEditPartnerSharesBox()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> تعديل النسب أو إيقاف شريك</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="toggleAddPartnerCard()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة شريك جديد</button>
             </div>
           </div>
 
@@ -11799,9 +11914,12 @@
             <button type="button" id="btn-save-partner-shares" class="btn-primary" style="width:100%;" onclick="submitPartnerSharesUpdate()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> اعتماد وحفظ النسب الجديدة</button>
           </div>
 
-          <!-- Add New Partner Form -->
-          <div class="card">
-            <div class="card-title"><span>➕ فتح بطاقة شريك جديد (يُنشئ حساب رأس مال 31xxx وجاري 32xxx تلقائياً)</span></div>
+          <!-- Add New Partner Form (Collapsible on demand when partners already exist) -->
+          <div id="prt-add-partner-card" class="card">
+            <div class="card-title">
+              <span>➕ فتح بطاقة شريك جديد (يُنشئ حساب رأس مال 31xxx وجاري 32xxx تلقائياً)</span>
+              <button type="button" class="btn-outline btn-sm" onclick="toggleAddPartnerCard(false)">إخفاء</button>
+            </div>
             <div class="grid grid-4 mb-2">
               <div>
                 <label>اسم الشريك</label>
@@ -11826,74 +11944,107 @@
 
         <!-- TAB 2: Direct Partner Cash Transaction (Drawings / Funding / Capital Change) -->
         <div id="prt-tab-tx" class="prt-sub-tab hidden">
-          <div class="card">
-            <div class="card-title">
-              <span>💵 تسجيل حركة مالية مع شريك (سحب • إيداع • رأس مال)</span>
-              <span class="badge badge-info">تُثبّت بالدولار بسعر صرف اليوم</span>
+          <div class="card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">تسجيل حركة مالية مع شريك</div>
+                <div class="text-xs text-muted">سحب شخصي • إيداع بالجاري • زيادة أو تخفيض رأس المال — تُثبّت بسعر صرف اليوم</div>
+              </div>
+              <span class="badge badge-info">قيد مزدوج آلي</span>
             </div>
-            <div class="grid grid-3 mb-2">
+
+            <!-- 1-Tap Transaction Type Selector synced with hidden #prt-tx-type -->
+            <select id="prt-tx-type" class="hidden" onchange="updatePartnerTxPreview()">
+              <option value="draw_current">سحب شخصي / صرف أرباح من جاري الشريك</option>
+              <option value="fund_current">إيداع تمويل نقدي في جاري الشريك</option>
+              <option value="capital_increase">زيادة رأس مال الشريك (نقداً)</option>
+              <option value="capital_decrease">تخفيض / سحب من رأس مال الشريك</option>
+            </select>
+            <div id="prt-tx-type-tabs" class="prt-tx-type-grid">
+              <button type="button" class="prt-tx-type-btn is-active is-out" data-ptx="draw_current" onclick="setPartnerTxTypeTap('draw_current')">📤 سحب / صرف أرباح</button>
+              <button type="button" class="prt-tx-type-btn" data-ptx="fund_current" onclick="setPartnerTxTypeTap('fund_current')">📥 إيداع في الجاري</button>
+              <button type="button" class="prt-tx-type-btn" data-ptx="capital_increase" onclick="setPartnerTxTypeTap('capital_increase')">🏛️ زيادة رأس المال</button>
+              <button type="button" class="prt-tx-type-btn is-out" data-ptx="capital_decrease" onclick="setPartnerTxTypeTap('capital_decrease')">📉 تخفيض رأس المال</button>
+            </div>
+
+            <div class="grid grid-2 mb-2" style="gap:8px;">
               <div>
-                <label>اختر الشريك</label>
-                <select id="prt-tx-partner"></select>
+                <label class="text-xs">اختر الشريك</label>
+                <select id="prt-tx-partner" onchange="updatePartnerTxPreview()"></select>
               </div>
               <div>
-                <label>نوع الحركة</label>
-                <select id="prt-tx-type" onchange="updatePartnerTxPreview()">
-                  <option value="draw_current">📤 سحب شخصي / صرف أرباح من جاري الشريك</option>
-                  <option value="fund_current">📥 إيداع تمويل نقدي في جاري الشريك</option>
-                  <option value="capital_increase">🏛️ زيادة رأس مال الشريك (نقداً)</option>
-                  <option value="capital_decrease">📉 تخفيض / سحب من رأس مال الشريك</option>
-                </select>
-              </div>
-              <div>
-                <label>الصندوق (الإدارة أو أي فرع)</label>
-                <select id="prt-tx-branch"></select>
+                <label class="text-xs">الصندوق (الإدارة أو أي فرع)</label>
+                <select id="prt-tx-branch" onchange="updatePartnerTxPreview()"></select>
               </div>
             </div>
 
-            <div class="grid grid-4 mb-2">
+            <!-- Live Partner Balance + Selected Cashbox Balance Strip -->
+            <div id="prt-tx-live-strip" class="prt-live-strip">
+              <div class="prt-live-box">
+                <div class="prt-live-box-lbl">رصيد الشريك المختار (الجاري / رأس المال)</div>
+                <div class="prt-live-box-val" id="prt-tx-partner-bal">—</div>
+              </div>
+              <div class="prt-live-box">
+                <div class="prt-live-box-lbl">رصيد الصندوق المختار حالياً</div>
+                <div class="prt-live-box-val" id="prt-tx-cashbox-bal">اختر الصندوق</div>
+              </div>
+            </div>
+
+            <div class="grid grid-4 mb-2" style="gap:8px;align-items:end;">
               <div>
-                <label>التاريخ</label>
+                <label class="text-xs">التاريخ</label>
                 <input type="date" id="prt-tx-date" />
               </div>
               <div>
-                <label>عملة القبض / الصرف</label>
-                <select id="prt-tx-currency" onchange="updatePartnerTxPreview()">
+                <label class="text-xs">عملة القبض / الصرف</label>
+                <select id="prt-tx-currency" class="hidden" onchange="updatePartnerTxPreview()">
                   <option value="USD">دولار أمريكي (USD)</option>
                   <option value="SYP">ليرة سورية (SYP)</option>
                 </select>
+                <div id="prt-tx-curr-tabs" class="sq-tabs" style="margin-bottom:0;">
+                  <button type="button" class="sq-tab-btn is-active" data-val="USD" onclick="setAcctFormCurrency('prt-tx-currency','prt-tx-curr-tabs','USD',updatePartnerTxPreview)">دولار $</button>
+                  <button type="button" class="sq-tab-btn" data-val="SYP" onclick="setAcctFormCurrency('prt-tx-currency','prt-tx-curr-tabs','SYP',updatePartnerTxPreview)">ل.س</button>
+                </div>
               </div>
               <div>
-                <label>المبلغ</label>
+                <label class="text-xs">المبلغ</label>
                 <input type="text" id="prt-tx-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);updatePartnerTxPreview();" />
               </div>
-              <div class="stat-box" style="padding:8px 10px;">
+              <div class="stat-box" style="padding:7px 10px;">
                 <div class="stat-label">المعادل المثبّت ($)</div>
-                <div class="stat-val num" id="prt-tx-usd-eq" style="font-size:15.5px;">$0.000</div>
+                <div class="stat-val num" id="prt-tx-usd-eq" style="font-size:15px;">$0.000</div>
               </div>
             </div>
 
             <div class="mb-2">
-              <label>البيان / ملاحظات</label>
+              <label class="text-xs">البيان / ملاحظات</label>
               <input type="text" id="prt-tx-notes" placeholder="مثال: سحب شهري أو دفعة أرباح..." />
             </div>
 
             <button type="button" id="btn-post-prt-tx" class="btn-primary" style="width:100%;" onclick="submitPartnerTransaction()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ترحيل قيد حركة الشريك</button>
           </div>
 
-          <div class="card">
-            <div class="card-title">
-              <span>📜 سجل حركات الشركاء (السحب • الإيداع • رأس المال)</span>
-              <span class="text-xs text-muted">محمي بالإلغاء العكسي فقط</span>
+          <div class="card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15px;color:var(--secondary);">سجل حركات الشركاء</div>
+                <div class="text-xs text-muted">السحب • الإيداع • رأس المال — محمي بالإلغاء العكسي فقط</div>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" onclick="exportPartnerTxsPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
             </div>
-            <div class="table-wrap">
+            <div class="mb-2">
+              <input type="text" id="prt-tx-search" placeholder="ابحث برقم القيد أو البيان أو اسم الشريك..." oninput="renderPartnerTxHistoryUI()" />
+            </div>
+            <div id="prt-tx-status-pills" class="sq-pills-row mb-2"></div>
+            <div id="prt-txs-mobile-feed" class="sq-feed wa-mobile-only"></div>
+            <div class="table-wrap wa-desktop-only">
               <table>
                 <thead>
                   <tr>
                     <th>القيد</th>
                     <th>التاريخ</th>
                     <th>البيان</th>
-                    <th>المبلغ ($)</th>
+                    <th>المبلغ</th>
                     <th>الحالة</th>
                     <th>إجراء</th>
                   </tr>
@@ -11908,29 +12059,35 @@
 
         <!-- TAB 3: Profit / Loss / Opening Capital Distribution + Audit History -->
         <div id="prt-tab-dist" class="prt-sub-tab hidden">
-          <div class="card" style="border:1.5px solid var(--primary);">
-            <div class="card-title">
-              <span>⚖️ توزيع الأرباح / الخسائر [33000] أو رأس المال الافتتاحي [31000]</span>
-              <span class="badge badge-success">قيد مزدوج ذري متوازن 100%</span>
+          <div class="card" style="border:1.5px solid var(--primary);padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">توزيع الأرباح ورأس المال الافتتاحي</div>
+                <div class="text-xs text-muted">قيد مزدوج ذري متوازن 100% — يدعم التوزيع الجزئي أو الكامل</div>
+              </div>
+              <span class="badge badge-success">توزيع آلي بالنسب</span>
             </div>
 
-            <div class="grid grid-3 mb-2">
+            <!-- 1-Tap Source Switcher synced with hidden #prt-dist-type -->
+            <select id="prt-dist-type" class="hidden" onchange="onPartnerDistTypeChange()">
+              <option value="profit_distribution">توزيع أرباح / خسائر الفترة [33000 ← جاري الشركاء]</option>
+              <option value="capital_allocation">توزيع رأس المال الافتتاحي [31000 ← رأس مال الشركاء]</option>
+            </select>
+            <div id="prt-dist-type-tabs" class="sq-tabs mb-2">
+              <button type="button" class="sq-tab-btn is-active" data-dtype="profit_distribution" onclick="setPartnerDistTypeTap('profit_distribution')">💰 توزيع أرباح [33000]</button>
+              <button type="button" class="sq-tab-btn" data-dtype="capital_allocation" onclick="setPartnerDistTypeTap('capital_allocation')">🏛️ توزيع رأس مال [31000]</button>
+            </div>
+
+            <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
               <div>
-                <label>مصدر التوزيع</label>
-                <select id="prt-dist-type" onchange="onPartnerDistTypeChange()">
-                  <option value="profit_distribution">💰 توزيع أرباح / خسائر الفترة [33000 ← جاري الشركاء]</option>
-                  <option value="capital_allocation">🏛️ توزيع رأس المال الافتتاحي [31000 ← رأس مال الشركاء]</option>
-                </select>
-              </div>
-              <div>
-                <label>تاريخ قيد التوزيع</label>
+                <label class="text-xs">تاريخ قيد التوزيع</label>
                 <input type="date" id="prt-dist-date" />
               </div>
               <div>
-                <label>المبلغ المراد توزيعه ($ USD) — يدعم التوزيع الجزئي</label>
+                <label class="text-xs">المبلغ المراد توزيعه ($ USD)</label>
                 <div class="flex gap-1">
                   <input type="text" id="prt-dist-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);renderPartnerDistPreview();" />
-                  <button type="button" class="btn-outline btn-sm" onclick="fillFullDistAmount()">كامل المتاح</button>
+                  <button type="button" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="fillFullDistAmount()">كامل المتاح</button>
                 </div>
               </div>
             </div>
@@ -11949,19 +12106,21 @@
             <div id="prt-dist-liq-warn" class="hidden mb-2" style="background:#fef3c7;border:1.5px solid #d97706;color:#92400e;border-radius:10px;padding:9px 12px;font-size:12.5px;"></div>
 
             <div class="mb-2">
-              <label>بيان قيد التوزيع</label>
-              <input type="text" id="prt-dist-notes" placeholder="مثال: توزيع أرباح الربع الأول 2026..." />
+              <label class="text-xs">بيان قيد التوزيع</label>
+              <input type="text" id="prt-dist-notes" placeholder="مثال: توزيع أرباح الربع الأول 2027..." />
             </div>
 
-            <!-- Live Allocation Preview Table -->
-            <div class="table-wrap mb-2">
+            <!-- Live Allocation Preview (Mobile Cards + Desktop Table) -->
+            <div id="prt-dist-preview-mobile" class="sq-feed wa-mobile-only mb-2"></div>
+            <div class="table-wrap wa-desktop-only mb-2">
               <table style="min-width:440px;">
                 <thead>
-                  <tr><th>الشريك</th><th>النسبة المعتمدة</th><th>الحساب المستهدف</th><th>المبلغ الموزّع ($)</th></tr>
+                  <tr><th>الشريك</th><th>النسبة المعتمدة</th><th>الحساب المستهدف</th><th>المبلغ الموزّع</th></tr>
                 </thead>
                 <tbody id="prt-dist-preview-body">
                   <tr><td colspan="4" class="text-muted" style="text-align:center;">أدخل مبلغاً لمعاينة حصة كل شريك</td></tr>
                 </tbody>
+                <tfoot id="prt-dist-preview-foot"></tfoot>
               </table>
             </div>
 
@@ -11969,19 +12128,23 @@
           </div>
 
           <!-- Distributions Audit Log -->
-          <div class="card">
-            <div class="card-title">
-              <span>📜 سجل التوزيعات المعتمدة (بلقطة النسب التاريخية)</span>
+          <div class="card" style="padding:12px 13px;">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div>
+                <div class="font-bold" style="font-size:15px;color:var(--secondary);">سجل التوزيعات المعتمدة</div>
+                <div class="text-xs text-muted">محفوظ بلقطة النسب التاريخية — مع إمكانية طباعة سند توزيع PDF لكل عملية</div>
+              </div>
               <span class="text-xs text-muted">محمي بالإلغاء العكسي فقط</span>
             </div>
-            <div class="table-wrap">
+            <div id="prt-dists-mobile-feed" class="sq-feed wa-mobile-only"></div>
+            <div class="table-wrap wa-desktop-only">
               <table>
                 <thead>
                   <tr>
                     <th>الرقم</th>
                     <th>التاريخ</th>
                     <th>النوع</th>
-                    <th>المبلغ ($)</th>
+                    <th>المبلغ</th>
                     <th>تفاصيل الحصص التاريخية</th>
                     <th>الحالة</th>
                     <th>إجراء</th>
@@ -11995,9 +12158,10 @@
           </div>
 
           <!-- Share Changes Audit History -->
-          <div class="card">
-            <div class="card-title"><span>🛡️ سجل تدقيق تعديلات نسب الشراكة</span></div>
-            <div class="table-wrap">
+          <div class="card" style="padding:12px 13px;">
+            <div class="font-bold mb-2" style="font-size:15px;color:var(--secondary);">🛡️ سجل تدقيق تعديلات نسب الشراكة</div>
+            <div id="prt-share-history-mobile" class="sq-feed wa-mobile-only"></div>
+            <div class="table-wrap wa-desktop-only">
               <table>
                 <thead>
                   <tr><th>التاريخ والوقت</th><th>النسب السابقة</th><th>النسب الجديدة</th><th>السبب</th></tr>
@@ -12337,7 +12501,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v184</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v185</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -14392,8 +14556,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v184) -->
-  <script src="app.js?v=184" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v185) -->
+  <script src="app.js?v=185" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

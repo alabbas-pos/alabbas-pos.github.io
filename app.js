@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v184 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v185 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 184;
-    const APP_VERSION_LABEL = 'v184';
+    const APP_VERSION_NUM = 185;
+    const APP_VERSION_LABEL = 'v185';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -28126,13 +28126,105 @@ ${parts.join(' • ')}
     // =========================================================================
     // 5B. PARTNERS & PROFIT DISTRIBUTION MODULE (الشركاء وتوزيع الأرباح)
     // =========================================================================
+    // =========================================================================
+    // v185: PARTNERS & PROFIT DISTRIBUTION ENGINE (Phase 3 — Dual Currency + Mobile + Editorial A4)
+    // =========================================================================
+    let prtDisplayCurr = 'USD'; // 'USD' | 'SYP'
+    let prtTxStatusFilter = 'all'; // 'all' | 'posted' | 'reversed'
+
+    function getPartnersRate() {
+      return Math.max(1, Number(cachedPartnersData?.exchange_rate || state.settings?.exchange_rate || 15000));
+    }
+
+    function fmtPrtMoney(usdVal, signed = false) {
+      const n = Number(usdVal || 0);
+      const r = getPartnersRate();
+      if (prtDisplayCurr === 'SYP') {
+        const s = roundSyp(n * r);
+        if (signed && s > 0) return `+${fmt(s, 0)} ل.س`;
+        return `${s < 0 ? '−' : ''}${fmt(Math.abs(s), 0)} ل.س`;
+      }
+      if (signed && n > 0.0005) return `+$${fmt(n, 3)}`;
+      return `${n < -0.0005 ? '−' : ''}$${fmt(Math.abs(n), 3)}`;
+    }
+
+    function setPartnersDisplayCurrency(curr) {
+      prtDisplayCurr = curr === 'SYP' ? 'SYP' : 'USD';
+      document.querySelectorAll('#prt-display-curr-bar [data-prt-curr]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.prtCurr === prtDisplayCurr);
+      });
+      if (cachedPartnersData) renderPartnersDashboard();
+    }
+
+    function toggleAddPartnerCard(forceShow = null) {
+      const card = document.getElementById('prt-add-partner-card');
+      if (!card) return;
+      card.dataset.userToggled = '1';
+      const show = forceShow === null ? card.classList.contains('hidden') : Boolean(forceShow);
+      card.classList.toggle('hidden', !show);
+      if (show) {
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+        setTimeout(() => document.getElementById('prt-new-name')?.focus(), 120);
+      }
+    }
+
+    function openPartnerQuickTx(partnerId, txType = 'draw_current') {
+      const pill = document.getElementById('pill-prt-tx');
+      switchPartnerTab('prt-tab-tx', pill);
+      const sel = document.getElementById('prt-tx-partner');
+      if (sel && partnerId && [...sel.options].some(o => o.value === String(partnerId))) {
+        sel.value = String(partnerId);
+      }
+      setPartnerTxTypeTap(txType);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPartnerTxTypeTap(txType) {
+      const el = document.getElementById('prt-tx-type');
+      if (el) el.value = txType;
+      document.querySelectorAll('#prt-tx-type-tabs [data-ptx]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.ptx === txType);
+      });
+      updatePartnerTxPreview();
+    }
+
+    function setPartnerDistTypeTap(dtype) {
+      const el = document.getElementById('prt-dist-type');
+      if (el) el.value = dtype;
+      document.querySelectorAll('#prt-dist-type-tabs [data-dtype]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.dtype === dtype);
+      });
+      onPartnerDistTypeChange();
+    }
+
+    function setPartnerTxStatusFilter(st) {
+      prtTxStatusFilter = ['all', 'posted', 'reversed'].includes(st) ? st : 'all';
+      renderPartnerTxHistoryUI();
+    }
+
     function switchPartnerTab(tabId, btn) {
       document.querySelectorAll('#sec-partners .sub-pill').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('#sec-partners .prt-sub-tab').forEach(t => t.classList.add('hidden'));
       if (btn) btn.classList.add('active');
       document.getElementById(tabId)?.classList.remove('hidden');
-      if (tabId === 'prt-tab-dist') onPartnerDistTypeChange();
-      if (tabId === 'prt-tab-tx') updatePartnerTxPreview();
+      if (tabId === 'prt-tab-dist') {
+        syncPartnerDistTabsUI();
+        onPartnerDistTypeChange();
+      }
+      if (tabId === 'prt-tab-tx') {
+        syncAcctFormCurrencyTabs('prt-tx-currency', 'prt-tx-curr-tabs');
+        const curType = document.getElementById('prt-tx-type')?.value || 'draw_current';
+        document.querySelectorAll('#prt-tx-type-tabs [data-ptx]').forEach(b => b.classList.toggle('is-active', b.dataset.ptx === curType));
+        updatePartnerTxPreview();
+        renderPartnerTxHistoryUI();
+      }
+    }
+
+    function syncPartnerDistTabsUI() {
+      const curD = document.getElementById('prt-dist-type')?.value || 'profit_distribution';
+      document.querySelectorAll('#prt-dist-type-tabs [data-dtype]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.dtype === curD);
+      });
     }
 
     async function fetchPartnersDashboard() {
@@ -28141,6 +28233,70 @@ ${parts.join(' • ')}
       if (error) { toast('خطأ في تحميل بيانات الشركاء: ' + error.message, 'error'); return; }
       cachedPartnersData = data;
       renderPartnersDashboard();
+    }
+
+    function renderPartnerTxHistoryUI() {
+      const tbody = document.getElementById('prt-txs-history-body');
+      const mobEl = document.getElementById('prt-txs-mobile-feed');
+      const pillsEl = document.getElementById('prt-tx-status-pills');
+      if (!cachedPartnersData) return;
+      const allTxs = Array.isArray(cachedPartnersData.partner_txs) ? cachedPartnersData.partner_txs : [];
+      const q = (document.getElementById('prt-tx-search')?.value || '').trim().toLowerCase();
+
+      if (pillsEl) {
+        const cPosted = allTxs.filter(t => t.status !== 'reversed').length;
+        const cRev = allTxs.length - cPosted;
+        const mk = (k, lbl, cnt, tone = '') => `<button type="button" class="sq-pill ${tone} ${prtTxStatusFilter === k ? 'is-active' : ''}" onclick="setPartnerTxStatusFilter('${k}')"><span>${lbl}</span><span class="sq-pill-cnt">(${fmt(cnt, 0)})</span></button>`;
+        pillsEl.innerHTML = mk('all', 'الكل', allTxs.length) + mk('posted', 'مرحّل', cPosted) + (cRev > 0 ? mk('reversed', 'ملغى عكسياً', cRev, 'tone-red') : '');
+      }
+
+      const filtered = allTxs.filter(t => {
+        const isRev = t.status === 'reversed';
+        if (prtTxStatusFilter === 'posted' && isRev) return false;
+        if (prtTxStatusFilter === 'reversed' && !isRev) return false;
+        if (!q) return true;
+        return String(t.doc_no || '').toLowerCase().includes(q)
+          || String(t.description || '').toLowerCase().includes(q)
+          || String(t.entry_date || '').toLowerCase().includes(q);
+      });
+
+      if (tbody) {
+        tbody.innerHTML = filtered.map(t => {
+          const isRev = t.status === 'reversed';
+          return `
+            <tr style="${isRev ? 'opacity:0.6;' : ''}">
+              <td class="num font-bold">${escapeHtmlText(t.doc_no)}</td>
+              <td class="num text-xs">${escapeHtmlText(t.entry_date)}</td>
+              <td class="text-xs">${escapeHtmlText(t.description)}</td>
+              <td class="num font-bold">${fmtPrtMoney(t.amount_usd)}</td>
+              <td>${isRev ? '<span class="badge badge-danger">ملغى عكسياً</span>' : '<span class="badge badge-success">مرحّل</span>'}</td>
+              <td>${isRev ? '—' : `<button type="button" class="btn-danger btn-sm" onclick="reversePartnerTx(${t.entry_id}, '${escapeHtmlText(t.doc_no)}', '${escapeHtmlText(t.entry_date)}')">${uiIcon('undo')} إلغاء عكسي</button>`}</td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مطابقة</td></tr>`;
+      }
+
+      if (mobEl) {
+        mobEl.innerHTML = filtered.length ? filtered.map(t => {
+          const isRev = t.status === 'reversed';
+          return `<div class="sq-card ${isRev ? 'accent-red' : 'accent-green'}" style="cursor:default;${isRev ? 'opacity:0.72;' : ''}">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(t.description || t.doc_no)}</div>
+                <div class="sq-card-cat num">${escapeHtmlText(t.doc_no)} • ${escapeHtmlText(t.entry_date)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val">${sqBdi(fmtPrtMoney(t.amount_usd))}</div>
+                <div class="text-xs">${isRev ? '<span class="badge badge-danger">ملغى</span>' : '<span class="badge badge-success">مرحّل</span>'}</div>
+              </div>
+            </div>
+            ${!isRev ? `<div class="sq-card-row2">
+              <div class="acc-card-acts">
+                <button type="button" class="btn-danger btn-sm" onclick="reversePartnerTx(${t.entry_id}, '${escapeHtmlText(t.doc_no)}', '${escapeHtmlText(t.entry_date)}')">${uiIcon('undo')} إلغاء عكسي</button>
+              </div>
+            </div>` : ''}
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات مطابقة</div>`;
+      }
     }
 
     function renderPartnersDashboard() {
@@ -28153,21 +28309,30 @@ ${parts.join(' • ')}
       const pendFx = Number(d.pending_fx_diff_usd || 0);
       const shareSum = Number(d.active_share_sum_pct || 0);
       const partners = d.partners || [];
+      const activeCnt = partners.filter(p => p.is_active).length;
 
-      document.getElementById('prt-sum-31000').textContent = `$${fmt(cap31, 3)}`;
+      document.querySelectorAll('#prt-display-curr-bar [data-prt-curr]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.prtCurr === prtDisplayCurr);
+      });
+
+      const heroCard = document.getElementById('prt-hero-card');
+      if (heroCard) heroCard.classList.toggle('is-loss', ret33 < -0.0005);
+      document.getElementById('prt-sum-31000').textContent = fmtPrtMoney(cap31);
       const el33 = document.getElementById('prt-sum-33000');
-      el33.textContent = `${ret33 < 0 ? '-' : ''}$${fmt(Math.abs(ret33), 3)}`;
-      el33.style.color = ret33 >= 0 ? '#14532d' : '#b91c1c';
+      el33.textContent = fmtPrtMoney(ret33);
       const elUnc = document.getElementById('prt-sum-unclosed');
-      elUnc.textContent = `${unclosed < 0 ? '-' : ''}$${fmt(Math.abs(unclosed), 3)}`;
-      elUnc.style.color = unclosed >= 0 ? '#15803d' : '#b91c1c';
-      document.getElementById('prt-sum-cash').textContent = `$${fmt(cashUsd, 3)}`;
+      elUnc.textContent = fmtPrtMoney(unclosed);
+      document.getElementById('prt-sum-cash').textContent = fmtPrtMoney(cashUsd);
+      const heroSub = document.getElementById('prt-hero-sub');
+      if (heroSub) {
+        heroSub.textContent = `${fmt(activeCnt, 0)} شركاء فعالين (${fmt(shareSum, 1)}%) • صرف: ${fmt(getPartnersRate(), 0)} ل.س`;
+      }
 
       // Pending FXR warning
       const fxAlert = document.getElementById('prt-fx-alert');
       if (Math.abs(pendFx) >= 0.05) {
         fxAlert.classList.remove('hidden');
-        document.getElementById('prt-fx-alert-text').innerHTML = `⚠️ يوجد فرق إعادة تقييم غير مرحّل على أرصدة الليرة السورية (<strong class="num">${pendFx >= 0 ? '+' : '-'}$${fmt(Math.abs(pendFx), 3)}</strong>) — يُنصح بتشغيل إعادة التقييم قبل إقفال الفترة وتوزيع الأرباح.`;
+        document.getElementById('prt-fx-alert-text').innerHTML = `⚠️ يوجد فرق إعادة تقييم غير مرحّل على أرصدة الليرة السورية (<strong class="num">${fmtPrtMoney(pendFx, true)}</strong>) — يُنصح بتشغيل إعادة التقييم قبل إقفال الفترة وتوزيع الأرباح.`;
       } else {
         fxAlert.classList.add('hidden');
       }
@@ -28178,7 +28343,59 @@ ${parts.join(' • ')}
       badge.textContent = `مجموع النسب الفعّالة: ${fmt(shareSum, 2)}% ${isSumOk ? '✓' : '⚠️'}`;
       badge.className = isSumOk ? 'badge badge-success' : 'badge badge-danger';
 
-      // Partners Table
+      // Auto-collapse Add Partner form once partners exist (still openable with 1 tap)
+      const addCard = document.getElementById('prt-add-partner-card');
+      if (addCard && partners.length > 0 && !addCard.dataset.userToggled) {
+        addCard.classList.add('hidden');
+      }
+
+      const totCap = partners.reduce((s, p) => s + Number(p.capital_usd || 0), 0);
+      const totCur = partners.reduce((s, p) => s + Number(p.current_usd || 0), 0);
+      const totEq = partners.reduce((s, p) => s + Number(p.total_equity_usd || 0), 0);
+      const totOpen = partners.filter(p => p.is_active).reduce((s, p) => s + Number(p.est_unclosed_share_usd || 0), 0);
+
+      // Partners Mobile Cards
+      const mobPrt = document.getElementById('prt-mobile-feed');
+      if (mobPrt) {
+        if (partners.length) {
+          mobPrt.innerHTML = partners.map(p => {
+            const curUsd = Number(p.current_usd || 0);
+            const curLbl = Math.abs(curUsd) < 0.01 ? 'متوازن' : (curUsd > 0 ? 'له' : 'عليه');
+            const eqUsd = Number(p.total_equity_usd || 0);
+            const openSh = Number(p.est_unclosed_share_usd || 0);
+            const pctBar = Math.max(0, Math.min(100, Number(p.share_pct || 0)));
+            return `<div class="sq-card ${p.is_active ? (eqUsd < 0 ? 'accent-red' : 'accent-green') : ''}" style="cursor:default;${p.is_active ? '' : 'opacity:0.62;'}">
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(p.name)} ${p.is_active ? '' : '<span class="badge badge-gray">موقوف</span>'}</div>
+                  <div class="sq-card-cat">النسبة: <strong class="num">${fmt(p.share_pct, 2)}%</strong>${p.phone ? ` • ${escapeHtmlText(p.phone)}` : ''}</div>
+                </div>
+                <div class="sq-card-primary">
+                  <div class="sq-card-val" style="color:${eqUsd < 0 ? '#b91c1c' : '#0f5250'};">${sqBdi(fmtPrtMoney(eqUsd))}</div>
+                  <div class="text-xs text-muted">إجمالي الحقوق</div>
+                </div>
+              </div>
+              <div class="prt-share-bar"><div class="prt-share-fill" style="width:${pctBar}%;"></div></div>
+              <div class="sq-card-row2" style="margin-top:7px;">
+                <div class="sq-metric-chips">
+                  <span class="sq-mchip">رأس المال: ${sqBdi(fmtPrtMoney(p.capital_usd))}</span>
+                  <span class="sq-mchip ${curUsd >= 0 ? 'is-green' : 'is-red'}">الجاري: ${sqBdi(fmtPrtMoney(Math.abs(curUsd)))} (${curLbl})</span>
+                  ${p.is_active ? `<span class="sq-mchip is-sky">نصيبه المفتوح: ${sqBdi(fmtPrtMoney(openSh))}</span>` : ''}
+                </div>
+                <div class="acc-card-acts">
+                  <button type="button" class="btn-outline btn-sm" onclick="openPartnerAccountLedger(${p.current_account_id})">${uiIcon('book')} الجاري</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="openPartnerAccountLedger(${p.capital_account_id})">${uiIcon('landmark')} رأس المال</button>
+                  ${p.is_active ? `<button type="button" class="btn-secondary btn-sm" onclick="openPartnerQuickTx(${p.id}, 'draw_current')">سحب / إيداع</button>` : ''}
+                </div>
+              </div>
+            </div>`;
+          }).join('');
+        } else {
+          mobPrt.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا يوجد شركاء مسجّلون بعد — افتح بطاقة كل شريك من النموذج أدناه</div>`;
+        }
+      }
+
+      // Partners Desktop Table
       document.getElementById('prt-list-body').innerHTML = partners.map(p => {
         const curUsd = Number(p.current_usd || 0);
         const curLbl = Math.abs(curUsd) < 0.01 ? 'متوازن' : (curUsd > 0 ? 'له (مستحق)' : 'عليه (مسحوبات)');
@@ -28188,18 +28405,33 @@ ${parts.join(' • ')}
           <tr style="${p.is_active ? '' : 'opacity:0.6;'}">
             <td><div class="td-stack"><div class="font-bold td-stack-inline">${escapeHtmlText(p.name)}${stBadge}</div>${p.phone ? `<div class="td-phone-line">📞 ${escapeHtmlText(p.phone)}</div>` : ''}</div></td>
             <td class="num font-bold">${fmt(p.share_pct, 2)}%</td>
-            <td class="num font-bold"><div class="td-stack"><span>$${fmt(p.capital_usd, 3)}</span><span class="text-xs text-muted">[${p.capital_code}]</span></div></td>
-            <td class="num font-bold" style="color:${curColor};"><div class="td-stack"><span>$${fmt(Math.abs(curUsd), 3)}</span><span class="text-xs text-muted" style="direction:rtl;">[${p.current_code}] ${curLbl}</span></div></td>
-            <td class="num font-bold" style="color:${Number(p.total_equity_usd) < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${Number(p.total_equity_usd) < 0 ? '-' : ''}$${fmt(Math.abs(p.total_equity_usd), 3)}</td>
-            <td class="num">${p.is_active ? `${p.est_unclosed_share_usd < 0 ? '-' : ''}$${fmt(Math.abs(p.est_unclosed_share_usd), 3)}` : '—'}</td>
+            <td class="num font-bold"><div class="td-stack"><span>${fmtPrtMoney(p.capital_usd)}</span><span class="text-xs text-muted">[${p.capital_code}]</span></div></td>
+            <td class="num font-bold" style="color:${curColor};"><div class="td-stack"><span>${fmtPrtMoney(Math.abs(curUsd))}</span><span class="text-xs text-muted" style="direction:rtl;">[${p.current_code}] ${curLbl}</span></div></td>
+            <td class="num font-bold" style="color:${Number(p.total_equity_usd) < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${fmtPrtMoney(p.total_equity_usd)}</td>
+            <td class="num">${p.is_active ? fmtPrtMoney(p.est_unclosed_share_usd) : '—'}</td>
             <td>
               <div class="flex gap-1 flex-wrap">
                 <button type="button" class="btn-outline btn-sm" onclick="openPartnerAccountLedger(${p.current_account_id})">${uiIcon('book')} الجاري</button>
                 <button type="button" class="btn-outline btn-sm" onclick="openPartnerAccountLedger(${p.capital_account_id})">${uiIcon('landmark')} رأس المال</button>
+                ${p.is_active ? `<button type="button" class="btn-secondary btn-sm" onclick="openPartnerQuickTx(${p.id}, 'draw_current')">سحب / إيداع</button>` : ''}
               </div>
             </td>
           </tr>`;
       }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا يوجد شركاء مسجّلون بعد — أضف بطاقة كل شريك من النموذج أدناه</td></tr>`;
+
+      const footEl = document.getElementById('prt-list-foot');
+      if (footEl) {
+        footEl.innerHTML = partners.length ? `
+          <tr class="an-total-row">
+            <td>الإجمالي (${fmt(partners.length, 0)})</td>
+            <td class="num">${fmt(shareSum, 2)}%</td>
+            <td class="num">${fmtPrtMoney(totCap)}</td>
+            <td class="num" style="color:${totCur >= 0 ? '#14532d' : '#b91c1c'};">${fmtPrtMoney(totCur)}</td>
+            <td class="num">${fmtPrtMoney(totEq)}</td>
+            <td class="num">${fmtPrtMoney(totOpen)}</td>
+            <td>—</td>
+          </tr>` : '';
+      }
 
       // Populate partner dropdown for Tab 2 (Partner Tx — active partners only)
       const activePartnersOnly = partners.filter(p => p.is_active);
@@ -28212,47 +28444,67 @@ ${parts.join(' • ')}
         if (prev && [...txSel.options].some(o => o.value === prev)) txSel.value = prev;
       }
 
-      // Render Partner Cash Transactions History Table
-      const txHistBody = document.getElementById('prt-txs-history-body');
-      if (txHistBody) {
-        txHistBody.innerHTML = (d.partner_txs || []).map(t => {
-          const isRev = t.status === 'reversed';
-          return `
-            <tr style="${isRev ? 'opacity:0.6;' : ''}">
-              <td class="num font-bold">${escapeHtmlText(t.doc_no)}</td>
-              <td class="num text-xs">${escapeHtmlText(t.entry_date)}</td>
-              <td class="text-xs">${escapeHtmlText(t.description)}</td>
-              <td class="num font-bold">$${fmt(t.amount_usd, 3)}</td>
-              <td>${isRev ? '<span class="badge badge-danger">ملغى عكسياً</span>' : '<span class="badge badge-success">مرحّل</span>'}</td>
-              <td>${isRev ? '—' : `<button type="button" class="btn-danger btn-sm" onclick="reversePartnerTx(${t.entry_id}, '${escapeHtmlText(t.doc_no)}', '${escapeHtmlText(t.entry_date)}')">${uiIcon('undo')} إلغاء عكسي</button>`}</td>
-            </tr>`;
-        }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجّلة بعد</td></tr>`;
-      }
+      // Render Partner Cash Transactions History (Mobile + Desktop)
+      renderPartnerTxHistoryUI();
 
-      // Render Distributions History Table
+      // Render Distributions History (Mobile + Desktop + Individual PDF)
       const distLabels = {
         profit_distribution: '<span class="badge badge-success">توزيع أرباح</span>',
         loss_allocation: '<span class="badge badge-danger">توزيع خسائر</span>',
         capital_allocation: '<span class="badge badge-info">توزيع رأس مال</span>'
       };
-      document.getElementById('prt-dists-history-body').innerHTML = (d.distributions || []).map(x => {
+      const distList = d.distributions || [];
+      document.getElementById('prt-dists-history-body').innerHTML = distList.map(x => {
         const isRev = x.status === 'reversed';
-        const allocText = (x.allocations || []).map(a => `${escapeHtmlText(a.name)}: <strong>$${fmt(a.amount_usd, 3)}</strong> (${fmt(a.share_pct, 2)}%)`).join(' • ');
+        const allocText = (x.allocations || []).map(a => `${escapeHtmlText(a.name)}: <strong>${fmtPrtMoney(a.amount_usd)}</strong> (${fmt(a.share_pct, 2)}%)`).join(' • ');
         return `
           <tr style="${isRev ? 'opacity:0.6;' : ''}">
             <td class="num font-bold">${escapeHtmlText(x.doc_no)}</td>
             <td class="num text-xs">${x.dist_date}</td>
             <td>${distLabels[x.dist_type] || x.dist_type}</td>
-            <td class="num font-bold">$${fmt(x.total_amount_usd, 3)}</td>
+            <td class="num font-bold">${fmtPrtMoney(x.total_amount_usd)}</td>
             <td class="text-xs">${allocText}${x.notes ? `<div class="text-muted">${escapeHtmlText(x.notes)}</div>` : ''}</td>
             <td>${isRev ? `<span class="badge badge-danger">ملغى عكسياً</span>` : `<span class="badge badge-success">مرحّل</span>`}</td>
-            <td>${isRev ? '—' : `<button type="button" class="btn-danger btn-sm" onclick="reversePartnerDistribution(${x.id}, '${escapeHtmlText(x.doc_no)}', '${escapeHtmlText(x.dist_date)}')">${uiIcon('undo')} إلغاء عكسي</button>`}</td>
+            <td>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" class="btn-outline btn-sm" onclick="exportSinglePartnerDistPdf(${x.id})">${uiIcon('pdf')} PDF</button>
+                ${isRev ? '' : `<button type="button" class="btn-danger btn-sm" onclick="reversePartnerDistribution(${x.id}, '${escapeHtmlText(x.doc_no)}', '${escapeHtmlText(x.dist_date)}')">${uiIcon('undo')} عكس</button>`}
+              </div>
+            </td>
           </tr>`;
       }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد توزيعات مسجّلة بعد</td></tr>`;
 
-      // Render Share Change History Table
+      const mobDists = document.getElementById('prt-dists-mobile-feed');
+      if (mobDists) {
+        mobDists.innerHTML = distList.length ? distList.map(x => {
+          const isRev = x.status === 'reversed';
+          const chips = (x.allocations || []).map(a => `<span class="sq-mchip">${escapeHtmlText(a.name)}: ${sqBdi(fmtPrtMoney(a.amount_usd))} (${fmt(a.share_pct, 1)}%)</span>`).join('');
+          return `<div class="sq-card ${isRev ? 'accent-red' : 'accent-green'}" style="cursor:default;${isRev ? 'opacity:0.72;' : ''}">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(x.doc_no)} ${distLabels[x.dist_type] || ''}</div>
+                <div class="sq-card-cat num">${escapeHtmlText(x.dist_date)}${x.notes ? ' • ' + escapeHtmlText(x.notes) : ''}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val">${sqBdi(fmtPrtMoney(x.total_amount_usd))}</div>
+                <div class="text-xs">${isRev ? '<span class="badge badge-danger">ملغى</span>' : '<span class="badge badge-success">مرحّل</span>'}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="sq-metric-chips">${chips}</div>
+              <div class="acc-card-acts">
+                <button type="button" class="btn-outline btn-sm" onclick="exportSinglePartnerDistPdf(${x.id})">${uiIcon('pdf')} سند التوزيع PDF</button>
+                ${isRev ? '' : `<button type="button" class="btn-danger btn-sm" onclick="reversePartnerDistribution(${x.id}, '${escapeHtmlText(x.doc_no)}', '${escapeHtmlText(x.dist_date)}')">${uiIcon('undo')} إلغاء عكسي</button>`}
+              </div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد توزيعات مسجّلة بعد</div>`;
+      }
+
+      // Render Share Change History (Mobile + Desktop)
       const fmtSnap = (arr) => (arr || []).map(s => `${escapeHtmlText(s.name)} (${fmt(s.share_pct, 2)}%${s.is_active ? '' : ' موقوف'})`).join(' • ') || '—';
-      document.getElementById('prt-share-history-body').innerHTML = (d.share_history || []).map(h => `
+      const shList = d.share_history || [];
+      document.getElementById('prt-share-history-body').innerHTML = shList.map(h => `
         <tr>
           <td class="num text-xs">${formatStmtDateTime(h.changed_at)}</td>
           <td class="text-xs">${fmtSnap(h.old_snapshot)}</td>
@@ -28260,6 +28512,24 @@ ${parts.join(' • ')}
           <td class="text-xs">${escapeHtmlText(h.reason || '—')}</td>
         </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لم يتم تعديل نسب الشراكة بعد</td></tr>`;
 
+      const mobSh = document.getElementById('prt-share-history-mobile');
+      if (mobSh) {
+        mobSh.innerHTML = shList.length ? shList.map(h => `
+          <div class="sq-card accent-sky" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(h.reason || 'تعديل نسب الشراكة')}</div>
+                <div class="sq-card-cat num">${formatStmtDateTime(h.changed_at)}</div>
+              </div>
+            </div>
+            <div class="sq-card-row2">
+              <div class="text-xs text-muted">السابق: ${fmtSnap(h.old_snapshot)}</div>
+              <div class="text-xs font-bold" style="color:var(--primary-dark);margin-top:2px;">الجديد: ${fmtSnap(h.new_snapshot)}</div>
+            </div>
+          </div>`).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:14px;">لم يتم تعديل نسب الشراكة بعد</div>`;
+      }
+
+      syncPartnerDistTabsUI();
       onPartnerDistTypeChange();
       updatePartnerTxPreview();
     }
@@ -28377,6 +28647,32 @@ ${parts.join(' • ')}
       const usd = curr === 'USD' ? amt : (amt / rate);
       const el = document.getElementById('prt-tx-usd-eq');
       if (el) el.textContent = `$${fmt(usd, 3)}`;
+
+      // Live partner balance hint
+      const pid = Number(document.getElementById('prt-tx-partner')?.value || 0);
+      const pObj = (cachedPartnersData?.partners || []).find(p => Number(p.id) === pid);
+      const pBalEl = document.getElementById('prt-tx-partner-bal');
+      if (pBalEl) {
+        if (pObj) {
+          const c = Number(pObj.current_usd || 0);
+          const dir = Math.abs(c) < 0.01 ? 'خالص' : (c > 0 ? 'له' : 'عليه');
+          pBalEl.innerHTML = `الجاري: ${sqBdi(fmtPrtMoney(Math.abs(c)))} (${dir}) • رأس المال: ${sqBdi(fmtPrtMoney(pObj.capital_usd))}`;
+        } else {
+          pBalEl.textContent = 'اختر شريكاً';
+        }
+      }
+
+      // Live selected cashbox balance hint
+      const brId = Number(document.getElementById('prt-tx-branch')?.value || 0);
+      const cbBalEl = document.getElementById('prt-tx-cashbox-bal');
+      if (cbBalEl) {
+        if (brId) {
+          const b = getCashboxBalancesForBranch(brId);
+          cbBalEl.innerHTML = `${sqBdi(fmt(b.syp, 0))} ل.س &nbsp;•&nbsp; ${sqBdi('$' + fmt(b.usd, 3))}`;
+        } else {
+          cbBalEl.textContent = 'اختر الصندوق';
+        }
+      }
     }
 
     async function submitPartnerTransaction() {
@@ -28430,9 +28726,9 @@ ${parts.join(' • ')}
         ? 'الرصيد المتاح للتوزيع في [31000] رأس المال الافتتاحي'
         : (avail < 0 ? 'صافي الخسارة المدوّرة في [33000]' : 'الأرباح المدوّرة المتاحة للتوزيع في [33000]');
       const valEl = document.getElementById('prt-dist-avail-val');
-      valEl.textContent = `${avail < 0 ? '-' : ''}$${fmt(Math.abs(avail), 3)}`;
+      valEl.textContent = fmtPrtMoney(avail);
       valEl.style.color = avail >= 0 ? '#14532d' : '#b91c1c';
-      document.getElementById('prt-dist-cash-val').textContent = `$${fmt(cashUsd, 3)}`;
+      document.getElementById('prt-dist-cash-val').textContent = fmtPrtMoney(cashUsd);
       renderPartnerDistPreview();
     }
 
@@ -28448,6 +28744,8 @@ ${parts.join(' • ')}
 
     function renderPartnerDistPreview() {
       const tbody = document.getElementById('prt-dist-preview-body');
+      const tfoot = document.getElementById('prt-dist-preview-foot');
+      const mobEl = document.getElementById('prt-dist-preview-mobile');
       const warnBox = document.getElementById('prt-dist-liq-warn');
       if (!tbody || !cachedPartnersData) return;
       const dtype = document.getElementById('prt-dist-type').value;
@@ -28457,7 +28755,7 @@ ${parts.join(' • ')}
       const ret33 = Number(cachedPartnersData.retained_earnings_33000_usd || 0);
 
       if (dtype === 'profit_distribution' && ret33 > 0 && amt > cashUsd + 0.01) {
-        warnBox.textContent = `💡 تنبيه السيولة (المحذور الرابع): المبلغ المُراد توزيعه ($${fmt(amt, 3)}) يتجاوز السيولة النقدية الجاهزة حالياً ($${fmt(cashUsd, 3)}). يُمكن ترحيله في «جاري الشركاء» الآن، ولكن يُنصح بعدم سحبه نقداً بالكامل حتى لا تتأثر سيولة المشتريات.`;
+        warnBox.textContent = `💡 تنبيه السيولة (المحذور الرابع): المبلغ المُراد توزيعه (${fmtPrtMoney(amt)}) يتجاوز السيولة النقدية الجاهزة حالياً (${fmtPrtMoney(cashUsd)}). يُمكن ترحيله في «جاري الشركاء» الآن، ولكن يُنصح بعدم سحبه نقداً بالكامل حتى لا تتأثر سيولة المشتريات.`;
         warnBox.classList.remove('hidden');
       } else {
         warnBox.classList.add('hidden');
@@ -28465,24 +28763,54 @@ ${parts.join(' • ')}
 
       if (!activePartners.length || amt <= 0) {
         tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;">أدخل مبلغاً لمعاينة حصة كل شريك</td></tr>`;
+        if (tfoot) tfoot.innerHTML = '';
+        if (mobEl) mobEl.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:12px;">أدخل مبلغاً لمعاينة حصة كل شريك</div>`;
         return;
       }
 
       let allocated = 0;
-      tbody.innerHTML = activePartners.map((p, idx) => {
+      const rowsData = activePartners.map((p, idx) => {
         const pAmt = idx === activePartners.length - 1
           ? Number((amt - allocated).toFixed(4))
           : Number((amt * (Number(p.share_pct) / 100)).toFixed(4));
         if (idx < activePartners.length - 1) allocated = Number((allocated + pAmt).toFixed(4));
         const targetLbl = dtype === 'capital_allocation' ? `[${p.capital_code}] رأس مال الشريك` : `[${p.current_code}] جاري الشريك`;
-        return `
-          <tr>
-            <td class="font-bold">${escapeHtmlText(p.name)}</td>
-            <td class="num font-bold">${fmt(p.share_pct, 2)}%</td>
-            <td class="text-xs">${targetLbl}</td>
-            <td class="num font-bold" style="color:var(--primary-dark);">$${fmt(pAmt, 3)}</td>
-          </tr>`;
-      }).join('');
+        return { p, pAmt, targetLbl };
+      });
+
+      tbody.innerHTML = rowsData.map(({ p, pAmt, targetLbl }) => `
+        <tr>
+          <td class="font-bold">${escapeHtmlText(p.name)}</td>
+          <td class="num font-bold">${fmt(p.share_pct, 2)}%</td>
+          <td class="text-xs">${targetLbl}</td>
+          <td class="num font-bold" style="color:var(--primary-dark);">${fmtPrtMoney(pAmt)}</td>
+        </tr>`).join('');
+
+      if (tfoot) {
+        const pctSum = activePartners.reduce((s, p) => s + Number(p.share_pct || 0), 0);
+        tfoot.innerHTML = `<tr class="an-total-row">
+          <td>الإجمالي (${fmt(activePartners.length, 0)})</td>
+          <td class="num">${fmt(pctSum, 2)}%</td>
+          <td>—</td>
+          <td class="num">${fmtPrtMoney(amt)}</td>
+        </tr>`;
+      }
+
+      if (mobEl) {
+        mobEl.innerHTML = rowsData.map(({ p, pAmt, targetLbl }) => `
+          <div class="sq-card accent-green" style="cursor:default;">
+            <div class="sq-card-row1">
+              <div>
+                <div class="sq-card-title">${escapeHtmlText(p.name)}</div>
+                <div class="sq-card-cat">${escapeHtmlText(targetLbl)}</div>
+              </div>
+              <div class="sq-card-primary">
+                <div class="sq-card-val" style="color:#0f5250;">${sqBdi(fmtPrtMoney(pAmt))}</div>
+                <div class="text-xs text-muted num">${fmt(p.share_pct, 2)}%</div>
+              </div>
+            </div>
+          </div>`).join('');
+      }
     }
 
     async function submitPartnerDistribution() {
@@ -28543,21 +28871,146 @@ ${parts.join(' • ')}
     function exportPartnersPdf() {
       if (!cachedPartnersData) { toast('لا توجد بيانات للتصدير', 'error'); return; }
       const d = cachedPartnersData;
-      const rowsHtml = (d.partners || []).map((p, i) => {
-        const curLbl = Math.abs(p.current_usd) < 0.01 ? 'متوازن' : (p.current_usd > 0 ? 'له' : 'عليه');
-        return `<tr><td class="center num">${i + 1}</td><td class="bold">${escapeHtmlText(p.name)}</td><td class="num bold">${fmt(p.share_pct, 2)}%</td><td class="num">$${fmt(p.capital_usd, 3)}</td><td class="num bold">$${fmt(Math.abs(p.current_usd), 3)} (${curLbl})</td><td class="num bold">$${fmt(p.total_equity_usd, 3)}</td></tr>`;
+      const partners = d.partners || [];
+      const isSyp = prtDisplayCurr === 'SYP';
+      const currUnit = isSyp ? 'ل.س' : '$';
+      const totCap = partners.reduce((s, p) => s + Number(p.capital_usd || 0), 0);
+      const totCur = partners.reduce((s, p) => s + Number(p.current_usd || 0), 0);
+      const totEq = partners.reduce((s, p) => s + Number(p.total_equity_usd || 0), 0);
+      const totOpen = partners.filter(p => p.is_active).reduce((s, p) => s + Number(p.est_unclosed_share_usd || 0), 0);
+
+      const rowsHtml = partners.map((p, i) => {
+        const curUsd = Number(p.current_usd || 0);
+        const curLbl = Math.abs(curUsd) < 0.01 ? 'متوازن' : (curUsd > 0 ? 'له' : 'عليه');
+        return `<tr>
+          <td class="center num">${i + 1}</td>
+          <td class="bold" style="text-align:right;">${escapeHtmlText(p.name)}${p.is_active ? '' : ' (موقوف)'}</td>
+          <td class="center num bold">${fmt(p.share_pct, 2)}%</td>
+          <td class="center num">${fmtPrtMoney(p.capital_usd)}</td>
+          <td class="center num bold" style="color:${curUsd >= 0 ? '#15803d' : '#b91c1c'};">${fmtPrtMoney(Math.abs(curUsd))} (${curLbl})</td>
+          <td class="center num bold">${fmtPrtMoney(p.total_equity_usd)}</td>
+          <td class="center num">${p.is_active ? fmtPrtMoney(p.est_unclosed_share_usd) : '—'}</td>
+        </tr>`;
       }).join('');
+
+      const tableFootHtml = `<tr class="ed-total-row">
+        <td colspan="2" style="text-align:right;">الإجمالي (${fmt(partners.length, 0)})</td>
+        <td class="center num">${fmt(d.active_share_sum_pct || 0, 2)}%</td>
+        <td class="center num">${fmtPrtMoney(totCap)}</td>
+        <td class="center num">${fmtPrtMoney(totCur)}</td>
+        <td class="center num">${fmtPrtMoney(totEq)}</td>
+        <td class="center num">${fmtPrtMoney(totOpen)}</td>
+      </tr>`;
+
       openStyledPrintPdf({
-        reportTitle: 'تقرير حصص وأرصدة الشركاء',
-        metaItems: [{ label: 'مجموع النسب الفعّالة', value: `${fmt(d.active_share_sum_pct, 2)}%` }, { label: 'سعر الصرف', value: `${fmt(d.exchange_rate, 0)} ل.س` }],
-        summaryBoxes: [
-          { label: 'الأرباح المدوّرة [33000]', value: `$${fmt(d.retained_earnings_33000_usd, 3)}`, num: true },
-          { label: 'الأرباح المفتوحة', value: `$${fmt(d.unclosed_profit_usd, 3)}`, num: true },
-          { label: 'السيولة المتوفرة', value: `$${fmt(d.total_cash_usd, 3)}`, num: true, accent: true }
+        reportTitle: `تقرير حصص وأرصدة الشركاء (${currUnit})`,
+        metaItems: [
+          { label: 'مجموع النسب الفعّالة', value: `${fmt(d.active_share_sum_pct, 2)}%` },
+          { label: 'عملة التقرير', value: isSyp ? 'الليرة السورية (ل.س)' : 'الدولار الأمريكي ($)' },
+          { label: 'سعر الصرف', value: `${fmt(getPartnersRate(), 0)} ل.س` }
         ],
-        headers: ['#', 'الشريك', 'النسبة', 'رأس المال ($)', 'الجاري والمسحوبات ($)', 'إجمالي حقوق الشريك ($)'],
+        summaryBoxes: [
+          { label: 'الأرباح المدوّرة [33000]', value: fmtPrtMoney(d.retained_earnings_33000_usd), num: !isSyp },
+          { label: 'الأرباح المفتوحة', value: fmtPrtMoney(d.unclosed_profit_usd), num: !isSyp },
+          { label: 'إجمالي حقوق الشركاء', value: fmtPrtMoney(totEq), num: !isSyp, accent: true },
+          { label: 'السيولة المتوفرة', value: fmtPrtMoney(d.total_cash_usd), num: !isSyp }
+        ],
+        headers: ['#', 'الشريك', 'النسبة', `رأس المال (${currUnit})`, `الجاري (${currUnit})`, `إجمالي الحقوق (${currUnit})`, `النصيب المفتوح (${currUnit})`],
         rowsHtml,
+        tableFootHtml,
+        editorial: true,
+        signatureLabels: ['إعداد المحاسب الرئيسي', 'اعتماد الشركاء / الإدارة'],
         footerNote: 'تقرير حصص الشركاء مطابق لدفتر الأستاذ — ' + getCompanyName()
+      });
+    }
+
+    function exportPartnerTxsPdf() {
+      const list = cachedPartnersData?.partner_txs || [];
+      if (!list.length) { toast('لا توجد حركات شركاء للتصدير', 'info'); return; }
+      const isSyp = prtDisplayCurr === 'SYP';
+      const currUnit = isSyp ? 'ل.س' : '$';
+      const postedTxs = list.filter(t => t.status !== 'reversed');
+      const totAmt = postedTxs.reduce((s, t) => s + Number(t.amount_usd || 0), 0);
+      const rowsHtml = list.map((t, i) => {
+        const isRev = t.status === 'reversed';
+        return `<tr ${isRev ? 'style="opacity:0.6;"' : ''}>
+          <td class="center num">${i + 1}</td>
+          <td class="num bold">${escapeHtmlText(t.doc_no)}</td>
+          <td class="num">${escapeHtmlText(t.entry_date)}</td>
+          <td style="text-align:right;">${escapeHtmlText(t.description)}</td>
+          <td class="center num bold">${fmtPrtMoney(t.amount_usd)}</td>
+          <td class="center">${isRev ? 'ملغى عكسياً' : 'مرحّل'}</td>
+        </tr>`;
+      }).join('');
+      const tableFootHtml = `<tr class="ed-total-row">
+        <td colspan="4" style="text-align:right;">إجمالي الحركات المرحّلة (${fmt(postedTxs.length, 0)} حركة)</td>
+        <td class="center num">${fmtPrtMoney(totAmt)}</td>
+        <td>—</td>
+      </tr>`;
+      openStyledPrintPdf({
+        reportTitle: `سجل حركات الشركاء (${currUnit})`,
+        metaItems: [
+          { label: 'عدد الحركات', value: fmt(list.length, 0) },
+          { label: 'العملة', value: isSyp ? 'الليرة السورية (ل.س)' : 'الدولار الأمريكي ($)' },
+          { label: 'سعر الصرف', value: `${fmt(getPartnersRate(), 0)} ل.س` }
+        ],
+        summaryBoxes: [
+          { label: 'الحركات المرحّلة', value: fmt(postedTxs.length, 0), num: true },
+          { label: 'إجمالي المبالغ المرحّلة', value: fmtPrtMoney(totAmt), num: !isSyp, accent: true }
+        ],
+        headers: ['#', 'رقم القيد', 'التاريخ', 'البيان', `المبلغ (${currUnit})`, 'الحالة'],
+        rowsHtml,
+        tableFootHtml,
+        editorial: true,
+        signatureLabels: ['إعداد المحاسب الرئيسي', 'اعتماد الشركاء / الإدارة'],
+        footerNote: 'سجل السحوبات والإيداعات وحركات رأس المال للشركاء — ' + getCompanyName()
+      });
+    }
+
+    function exportSinglePartnerDistPdf(distId) {
+      const dist = (cachedPartnersData?.distributions || []).find(x => Number(x.id) === Number(distId));
+      if (!dist) { toast('تعذر العثور على بيانات التوزيع', 'error'); return; }
+      const isSyp = prtDisplayCurr === 'SYP';
+      const currUnit = isSyp ? 'ل.س' : '$';
+      const typeArMap = {
+        profit_distribution: 'سند توزيع أرباح على الشركاء',
+        loss_allocation: 'سند توزيع خسائر على الشركاء',
+        capital_allocation: 'سند توزيع رأس المال الافتتاحي'
+      };
+      const allocs = Array.isArray(dist.allocations) ? dist.allocations : [];
+      const pctSum = allocs.reduce((s, a) => s + Number(a.share_pct || 0), 0);
+      const rowsHtml = allocs.map((a, i) => `
+        <tr>
+          <td class="center num">${i + 1}</td>
+          <td class="bold" style="text-align:right;">${escapeHtmlText(a.name)}</td>
+          <td class="center num bold">${fmt(a.share_pct, 2)}%</td>
+          <td class="center num bold">${fmtPrtMoney(a.amount_usd)}</td>
+        </tr>`).join('');
+      const tableFootHtml = `<tr class="ed-total-row">
+        <td colspan="2" style="text-align:right;">الإجمالي الموزّع (${fmt(allocs.length, 0)} شركاء)</td>
+        <td class="center num">${fmt(pctSum, 2)}%</td>
+        <td class="center num">${fmtPrtMoney(dist.total_amount_usd)}</td>
+      </tr>`;
+      openStyledPrintPdf({
+        reportTitle: `${typeArMap[dist.dist_type] || 'سند توزيع شركاء'} — ${dist.doc_no}`,
+        metaItems: [
+          { label: 'رقم التوزيع', value: dist.doc_no },
+          { label: 'التاريخ', value: dist.dist_date || '' },
+          { label: 'الحالة', value: dist.status === 'reversed' ? 'ملغى عكسياً' : 'مرحّل ومعتمد' },
+          { label: 'سعر الصرف', value: `${fmt(getPartnersRate(), 0)} ل.س` }
+        ],
+        summaryBoxes: [
+          { label: 'إجمالي المبلغ الموزّع', value: fmtPrtMoney(dist.total_amount_usd), num: !isSyp, accent: true },
+          { label: 'عدد الشركاء', value: fmt(allocs.length, 0), num: true },
+          { label: 'مجموع النسب التاريخية', value: `${fmt(pctSum, 2)}%`, num: true }
+        ],
+        headers: ['#', 'اسم الشريك', 'النسبة التاريخية المعتمدة', `الحصة الموزّعة (${currUnit})`],
+        rowsHtml,
+        tableFootHtml,
+        editorial: true,
+        preferFooterNote: Boolean(dist.notes),
+        footerNote: dist.notes ? `البيان: ${dist.notes}` : ('سند توزيع شركاء معتمد — ' + getCompanyName()),
+        signatureLabels: ['إعداد المحاسب الرئيسي', 'توقيع واعتماد الشركاء']
       });
     }
 

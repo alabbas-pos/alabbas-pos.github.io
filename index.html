@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v190 -->
+<!-- POS SMART HTML Version: v192 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -70,7 +70,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v190 ' + errList.join(' || ');
+          lastReport = 'POS SMART v192 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -716,9 +716,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v190" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v192" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v190</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v192</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1799,47 +1799,30 @@
                     <button type="button" id="btn-inv-su-base" class="active" onclick="setInvSaleUnit('base')">كغ (وزن)</button>
                   </div>
 
-                  <!-- ROW 1: Quantity Stepper (الكمية + الرصيد المتوفر) -->
-                  <div class="mb-2">
-                    <div class="cb-lbl-row">
-                      <label class="text-xs"><span id="inv-qty-lbl">الكمية</span></label>
-                      <span id="inv-item-stock-hint" class="text-xs text-muted"></span>
+                  <!-- ROW 1 (v192): Quantity & Unit Price Side-by-Side (Compact 2-Column Row) -->
+                  <div class="inv-qty-price-grid" style="margin-bottom:8px;">
+                    <div style="min-width:0;">
+                      <div class="cb-lbl-row" style="gap:4px;margin-bottom:4px;">
+                        <label class="text-xs" style="margin:0;white-space:nowrap;"><span id="inv-qty-lbl">الكمية</span></label>
+                        <span id="inv-item-stock-hint" class="text-xs text-muted" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+                      </div>
+                      <div class="inv-qty-stepper">
+                        <input type="number" id="inv-item-qty" step="any" min="0.0001" dir="ltr" enterkeyhint="done" placeholder="الكمية..." oninput="onInvQtyInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="height:44px;min-height:44px;" />
+                      </div>
                     </div>
-                    <div class="inv-qty-stepper">
-                      <button type="button" class="inv-step-btn" onclick="stepInvQty(-1)" aria-label="إنقاص">−</button>
-                      <input type="number" id="inv-item-qty" step="any" min="0.0001" dir="ltr" enterkeyhint="done" placeholder="أدخل الكمية..." oninput="onInvQtyInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" />
-                      <button type="button" class="inv-step-btn" onclick="stepInvQty(1)" aria-label="زيادة">+</button>
-                    </div>
-                    <div id="inv-quick-qty-chips" class="inv-quick-qtys hidden">
-                      <button type="button" class="inv-qqty-chip" data-qqty="1" onclick="applyInvQuickQty(1)">1</button>
-                      <button type="button" class="inv-qqty-chip" data-qqty="2" onclick="applyInvQuickQty(2)">2</button>
-                      <button type="button" class="inv-qqty-chip" data-qqty="3" onclick="applyInvQuickQty(3)">3</button>
-                      <button type="button" class="inv-qqty-chip" data-qqty="5" onclick="applyInvQuickQty(5)">5</button>
-                      <button type="button" class="inv-qqty-chip" data-qqty="10" onclick="applyInvQuickQty(10)">10</button>
+                    <div style="min-width:0;">
+                      <label class="text-xs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;"><span id="inv-price-lbl">سعر الوحدة</span> (<span id="inv-price-curr">SYP</span>) <span id="inv-price-lock-badge" class="inv-lock-pill hidden">مقفل</span></label>
+                      <input type="text" id="inv-item-price" inputmode="decimal" dir="ltr" enterkeyhint="done" placeholder="0" oninput="onInvPriceInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="height:44px;min-height:44px;font-size:15.5px;font-weight:800;text-align:center;" />
                     </div>
                   </div>
 
-                  <!-- ROW 2: Unit Price (سعر الوحدة) -->
-                  <div class="mb-2">
-                    <label class="text-xs"><span id="inv-price-lbl">سعر الوحدة</span> (<span id="inv-price-curr">SYP</span>) <span id="inv-price-lock-badge" class="inv-lock-pill hidden">مقفل</span></label>
-                    <input type="text" id="inv-item-price" inputmode="decimal" dir="ltr" enterkeyhint="done" placeholder="0" oninput="onInvPriceInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" style="min-height:42px;font-weight:700;" />
-                  </div>
-
-                  <!-- ROW 3: Total Amount + 3x2 Quick Amount Chips -->
+                  <!-- ROW 3: Total Amount (v191 clean without preset amount chips) -->
                   <div class="mb-2">
                     <div class="inv-tot-label-row">
                       <label class="text-xs font-bold" for="inv-item-line-total" style="color:#0f5250;">الإجمالي / المبلغ (<span class="inv-curr-lbl">SYP</span>)</label>
                       <button type="button" id="btn-inv-total-mode" class="inv-tot-mode-pill is-mode-qty hidden" onclick="toggleInvTotalCalcTarget()">⇄ يحسب الكمية</button>
                     </div>
                     <input type="text" id="inv-item-line-total" class="inv-amt-hero-inp" inputmode="decimal" dir="ltr" enterkeyhint="done" placeholder="0" oninput="onInvLineTotalInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvoiceLine();}" />
-                    <div id="inv-quick-amt-chips" class="inv-quick-amts hidden">
-                      <button type="button" class="inv-qamt-chip" data-qamt="5000" onclick="applyInvQuickAmount(5000)">5,000</button>
-                      <button type="button" class="inv-qamt-chip" data-qamt="10000" onclick="applyInvQuickAmount(10000)">10,000</button>
-                      <button type="button" class="inv-qamt-chip" data-qamt="15000" onclick="applyInvQuickAmount(15000)">15,000</button>
-                      <button type="button" class="inv-qamt-chip" data-qamt="20000" onclick="applyInvQuickAmount(20000)">20,000</button>
-                      <button type="button" class="inv-qamt-chip" data-qamt="25000" onclick="applyInvQuickAmount(25000)">25,000</button>
-                      <button type="button" class="inv-qamt-chip" data-qamt="50000" onclick="applyInvQuickAmount(50000)">50,000</button>
-                    </div>
                   </div>
 
                   <div class="text-xs text-muted mb-2" id="inv-item-type-hint"></div>
@@ -7352,7 +7335,7 @@
               <div class="set-admin-avatar" aria-hidden="true">🧾</div>
               <div>
                 <div class="set-admin-name" id="set-admin-acct-name">المحاسب الرئيسي</div>
-                <div class="set-admin-meta" id="set-admin-acct-meta">الإصدار v190 • صلاحيات كاملة</div>
+                <div class="set-admin-meta" id="set-admin-acct-meta">الإصدار v192 • صلاحيات كاملة</div>
               </div>
             </div>
             <div class="set-admin-quick-acts">
@@ -7688,7 +7671,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v190</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v192</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -9721,14 +9704,14 @@
 
   <!-- v190: Strict ES5 Load & Version-Match Guard (Non-Dismissible on Mismatch + Verified Draft Save Notice) -->
   <script>
-    window.__posSmartHtmlVersion = 190;
+    window.__posSmartHtmlVersion = 192;
     window.__posSmartAppLoadErr = false;
     window.__posSmartVersionMismatchLocked = false;
     window.__posSmartForceSafeReload = function (targetVer) {
       try { if (typeof saveAllActiveDraftsSafe === 'function') saveAllActiveDraftsSafe(); } catch (e) {}
       try {
         var u = new URL(window.location.href);
-        u.searchParams.set('_v', String(targetVer || window.__posSmartHtmlVersion || 190));
+        u.searchParams.set('_v', String(targetVer || window.__posSmartHtmlVersion || 192));
         u.searchParams.set('_t', String(Date.now()));
         window.location.replace(u.toString());
       } catch (e) {
@@ -9760,7 +9743,7 @@
           note.style.color = notice.isWarn ? '#991b1b' : '';
         }
         if (act) {
-          var vArg = Number(targetVer || window.__posSmartHtmlVersion || 190);
+          var vArg = Number(targetVer || window.__posSmartHtmlVersion || 192);
           act.innerHTML =
             '<button type="button" class="btn-primary" style="width:100%;max-width:260px;" onclick="window.__posSmartForceSafeReload(' + vArg + ')">🔄 تحديث الواجهة الآن</button>';
         }
@@ -9793,8 +9776,8 @@
     };
   </script>
 
-  <!-- CORE APPLICATION ENGINE (POS, Cashbox, Warehouse, Parties, Payroll, Pricing & Sync — v190; Reports/Owner/Partners lazy-loaded via app-reports.js) -->
-  <script src="app.js?v=190" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- CORE APPLICATION ENGINE (POS, Cashbox, Warehouse, Parties, Payroll, Pricing & Sync — v192; Reports/Owner/Partners lazy-loaded via app-reports.js) -->
+  <script src="app.js?v=192" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

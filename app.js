@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v190 — CORE ENGINE (Audit 64: Backup v3 + Non-Retry Mismatch + Strict Version Lock + Verified Drafts + RPC Template Delete)
+// POS SMART ERP v192 — CORE ENGINE (Compact Invoice Layout: Qty & Price Side-by-Side + Total Below)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 190;
-    const APP_VERSION_LABEL = 'v190';
+    const APP_VERSION_NUM = 192;
+    const APP_VERSION_LABEL = 'v192';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v186 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v187 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 186;
-    const APP_VERSION_LABEL = 'v186';
+    const APP_VERSION_NUM = 187;
+    const APP_VERSION_LABEL = 'v187';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -10198,6 +10198,91 @@
       return null;
     }
 
+    // v187: Unified Editorial A4 PDF Table Polish (Smart Column Centering + Dimmed Zeros/Dashes)
+    function applyEditorialTablePolish(sheet) {
+      if (!sheet || !sheet.classList.contains('is-editorial')) return;
+
+      const STARTS_TEXT_RE = /^(?:بند|اسم|الاسم|المادة|الحساب|البيان|البند|الفرع|المركز|الزبون|المورد|الشريك|السبب|سبب|الملاحظ|ملاحظة|الصنف|المجموعة|المحور|المؤشر|الجهة|المستودع|الصندوق|صلاحية|تفاصيل|التفاصيل|النطاق|المصدر|الطرف|الموجودات|الالتزامات|أُلغي)/;
+      const TEXT_COL_RE = /المادة|الحساب|البيان|الاسم|البند|بند |الفرع|المركز|الزبون|المورد|الشريك|السبب|الملاحظ|الصنف|المجموعة|المحور|المؤشر|الجهة|المستودع|الصندوق|صلاحية|تفاصيل|التفاصيل|النطاق|المصدر|الطرف|بواسطة|المقابل/;
+      const TEXT_OVERRIDE_RE = /رقم|رمز|مبلغ|قيمة|سعر|رصيد|مدين|دائن|إجمالي|مبيعات|مشتريات|ربح|مصاريف|سيولة|مخزون|حسم|فرق|نسبة|حصة|معادل|%|ل\.س|\$|USD|SYP/;
+      const CENTER_HDR_RE = /^(?:#|الرقم|الرمز|الإشارة|النوع|الحالة|العملة|الفئة|الوحدة|الوحدة الكبرى|التعبئة|العدد|الكمية|الهامش|النسبة|الكفاية|التاريخ|التاريخ والوقت|الوقت|المرجع|الفاتورة|السند|القيد|رقم القيد|تاريخ .+)$|الكمية|المبلغ|القيمة|السعر|الرصيد|مدين|دائن|وارد|صادر|عليه|له|الحسم|الإجمالي|الفرق|التكلفة|السيولة|المخزون|مفرق|جملة|المعادل|المبيعات|المشتريات|الربح|المصاريف|الدفتري|التقييم|الحد|النقص|الأيام|السحب|متوفر|الحصة|صافي التدفق|الحركة الفعلية|الأصلي|النسبة|%|ل\.س|\$|USD|SYP|حركة|افتتاحي|سابق|نهائي|تغطية|دوران/i;
+      const ZERO_DASH_RE = /^(?:—|-|–|0|0\.0+|0\s*%|\$\s*0(?:\.0+)?|0(?:\.0+)?\s*(?:ل\.س|SYP|USD|\$))$/i;
+
+      sheet.querySelectorAll('table').forEach(tbl => {
+        if (tbl.classList.contains('ed-br-perf-tbl')) return;
+
+        const headTr = tbl.querySelector(':scope > thead > tr:first-child');
+        const ths = headTr ? Array.from(headTr.children).filter(el => el.tagName === 'TH') : [];
+        const bodyTrs = Array.from(tbl.querySelectorAll(':scope > tbody > tr'))
+          .filter(tr => !tr.classList.contains('ps-pdf-detail-row'));
+        const footTrs = Array.from(tbl.querySelectorAll(':scope > tfoot > tr'));
+
+        const colCount = ths.length || (bodyTrs[0] ? bodyTrs[0].children.length : 0);
+        if (!colCount) return;
+
+        const centeredCols = new Set();
+        for (let c = 0; c < colCount; c++) {
+          const th = ths[c];
+          const hdrTxt = (th?.textContent || '').replace(/\s+/g, ' ').trim();
+          const isExplicitText = STARTS_TEXT_RE.test(hdrTxt)
+            || (TEXT_COL_RE.test(hdrTxt) && !TEXT_OVERRIDE_RE.test(hdrTxt));
+          if (isExplicitText) continue;
+
+          if (CENTER_HDR_RE.test(hdrTxt)) {
+            centeredCols.add(c);
+            continue;
+          }
+
+          // Fallback: inspect body cells if header didn't explicitly match
+          let sample = 0;
+          let numOrCenter = 0;
+          for (const tr of bodyTrs) {
+            if (tr.classList.contains('je-pdf-entry-hdr') || tr.classList.contains('pdf-t-sec')) continue;
+            const cells = Array.from(tr.children);
+            if (cells.some(td => Number(td.colSpan || 1) > 1)) continue;
+            const td = cells[c];
+            if (!td) continue;
+            sample++;
+            if (td.classList.contains('num') || td.classList.contains('center')) numOrCenter++;
+            if (sample >= 12) break;
+          }
+          if (sample > 0 && (numOrCenter / sample) >= 0.6) {
+            centeredCols.add(c);
+          }
+        }
+
+        ths.forEach((th, c) => {
+          if (centeredCols.has(c)) th.classList.add('ed-col-center');
+        });
+
+        const styleRow = (tr, isFoot) => {
+          if (tr.classList.contains('je-pdf-entry-hdr') || tr.classList.contains('pdf-t-sec')) return;
+          const isSpecialRow = isFoot
+            || tr.classList.contains('ed-total-row')
+            || tr.classList.contains('row-totals')
+            || tr.classList.contains('row-opening');
+          let colCursor = 0;
+          Array.from(tr.children).forEach(td => {
+            if (td.tagName !== 'TD') return;
+            const span = Math.max(1, Number(td.colSpan || 1));
+            if (span === 1 && centeredCols.has(colCursor)) {
+              td.classList.add('ed-col-center');
+            }
+            if (!isSpecialRow && span === 1 && colCursor > 0 && !td.querySelector('.ed-pill, .badge')) {
+              const cleanTxt = (td.textContent || '').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
+              if (cleanTxt && ZERO_DASH_RE.test(cleanTxt)) {
+                td.classList.add('ed-zero-val');
+              }
+            }
+            colCursor += span;
+          });
+        };
+
+        bodyTrs.forEach(tr => styleRow(tr, false));
+        footTrs.forEach(tr => styleRow(tr, true));
+      });
+    }
+
     function openStyledPrintPdf({ reportTitle, metaItems = [], summaryBoxes = [], headers = [], rowsHtml = '', tableFootHtml = '', customBodyHtml = '', footerNote = '', preferFooterNote = false, showSignatures = true, signatureLabels = null, showInvoiceReverse = false, skipPush = false, branchId = null, hideBranding = false, skipWarmCapture = false, isLoading = false, loadError = null, editorial = false }) {
       const overlay = document.getElementById('pdf-preview-overlay');
       const sheet = document.getElementById('pdf-a4-sheet');
@@ -10303,6 +10388,8 @@
           <div>${escapeHtmlText((Array.isArray(signatureLabels) && signatureLabels[1]) ? signatureLabels[1] : 'اعتماد المحاسب الرئيسي')}<div class="sig-line"></div></div>
         </div>` : ''}
       `;
+
+      applyEditorialTablePolish(sheet);
 
       sheet.querySelectorAll('td.num, .sum-val.num, div.num, span.num').forEach(el => {
         if (/[\u0600-\u06FF]/.test(el.textContent || '')) {

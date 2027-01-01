@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v182 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
+// POS SMART ERP v183 — UNIFIED SINGLE-BUNDLE APPLICATION SCRIPT (3-FILE ARCHITECTURE)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 182;
-    const APP_VERSION_LABEL = 'v182';
+    const APP_VERSION_NUM = 183;
+    const APP_VERSION_LABEL = 'v183';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -2386,7 +2386,7 @@
       if (!document.getElementById('wh-analytics')?.classList.contains('hidden')) {
         if (whAnalyticsOrigin === 'reports' && userProfile?.role === 'admin') {
           whAnalyticsOrigin = 'warehouse';
-          openAdminReportsCategoryDirect('reports', true);
+          openAdminReportsCategoryDirect('reports', true, 'analytics');
           return;
         }
         if (whAnalyticsOrigin === 'owner') {
@@ -2477,25 +2477,63 @@
     }
 
     let activeAdminReportPanel = 'rep-panel-summary';
+    let activeAdminReportsSubGroup = 'hub'; // 'hub' | 'statements' | 'analytics'
+    const FIN_STATEMENT_PANELS = new Set(['rep-panel-trial', 'rep-panel-income', 'rep-panel-balance', 'rep-panel-cashflow']);
 
-    function openReportsCategory(cat, skipPush = false) {
+    function syncAdminReportsSubGroupUI() {
+      const hubEl = document.getElementById('rep-reports-hub-menu');
+      const stEl = document.getElementById('rep-reports-statements-grid');
+      const anEl = document.getElementById('rep-reports-analytics-grid');
+      if (hubEl) hubEl.classList.toggle('hidden', activeAdminReportsSubGroup !== 'hub');
+      if (stEl) stEl.classList.toggle('hidden', activeAdminReportsSubGroup !== 'statements');
+      if (anEl) anEl.classList.toggle('hidden', activeAdminReportsSubGroup !== 'analytics');
+    }
+
+    function openReportsSubGroup(grp, skipPush = false) {
+      activeAdminReportCategory = 'reports';
+      activeAdminReportsSubGroup = ['statements', 'analytics'].includes(grp) ? grp : 'hub';
+      document.getElementById('rep-admin-hub').classList.add('hidden');
+      document.getElementById('rep-admin-acct-wrap').classList.add('hidden');
+      document.getElementById('rep-detail-wrap').classList.add('hidden');
+      document.getElementById('rep-admin-reports-wrap').classList.remove('hidden');
+      syncAdminReportsSubGroupUI();
+      const ttl = activeAdminReportsSubGroup === 'statements'
+        ? 'القوائم المالية الختامية'
+        : (activeAdminReportsSubGroup === 'analytics' ? 'التحليلات والرقابة والأداء' : 'التقارير والقوائم المالية');
+      setSubScreenTitle(ttl);
+      setActiveBottomNav('reports');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory('rep-grp-' + activeAdminReportsSubGroup);
+    }
+
+    function openReportsCategory(cat, skipPush = false, subGroup = 'hub') {
       activeAdminReportCategory = cat === 'acct' ? 'acct' : 'reports';
+      if (activeAdminReportCategory === 'reports') {
+        activeAdminReportsSubGroup = ['statements', 'analytics'].includes(subGroup) ? subGroup : 'hub';
+      }
       document.getElementById('rep-admin-hub').classList.add('hidden');
       document.getElementById('rep-detail-wrap').classList.add('hidden');
       document.getElementById('rep-admin-acct-wrap').classList.toggle('hidden', activeAdminReportCategory !== 'acct');
       document.getElementById('rep-admin-reports-wrap').classList.toggle('hidden', activeAdminReportCategory !== 'reports');
-      setSubScreenTitle(activeAdminReportCategory === 'acct' ? 'المحاسبة والقيود' : 'التقارير والقوائم المالية');
+      if (activeAdminReportCategory === 'reports') syncAdminReportsSubGroupUI();
+      const titleOut = activeAdminReportCategory === 'acct'
+        ? 'المحاسبة والقيود'
+        : (activeAdminReportsSubGroup === 'statements'
+            ? 'القوائم المالية الختامية'
+            : (activeAdminReportsSubGroup === 'analytics' ? 'التحليلات والرقابة والأداء' : 'التقارير والقوائم المالية'));
+      setSubScreenTitle(titleOut);
       setActiveBottomNav(activeAdminReportCategory);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (!skipPush) pushNavHistory('rep-' + activeAdminReportCategory);
+      if (!skipPush) pushNavHistory('rep-' + activeAdminReportCategory + (activeAdminReportCategory === 'reports' ? ('-' + activeAdminReportsSubGroup) : ''));
     }
 
-    function openAdminReportsCategoryDirect(cat, skipPush = false) {
+    function openAdminReportsCategoryDirect(cat, skipPush = false, subGroup = 'hub') {
       openSection('sec-reports', cat === 'acct' ? 'المحاسبة' : 'التقارير المالية', true);
-      openReportsCategory(cat, skipPush);
+      openReportsCategory(cat, skipPush, subGroup);
     }
 
     function backToReportsHub() {
+      activeAdminReportsSubGroup = 'hub';
       document.getElementById('rep-admin-acct-wrap').classList.add('hidden');
       document.getElementById('rep-admin-reports-wrap').classList.add('hidden');
       document.getElementById('rep-detail-wrap').classList.add('hidden');
@@ -2508,6 +2546,9 @@
     function openReportSubPanel(panelId, titleText, skipPush = false) {
       activeAdminReportPanel = panelId;
       activeAdminReportCategory = ACCT_REPORT_PANELS.has(panelId) ? 'acct' : 'reports';
+      if (activeAdminReportCategory === 'reports') {
+        activeAdminReportsSubGroup = FIN_STATEMENT_PANELS.has(panelId) ? 'statements' : 'analytics';
+      }
       document.getElementById('rep-admin-hub').classList.add('hidden');
       document.getElementById('rep-admin-acct-wrap').classList.add('hidden');
       document.getElementById('rep-admin-reports-wrap').classList.add('hidden');
@@ -2533,6 +2574,7 @@
       else if (panelId === 'rep-panel-trial') { fetchTrialBalance(); }
       else if (panelId === 'rep-panel-income') { fetchIncomeStatement(); }
       else if (panelId === 'rep-panel-balance') { fetchBalanceSheet(); }
+      else if (panelId === 'rep-panel-cashflow') { fetchCashFlowStatement(); }
       else if (panelId === 'rep-panel-analytics') { fetchFinancialAnalytics(); }
       else if (panelId === 'rep-panel-account-stmt') { filterRepAccounts(false); fetchAccountStatement(); }
       else if (panelId === 'rep-panel-adjusting') { openAdjSubView('menu', true); }
@@ -2553,7 +2595,11 @@
     }
 
     function backToReportsMenu() {
-      openReportsCategory(activeAdminReportCategory, true);
+      if (activeAdminReportCategory === 'reports') {
+        openReportsCategory('reports', true, activeAdminReportsSubGroup === 'hub' ? 'hub' : activeAdminReportsSubGroup);
+      } else {
+        openReportsCategory('acct', true);
+      }
     }
 
     function onReportsFilterChange() {
@@ -2562,6 +2608,7 @@
       else if (activeAdminReportPanel === 'rep-panel-trial') fetchTrialBalance();
       else if (activeAdminReportPanel === 'rep-panel-income') fetchIncomeStatement();
       else if (activeAdminReportPanel === 'rep-panel-balance') fetchBalanceSheet();
+      else if (activeAdminReportPanel === 'rep-panel-cashflow') fetchCashFlowStatement();
       else if (activeAdminReportPanel === 'rep-panel-analytics') fetchFinancialAnalytics();
       else if (activeAdminReportPanel === 'rep-panel-account-stmt') fetchAccountStatement();
       else if (activeAdminReportPanel === 'rep-panel-journal') fetchJournalEntries();
@@ -2575,7 +2622,7 @@
     let tbGroupFilter = 'all';
     let bsSideView = 'all';
     let anSectionView = 'all';
-    const REP_CURR_PANELS = new Set(['rep-panel-summary', 'rep-panel-trial', 'rep-panel-income', 'rep-panel-balance', 'rep-panel-analytics']);
+    const REP_CURR_PANELS = new Set(['rep-panel-summary', 'rep-panel-trial', 'rep-panel-income', 'rep-panel-balance', 'rep-panel-cashflow', 'rep-panel-analytics']);
 
     function toggleReportsFilterDrawer(forceState = null) {
       const dr = document.getElementById('rep-shared-filter-drawer');
@@ -2621,7 +2668,7 @@
 
     function setAdminReportsCurrency(curr) {
       repSharedCurrency = curr === 'SYP' ? 'SYP' : 'USD';
-      ['tb-currency', 'inc-currency', 'bs-currency', 'an-currency'].forEach(id => {
+      ['tb-currency', 'inc-currency', 'bs-currency', 'cf-currency', 'an-currency'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = repSharedCurrency;
       });
@@ -2630,6 +2677,7 @@
       else if (activeAdminReportPanel === 'rep-panel-trial' && cachedTrialBalance) renderTrialBalance();
       else if (activeAdminReportPanel === 'rep-panel-income' && cachedIncomeStmt) renderIncomeStatementUI();
       else if (activeAdminReportPanel === 'rep-panel-balance' && cachedBalanceSheet) renderBalanceSheetUI();
+      else if (activeAdminReportPanel === 'rep-panel-cashflow' && cachedCashFlow) renderCashFlowStatementUI();
       else if (activeAdminReportPanel === 'rep-panel-analytics' && cachedFinancialAnalytics) renderFinancialAnalyticsUI();
     }
 
@@ -2964,7 +3012,13 @@
           }
           backToReportsMenu(); return;
         }
-        if (!document.getElementById('rep-admin-acct-wrap').classList.contains('hidden') || !document.getElementById('rep-admin-reports-wrap').classList.contains('hidden')) {
+        if (!document.getElementById('rep-admin-reports-wrap').classList.contains('hidden')) {
+          if (activeAdminReportsSubGroup !== 'hub') {
+            openReportsSubGroup('hub', true); return;
+          }
+          backToReportsHub(); return;
+        }
+        if (!document.getElementById('rep-admin-acct-wrap').classList.contains('hidden')) {
           backToReportsHub(); return;
         }
       }
@@ -25362,8 +25416,8 @@ ${parts.join(' • ')}
       const calcPct = (v) => totAssets > 0 ? Number(((v / totAssets) * 100).toFixed(1)) : 0;
       const clampPct = (v) => totAssets > 0 ? Math.max(0, Math.min(100, Number(((Math.max(0, v) / totAssets) * 100).toFixed(1)))) : 0;
 
-      document.getElementById('bs-assets-col-hdr').textContent = curr === 'SYP' ? 'القيمة (ل.س)' : 'القيمة ($ USD)';
-      document.getElementById('bs-liab-col-hdr').textContent = curr === 'SYP' ? 'القيمة (ل.س)' : 'القيمة ($ USD)';
+      document.getElementById('bs-assets-col-hdr').textContent = curr === 'SYP' ? 'القيمة (ل.س)' : 'القيمة ($)';
+      document.getElementById('bs-liab-col-hdr').textContent = curr === 'SYP' ? 'القيمة (ل.س)' : 'القيمة ($)';
 
       const stBadge = document.getElementById('bs-balance-status');
       stBadge.textContent = d.totals.is_balanced ? `متوازنة 100% ✓` : `فرق: $${fmt(d.totals.diff_usd, 3)}`;
@@ -25434,6 +25488,167 @@ ${parts.join(' • ')}
       lastFinancialReportSnapshot = { ...(lastFinancialReportSnapshot || {}), bs: d, bsCurr: curr, bsAssetsSections, bsLiabSections, bsTotalFormatted: fVal(totAssets) };
     }
 
+
+    // =========================================================================
+    // v183: CASH FLOW STATEMENT ENGINE (IAS 7 Direct Method — Zero Plug)
+    // =========================================================================
+    let cachedCashFlow = null;
+
+    async function fetchCashFlowStatement() {
+      const f = getReportFilters();
+      const bodyEl = document.getElementById('cashflow-stmt-body');
+      if (bodyEl) bodyEl.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:18px;">جاري احتساب قائمة التدفقات النقدية...</div>`;
+      const { data, error } = await sb.rpc('rpc_get_cash_flow_statement', {
+        p_date_from: f.dateFrom, p_date_to: f.dateTo, p_branch_id: f.branchId
+      });
+      if (error) {
+        toast('خطأ في جلب قائمة التدفقات النقدية: ' + error.message, 'error');
+        if (bodyEl) bodyEl.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:18px;">تعذر تحميل التدفقات النقدية — تأكد من تشغيل ملف SQL للتحديث v183</div>`;
+        return;
+      }
+      cachedCashFlow = { ...data, ...f };
+      renderCashFlowStatementUI();
+    }
+
+    function renderCashFlowStatementUI() {
+      if (!cachedCashFlow) return;
+      const d = cachedCashFlow;
+      const curr = document.getElementById('cf-currency')?.value || repSharedCurrency || 'USD';
+      const r = Number(d.exchange_rate || state.settings?.exchange_rate || 15000);
+      const t = d.totals || {};
+      const nat = d.native_cash || {};
+      const fVal = (v) => fmtMoney(v || 0, curr, r);
+      const fSigned = (v) => {
+        const n = Number(v || 0);
+        if (Math.abs(n) < 0.0001) return fVal(0);
+        return (n > 0 ? '+' : '-') + fmtMoney(Math.abs(n), curr, r);
+      };
+
+      const badge = document.getElementById('cf-status-badge');
+      if (badge) {
+        badge.textContent = t.is_reconciled ? 'مطابقة للميزانية 100% ✓' : `فرق: $${fmt(t.diff_usd || 0, 3)}`;
+        badge.className = t.is_reconciled ? 'badge badge-success' : 'badge badge-danger';
+      }
+      const subEl = document.getElementById('cf-scope-sub');
+      if (subEl) subEl.textContent = `${d.periodLabel || ''} • ${d.scopeLabel || ''} (الطريقة المباشرة IAS 7)`;
+      const hdrCurr = document.getElementById('cf-hdr-curr');
+      if (hdrCurr) hdrCurr.textContent = `صافي التدفق (${curr === 'SYP' ? 'ل.س' : '$ USD'})`;
+
+      const setT = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+      setT('cf-kpi-open', fVal(t.opening_cash_usd || 0));
+      setT('cf-kpi-open-sub', d.dateFrom ? `قبل ${d.dateFrom}` : 'منذ البداية');
+      const netChg = Number(t.net_change_usd || 0);
+      setT('cf-kpi-net', fSigned(netChg));
+      setT('cf-kpi-net-sub', netChg >= 0 ? 'فائض تدفق نقدي' : 'عجز تدفق نقدي');
+      const netBox = document.getElementById('cf-kpi-net-box');
+      if (netBox) {
+        netBox.classList.toggle('is-net-neg', netChg < -0.0005);
+        netBox.classList.toggle('is-net-pos', netChg >= -0.0005);
+      }
+      setT('cf-kpi-end', fVal(t.ending_cash_usd || 0));
+      setT('cf-kpi-end-sub', d.date_to ? `حتى ${d.date_to} • مطابق ✓` : 'مطابق للميزانية ✓');
+
+      // Native Dual-Currency Actual Cash Movement Bar
+      const natGrid = document.getElementById('cf-native-grid');
+      if (natGrid) {
+        const sypPer = Number(nat.period_syp || 0);
+        const usdPer = Number(nat.period_usd || 0);
+        natGrid.innerHTML = `
+          <div class="cf-native-card">
+            <div class="cf-native-card-ttl">
+              <span>حركة الليرة الفعلية (ل.س)</span>
+              <span class="num" style="color:${sypPer >= 0 ? '#15803d' : '#b91c1c'};">${sypPer >= 0 ? '+' : '-'}${fmt(Math.abs(sypPer), 0)} ل.س</span>
+            </div>
+            <div class="cf-native-meta">
+              <span>أول: <strong class="num">${fmt(nat.opening_syp || 0, 0)}</strong></span>
+              <span>•</span>
+              <span>آخر: <strong class="num">${fmt(nat.ending_syp || 0, 0)} ل.س</strong></span>
+            </div>
+          </div>
+          <div class="cf-native-card">
+            <div class="cf-native-card-ttl">
+              <span>حركة الدولار الفعلية ($ USD)</span>
+              <span class="num" style="color:${usdPer >= 0 ? '#15803d' : '#b91c1c'};">${usdPer >= 0 ? '+' : '-'}$${fmt(Math.abs(usdPer), 3)}</span>
+            </div>
+            <div class="cf-native-meta">
+              <span>أول: <strong class="num">$${fmt(nat.opening_usd || 0, 3)}</strong></span>
+              <span>•</span>
+              <span>آخر: <strong class="num">$${fmt(nat.ending_usd || 0, 3)}</strong></span>
+            </div>
+          </div>`;
+      }
+
+      const trNote = document.getElementById('cf-transit-note');
+      if (trNote) {
+        const trUsd = Number(t.ending_transit_usd || 0);
+        if (Math.abs(trUsd) >= 0.01) {
+          trNote.textContent = `ملاحظة: رصيد النقدية آخر الفترة يشمل نقدية بالطريق بقيمة ${fVal(trUsd)} (مطابقة لبند الميزانية).`;
+          trNote.classList.remove('hidden');
+        } else {
+          trNote.classList.add('hidden');
+        }
+      }
+
+      const buildNativeHint = (row) => {
+        const parts = [];
+        const s = Number(row.amount_syp_native || 0);
+        const u = Number(row.amount_usd_native || 0);
+        if (Math.abs(s) >= 1) parts.push(`${s > 0 ? '+' : '-'}${fmt(Math.abs(s), 0)} ل.س`);
+        if (Math.abs(u) >= 0.001) parts.push(`${u > 0 ? '+' : '-'}$${fmt(Math.abs(u), 3)}`);
+        return parts.length ? `<span class="cf-native-pill num">${parts.join(' • ')}</span>` : '';
+      };
+
+      const renderSection = (title, cls, rows, subLabel, subVal, emptyTxt) => {
+        const list = Array.isArray(rows) ? rows : [];
+        const body = list.length
+          ? list.map(row => {
+              const v = Number(row.amount_usd || 0);
+              const isPos = v >= 0;
+              return `<div class="fin-row">
+                <div class="fin-row-left">
+                  <span class="fin-sign ${isPos ? 'fin-sign-plus' : 'fin-sign-minus'}">${isPos ? '+' : '−'}</span>
+                  <div class="fin-row-title">${escapeHtmlText(row.label)}${buildNativeHint(row)}</div>
+                </div>
+                <div class="fin-row-right">
+                  <span class="fin-row-amt num" style="color:${isPos ? '#15803d' : '#b91c1c'};">${fSigned(v)}</span>
+                </div>
+              </div>`;
+            }).join('')
+          : `<div class="fin-row"><div class="fin-row-left"><div class="fin-row-title text-muted text-xs">${emptyTxt}</div></div><div class="fin-row-right"><span class="fin-row-amt num text-muted">—</span></div></div>`;
+        return `
+          <div class="cf-sec-bar ${cls}">
+            <span>${title}</span>
+            <span class="num">${fSigned(subVal)}</span>
+          </div>
+          ${body}
+          <div class="fin-row fin-row-subtotal">
+            <div class="fin-row-left"><span class="fin-sign fin-sign-eq">=</span><div class="fin-row-title">${subLabel}</div></div>
+            <div class="fin-row-right"><span class="fin-row-amt num" style="color:${Number(subVal || 0) >= 0 ? '#0f766e' : '#b91c1c'};">${fSigned(subVal)}</span></div>
+          </div>`;
+      };
+
+      const fxRows = Array.isArray(d.fx_rows) ? d.fx_rows : [];
+      const showFx = fxRows.length > 0 || Math.abs(Number(t.fx_effect_usd || 0)) >= 0.001;
+
+      const htmlParts = [
+        renderSection('1) الأنشطة التشغيلية (Operating)', '', d.operating_rows, 'صافي التدفق النقدي من الأنشطة التشغيلية', t.operating_usd || 0, 'لا توجد تدفقات تشغيلية خلال الفترة'),
+        renderSection('2) الأنشطة الاستثمارية (Investing)', 'is-inv', d.investing_rows, 'صافي التدفق النقدي من الأنشطة الاستثمارية', t.investing_usd || 0, 'لا توجد حركات أصول ثابتة خلال الفترة'),
+        renderSection('3) الأنشطة التمويلية (Financing)', 'is-fin', d.financing_rows, 'صافي التدفق النقدي من الأنشطة التمويلية', t.financing_usd || 0, 'لا توجد حركات رأس مال أو تمويل خلال الفترة'),
+        ...(showFx ? [renderSection('4) أثر سعر الصرف وتصريف العملات (FX)', 'is-fx', fxRows, 'صافي أثر تغيّر أسعار الصرف والتصريف', t.fx_effect_usd || 0, 'لا يوجد أثر صرف')] : []),
+        `<div class="fin-row">
+          <div class="fin-row-left"><span class="fin-sign fin-sign-plus">+</span><div class="fin-row-title font-bold">رصيد النقدية وما في حكمها — بداية الفترة</div></div>
+          <div class="fin-row-right"><span class="fin-row-amt num">${fVal(t.opening_cash_usd || 0)}</span></div>
+        </div>`,
+        `<div class="fin-row ${netChg >= 0 ? 'fin-row-final-pos' : 'fin-row-final-neg'}">
+          <div class="fin-row-left"><span class="fin-sign fin-sign-eq">=</span><div class="fin-row-title">رصيد النقدية وما في حكمها — نهاية الفترة ${t.is_reconciled ? '(مطابق للميزانية ✓)' : ''}</div></div>
+          <div class="fin-row-right"><span class="fin-row-amt num" style="color:${Number(t.ending_cash_usd || 0) >= 0 ? '#14532d' : '#b91c1c'};">${fVal(t.ending_cash_usd || 0)}</span></div>
+        </div>`
+      ];
+
+      const bodyEl = document.getElementById('cashflow-stmt-body');
+      if (bodyEl) bodyEl.innerHTML = htmlParts.join('');
+      syncReportsSharedFilterChips();
+    }
 
     // Financial Analysis & Global Ratios Engine
     async function fetchFinancialAnalytics() {
@@ -25686,34 +25901,101 @@ ${parts.join(' • ')}
         })
       ].join('');
 
-      // 6) Branch Performance Comparison (Mobile 2-Line Cards + Desktop Table)
+      // 6) Branch Performance Comparison (v183: Grand Totals + Native SYP/USD Liquidity + Dedicated PDF)
       const brRows = d.branches_performance || [];
+      const resolveBranchNativeCash = (b) => {
+        const hasServerNative = (b.cash_syp_native !== undefined && b.cash_syp_native !== null) || (b.cash_usd_native !== undefined && b.cash_usd_native !== null);
+        if (hasServerNative) {
+          return { syp: Number(b.cash_syp_native || 0), usd: Number(b.cash_usd_native || 0) };
+        }
+        const cbSyp = (state.cashboxes || []).find(c => Number(c.branch_id) === Number(b.branch_id) && c.currency === 'SYP');
+        const cbUsd = (state.cashboxes || []).find(c => Number(c.branch_id) === Number(b.branch_id) && c.currency === 'USD');
+        return { syp: Number(cbSyp?.balance || 0), usd: Number(cbUsd?.balance || 0) };
+      };
+      const enrichedBranches = brRows.map(b => {
+        const nc = resolveBranchNativeCash(b);
+        return { ...b, _sypNat: nc.syp, _usdNat: nc.usd };
+      });
+      const brTotals = enrichedBranches.reduce((acc, b) => {
+        acc.sales += Number(b.net_sales_usd || 0);
+        acc.gross += Number(b.gross_profit_usd || 0);
+        acc.opex += Number(b.opex_usd || 0);
+        acc.net += Number(b.net_profit_usd || 0);
+        acc.cashEq += Number(b.cash_usd || 0);
+        acc.cashSyp += Number(b._sypNat || 0);
+        acc.cashUsd += Number(b._usdNat || 0);
+        acc.stock += Number(b.stock_usd || 0);
+        return acc;
+      }, { sales: 0, gross: 0, opex: 0, net: 0, cashEq: 0, cashSyp: 0, cashUsd: 0, stock: 0 });
+      brTotals.marginPct = brTotals.sales > 0.01 ? Number(((brTotals.net / brTotals.sales) * 100).toFixed(1)) : null;
+
+      const fmtLiqCellHtml = (sypN, usdN, eqUsd) => {
+        const lines = [];
+        if (Math.abs(sypN) >= 1) lines.push(`<span class="an-liq-syp num">${fmtSypText(sypN, 0)}</span>`);
+        if (Math.abs(usdN) >= 0.001) lines.push(`<span class="an-liq-usd num">$${fmt(usdN, 3)}</span>`);
+        if (!lines.length) lines.push(`<span class="text-muted num">0</span>`);
+        if (lines.length > 1 || (Math.abs(eqUsd) >= 0.01 && Math.abs(sypN) >= 1 && curr === 'USD') || (Math.abs(eqUsd) >= 0.01 && Math.abs(usdN) >= 0.001 && curr === 'SYP')) {
+          lines.push(`<span class="an-liq-eq num">المعادل: ${fVal(eqUsd)}</span>`);
+        }
+        return `<div class="an-liq-cell">${lines.join('')}</div>`;
+      };
+
       const mobAnBr = document.getElementById('an-branches-mobile-feed');
       if (mobAnBr) {
-        mobAnBr.innerHTML = brRows.length ? brRows.map(b => {
-          const isNeg = Number(b.net_profit_usd || 0) < 0;
-          return `<div class="sq-card ${isNeg ? 'accent-red' : 'accent-green'}" style="cursor:default;">
+        if (enrichedBranches.length) {
+          const cardsHtml = enrichedBranches.map(b => {
+            const isNeg = Number(b.net_profit_usd || 0) < 0;
+            const liqChips = [];
+            if (Math.abs(b._sypNat) >= 1) liqChips.push(`<span class="sq-mchip is-sky">ل.س: ${sqBdi(fmt(b._sypNat, 0))}</span>`);
+            if (Math.abs(b._usdNat) >= 0.001) liqChips.push(`<span class="sq-mchip is-sky">$: ${sqBdi('$' + fmt(b._usdNat, 3))}</span>`);
+            if (!liqChips.length) liqChips.push(`<span class="sq-mchip">سيولة: 0</span>`);
+            return `<div class="sq-card ${isNeg ? 'accent-red' : 'accent-green'}" style="cursor:default;">
+              <div class="sq-card-row1">
+                <div>
+                  <div class="sq-card-title">${escapeHtmlText(b.branch_name || getBranchName(b.branch_id))}</div>
+                  <div class="sq-card-cat">المبيعات: ${sqBdi(fVal(b.net_sales_usd))} • مجمل: ${sqBdi(fVal(b.gross_profit_usd))}</div>
+                </div>
+                <div class="sq-card-primary">
+                  <div class="sq-card-val" style="color:${isNeg ? '#b91c1c' : '#15803d'};">${sqBdi(fVal(b.net_profit_usd))}</div>
+                  <div class="text-xs text-muted">صافي (${b.net_margin_pct == null ? '—' : b.net_margin_pct + '%'})</div>
+                </div>
+              </div>
+              <div class="sq-card-row2">
+                <div class="sq-metric-chips">
+                  <span class="sq-mchip is-red">مصاريف: ${sqBdi(fVal(b.opex_usd))}</span>
+                  ${liqChips.join('')}
+                  <span class="sq-mchip">مخزون: ${sqBdi(fVal(b.stock_usd))}</span>
+                </div>
+              </div>
+            </div>`;
+          }).join('');
+          const totCardHtml = `<div class="sq-card accent-sky" style="cursor:default;background:#eefaf5;border-color:#6bc4b0;">
             <div class="sq-card-row1">
               <div>
-                <div class="sq-card-title">${escapeHtmlText(b.branch_name || getBranchName(b.branch_id))}</div>
-                <div class="sq-card-cat">المبيعات: ${sqBdi(fVal(b.net_sales_usd))} • مجمل: ${sqBdi(fVal(b.gross_profit_usd))}</div>
+                <div class="sq-card-title">الإجمالي (${fmt(enrichedBranches.length, 0)} مراكز)</div>
+                <div class="sq-card-cat">المبيعات: ${sqBdi(fVal(brTotals.sales))} • مجمل: ${sqBdi(fVal(brTotals.gross))}</div>
               </div>
               <div class="sq-card-primary">
-                <div class="sq-card-val" style="color:${isNeg ? '#b91c1c' : '#15803d'};">${sqBdi(fVal(b.net_profit_usd))}</div>
-                <div class="text-xs text-muted">صافي (${b.net_margin_pct == null ? '—' : b.net_margin_pct + '%'})</div>
+                <div class="sq-card-val" style="color:${brTotals.net < 0 ? '#b91c1c' : '#14532d'};">${sqBdi(fVal(brTotals.net))}</div>
+                <div class="text-xs text-muted">هامش: ${brTotals.marginPct == null ? '—' : brTotals.marginPct + '%'}</div>
               </div>
             </div>
             <div class="sq-card-row2">
               <div class="sq-metric-chips">
-                <span class="sq-mchip is-red">مصاريف: ${sqBdi(fVal(b.opex_usd))}</span>
-                <span class="sq-mchip is-sky">سيولة: ${sqBdi(fVal(b.cash_usd))}</span>
-                <span class="sq-mchip">مخزون: ${sqBdi(fVal(b.stock_usd))}</span>
+                <span class="sq-mchip is-red">مصاريف: ${sqBdi(fVal(brTotals.opex))}</span>
+                <span class="sq-mchip is-sky">سوري: ${sqBdi(fmt(brTotals.cashSyp, 0))}</span>
+                <span class="sq-mchip is-sky">دولار: ${sqBdi('$' + fmt(brTotals.cashUsd, 3))}</span>
+                <span class="sq-mchip">مخزون: ${sqBdi(fVal(brTotals.stock))}</span>
               </div>
             </div>
           </div>`;
-        }).join('') : `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات فروع في الفترة المختارة</div>`;
+          mobAnBr.innerHTML = cardsHtml + totCardHtml;
+        } else {
+          mobAnBr.innerHTML = `<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات فروع في الفترة المختارة</div>`;
+        }
       }
-      document.getElementById('an-branches-body').innerHTML = brRows.map(b => `
+
+      document.getElementById('an-branches-body').innerHTML = enrichedBranches.map(b => `
         <tr class="tr-br-accent ${getBranchColorClass(b.branch_id, b.branch_name)}">
           <td class="font-bold">${renderBranchBadge(b.branch_id, b.branch_name)}</td>
           <td class="num font-bold">${fVal(b.net_sales_usd)}</td>
@@ -25721,10 +26003,109 @@ ${parts.join(' • ')}
           <td class="num" style="color:#b91c1c;">${fVal(b.opex_usd)}</td>
           <td class="num font-bold" style="color:${b.net_profit_usd >= 0 ? '#15803d' : '#b91c1c'};">${fVal(b.net_profit_usd)}</td>
           <td class="num font-bold">${b.net_margin_pct == null ? '—' : b.net_margin_pct + '%'}</td>
-          <td class="num">${fVal(b.cash_usd)}</td>
+          <td>${fmtLiqCellHtml(b._sypNat, b._usdNat, b.cash_usd)}</td>
           <td class="num">${fVal(b.stock_usd)}</td>
         </tr>`).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد حركات فروع في الفترة المختارة</td></tr>`;
+
+      const brFootEl = document.getElementById('an-branches-foot');
+      if (brFootEl) {
+        brFootEl.innerHTML = enrichedBranches.length ? `
+          <tr class="an-total-row">
+            <td class="font-bold">الإجمالي (${fmt(enrichedBranches.length, 0)})</td>
+            <td class="num">${fVal(brTotals.sales)}</td>
+            <td class="num">${fVal(brTotals.gross)}</td>
+            <td class="num" style="color:#b91c1c;">${fVal(brTotals.opex)}</td>
+            <td class="num" style="color:${brTotals.net >= 0 ? '#14532d' : '#b91c1c'};">${fVal(brTotals.net)}</td>
+            <td class="num">${brTotals.marginPct == null ? '—' : brTotals.marginPct + '%'}</td>
+            <td>${fmtLiqCellHtml(brTotals.cashSyp, brTotals.cashUsd, brTotals.cashEq)}</td>
+            <td class="num">${fVal(brTotals.stock)}</td>
+          </tr>` : '';
+      }
       } catch (err) { toast('خطأ في عرض التحليل المالي: ' + (err?.message || err), 'error'); }
+    }
+
+    function exportAnalyticsBranchesPdf() {
+      const d = cachedFinancialAnalytics;
+      const brRows = d?.branches_performance || [];
+      if (!d || !brRows.length) { toast('لا توجد بيانات فروع لتصديرها في هذه الفترة', 'info'); return; }
+      const curr = document.getElementById('an-currency')?.value || repSharedCurrency || 'USD';
+      const r = Number(d.exchange_rate || state.settings?.exchange_rate || 15000);
+      const fVal = (v) => fmtMoney(v || 0, curr, r);
+
+      const enriched = brRows.map(b => {
+        const hasNative = (b.cash_syp_native !== undefined && b.cash_syp_native !== null) || (b.cash_usd_native !== undefined && b.cash_usd_native !== null);
+        const sypN = hasNative
+          ? Number(b.cash_syp_native || 0)
+          : Number((state.cashboxes || []).find(c => Number(c.branch_id) === Number(b.branch_id) && c.currency === 'SYP')?.balance || 0);
+        const usdN = hasNative
+          ? Number(b.cash_usd_native || 0)
+          : Number((state.cashboxes || []).find(c => Number(c.branch_id) === Number(b.branch_id) && c.currency === 'USD')?.balance || 0);
+        return { ...b, _sypNat: sypN, _usdNat: usdN };
+      });
+      const tot = enriched.reduce((acc, b) => {
+        acc.sales += Number(b.net_sales_usd || 0);
+        acc.gross += Number(b.gross_profit_usd || 0);
+        acc.opex += Number(b.opex_usd || 0);
+        acc.net += Number(b.net_profit_usd || 0);
+        acc.cashEq += Number(b.cash_usd || 0);
+        acc.cashSyp += Number(b._sypNat || 0);
+        acc.cashUsd += Number(b._usdNat || 0);
+        acc.stock += Number(b.stock_usd || 0);
+        return acc;
+      }, { sales: 0, gross: 0, opex: 0, net: 0, cashEq: 0, cashSyp: 0, cashUsd: 0, stock: 0 });
+      const totMargin = tot.sales > 0.01 ? `${Number(((tot.net / tot.sales) * 100).toFixed(1))}%` : '—';
+
+      const fmtPdfLiq = (sypN, usdN) => {
+        const p = [];
+        if (Math.abs(sypN) >= 1) p.push(`${fmt(sypN, 0)} ل.س`);
+        if (Math.abs(usdN) >= 0.001) p.push(`$${fmt(usdN, 3)}`);
+        return p.length ? p.join('<br>') : '0';
+      };
+
+      const rowsHtml = enriched.map((b, i) => `
+        <tr>
+          <td class="center num">${i + 1}</td>
+          <td class="bold" style="text-align:right;">${escapeHtmlText(b.branch_name || getBranchName(b.branch_id))}</td>
+          <td class="num bold">${fVal(b.net_sales_usd)}</td>
+          <td class="num">${fVal(b.gross_profit_usd)}</td>
+          <td class="num" style="color:#b91c1c;">${fVal(b.opex_usd)}</td>
+          <td class="num bold" style="color:${Number(b.net_profit_usd || 0) >= 0 ? '#15803d' : '#b91c1c'};">${fVal(b.net_profit_usd)}</td>
+          <td class="num bold">${b.net_margin_pct == null ? '—' : b.net_margin_pct + '%'}</td>
+          <td class="num bold" style="line-height:1.4;">${fmtPdfLiq(b._sypNat, b._usdNat)}</td>
+          <td class="num">${fVal(b.stock_usd)}</td>
+        </tr>`).join('');
+
+      const tableFootHtml = `
+        <tr class="ed-total-row">
+          <td colspan="2">الإجمالي (${fmt(enriched.length, 0)} فروع / مراكز)</td>
+          <td class="num">${fVal(tot.sales)}</td>
+          <td class="num">${fVal(tot.gross)}</td>
+          <td class="num">${fVal(tot.opex)}</td>
+          <td class="num">${fVal(tot.net)}</td>
+          <td class="num">${totMargin}</td>
+          <td class="num" style="line-height:1.4;">${fmtPdfLiq(tot.cashSyp, tot.cashUsd)}</td>
+          <td class="num">${fVal(tot.stock)}</td>
+        </tr>`;
+
+      openStyledPrintPdf({
+        reportTitle: `تقرير مقارنة أداء وربحية الفروع (${curr === 'SYP' ? 'ل.س' : '$'})`,
+        metaItems: [
+          { label: 'الفترة', value: `${d.periodLabel || ''} (${d.period_days || 1} يوم)` },
+          { label: 'عملة التقرير', value: curr === 'SYP' ? 'الليرة السورية (ل.س)' : 'الدولار الأمريكي ($)' },
+          { label: 'سعر الصرف', value: `${fmt(r, 0)} ل.س` }
+        ],
+        summaryBoxes: [
+          { label: 'إجمالي صافي المبيعات', value: fVal(tot.sales), num: curr === 'USD' },
+          { label: 'إجمالي مجمل الربح', value: fVal(tot.gross), num: curr === 'USD' },
+          { label: 'صافي الربح (الهامش)', value: `${fVal(tot.net)} (${totMargin})`, num: false, accent: true },
+          { label: 'السيولة (سوري + دولار)', value: `${fmt(tot.cashSyp, 0)} ل.س • $${fmt(tot.cashUsd, 3)}`, num: false }
+        ],
+        headers: ['#', 'الفرع / المركز', 'صافي المبيعات', 'مجمل الربح', 'المصاريف', 'صافي الربح', 'الهامش', 'السيولة (ل.س / $)', 'قيمة المخزون'],
+        rowsHtml,
+        tableFootHtml,
+        editorial: true,
+        footerNote: `إجمالي قيمة المخزون: ${fVal(tot.stock)} • تقرير مقارنة أداء الفروع — ${getCompanyName()}`
+      });
     }
 
     // Account Ledger Statement
@@ -27938,6 +28319,69 @@ ${parts.join(' • ')}
           editorial: true,
           footerNote: 'قائمة المركز المالي الحقيقية (بصيغة حرف T) — ' + getCompanyName()
         });
+      } else if (kind === 'cashflow' && cachedCashFlow) {
+        const d = cachedCashFlow;
+        const curr = document.getElementById('cf-currency')?.value || repSharedCurrency || 'USD';
+        const r = Number(d.exchange_rate || state.settings?.exchange_rate || 15000);
+        const t = d.totals || {};
+        const nat = d.native_cash || {};
+        const fVal = (v) => fmtMoney(v || 0, curr, r);
+        const fSigned = (v) => {
+          const n = Number(v || 0);
+          if (Math.abs(n) < 0.0001) return fVal(0);
+          return (n > 0 ? '+' : '-') + fmtMoney(Math.abs(n), curr, r);
+        };
+        const fmtRowNat = (row) => {
+          const p = [];
+          const s = Number(row.amount_syp_native || 0);
+          const u = Number(row.amount_usd_native || 0);
+          if (Math.abs(s) >= 1) p.push(`${s > 0 ? '+' : '-'}${fmt(Math.abs(s), 0)} ل.س`);
+          if (Math.abs(u) >= 0.001) p.push(`${u > 0 ? '+' : '-'}$${fmt(Math.abs(u), 3)}`);
+          return p.join(' • ') || '—';
+        };
+        const buildSecRows = (secTitle, rows, subLbl, subVal) => {
+          const out = [`<tr style="background:#e9f6f2;font-weight:800;"><td colspan="3" class="bold" style="text-align:right;">${escapeHtmlText(secTitle)}</td></tr>`];
+          const list = Array.isArray(rows) ? rows : [];
+          if (!list.length) {
+            out.push(`<tr><td style="text-align:right;color:#64748b;">لا توجد حركات خلال الفترة</td><td class="num">—</td><td class="num">—</td></tr>`);
+          } else {
+            list.forEach(row => {
+              out.push(`<tr><td style="text-align:right;">${escapeHtmlText(row.label)}</td><td class="num" style="font-size:10px;color:#475569;">${escapeHtmlText(fmtRowNat(row))}</td><td class="num bold">${fSigned(row.amount_usd)}</td></tr>`);
+            });
+          }
+          out.push(`<tr class="row-opening"><td colspan="2" class="bold" style="text-align:right;">${escapeHtmlText(subLbl)}</td><td class="num bold">${fSigned(subVal)}</td></tr>`);
+          return out.join('');
+        };
+        const fxList = Array.isArray(d.fx_rows) ? d.fx_rows : [];
+        const rowsHtml = [
+          buildSecRows('1) التدفقات النقدية من الأنشطة التشغيلية', d.operating_rows, 'صافي التدفق النقدي التشغيلي', t.operating_usd || 0),
+          buildSecRows('2) التدفقات النقدية من الأنشطة الاستثمارية', d.investing_rows, 'صافي التدفق النقدي الاستثماري', t.investing_usd || 0),
+          buildSecRows('3) التدفقات النقدية من الأنشطة التمويلية', d.financing_rows, 'صافي التدفق النقدي التمويلي', t.financing_usd || 0),
+          ...((fxList.length || Math.abs(Number(t.fx_effect_usd || 0)) >= 0.001)
+            ? [buildSecRows('4) أثر سعر الصرف وتصريف العملات', fxList, 'صافي أثر الصرف', t.fx_effect_usd || 0)]
+            : []),
+          `<tr><td colspan="2" class="bold" style="text-align:right;">(+) رصيد النقدية أول الفترة</td><td class="num bold">${fVal(t.opening_cash_usd || 0)}</td></tr>`,
+          `<tr class="ed-total-row"><td colspan="2" style="text-align:right;">(=) رصيد النقدية آخر الفترة ${t.is_reconciled ? '(مطابق للميزانية 100% ✓)' : ''}</td><td class="num">${fVal(t.ending_cash_usd || 0)}</td></tr>`
+        ].join('');
+
+        openStyledPrintPdf({
+          reportTitle: `قائمة التدفقات النقدية (${curr === 'SYP' ? 'ل.س' : '$'})`,
+          metaItems: [
+            { label: 'النطاق', value: d.scopeLabel || 'كافة الفروع' },
+            { label: 'الفترة', value: d.periodLabel || '' },
+            { label: 'سعر الصرف', value: `${fmt(r, 0)} ل.س` }
+          ],
+          summaryBoxes: [
+            { label: 'النقدية أول الفترة', value: fVal(t.opening_cash_usd || 0), num: curr === 'USD' },
+            { label: 'صافي التغير النقدي', value: fSigned(t.net_change_usd || 0), num: curr === 'USD' },
+            { label: 'النقدية آخر الفترة', value: fVal(t.ending_cash_usd || 0), num: curr === 'USD', accent: true },
+            { label: 'الرصيد الفعلي بالعملتين', value: `${fmt(nat.ending_syp || 0, 0)} ل.س • $${fmt(nat.ending_usd || 0, 3)}`, num: false }
+          ],
+          headers: ['بند التدفق النقدي', 'الحركة الفعلية (ل.س / $)', `صافي التدفق (${curr === 'SYP' ? 'ل.س' : '$'})`],
+          rowsHtml,
+          editorial: true,
+          footerNote: 'قائمة التدفقات النقدية (الطريقة المباشرة IAS 7) — ' + getCompanyName()
+        });
       } else if (kind === 'analytics' && cachedFinancialAnalytics) {
         const d = cachedFinancialAnalytics;
         const curr = document.getElementById('an-currency')?.value || repSharedCurrency || 'USD';
@@ -28115,6 +28559,23 @@ ${parts.join(' • ')}
           ...s.bsLiabSections.flatMap(sec => sec.rows.map(r => ({ 'الجانب': 'الالتزامات والملكية', 'القسم': sec.title, 'البند': r.label, 'القيمة ($)': r.value })))
         ];
         downloadSheet(rows, 'الميزانية', 'الميزانية_العمومية');
+      } else if (kind === 'cash_flow' && cachedCashFlow) {
+        const d = cachedCashFlow;
+        const t = d.totals || {};
+        const mk = (sec, arr) => (arr || []).map(x => ({
+          'القسم': sec, 'البند': x.label, 'حركة الليرة (ل.س)': x.amount_syp_native,
+          'حركة الدولار ($)': x.amount_usd_native, 'صافي التدفق ($)': x.amount_usd
+        }));
+        const rows = [
+          ...mk('تشغيلي', d.operating_rows),
+          ...mk('استثماري', d.investing_rows),
+          ...mk('تمويلي', d.financing_rows),
+          ...mk('أثر الصرف', d.fx_rows),
+          { 'القسم': 'المطابقة', 'البند': 'رصيد النقدية أول الفترة', 'حركة الليرة (ل.س)': d.native_cash?.opening_syp || 0, 'حركة الدولار ($)': d.native_cash?.opening_usd || 0, 'صافي التدفق ($)': t.opening_cash_usd || 0 },
+          { 'القسم': 'المطابقة', 'البند': 'صافي التغير النقدي للفترة', 'حركة الليرة (ل.س)': d.native_cash?.period_syp || 0, 'حركة الدولار ($)': d.native_cash?.period_usd || 0, 'صافي التدفق ($)': t.net_change_usd || 0 },
+          { 'القسم': 'المطابقة', 'البند': 'رصيد النقدية آخر الفترة', 'حركة الليرة (ل.س)': d.native_cash?.ending_syp || 0, 'حركة الدولار ($)': d.native_cash?.ending_usd || 0, 'صافي التدفق ($)': t.ending_cash_usd || 0 }
+        ];
+        downloadSheet(rows, 'التدفقات_النقدية', 'قائمة_التدفقات_النقدية');
       } else if (kind === 'analytics' && cachedFinancialAnalytics) {
         const d = cachedFinancialAnalytics;
         const tot = d.totals, liq = d.liquidity, prof = d.profitability, eff = d.efficiency, solv = d.solvency, fx = d.fx_exposure;
@@ -31125,7 +31586,7 @@ ${reasons.join(' • ')}
           }
           setActiveBottomNav('warehouses');
         } else if (panelId === 'own-panel-price-audit') {
-          setSubScreenParent('التقارير', () => openAdminReportsCategoryDirect('reports', true));
+          setSubScreenParent('التحليلات والرقابة', () => openAdminReportsCategoryDirect('reports', true, 'analytics'));
           setActiveBottomNav('reports');
         } else {
           setSubScreenParent(null, null);

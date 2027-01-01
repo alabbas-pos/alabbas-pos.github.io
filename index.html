@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v182 -->
+<!-- POS SMART HTML Version: v183 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -4526,6 +4526,133 @@
     body.dark-mode .bs-row.is-clickable:hover {
       background: rgba(20, 184, 166, 0.12);
     }
+    /* v182.1: Balance Sheet clean single-line headers + Editorial A4 PDF Liabilities header fix */
+    .bs-side-hdr {
+      flex-wrap: nowrap !important;
+      gap: 8px;
+    }
+    .bs-side-hdr > span:first-child {
+      min-width: 0;
+      line-height: 1.3;
+    }
+    .bs-side-hdr > span:last-child,
+    .bs-side-total > span:last-child {
+      white-space: nowrap !important;
+      flex-shrink: 0;
+    }
+    #pdf-a4-sheet.is-editorial .pdf-t-col table thead th,
+    #pdf-a4-sheet.is-editorial .pdf-t-col.liab table thead th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: none !important;
+      border-top: 1px solid #cbd5e1 !important;
+      border-bottom: 1.8px solid #0f766e !important;
+      white-space: nowrap !important;
+    }
+    #pdf-a4-sheet.is-editorial .pdf-t-col.liab table thead th {
+      border-bottom-color: #0369a1 !important;
+    }
+    #pdf-a4-sheet.is-editorial .pdf-t-col table tbody tr.pdf-t-sec td {
+      background: #f0fdfa !important;
+      color: #0f3d39 !important;
+      font-weight: 800 !important;
+    }
+    /* v183: Cash Flow Statement (IAS 7) & Branch Performance Liquidity Split */
+    .cf-sec-bar {
+      background: #e9f6f2;
+      color: #0f3d39;
+      padding: 8px 13px;
+      font-weight: 800;
+      font-size: 12.8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1.5px solid #bfe0d7;
+      border-bottom: 1px solid #cce5dd;
+    }
+    .cf-sec-bar.is-inv { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .cf-sec-bar.is-fin { background: #f5f3ff; color: #5b21b6; border-color: #ddd6fe; }
+    .cf-sec-bar.is-fx  { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .cf-native-pill {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 10.6px;
+      font-weight: 700;
+    }
+    .cf-native-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cf-native-card {
+      background: #f8fbfa;
+      border: 1px solid #cfe4dd;
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 11.8px;
+    }
+    .cf-native-card-ttl {
+      font-weight: 800;
+      color: #0f5250;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .cf-native-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #475569;
+      font-weight: 700;
+      font-size: 11.2px;
+    }
+    .an-liq-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .an-liq-syp { font-weight: 800; color: #0f5250; font-size: 12px; }
+    .an-liq-usd { font-weight: 800; color: #0369a1; font-size: 12px; }
+    .an-liq-eq  { font-size: 10.8px; color: #64748b; font-weight: 700; }
+    .an-total-row td {
+      background: #e6f6f0 !important;
+      border-top: 2px solid #0f766e !important;
+      font-weight: 900 !important;
+      color: #0f3d39 !important;
+    }
+    @media (max-width: 640px) {
+      .cf-native-grid { grid-template-columns: 1fr; }
+    }
+    body.dark-mode .cf-sec-bar {
+      background: #102b2a;
+      color: #99f6e4;
+      border-color: #1f4f4c;
+    }
+    body.dark-mode .cf-sec-bar.is-inv { background: #0e2238; color: #93c5fd; border-color: #1e4d78; }
+    body.dark-mode .cf-sec-bar.is-fin { background: #1e1635; color: #c4b5fd; border-color: #4c2d8a; }
+    body.dark-mode .cf-sec-bar.is-fx  { background: rgba(217, 119, 6, 0.16); color: #fde68a; border-color: rgba(251, 191, 36, 0.4); }
+    body.dark-mode .cf-native-pill { background: #183438; color: #cbd5e1; }
+    body.dark-mode .cf-native-card { background: #102427; border-color: #214c4e; }
+    body.dark-mode .cf-native-card-ttl { color: #5eead4; }
+    body.dark-mode .cf-native-meta { color: #cbd5e1; }
+    body.dark-mode .an-liq-syp { color: #5eead4; }
+    body.dark-mode .an-liq-usd { color: #7dd3fc; }
+    body.dark-mode .an-liq-eq  { color: #94a3b8; }
+    body.dark-mode .an-total-row td {
+      background: #0e2f2b !important;
+      border-top-color: #14b8a6 !important;
+      color: #99f6e4 !important;
+    }
 
   </style>
 </head>
@@ -4574,7 +4701,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v182 ' + errList.join(' || ');
+          lastReport = 'POS SMART v183 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -5220,9 +5347,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v182" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v183" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v182</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v183</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -9935,38 +10062,76 @@
 
         <!-- Admin Level 2B: التقارير (5 Tiles: الميزان • قائمة الدخل • الميزانية • الأرباح • التحليل المالي) -->
         <div id="rep-admin-reports-wrap" class="hidden">
-          <div class="home-grid">
+          <!-- Level 1 (v183): 2 Balanced Main Tiles -> (4 Financial Statements | 4 Analytics & Audit) -->
+          <div id="rep-reports-hub-menu" class="home-grid">
+            <button type="button" class="tile-btn" onclick="openReportsSubGroup('statements')">
+              <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="9" y="7" width="30" height="34" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/>
+      <path d="M16 16H32M16 23H32M16 30H25" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="31" cy="30" r="3" fill="var(--ico-accent)"/>
+    </svg></div>
+              <div class="tile-title">القوائم المالية الختامية</div>
+              <div class="tile-sub">ميزان المراجعة • الدخل • الميزانية • التدفقات النقدية</div>
+            </button>
+
+            <button type="button" class="tile-btn" onclick="openReportsSubGroup('analytics')">
+              <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M8 39H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
+      <rect x="11" y="25" width="6.5" height="14" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="20.75" y="18" width="6.5" height="21" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <rect x="30.5" y="12" width="6.5" height="27" rx="2" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.4"/>
+      <path d="M12 19L23 12L34 8M30 8H34V12" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+              <div class="tile-title">التحليلات والرقابة والأداء</div>
+              <div class="tile-sub">الأرباح والحركة • التحليل المالي • المخزن • الرقابة</div>
+            </button>
+          </div>
+
+          <!-- Level 2A: 4 Financial Statements (2x2) -->
+          <div id="rep-reports-statements-grid" class="home-grid hidden">
             <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-trial', 'ميزان المراجعة')">
               <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="7" y="8" width="34" height="32" rx="4" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
-        <path d="M7 17H41M24 17V40" stroke="var(--ico-dark)" stroke-width="2.6"/>
-        <path d="M12 24H19M12 31H19M29 24H36M29 31H36" stroke="var(--ico-accent)" stroke-width="2.4" stroke-linecap="round"/>
-      </svg></div>
+      <path d="M24 9V38M14 38H34M10 17H38" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M12 17L7 27H17L12 17ZM36 17L31 27H41L36 17Z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.4" stroke-linejoin="round"/>
+    </svg></div>
               <div class="tile-title">ميزان المراجعة</div>
               <div class="tile-sub">افتتاحي • حركة • أرصدة (مدين = دائن)</div>
             </button>
 
             <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-income', 'قائمة الدخل')">
               <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="9" y="6" width="30" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-main)" stroke-width="2.8"/>
-        <path d="M15 15H33M15 22H33M15 29H25" stroke="var(--ico-dark)" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M27 33L30.5 36.5L36.5 30" stroke="var(--ico-accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg></div>
+      <rect x="9" y="7" width="30" height="34" rx="5" fill="var(--ico-main)" fill-opacity="0.14" stroke="var(--ico-dark)" stroke-width="2.7"/>
+      <path d="M16 17H32M16 24H32M16 31H24" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M28 31L31 34L36 28" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
               <div class="tile-title">قائمة الدخل</div>
               <div class="tile-sub">الأرباح والخسائر بدقة القيد المزدوج</div>
             </button>
 
             <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-balance', 'الميزانية العمومية التاريخية')">
               <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M24 9V39M12 16H36" stroke="var(--ico-dark)" stroke-width="3" stroke-linecap="round"/>
-        <path d="M12 16L7.5 26H16.5L12 16Z" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M36 16L31.5 26H40.5L36 16Z" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M17 39H31" stroke="var(--ico-dark)" stroke-width="3.2" stroke-linecap="round"/>
-      </svg></div>
+      <path d="M7 18L24 9L41 18H7Z" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-dark)" stroke-width="2.7" stroke-linejoin="round"/>
+      <path d="M12 18V34M20 18V34M28 18V34M36 18V34" stroke="var(--ico-main)" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M7 34H41M5 39H43" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round"/>
+    </svg></div>
               <div class="tile-title">الميزانية العمومية</div>
               <div class="tile-sub">المركز المالي لأي تاريخ (بلا متمّم ✓)</div>
             </button>
 
+            <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-cashflow', 'قائمة التدفقات النقدية')">
+              <div class="tile-icon ti-mint"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="6" y="13" width="36" height="22" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.7"/>
+      <circle cx="24" cy="24" r="5" fill="var(--ico-accent)" fill-opacity="0.26" stroke="var(--ico-main)" stroke-width="2.4"/>
+      <path d="M12 8L17 8M15 5L18 8L15 11" stroke="var(--ico-main)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M36 40L31 40M33 37L30 40L33 43" stroke="var(--ico-dark)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+              <div class="tile-title">قائمة التدفقات النقدية</div>
+              <div class="tile-sub">تشغيلي • استثماري • تمويلي (مطابقة للميزانية ✓)</div>
+            </button>
+          </div>
+
+          <!-- Level 2B: 4 Analytics, Performance & Audit Tiles (2x2) -->
+          <div id="rep-reports-analytics-grid" class="home-grid hidden">
             <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-summary', 'الأرباح والحركة')">
               <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M8 40H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
@@ -9981,36 +10146,34 @@
 
             <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-analytics', 'التحليل المالي والمؤشرات العالمية')">
               <div class="tile-icon ti-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="24" cy="24" r="17" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="2.8"/>
-        <path d="M13 28L20 21L26 26L35 16" stroke="var(--ico-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M29 16H35V22" stroke="var(--ico-accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="20" cy="21" r="2.2" fill="var(--ico-dark)"/>
-        <circle cx="26" cy="26" r="2.2" fill="var(--ico-dark)"/>
-      </svg></div>
+      <path d="M8 38H40" stroke="var(--ico-dark)" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M10 31L18 22L26 26L38 12" stroke="var(--ico-main)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="18" cy="22" r="2.6" fill="var(--ico-accent)"/>
+      <circle cx="26" cy="26" r="2.6" fill="var(--ico-accent)"/>
+      <circle cx="38" cy="12" r="2.8" fill="var(--ico-dark)"/>
+    </svg></div>
               <div class="tile-title">التحليل المالي</div>
-              <div class="tile-sub">السيولة • الربحية • الدوران • الانكشاف</div>
+              <div class="tile-sub">السيولة • الربحية • الدوران • مقارنة الفروع</div>
             </button>
 
             <button type="button" id="rep-tile-wh-analytics" class="tile-btn" onclick="openWarehouseAnalytics('reports')">
               <div class="tile-icon ti-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M8 39H40" stroke="var(--ico-dark)" stroke-width="2.9" stroke-linecap="round"/>
-      <rect x="10" y="25" width="7" height="14" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
-      <rect x="20.5" y="18" width="7" height="21" rx="2" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/>
-      <rect x="31" y="12" width="7" height="27" rx="2" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-dark)" stroke-width="2.4"/>
-      <path d="M12 19L23 12L34 8M30 8H34V12" stroke="var(--ico-accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M24 7L41 16V32L24 41L7 32V16L24 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.7" stroke-linejoin="round"/>
+      <path d="M7 16L24 25L41 16M24 25V41" stroke="var(--ico-dark)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M15.5 11.5L32.5 20.5" stroke="var(--ico-accent)" stroke-width="2.4" stroke-linecap="round"/>
     </svg></div>
               <div class="tile-title">تحليلات ومبيعات المخزن</div>
-              <div class="tile-sub">المبيعات التجميعية • الدوران • ABC • التحويل</div>
+              <div class="tile-sub">المبيعات التجميعية • الدوران • ABC • الراكد</div>
             </button>
 
-            <button type="button" class="tile-btn tile-span-full" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
+            <button type="button" class="tile-btn" onclick="openOwnerReport('own-panel-price-audit', 'رقابة الأسعار والحسومات')">
               <div class="tile-icon ti-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="21" cy="21" r="12" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3"/>
-        <path d="M30 30L40 40" stroke="var(--ico-dark)" stroke-width="3.6" stroke-linecap="round"/>
-        <path d="M16 21H26M21 16V26" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
-      </svg></div>
+      <circle cx="21" cy="21" r="12" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-main)" stroke-width="3"/>
+      <path d="M30 30L40 40" stroke="var(--ico-dark)" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M16 21H26M21 16V26" stroke="var(--ico-main)" stroke-width="2.6" stroke-linecap="round"/>
+    </svg></div>
               <div class="tile-title">رقابة الأسعار والحسومات</div>
-              <div class="tile-sub">تعديلات الأسعار • حسومات السداد • الديون المعدومة</div>
+              <div class="tile-sub">تعديلات الأسعار • الحسومات • الملغيات</div>
             </button>
           </div>
         </div>
@@ -10443,19 +10606,81 @@
               <div class="bs-t-grid">
                 <div class="bs-side-card" id="bs-side-assets-card">
                   <div class="bs-side-hdr">
-                    <span>الموجودات (الأصول — 1xxxx)</span>
-                    <span id="bs-assets-col-hdr">القيمة ($ USD)</span>
+                    <span>الموجودات (الأصول)</span>
+                    <span id="bs-assets-col-hdr">القيمة ($)</span>
                   </div>
                   <div class="bs-side-body" id="bs-assets-body"></div>
                 </div>
 
                 <div class="bs-side-card" id="bs-side-liab-card">
                   <div class="bs-side-hdr bs-side-hdr-liab">
-                    <span>الالتزامات وحقوق الملكية (2xxxx – 3xxxx)</span>
-                    <span id="bs-liab-col-hdr">القيمة ($ USD)</span>
+                    <span>الالتزامات وحقوق الملكية</span>
+                    <span id="bs-liab-col-hdr">القيمة ($)</span>
                   </div>
                   <div class="bs-side-body" id="bs-liab-body"></div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3B (v183): Cash Flow Statement (قائمة التدفقات النقدية — IAS 7 المباشرة) -->
+          <div id="rep-panel-cashflow" class="rep-sub-panel admin-only hidden">
+            <div class="card" style="padding:12px 13px;">
+              <select id="cf-currency" class="hidden" onchange="renderCashFlowStatementUI()">
+                <option value="USD">USD</option>
+                <option value="SYP">SYP</option>
+              </select>
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold" style="font-size:15.5px;color:var(--secondary);">قائمة التدفقات النقدية</span>
+                    <span class="badge badge-success" id="cf-status-badge">مطابقة للميزانية ✓</span>
+                  </div>
+                  <div class="text-xs text-muted" id="cf-scope-sub">الطريقة المباشرة (IAS 7) — تشغيلي • استثماري • تمويلي</div>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" class="btn-primary btn-sm" onclick="exportAdminReportPdf('cashflow')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('cash_flow')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchCashFlowStatement()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+                </div>
+              </div>
+
+              <!-- 3-Box Cash Reconciliation Strip -->
+              <div class="rep-inc-kpi-grid">
+                <div class="rep-inc-kpi">
+                  <div class="rep-inc-kpi-lbl">النقدية أول الفترة</div>
+                  <div>
+                    <div class="rep-inc-kpi-val num" id="cf-kpi-open">$0.000</div>
+                    <div class="rep-inc-kpi-sub" id="cf-kpi-open-sub">رصيد افتتاحي</div>
+                  </div>
+                </div>
+                <div class="rep-inc-kpi is-net-pos" id="cf-kpi-net-box">
+                  <div class="rep-inc-kpi-lbl">صافي التغير النقدي</div>
+                  <div>
+                    <div class="rep-inc-kpi-val num" id="cf-kpi-net">$0.000</div>
+                    <div class="rep-inc-kpi-sub" id="cf-kpi-net-sub">خلال الفترة</div>
+                  </div>
+                </div>
+                <div class="rep-inc-kpi is-accent">
+                  <div class="rep-inc-kpi-lbl">النقدية آخر الفترة</div>
+                  <div>
+                    <div class="rep-inc-kpi-val num" id="cf-kpi-end">$0.000</div>
+                    <div class="rep-inc-kpi-sub" id="cf-kpi-end-sub">مطابق للميزانية ✓</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Native Dual-Currency Actual Cash Movement Bar -->
+              <div id="cf-native-grid" class="cf-native-grid"></div>
+              <div id="cf-transit-note" class="hidden text-xs font-bold mb-2" style="padding:6px 10px;border-radius:9px;background:#f0f9ff;border:1px solid #bae6fd;color:#075985;"></div>
+
+              <!-- Structured IAS 7 Direct Cash Flow Statement -->
+              <div class="fin-stmt-list">
+                <div class="fin-stmt-hdr">
+                  <span>بند التدفق النقدي</span>
+                  <span id="cf-hdr-curr">صافي التدفق ($ USD)</span>
+                </div>
+                <div id="cashflow-stmt-body"></div>
               </div>
             </div>
           </div>
@@ -10582,11 +10807,11 @@
                 <div class="fx-stress-grid mb-2" id="an-fx-exposure-grid"></div>
               </div>
 
-              <!-- 6) Branch Performance Comparison -->
+              <!-- 6) Branch Performance Comparison (v183: Independent PDF/WhatsApp + Grand Totals + Dual-Currency Liquidity) -->
               <div class="an-sec-block" data-an-block="branches">
-                <div class="an-section-title">
+                <div class="an-section-title" style="flex-wrap:wrap;gap:8px;">
                   <span>6) مقارنة أداء وربحية الفروع</span>
-                  <span class="text-xs text-muted">Branch Benchmarking</span>
+                  <button type="button" class="btn-primary btn-sm" style="min-height:30px;padding:3px 10px;font-size:11.8px;" onclick="exportAnalyticsBranchesPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب للفروع</button>
                 </div>
                 <div id="an-branches-mobile-feed" class="sq-feed wa-mobile-only mb-2"></div>
                 <div class="table-wrap wa-desktop-only">
@@ -10599,13 +10824,14 @@
                         <th>المصاريف التشغيلية</th>
                         <th>صافي الربح</th>
                         <th>هامش الصافي</th>
-                        <th>السيولة المتوفرة</th>
+                        <th>السيولة (ل.س / $)</th>
                         <th>قيمة المخزون</th>
                       </tr>
                     </thead>
                     <tbody id="an-branches-body">
                       <tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد حركات فروع في الفترة المختارة</td></tr>
                     </tbody>
+                    <tfoot id="an-branches-foot"></tfoot>
                   </table>
                 </div>
               </div>
@@ -11954,7 +12180,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v182</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v183</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -14009,8 +14235,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v182) -->
-  <script src="app.js?v=182" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v183) -->
+  <script src="app.js?v=183" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

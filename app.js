@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v198 — CORE ENGINE (Settlement Subtotal + Red Minus Discount Row + Payment Mode Icons + Discount Clear Button)
+// POS SMART ERP v199 — CORE ENGINE (Minimalist Update Modal + Stale/Cancelled Central Expense Smart Refresh)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 198;
-    const APP_VERSION_LABEL = 'v198';
+    const APP_VERSION_NUM = 199;
+    const APP_VERSION_LABEL = 'v199';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -3315,32 +3315,48 @@
       };
     }
 
-    function formatDraftSaveNotice(res) {
+    function formatDraftSaveNotice(res, compact = false) {
       if (res && Array.isArray(res.failed) && res.failed.length > 0) {
         return {
+          show: true,
           isWarn: true,
-          text: `⚠️ تعذّر حفظ (${res.failed.join('، ')}) في ذاكرة المتصفح — قد تكون مساحة التخزين ممتلئة أو التصفح الخاص مفعّلاً؛ انسخ البيانات المهمة قبل التحديث.`
+          text: compact
+            ? '⚠️ تعذّر حفظ المسودة — انسخ بياناتك قبل التحديث'
+            : `⚠️ تعذّر حفظ (${res.failed.join('، ')}) في ذاكرة المتصفح — انسخ البيانات المهمة قبل المتابعة.`
         };
       }
       if (res && Array.isArray(res.saved) && res.saved.length > 0) {
         return {
+          show: true,
           isWarn: false,
-          text: `✓ تم تأكيد حفظ (${res.saved.join('، ')}) محلياً على جهازك، ولن يُعاد إرسال أي مستند تلقائياً. (الحقول المؤقتة في الشاشات الأخرى غير المحفوظة تُفرَّغ عند التحديث).`
+          text: compact
+            ? '✓ تم حفظ مسوداتك تلقائياً'
+            : `✓ تم حفظ (${res.saved.join('، ')}) محلياً على جهازك بأمان.`
         };
       }
       return {
+        show: !compact,
         isWarn: false,
-        text: 'ℹ️ لا توجد مسودات فواتير أو تحويلات أو تسويات نشطة حالياً — لن يُعاد إرسال أي مستند تلقائياً. (أي مدخلات مؤقتة لم تُحفظ في النماذج الأخرى ستُفرَّغ عند التحديث).'
+        text: compact ? '' : '💾 مسوداتك المحفوظة تبقى آمنة على جهازك.'
       };
     }
 
-    function applyLockOverlayDraftNotice(noteEl, saveRes) {
+    function applyLockOverlayDraftNotice(noteEl, saveRes, compact = false) {
       if (!noteEl) return;
-      const notice = formatDraftSaveNotice(saveRes);
+      const notice = formatDraftSaveNotice(saveRes, compact);
+      if (!notice.show || !notice.text) {
+        noteEl.textContent = '';
+        noteEl.style.background = '';
+        noteEl.style.borderColor = '';
+        noteEl.style.color = '';
+        noteEl.classList.add('hidden');
+        return;
+      }
       noteEl.textContent = notice.text;
-      noteEl.style.background = notice.isWarn ? '#fef2f2' : '';
-      noteEl.style.borderColor = notice.isWarn ? '#fca5a5' : '';
-      noteEl.style.color = notice.isWarn ? '#991b1b' : '';
+      noteEl.style.background = notice.isWarn ? 'var(--danger-bg, #fef2f2)' : '';
+      noteEl.style.borderColor = notice.isWarn ? 'rgba(239, 68, 68, 0.45)' : '';
+      noteEl.style.color = notice.isWarn ? 'var(--danger, #991b1b)' : '';
+      noteEl.classList.remove('hidden');
     }
 
     function showSessionExpiredOverlay() {
@@ -3700,6 +3716,16 @@
         && Number(window.__posSmartReportsVersion || 0) === APP_VERSION_NUM;
     }
 
+    function getSleekUpdateIconHtml() {
+      if (typeof window.__posSmartUpdateIconHtml === 'function') return window.__posSmartUpdateIconHtml();
+      return '<span style="display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;background:var(--primary-light, rgba(15,118,110,0.12));border:1.5px solid rgba(20,184,166,0.32);color:var(--primary, #0f766e);margin:0 auto 4px;box-shadow:0 6px 18px rgba(15,118,110,0.12);"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></span>';
+    }
+
+    function getSleekUpdateBtnHtml(onclickCode, labelText = 'تحديث الآن') {
+      if (typeof window.__posSmartUpdateBtnHtml === 'function') return window.__posSmartUpdateBtnHtml(onclickCode, labelText);
+      return `<button type="button" class="btn-primary" style="width:100%;max-width:250px;min-height:46px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:800;" onclick="${onclickCode}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg><span>${labelText}</span></button>`;
+    }
+
     function showAppVersionMismatchGuard(detailsText, targetVer = APP_VERSION_NUM) {
       if (typeof window.__posSmartShowVersionMismatchGuard === 'function') {
         window.__posSmartShowVersionMismatchGuard(detailsText, targetVer);
@@ -3716,16 +3742,16 @@
         const msg = document.getElementById('sys-lock-msg');
         const note = document.getElementById('sys-lock-note');
         const act = document.getElementById('sys-lock-actions');
-        if (ico) ico.textContent = '🔄';
-        if (ttl) ttl.textContent = 'تحديث إلزامي لتوحيد إصدار الواجهة';
-        if (msg) msg.textContent = `تم اكتشاف اختلاف إصدار بين ملفات الواجهة المخزّنة في المتصفح (${detailsText || 'نسخة مختلطة'}). تم إيقاف التشغيل مؤقتاً منعاً لأي تعارض — يرجى التحديث الآن للمتابعة بأمان.`;
-        applyLockOverlayDraftNotice(note, saveRes);
+        if (ico) ico.innerHTML = getSleekUpdateIconHtml();
+        if (ttl) ttl.textContent = 'يتوفر تحديث جديد';
+        if (msg) msg.textContent = 'يرجى تحديث الصفحة الآن للمتابعة بأحدث نسخة.';
+        applyLockOverlayDraftNotice(note, saveRes, true);
         if (act) {
-          act.innerHTML = `<button type="button" class="btn-primary" style="width:100%;max-width:260px;" onclick="forceReloadNewVersion(${Number(targetVer || APP_VERSION_NUM)})">🔄 تحديث الواجهة الآن</button>`;
+          act.innerHTML = getSleekUpdateBtnHtml(`forceReloadNewVersion(${Number(targetVer || APP_VERSION_NUM)})`, 'تحديث الآن');
         }
         overlay.classList.remove('hidden');
       } else if (typeof toast === 'function') {
-        toast('تحديث إلزامي لتوحيد إصدار الواجهة — يرجى تحديث الصفحة الآن', 'error');
+        toast('يتوفر تحديث جديد — يرجى تحديث الصفحة الآن', 'info');
       }
     }
 
@@ -3768,10 +3794,10 @@
           <div class="text-xs text-muted">يتم تحميل وحدة التقارير المالية (app-reports.js) تلقائياً — يرجى الانتظار لحظات</div>`;
       } else if (mode === 'version_mismatch') {
         gateEl.innerHTML = `
-          <div style="font-size:28px;margin-bottom:6px;">🔄</div>
-          <div class="font-bold" style="font-size:15px;color:var(--warning);margin-bottom:6px;">تعارض في إصدار ملف التقارير المخزّن</div>
-          <div class="text-xs text-muted mb-2">حُمّلت نسخة غير مطابقة من ملف التقارير (${escapeHtmlText(reportsMismatchDetailText || ('≠ ' + APP_VERSION_LABEL))}). يرجى تحديث الصفحة بالكامل لتوحيد الإصدار.</div>
-          <button type="button" class="btn-primary btn-sm" style="min-width:190px;" onclick="forceReloadNewVersion(${APP_VERSION_NUM})">🔄 تحديث الواجهة الآن</button>`;
+          <div style="margin-bottom:10px;">${getSleekUpdateIconHtml()}</div>
+          <div class="font-bold" style="font-size:16px;color:var(--secondary);margin-bottom:6px;">يتوفر تحديث جديد</div>
+          <div class="text-xs text-muted mb-3">يرجى تحديث الصفحة الآن للمتابعة بأحدث نسخة.</div>
+          ${getSleekUpdateBtnHtml(`forceReloadNewVersion(${APP_VERSION_NUM})`, 'تحديث الآن')}`;
       } else {
         gateEl.innerHTML = `
           <div style="font-size:28px;margin-bottom:6px;">📡</div>
@@ -14584,7 +14610,23 @@
           p_new_account_id: action === 'approve' ? newAccId : null,
           p_review_notes: notes || null
         });
-        if (error) { toast('تعذر تنفيذ الإجراء: ' + error.message, 'error'); return; }
+        if (error) {
+          const errMsg = String(error.message || '');
+          if (errMsg.includes('ليس مصروفاً مرحّلاً') || errMsg.includes('السند غير موجود')) {
+            closeCentralExpenseReviewModal();
+            toast('تم إلغاء هذا السند مسبقاً — تم تحديث القائمة', 'info');
+            await Promise.all([fetchCentralExpenseRequests(false), fetchCashboxExpensesStatement(false)]);
+            return;
+          }
+          if (errMsg.includes('تمت معالجة هذا الطلب مسبقاً')) {
+            closeCentralExpenseReviewModal();
+            toast('تمت معالجة هذا الطلب مسبقاً — تم تحديث القائمة', 'info');
+            await Promise.all([fetchCentralExpenseRequests(false), fetchCashboxExpensesStatement(false)]);
+            return;
+          }
+          toast('تعذر تنفيذ الإجراء: ' + errMsg, 'error');
+          return;
+        }
         closeCentralExpenseReviewModal();
         toast(
           action === 'approve'
@@ -23216,7 +23258,9 @@ ${parts.join(' • ')}
         icoEl.textContent = '⛔';
         titleEl.textContent = 'تم إيقاف حسابك مؤقتاً';
         msgEl.textContent = 'تم إيقاف صلاحية الدخول وتنفيذ العمليات لهذا الحساب من قِبل الإدارة. يرجى التواصل مع المحاسب الرئيسي.';
+        noteEl.style.background = ''; noteEl.style.borderColor = ''; noteEl.style.color = '';
         noteEl.textContent = '💾 مسوداتك غير المرحّلة تبقى محفوظة على جهازك.';
+        noteEl.classList.remove('hidden');
         actEl.innerHTML = `<button type="button" class="btn-danger" style="min-width:170px;" onclick="logoutUser()">تسجيل الخروج</button>`;
         overlay.classList.remove('hidden');
         return;
@@ -23226,7 +23270,9 @@ ${parts.join(' • ')}
         icoEl.textContent = '🛠️';
         titleEl.textContent = 'النظام قيد التحديث والصيانة';
         msgEl.textContent = st.maintenance_message || 'النظام قيد التحديث والصيانة حالياً، يرجى الانتظار قليلاً ثم إعادة المحاولة.';
+        noteEl.style.background = ''; noteEl.style.borderColor = ''; noteEl.style.color = '';
         noteEl.textContent = '💾 مسوداتك غير المرحّلة محفوظة بأمان على جهازك — يمكنك إعادة المحاولة فور انتهاء التحديث.';
+        noteEl.classList.remove('hidden');
         actEl.innerHTML = `
           <button type="button" class="btn-primary" style="min-width:155px;" onclick="checkSystemLockStatus(true)">${uiIcon('refresh')} إعادة المحاولة</button>
           <button type="button" class="btn-outline" onclick="logoutUser()">خروج</button>`;
@@ -23237,11 +23283,11 @@ ${parts.join(' • ')}
       const minVer = Number(st.min_app_version || 1);
       if (minVer > APP_VERSION_NUM) {
         const saveRes = saveAllActiveDraftsSafe();
-        icoEl.textContent = '🚀';
-        titleEl.textContent = `يتوفر تحديث جديد إلزامي (v${minVer})`;
-        msgEl.textContent = `التطبيق مفتوح لديك على نسخة قديمة (v${APP_VERSION_NUM}). يرجى تحديث الصفحة الآن للانتقال إلى النسخة الجديدة (v${minVer}) قبل تنفيذ أي عمليات.`;
-        applyLockOverlayDraftNotice(noteEl, saveRes);
-        actEl.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="forceReloadNewVersion(${minVer})">${uiIcon('refresh')} تحديث التطبيق الآن إلى v${minVer}</button>`;
+        icoEl.innerHTML = getSleekUpdateIconHtml();
+        titleEl.textContent = 'يتوفر تحديث جديد';
+        msgEl.textContent = 'يرجى تحديث الصفحة الآن للمتابعة بأحدث نسخة.';
+        applyLockOverlayDraftNotice(noteEl, saveRes, true);
+        actEl.innerHTML = getSleekUpdateBtnHtml(`forceReloadNewVersion(${minVer})`, 'تحديث الآن');
         overlay.classList.remove('hidden');
         return;
       }

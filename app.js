@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v197 — CORE ENGINE (Fix Empty-Invoice Ghost Discount Chip & Keep Collapsed Discount Drawer Closed)
+// POS SMART ERP v198 — CORE ENGINE (Settlement Subtotal + Red Minus Discount Row + Payment Mode Icons + Discount Clear Button)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 197;
-    const APP_VERSION_LABEL = 'v197';
+    const APP_VERSION_NUM = 198;
+    const APP_VERSION_LABEL = 'v198';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -5542,6 +5542,16 @@
       saveInvoiceDraft();
     }
 
+    function clearInvDiscount() {
+      const inp = document.getElementById('inv-discount');
+      if (inp) {
+        inp.value = '';
+        try { inp.blur(); } catch {}
+      }
+      onInvDiscountInput();
+      if (typeof toggleInvOptionalSection === 'function') toggleInvOptionalSection('disc', false);
+    }
+
     function syncInvAutoCashIfNeeded() {
       if (invPayPresetMode !== 'cash') return;
       const curr = document.getElementById('inv-currency')?.value || 'SYP';
@@ -5648,7 +5658,9 @@
       const partyId = Number(document.getElementById('inv-party')?.value || 0);
       const invType = document.getElementById('inv-type')?.value || 'sale';
 
-      document.getElementById('inv-subtotal-row')?.classList.toggle('hidden', isEmpty || discCalc.amount <= 0);
+      const showDiscSummary = !isEmpty && discCalc.amount > 0;
+      document.getElementById('inv-subtotal-row')?.classList.toggle('hidden', !showDiscSummary);
+      document.getElementById('inv-discount-row')?.classList.toggle('hidden', !showDiscSummary);
       const tabsWrap = document.getElementById('inv-pay-mode-tabs');
       if (tabsWrap && invPayPresetMode) tabsWrap.classList.remove('is-needs-pick');
       document.querySelectorAll('#inv-pay-mode-tabs [data-inv-paymode]').forEach(b => {
@@ -8108,6 +8120,8 @@
         document.getElementById('inv-change-syp').value = 0;
         document.getElementById('inv-change-usd').value = 0;
         document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(0, curr);
+        const discDispEmptyEl = document.getElementById('inv-discount-disp');
+        if (discDispEmptyEl) discDispEmptyEl.innerHTML = fmtAmtHtml(0, curr);
         document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(0, curr);
         document.getElementById('inv-credit-rem').innerHTML = fmtAmtHtml(0, curr);
         if (netSypEqEl) { netSypEqEl.textContent = ''; netSypEqEl.classList.add('hidden'); }
@@ -8135,6 +8149,8 @@
       previewSaleCosts(invType,curr,discount);
       const net = Math.max(0, subtotal - discount);
       document.getElementById('inv-subtotal').innerHTML = fmtAmtHtml(subtotal, curr);
+      const discDispEl = document.getElementById('inv-discount-disp');
+      if (discDispEl) discDispEl.innerHTML = discount > 0 ? fmtAmtHtml(-discount, curr) : fmtAmtHtml(0, curr);
       document.getElementById('inv-net-total').innerHTML = fmtAmtHtml(net, curr);
 
       const brDiscChk = getBranchDiscountCeilingCheck(subtotal, discount, curr, invType);

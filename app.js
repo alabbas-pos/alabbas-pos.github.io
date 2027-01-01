@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v195 — CORE ENGINE (Invoice Options Below Items + Xiaomi/Android Keyboard & Sticky Bar Fix)
+// POS SMART ERP v196 — CORE ENGINE (Invoice Input Polish: Centered Blank Discount/Payment Inputs, Unified ل.س/$ Labels & Enter-to-Collapse Discount)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 195;
-    const APP_VERSION_LABEL = 'v195';
+    const APP_VERSION_NUM = 196;
+    const APP_VERSION_LABEL = 'v196';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -7114,8 +7114,9 @@
     function onInvoiceBranchChange() { filterInvItems(true); updateInvoiceHeaderSummary(); if (typeof ensureBranchTopItemsLoaded === 'function') ensureBranchTopItemsLoaded(getActiveBranchId('inv-branch'), document.getElementById('inv-type')?.value); }
     function onInvoiceCurrencyChange() {
       const curr = document.getElementById('inv-currency').value;
-      document.getElementById('inv-price-curr').textContent = curr;
-      document.querySelectorAll('.inv-curr-lbl').forEach(el => el.textContent = curr);
+      const currDisp = curr === 'USD' ? '$' : 'ل.س';
+      document.getElementById('inv-price-curr').textContent = currDisp;
+      document.querySelectorAll('.inv-curr-lbl').forEach(el => el.textContent = currDisp);
       onInvItemSelect();
       if (invPickerOpen) renderInvSmartPickerResults();
       if (typeof syncInvHeaderTabsUI === 'function') syncInvHeaderTabsUI();
@@ -7976,7 +7977,7 @@
 
       const inp = document.getElementById('inv-discount');
       if (inp) {
-        inp.placeholder = finalMode === 'percent' ? 'مثال: 10%' : '0';
+        inp.placeholder = finalMode === 'percent' ? '%' : '';
         inp.classList.toggle('inv-disc-input-pct', finalMode === 'percent');
         if (!opts.silent) {
           inp.value = '';

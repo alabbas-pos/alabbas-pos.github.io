@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v194 — CORE ENGINE (Always Focus Quantity Immediately After Item Selection in All Invoices)
+// POS SMART ERP v195 — CORE ENGINE (Invoice Options Below Items + Xiaomi/Android Keyboard & Sticky Bar Fix)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 194;
-    const APP_VERSION_LABEL = 'v194';
+    const APP_VERSION_NUM = 195;
+    const APP_VERSION_LABEL = 'v195';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -10716,27 +10716,72 @@
     (function initMobileKeyboardGuard() {
       if (window.__v154KbGuardInit) return;
       window.__v154KbGuardInit = true;
+      const isEditableEl = (el) => Boolean(
+        el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && !el.readOnly && !el.disabled
+        && !['hidden', 'checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'date'].includes(String(el.type || '').toLowerCase())
+      );
+
       const vv = window.visualViewport;
+      let baseH = Math.max(window.innerHeight || 0, vv?.height || 0);
+      const syncKbState = () => {
+        const ae = document.activeElement;
+        const hasFocus = isEditableEl(ae);
+        if (!vv) {
+          document.body.classList.toggle('kb-open', hasFocus && window.innerWidth < 960);
+          return;
+        }
+        const curH = vv.height || window.innerHeight || 0;
+        if (!hasFocus || curH > baseH) baseH = Math.max(curH, window.innerHeight || 0);
+        const kbOpen = hasFocus && ((baseH - curH) > 135);
+        document.body.classList.toggle('kb-open', kbOpen);
+      };
+
       if (vv) {
-        let baseH = Math.max(window.innerHeight || 0, vv.height || 0);
-        const check = () => {
-          const curH = vv.height || window.innerHeight || 0;
-          if (curH > baseH) baseH = curH;
-          const kbOpen = (baseH - curH) > 150;
-          document.body.classList.toggle('kb-open', kbOpen);
-        };
-        vv.addEventListener('resize', check);
+        vv.addEventListener('resize', syncKbState);
       }
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+          baseH = Math.max(window.innerHeight || 0, vv?.height || 0);
+          syncKbState();
+        }, 250);
+      });
+
       document.addEventListener('focusin', (e) => {
-        if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !e.target.readOnly && window.innerWidth < 960) {
-          if (!window.visualViewport) document.body.classList.add('kb-open');
+        if (isEditableEl(e.target) && window.innerWidth < 960) {
+          if (!vv) document.body.classList.add('kb-open');
+          else setTimeout(syncKbState, 160);
         }
       });
+
       document.addEventListener('focusout', () => {
         setTimeout(() => {
-          const ae = document.activeElement;
-          if (!ae || !/^(INPUT|TEXTAREA)$/.test(ae.tagName)) document.body.classList.remove('kb-open');
+          if (!isEditableEl(document.activeElement)) {
+            document.body.classList.remove('kb-open');
+            if (vv) baseH = Math.max(baseH, vv.height || window.innerHeight || 0);
+          }
         }, 120);
+      });
+
+      // v195: Xiaomi/Android Enter-to-Done — pressing Done/Enter on standalone app inputs closes keyboard cleanly
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const t = e.target;
+        if (!t || t.tagName !== 'INPUT' || !isEditableEl(t)) return;
+        if (!t.closest('#app-screen')) return;
+        if (t.closest('form')) return;
+        if (t.hasAttribute('onkeydown')) return;
+        e.preventDefault();
+        try { t.blur(); } catch {}
+      });
+
+      // v195: Gentle tap-outside-inputs dismisses Xiaomi keyboard when tapping non-interactive space
+      document.addEventListener('click', (e) => {
+        const ae = document.activeElement;
+        if (!isEditableEl(ae) || !ae.closest('#app-screen')) return;
+        const t = e.target;
+        if (!t || typeof t.closest !== 'function') return;
+        if (t.closest('input, textarea, select, button, a, label, [onclick], [role="button"], .inv-pick-row, .sq-card, .je-card-head, .inv-hdr-summary, .custom-modal-card, .ips-panel, .select-sheet-panel')) return;
+        try { ae.blur(); } catch {}
       });
     })();
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v194 -->
+<!-- POS SMART HTML Version: v195 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -23,7 +23,7 @@
       document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" crossorigin="anonymous"><\/script>');
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=188" />
+  <link rel="stylesheet" href="styles.css?v=195" />
 </head>
 <body>
 
@@ -70,7 +70,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v194 ' + errList.join(' || ');
+          lastReport = 'POS SMART v195 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -716,9 +716,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v194" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v195" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v194</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v195</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1832,6 +1832,33 @@
                   </div>
                 </div>
 
+                <!-- Added Lines List -->
+                <div class="inv-lines-divider">
+                  <span>البنود المضافة في الفاتورة</span>
+                  <span class="text-xs text-muted" id="inv-lines-sub-hint">أضف المواد من الأعلى</span>
+                </div>
+
+                <div class="table-wrap inv-desktop-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th style="width:46px;text-align:center;">#</th>
+                        <th>المادة</th>
+                        <th>الكمية</th>
+                        <th>سعر الوحدة</th>
+                        <th>الإجمالي</th>
+                        <th style="width:104px;text-align:center;">إجراء</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inv-lines-body">
+                      <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="inv-lines-mobile-body" class="inv-mobile-list"></div>
+
+                <!-- v195: Financial Options Zone (Discount, Notes, Freight, Purchase Expenses) directly below items & before Settlement -->
+                <div class="inv-opt-footer-zone">
                 <!-- Progressive Disclosure Optional Chips (+ حسم • + ملاحظة • + أجور شحن • + مصاريف شراء) -->
                 <div class="sq-opt-chips" id="inv-opt-chips-bar">
                   <button type="button" id="inv-opt-disc-chip" class="sq-opt-chip" onclick="toggleInvOptionalSection('disc')">
@@ -1858,7 +1885,7 @@
                       <button type="button" id="btn-disc-mode-pct" class="disc-btn-pct" onclick="setInvDiscountMode('percent')">نسبة %</button>
                     </div>
                   </div>
-                  <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onInvDiscountInput();" />
+                  <input type="text" id="inv-discount" inputmode="decimal" enterkeyhint="done" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onInvDiscountInput();" />
                   <div id="inv-disc-pct-hint" class="text-xs font-bold hidden mt-1" style="color:#b45309;"></div>
                 </div>
 
@@ -1866,11 +1893,11 @@
                 <div id="inv-notes-opt-wrap" class="sq-input-zone hidden" style="padding:10px;margin-bottom:8px;">
                   <div id="inv-return-reason-wrap" class="hidden mb-2">
                     <label class="text-xs">سبب المرتجع <span class="v108-req-badge">إلزامي</span></label>
-                    <input type="text" id="inv-return-reason" placeholder="اذكر سبب الإرجاع..." oninput="saveInvoiceDraft()" />
+                    <input type="text" id="inv-return-reason" enterkeyhint="done" placeholder="اذكر سبب الإرجاع..." oninput="saveInvoiceDraft()" />
                   </div>
                   <div>
                     <label class="text-xs">ملاحظات الفاتورة (اختياري)</label>
-                    <input type="text" id="inv-notes" placeholder="ملاحظات إضافية..." oninput="saveInvoiceDraft();syncInvOptChipsState();" />
+                    <input type="text" id="inv-notes" enterkeyhint="done" placeholder="ملاحظات إضافية..." oninput="saveInvoiceDraft();syncInvOptChipsState();" />
                   </div>
                 </div>
 
@@ -1932,31 +1959,7 @@
                     <div id="inv-cf-summary-hint" class="text-xs font-bold hidden" style="line-height:1.55;"></div>
                   </div>
                 </div>
-
-                <!-- Added Lines List -->
-                <div class="inv-lines-divider">
-                  <span>البنود المضافة في الفاتورة</span>
-                  <span class="text-xs text-muted" id="inv-lines-sub-hint">أضف المواد من الأعلى</span>
                 </div>
-
-                <div class="table-wrap inv-desktop-table">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th style="width:46px;text-align:center;">#</th>
-                        <th>المادة</th>
-                        <th>الكمية</th>
-                        <th>سعر الوحدة</th>
-                        <th>الإجمالي</th>
-                        <th style="width:104px;text-align:center;">إجراء</th>
-                      </tr>
-                    </thead>
-                    <tbody id="inv-lines-body">
-                      <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مواد مضافة بعد</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div id="inv-lines-mobile-body" class="inv-mobile-list"></div>
               </div>
             </div>
 
@@ -1995,18 +1998,18 @@
                   <div class="inv-fin-2col">
                     <div>
                       <label class="text-xs">المدفوع بالليرة (SYP)</label>
-                      <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onInvManualPaidInput();" style="background:#ffffff;" />
+                      <input type="text" id="inv-paid-syp" inputmode="decimal" enterkeyhint="done" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onInvManualPaidInput();" style="background:#ffffff;" />
                     </div>
                     <div>
                       <label class="text-xs">المدفوع بالدولار (USD)</label>
-                      <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onInvManualPaidInput();" style="background:#ffffff;" />
+                      <input type="text" id="inv-paid-usd" inputmode="decimal" enterkeyhint="done" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onInvManualPaidInput();" style="background:#ffffff;" />
                     </div>
                   </div>
 
                   <div id="inv-pay-rate-wrap" class="inv-fx-cond-box hidden">
                     <label id="inv-pay-rate-lbl">سعر صرف الدولار المدفوع (ل.س لكل 1$)</label>
                     <div class="flex gap-1">
-                      <input type="number" id="inv-paid-usd-rate" min="1" step="any" dir="ltr" oninput="recalcInvoiceTotals('rate');saveInvoiceDraft();" style="flex:1;background:#ffffff;" />
+                      <input type="number" id="inv-paid-usd-rate" min="1" enterkeyhint="done" step="any" dir="ltr" oninput="recalcInvoiceTotals('rate');saveInvoiceDraft();" style="flex:1;background:#ffffff;" />
                       <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetInvPaidRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
                     </div>
                     <div id="inv-pay-rate-hint" class="inv-fx-cond-hint"></div>
@@ -2434,20 +2437,20 @@
                           <label class="text-xs" id="vch-amt-label">المبلغ</label>
                           <span class="cb-live-bal-pill" id="vch-single-bal-out">الرصيد: 0</span>
                         </div>
-                        <input type="text" id="vch-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('amount');syncVoucherAccFxUI({source:'amount'});syncVoucherImpactCard();" />
+                        <input type="text" id="vch-amount" inputmode="decimal" enterkeyhint="done" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('amount');syncVoucherAccFxUI({source:'amount'});syncVoucherImpactCard();" />
                       </div>
                       <div id="vch-fx-target-wrap" class="hidden">
                         <div class="cb-lbl-row">
                           <label class="text-xs">الداخل (<span id="vch-target-curr-lbl">USD</span>)</label>
                           <span class="cb-live-bal-pill" id="vch-single-bal-in">الرصيد: $0</span>
                         </div>
-                        <input type="text" id="vch-target-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('target');syncVoucherImpactCard();" />
+                        <input type="text" id="vch-target-amount" inputmode="decimal" enterkeyhint="done" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);recalcVoucherFx('target');syncVoucherImpactCard();" />
                       </div>
                     </div>
                     <div id="vch-fx-rate-wrap" class="hidden mt-2">
                       <label class="text-xs">سعر التصريف الفعلي (ل.س / $)</label>
                       <div class="flex gap-1">
-                        <input type="number" id="vch-custom-rate" step="any" min="1" dir="ltr" oninput="recalcVoucherFx('rate');syncVoucherImpactCard();" style="flex:1;" />
+                        <input type="number" id="vch-custom-rate" step="any" enterkeyhint="done" min="1" dir="ltr" oninput="recalcVoucherFx('rate');syncVoucherImpactCard();" style="flex:1;" />
                         <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetVoucherFxRateToOfficial()">↺ الرسمي</button>
                       </div>
                     </div>
@@ -2462,11 +2465,11 @@
                     <div class="grid grid-2" style="gap:10px;">
                       <div>
                         <label style="font-size:12.5px;">سعر الصرف المنفّذ (ل.س / $)</label>
-                        <input type="number" id="v106-acc-fx-rate" step="any" min="1" dir="ltr" placeholder="السعر الرسمي" oninput="onVchAccFxRateInput()" />
+                        <input type="number" id="v106-acc-fx-rate" step="any" enterkeyhint="done" min="1" dir="ltr" placeholder="السعر الرسمي" oninput="onVchAccFxRateInput()" />
                       </div>
                       <div>
                         <label style="font-size:12.5px;"><span id="v106-acc-fx-target-lbl">المبلغ المنزّل على الحساب</span></label>
-                        <input type="text" id="v106-acc-fx-target" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onVchAccFxTargetInput()" />
+                        <input type="text" id="v106-acc-fx-target" inputmode="decimal" enterkeyhint="done" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);onVchAccFxTargetInput()" />
                       </div>
                     </div>
                     <div id="v106-acc-fx-summary" class="v106-fx-summary hidden"></div>
@@ -2480,7 +2483,7 @@
                   <div class="mb-2">
                     <label class="text-xs" for="vch-notes">البيان / ملاحظات السند <span class="v108-req-badge">إلزامي</span></label>
                     <div id="vch-quick-notes" class="v108-quick-notes-wrap"></div>
-                    <input type="text" id="vch-notes" required minlength="3" placeholder="اكتب البيان..." oninput="onVchNotesInput()" />
+                    <input type="text" id="vch-notes" required minlength="3" enterkeyhint="done" placeholder="اكتب البيان..." oninput="onVchNotesInput()" />
                   </div>
                 </div>
 
@@ -2558,7 +2561,7 @@
                         <label class="text-xs">المبلغ المحوّل</label>
                         <span class="cb-live-bal-pill" id="trf-cash-bal-hint">الرصيد: 0</span>
                       </div>
-                      <input type="text" id="trf-cash-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);syncCashTransferImpactCard();" />
+                      <input type="text" id="trf-cash-amount" inputmode="decimal" enterkeyhint="done" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);syncCashTransferImpactCard();" />
                     </div>
                   </div>
 
@@ -2569,7 +2572,7 @@
                   </div>
                   <div id="trf-cash-note-wrap" class="hidden mb-2">
                     <label class="text-xs">ملاحظات التحويل النقدي</label>
-                    <input type="text" id="trf-cash-notes" placeholder="مثال: تسليم عهدة أو توريد يومي..." />
+                    <input type="text" id="trf-cash-notes" enterkeyhint="done" placeholder="مثال: تسليم عهدة أو توريد يومي..." />
                   </div>
                 </div>
 
@@ -7335,7 +7338,7 @@
               <div class="set-admin-avatar" aria-hidden="true">🧾</div>
               <div>
                 <div class="set-admin-name" id="set-admin-acct-name">المحاسب الرئيسي</div>
-                <div class="set-admin-meta" id="set-admin-acct-meta">الإصدار v194 • صلاحيات كاملة</div>
+                <div class="set-admin-meta" id="set-admin-acct-meta">الإصدار v195 • صلاحيات كاملة</div>
               </div>
             </div>
             <div class="set-admin-quick-acts">
@@ -7671,7 +7674,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v194</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v195</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -9704,14 +9707,14 @@
 
   <!-- v190: Strict ES5 Load & Version-Match Guard (Non-Dismissible on Mismatch + Verified Draft Save Notice) -->
   <script>
-    window.__posSmartHtmlVersion = 194;
+    window.__posSmartHtmlVersion = 195;
     window.__posSmartAppLoadErr = false;
     window.__posSmartVersionMismatchLocked = false;
     window.__posSmartForceSafeReload = function (targetVer) {
       try { if (typeof saveAllActiveDraftsSafe === 'function') saveAllActiveDraftsSafe(); } catch (e) {}
       try {
         var u = new URL(window.location.href);
-        u.searchParams.set('_v', String(targetVer || window.__posSmartHtmlVersion || 194));
+        u.searchParams.set('_v', String(targetVer || window.__posSmartHtmlVersion || 195));
         u.searchParams.set('_t', String(Date.now()));
         window.location.replace(u.toString());
       } catch (e) {
@@ -9743,7 +9746,7 @@
           note.style.color = notice.isWarn ? '#991b1b' : '';
         }
         if (act) {
-          var vArg = Number(targetVer || window.__posSmartHtmlVersion || 194);
+          var vArg = Number(targetVer || window.__posSmartHtmlVersion || 195);
           act.innerHTML =
             '<button type="button" class="btn-primary" style="width:100%;max-width:260px;" onclick="window.__posSmartForceSafeReload(' + vArg + ')">🔄 تحديث الواجهة الآن</button>';
         }
@@ -9776,8 +9779,8 @@
     };
   </script>
 
-  <!-- CORE APPLICATION ENGINE (POS, Cashbox, Warehouse, Parties, Payroll, Pricing & Sync — v194; Reports/Owner/Partners lazy-loaded via app-reports.js) -->
-  <script src="app.js?v=194" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- CORE APPLICATION ENGINE (POS, Cashbox, Warehouse, Parties, Payroll, Pricing & Sync — v195; Reports/Owner/Partners lazy-loaded via app-reports.js) -->
+  <script src="app.js?v=195" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

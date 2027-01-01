@@ -9678,7 +9678,7 @@
       }
     }
 
-    /* Sticky Bottom Action Bar (auto-hidden when Android keyboard is open) */
+    /* Sticky Bottom Action Bar (v195: docks statically in-flow when keyboard is open so Post button is NEVER hidden on Xiaomi/Android) */
     .sq-sticky-bar {
       position: fixed;
       left: 0;
@@ -9695,7 +9695,21 @@
       gap: 10px;
       box-shadow: 0 -4px 16px rgba(15, 40, 45, 0.08);
     }
-    body.kb-open .sq-sticky-bar { display: none !important; }
+    body.kb-open .sq-sticky-bar {
+      position: static;
+      margin-top: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border, #d6e6e1);
+      box-shadow: none;
+    }
+    body.dark-mode.kb-open .sq-sticky-bar {
+      border-color: #234548;
+    }
+    .inv-opt-footer-zone {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border, #c5e3d9);
+    }
     @media (min-width: 960px) {
       .sq-sticky-bar { position: static; margin-top: 10px; border-radius: 14px; border: 1px solid var(--border, #d6e6e1); box-shadow: none; }
     }

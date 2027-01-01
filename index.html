@@ -4653,6 +4653,39 @@
       border-top-color: #14b8a6 !important;
       color: #99f6e4 !important;
     }
+    /* v183.1: Crisp A4 fit & spacing for 9-column Branch Performance PDF */
+    #pdf-a4-sheet.is-editorial table.ed-br-perf-tbl {
+      width: 100% !important;
+      table-layout: auto !important;
+      font-size: 10.2px !important;
+    }
+    #pdf-a4-sheet.is-editorial table.ed-br-perf-tbl thead th {
+      padding: 6px 4px !important;
+      font-size: 10px !important;
+      white-space: nowrap !important;
+    }
+    #pdf-a4-sheet.is-editorial table.ed-br-perf-tbl tbody td,
+    #pdf-a4-sheet.is-editorial table.ed-br-perf-tbl tfoot td {
+      padding: 5.5px 4px !important;
+      font-size: 10.2px !important;
+    }
+    #pdf-a4-sheet.is-editorial table.ed-br-perf-tbl td.ed-num-col,
+    #pdf-a4-sheet.is-editorial table.ed-br-perf-tbl th.ed-num-col {
+      text-align: left !important;
+      direction: ltr !important;
+      font-variant-numeric: tabular-nums !important;
+      white-space: nowrap !important;
+    }
+    #pdf-a4-sheet.is-editorial table.ed-br-perf-tbl th.ed-num-col {
+      direction: rtl !important;
+      text-align: left !important;
+    }
+    #pdf-a4-sheet.is-editorial .ed-sum-dual {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.3;
+    }
 
   </style>
 </head>
@@ -14236,7 +14269,7 @@
   </script>
 
   <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v183) -->
-  <script src="app.js?v=183" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <script src="app.js?v=183.1" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

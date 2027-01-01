@@ -10119,7 +10119,7 @@
           ${summaryBoxes.map(b => `
             <div class="sum-box ${b.accent ? 'sum-accent' : ''}">
               <div class="sum-lbl">${escapeHtmlText(b.label)}</div>
-              <div class="sum-val ${(b.num && !/[\u0600-\u06FF]/.test(String(b.value || ''))) ? 'num' : ''}">${escapeHtmlText(b.value)}</div>
+              <div class="sum-val ${(b.num && !b.valueHtml && !/[\u0600-\u06FF]/.test(String(b.value || ''))) ? 'num' : ''}">${b.valueHtml ? b.valueHtml : escapeHtmlText(b.value)}</div>
             </div>
           `).join('')}
         </div>
@@ -26029,8 +26029,19 @@ ${parts.join(' • ')}
       const brRows = d?.branches_performance || [];
       if (!d || !brRows.length) { toast('لا توجد بيانات فروع لتصديرها في هذه الفترة', 'info'); return; }
       const curr = document.getElementById('an-currency')?.value || repSharedCurrency || 'USD';
+      const isSyp = curr === 'SYP';
       const r = Number(d.exchange_rate || state.settings?.exchange_rate || 15000);
       const fVal = (v) => fmtMoney(v || 0, curr, r);
+
+      // Pure numeric cell formatter (no repeated unit -> fits cleanly inside A4 & keeps minus sign attached)
+      const fCellNum = (usdVal) => {
+        const n = Number(usdVal || 0);
+        if (isSyp) {
+          const s = roundSyp(n * r);
+          return s < 0 ? `−${fmt(Math.abs(s), 0)}` : fmt(s, 0);
+        }
+        return n < -0.0005 ? `−${fmt(Math.abs(n), 3)}` : fmt(Math.abs(n), 3);
+      };
 
       const enriched = brRows.map(b => {
         const hasNative = (b.cash_syp_native !== undefined && b.cash_syp_native !== null) || (b.cash_usd_native !== undefined && b.cash_usd_native !== null);
@@ -26057,52 +26068,77 @@ ${parts.join(' • ')}
 
       const fmtPdfLiq = (sypN, usdN) => {
         const p = [];
-        if (Math.abs(sypN) >= 1) p.push(`${fmt(sypN, 0)} ل.س`);
-        if (Math.abs(usdN) >= 0.001) p.push(`$${fmt(usdN, 3)}`);
-        return p.length ? p.join('<br>') : '0';
+        if (Math.abs(sypN) >= 1) p.push(`<span style="white-space:nowrap;"><bdi dir="ltr">${fmt(sypN, 0)}</bdi> ل.س</span>`);
+        if (Math.abs(usdN) >= 0.001) p.push(`<span style="color:#0369a1;white-space:nowrap;"><bdi dir="ltr">$${fmt(usdN, 3)}</bdi></span>`);
+        return p.length ? p.join('<br>') : '<span style="color:#94a3b8;">0</span>';
       };
 
-      const rowsHtml = enriched.map((b, i) => `
+      const currUnit = isSyp ? 'ل.س' : '$';
+      const bodyRowsHtml = enriched.map((b, i) => `
         <tr>
-          <td class="center num">${i + 1}</td>
-          <td class="bold" style="text-align:right;">${escapeHtmlText(b.branch_name || getBranchName(b.branch_id))}</td>
-          <td class="num bold">${fVal(b.net_sales_usd)}</td>
-          <td class="num">${fVal(b.gross_profit_usd)}</td>
-          <td class="num" style="color:#b91c1c;">${fVal(b.opex_usd)}</td>
-          <td class="num bold" style="color:${Number(b.net_profit_usd || 0) >= 0 ? '#15803d' : '#b91c1c'};">${fVal(b.net_profit_usd)}</td>
-          <td class="num bold">${b.net_margin_pct == null ? '—' : b.net_margin_pct + '%'}</td>
-          <td class="num bold" style="line-height:1.4;">${fmtPdfLiq(b._sypNat, b._usdNat)}</td>
-          <td class="num">${fVal(b.stock_usd)}</td>
+          <td class="center" style="width:22px;"><bdi dir="ltr">${i + 1}</bdi></td>
+          <td class="bold" style="text-align:right;white-space:nowrap;">${escapeHtmlText(b.branch_name || getBranchName(b.branch_id))}</td>
+          <td class="ed-num-col bold">${fCellNum(b.net_sales_usd)}</td>
+          <td class="ed-num-col">${fCellNum(b.gross_profit_usd)}</td>
+          <td class="ed-num-col" style="color:#b91c1c;">${fCellNum(b.opex_usd)}</td>
+          <td class="ed-num-col bold" style="color:${Number(b.net_profit_usd || 0) >= 0 ? '#15803d' : '#b91c1c'};">${fCellNum(b.net_profit_usd)}</td>
+          <td class="ed-num-col bold">${b.net_margin_pct == null ? '—' : b.net_margin_pct + '%'}</td>
+          <td class="bold" style="text-align:left;line-height:1.4;white-space:nowrap;">${fmtPdfLiq(b._sypNat, b._usdNat)}</td>
+          <td class="ed-num-col">${fCellNum(b.stock_usd)}</td>
         </tr>`).join('');
 
-      const tableFootHtml = `
+      const footHtml = `
         <tr class="ed-total-row">
-          <td colspan="2">الإجمالي (${fmt(enriched.length, 0)} فروع / مراكز)</td>
-          <td class="num">${fVal(tot.sales)}</td>
-          <td class="num">${fVal(tot.gross)}</td>
-          <td class="num">${fVal(tot.opex)}</td>
-          <td class="num">${fVal(tot.net)}</td>
-          <td class="num">${totMargin}</td>
-          <td class="num" style="line-height:1.4;">${fmtPdfLiq(tot.cashSyp, tot.cashUsd)}</td>
-          <td class="num">${fVal(tot.stock)}</td>
+          <td colspan="2" style="text-align:right;white-space:nowrap;">الإجمالي (${fmt(enriched.length, 0)})</td>
+          <td class="ed-num-col">${fCellNum(tot.sales)}</td>
+          <td class="ed-num-col">${fCellNum(tot.gross)}</td>
+          <td class="ed-num-col" style="color:#b91c1c;">${fCellNum(tot.opex)}</td>
+          <td class="ed-num-col" style="color:${tot.net >= 0 ? '#14532d' : '#b91c1c'};">${fCellNum(tot.net)}</td>
+          <td class="ed-num-col">${totMargin}</td>
+          <td style="text-align:left;line-height:1.4;white-space:nowrap;">${fmtPdfLiq(tot.cashSyp, tot.cashUsd)}</td>
+          <td class="ed-num-col">${fCellNum(tot.stock)}</td>
         </tr>`;
 
+      const customTableHtml = `
+        <div style="font-size:10px;color:#475569;margin-bottom:4px;font-weight:700;">جميع المبالغ بعملة التقرير (${isSyp ? 'ل.س' : '$ USD'}) باستثناء عمود السيولة المعروض بعملته الفعلية (ل.س / $).</div>
+        <table class="ed-br-perf-tbl">
+          <thead>
+            <tr>
+              <th style="text-align:center;width:22px;">#</th>
+              <th style="text-align:right;">الفرع / المركز</th>
+              <th class="ed-num-col">المبيعات (${currUnit})</th>
+              <th class="ed-num-col">مجمل الربح</th>
+              <th class="ed-num-col">المصاريف</th>
+              <th class="ed-num-col">صافي الربح</th>
+              <th class="ed-num-col">الهامش</th>
+              <th style="text-align:left;">السيولة (ل.س / $)</th>
+              <th class="ed-num-col">المخزون</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRowsHtml}</tbody>
+          <tfoot>${footHtml}</tfoot>
+        </table>`;
+
+      const liqBoxHtml = `<div class="ed-sum-dual">
+        <span><bdi dir="ltr">${fmt(tot.cashSyp, 0)}</bdi> ل.س</span>
+        <span style="color:#0369a1;font-size:12px;"><bdi dir="ltr">$${fmt(tot.cashUsd, 3)}</bdi></span>
+      </div>`;
+
       openStyledPrintPdf({
-        reportTitle: `تقرير مقارنة أداء وربحية الفروع (${curr === 'SYP' ? 'ل.س' : '$'})`,
+        reportTitle: `تقرير مقارنة أداء وربحية الفروع (${currUnit})`,
         metaItems: [
           { label: 'الفترة', value: `${d.periodLabel || ''} (${d.period_days || 1} يوم)` },
-          { label: 'عملة التقرير', value: curr === 'SYP' ? 'الليرة السورية (ل.س)' : 'الدولار الأمريكي ($)' },
+          { label: 'عملة التقرير', value: isSyp ? 'الليرة السورية (ل.س)' : 'الدولار الأمريكي ($)' },
           { label: 'سعر الصرف', value: `${fmt(r, 0)} ل.س` }
         ],
         summaryBoxes: [
-          { label: 'إجمالي صافي المبيعات', value: fVal(tot.sales), num: curr === 'USD' },
-          { label: 'إجمالي مجمل الربح', value: fVal(tot.gross), num: curr === 'USD' },
-          { label: 'صافي الربح (الهامش)', value: `${fVal(tot.net)} (${totMargin})`, num: false, accent: true },
-          { label: 'السيولة (سوري + دولار)', value: `${fmt(tot.cashSyp, 0)} ل.س • $${fmt(tot.cashUsd, 3)}`, num: false }
+          { label: 'إجمالي صافي المبيعات', value: fVal(tot.sales), num: !isSyp },
+          { label: 'إجمالي مجمل الربح', value: fVal(tot.gross), num: !isSyp },
+          { label: `صافي الربح • الهامش ${totMargin}`, value: fVal(tot.net), num: !isSyp, accent: true },
+          { label: 'إجمالي السيولة (ل.س / $)', value: '', valueHtml: liqBoxHtml }
         ],
-        headers: ['#', 'الفرع / المركز', 'صافي المبيعات', 'مجمل الربح', 'المصاريف', 'صافي الربح', 'الهامش', 'السيولة (ل.س / $)', 'قيمة المخزون'],
-        rowsHtml,
-        tableFootHtml,
+        customBodyHtml: customTableHtml,
+        signatureLabels: ['إعداد المحاسب الرئيسي', 'اعتماد الإدارة / صاحب العمل'],
         editorial: true,
         footerNote: `إجمالي قيمة المخزون: ${fVal(tot.stock)} • تقرير مقارنة أداء الفروع — ${getCompanyName()}`
       });

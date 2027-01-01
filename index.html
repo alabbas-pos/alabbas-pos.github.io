@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- POS SMART HTML Version: v183 -->
+<!-- POS SMART HTML Version: v184 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -4705,6 +4705,58 @@
       gap: 2px;
       line-height: 1.3;
     }
+    /* v184: Accountant Phase 2 (Daily Accounting, Ledger, Journal, Manual JE, Adjustments) */
+    .acc-card-acts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .acc-card-acts button {
+      min-height: 30px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+    }
+    .je-acc-link {
+      cursor: pointer;
+      text-decoration: underline dotted rgba(15, 118, 110, 0.45);
+      text-underline-offset: 3px;
+    }
+    .je-acc-link:hover {
+      color: #0f766e;
+      text-decoration-style: solid;
+    }
+    .mje-autobal-btn {
+      margin-top: 5px;
+      padding: 3px 9px;
+      min-height: 26px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 7px;
+      border: 1px solid #d97706;
+      background: #fffbeb;
+      color: #92400e;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mje-autobal-btn:hover {
+      background: #fef3c7;
+    }
+    body.dark-mode .je-acc-link:hover {
+      color: #5eead4;
+    }
+    body.dark-mode .mje-autobal-btn {
+      background: rgba(217, 119, 6, 0.22);
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+    #pdf-a4-sheet.is-editorial tr.je-pdf-entry-hdr td {
+      background: #e9f6f2 !important;
+      color: #0f3d39 !important;
+      font-weight: 800 !important;
+      border-top: 1.4px solid #99d1bf !important;
+    }
 
   </style>
 </head>
@@ -4753,7 +4805,7 @@
           if (errList.length < 3 && errList.indexOf(entry) === -1) {
             errList.push(entry);
           }
-          lastReport = 'POS SMART v183 ' + errList.join(' || ');
+          lastReport = 'POS SMART v184 ' + errList.join(' || ');
 
           var bar = document.getElementById('pos-es5-err-bar');
           if (!bar) {
@@ -5399,9 +5451,9 @@
             <span id="hdr-user">SMART POS</span>
           </div>
           <div class="flex items-center gap-1">
-            <span class="conn-badge" id="conn-status-badge" title="متصل — v183" aria-label="متصل">
+            <span class="conn-badge" id="conn-status-badge" title="متصل — v184" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="hdr-ver-pill" class="conn-ver-txt">v183</span>
+              <span id="hdr-ver-pill" class="conn-ver-txt">v184</span>
             </span>
             <button type="button" class="btn-sm topbar-icon-btn" onclick="refreshAllData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
             <button type="button" id="btn-hdr-settings" class="btn-sm topbar-icon-btn" onclick="openSettingsFromHeader()" title="الإعدادات" aria-label="الإعدادات"><svg class="act-ico act-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -10366,20 +10418,25 @@
               </div>
             </div>
 
-            <!-- Sub-view B: دليل الحسابات القياسي -->
+            <!-- Sub-view B (v184): دليل الحسابات القياسي (Group Filter Pills + Mobile Cards + Desktop Table) -->
             <div id="acc-sub-list" class="hidden">
-              <div class="card">
-                <div class="card-title">
-                  <span>🌳 دليل الحسابات القياسي (1 الأصول • 2 الالتزامات • 3 الملكية • 4 الإيرادات • 5 المصاريف)</span>
+              <div class="card" style="padding:12px 13px;">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                  <div>
+                    <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">دليل الحسابات القياسي</div>
+                    <div id="accounts-count-sub" class="text-xs text-muted">الشجرة المحاسبية — اضغط على أي حساب لعرض أستاذه</div>
+                  </div>
                   <div class="flex items-center gap-1 flex-wrap">
                     <button type="button" class="btn-primary btn-sm" onclick="openAccountsSubView('add')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> إضافة حساب</button>
-                    <button type="button" class="btn-secondary btn-sm" onclick="exportAccountsTreePdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير الشجرة PDF</button>
+                    <button type="button" class="btn-secondary btn-sm" onclick="exportAccountsTreePdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
                   </div>
                 </div>
                 <div class="mb-2">
-                  <input type="text" id="accounts-search" placeholder="🔍 ابحث بالرمز أو اسم الحساب..." oninput="renderAccountsTreeTable()" />
+                  <input type="text" id="accounts-search" placeholder="ابحث بالرمز أو اسم الحساب..." oninput="renderAccountsTreeTable()" />
                 </div>
-                <div class="table-wrap">
+                <div id="acc-group-pills" class="sq-pills-row mb-2"></div>
+                <div id="accounts-mobile-feed" class="sq-feed wa-mobile-only"></div>
+                <div class="table-wrap wa-desktop-only">
                   <table>
                     <thead>
                       <tr>
@@ -10890,54 +10947,66 @@
             </div>
           </div>
 
-          <!-- Panel 5: Account Ledger Statement -->
+          <!-- Panel 5 (v184): Account Ledger Statement (كشف حركة حساب — دفتر الأستاذ) -->
           <div id="rep-panel-account-stmt" class="rep-sub-panel admin-only hidden">
-            <div class="card">
-              <div class="card-title">
-                <span>📒 كشف حركة حساب (دفتر الأستاذ)</span>
+            <div class="card" style="padding:12px 13px;">
+              <select id="rep-acc-currency" class="hidden" onchange="renderAccountStatementTable()">
+                <option value="USD">USD</option>
+                <option value="SYP">SYP</option>
+              </select>
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">كشف حركة حساب (دفتر الأستاذ)</div>
+                  <div id="rep-acc-scope-sub" class="text-xs text-muted">اختر مجموعة أو حساباً من الشجرة لعرض حركاته</div>
+                </div>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="fetchAccountStatement()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                  <button type="button" class="btn-secondary btn-sm" onclick="exportAccountStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
-                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('account_stmt')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
+                  <button type="button" class="btn-primary btn-sm" onclick="exportAccountStatementPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('account_stmt')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchAccountStatement()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
                 </div>
               </div>
 
-              <div class="grid grid-2 mb-2" style="gap:8px;align-items:end;">
-                <div>
-                  <label>اختر مجموعة أو حساباً من الشجرة</label>
-                  <input type="text" id="rep-acc-search" placeholder="🔍 ابحث بالرمز أو اسم الحساب..." oninput="filterRepAccounts()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
-                  <select id="rep-acc-select" onchange="fetchAccountStatement()" style="font-size:13.5px;"></select>
-                </div>
-                <div>
-                  <label>عملة العرض</label>
-                  <select id="rep-acc-currency" onchange="renderAccountStatementTable()" style="min-height:44px;padding:6px 10px;font-size:13.5px;">
-                    <option value="USD">بالدولار ($ USD — عملة الأساس)</option>
-                    <option value="SYP">مقوّمة بالليرة السورية (ل.س)</option>
-                  </select>
-                </div>
+              <div class="mb-2">
+                <label class="text-xs">اختر مجموعة أو حساباً من الشجرة</label>
+                <input type="text" id="rep-acc-search" placeholder="ابحث بالرمز أو اسم الحساب..." oninput="filterRepAccounts()" style="min-height:36px;padding:6px 10px;font-size:13px;margin-bottom:5px;" />
+                <select id="rep-acc-select" onchange="fetchAccountStatement()" style="font-size:13.5px;"></select>
               </div>
 
-              <div id="rep-acc-summary" class="grid grid-3 mb-2 hidden" style="gap:8px;">
-                <div class="stat-box">
-                  <div class="stat-label" id="rep-acc-opening-lbl">الرصيد المدوّر السابق</div>
-                  <div class="stat-val" id="rep-acc-opening" style="font-size:15px;">$0.000</div>
+              <!-- Hero KPI Card: Ending Balance + Opening / Debit / Credit -->
+              <div id="rep-acc-summary" class="sq-hero-card hidden mb-2">
+                <div class="sq-hero-top">
+                  <div>
+                    <div class="sq-hero-lbl" id="rep-acc-final-lbl">صافي الرصيد النهائي</div>
+                    <div class="sq-hero-sub" id="rep-acc-hero-sub">—</div>
+                  </div>
+                  <div class="sq-hero-val" id="rep-acc-final">$0.000</div>
                 </div>
-                <div class="stat-box">
-                  <div class="stat-label">حركة الفترة (مدين / دائن)</div>
-                  <div class="stat-val text-xs" id="rep-acc-io" style="font-size:13px;line-height:1.5;">مدين: 0 • دائن: 0</div>
+                <div class="sq-hero-subgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl" id="rep-acc-opening-lbl">رصيد سابق</div>
+                    <div class="sq-hero-stat-val" id="rep-acc-opening">$0.000</div>
+                  </div>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">حركة مدين (+)</div>
+                    <div class="sq-hero-stat-val num" id="rep-acc-dr-sum">$0.000</div>
+                  </div>
+                  <div class="sq-hero-stat">
+                    <div class="sq-hero-stat-lbl">حركة دائن (−)</div>
+                    <div class="sq-hero-stat-val num" id="rep-acc-cr-sum">$0.000</div>
+                  </div>
                 </div>
-                <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-                  <div class="stat-label" id="rep-acc-final-lbl" style="color:var(--primary-dark);">صافي الرصيد النهائي</div>
-                  <div class="stat-val" id="rep-acc-final" style="font-size:15.5px;color:var(--primary-dark);">$0.000</div>
-                </div>
+                <div id="rep-acc-io" class="hidden"></div>
               </div>
 
               <div class="flex items-center gap-2 flex-wrap mb-2">
-                <input type="text" id="rep-acc-row-search" placeholder="🔍 بحث داخل سطور الكشف..." oninput="renderAccountStatementTable()" style="flex:1;min-width:180px;min-height:38px;padding:6px 10px;font-size:13px;" />
-                <button type="button" id="btn-acc-sort-toggle" class="btn-sm stmt-sort-btn" style="min-height:38px;" onclick="toggleStmtSortOrder('account')" title="تبديل ترتيب العرض وتصدير PDF (الأحدث أولاً / الأقدم أولاً)">⬇️ الأحدث أولاً</button>
+                <input type="text" id="rep-acc-row-search" placeholder="بحث داخل سطور الكشف بالمرجع أو البيان..." oninput="renderAccountStatementTable()" style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px;" />
+                <button type="button" id="btn-acc-sort-toggle" class="btn-sm stmt-sort-btn" style="min-height:38px;" onclick="toggleStmtSortOrder('account')" title="تبديل ترتيب العرض وتصدير PDF">⬇️ الأحدث أولاً</button>
               </div>
+              <div id="rep-acc-side-pills" class="sq-pills-row mb-2"></div>
 
-              <div class="table-wrap">
+              <!-- Mobile 2-Line Ledger Cards + Desktop 9-Column Table -->
+              <div id="rep-acc-mobile-feed" class="sq-feed wa-mobile-only"></div>
+              <div class="table-wrap wa-desktop-only">
                 <table>
                   <thead>
                     <tr>
@@ -10948,7 +11017,7 @@
                       <th>البيان</th>
                       <th>الأصلي</th>
                       <th>مدين (+)</th>
-                      <th>دائن (-)</th>
+                      <th>دائن (−)</th>
                       <th>الرصيد</th>
                     </tr>
                   </thead>
@@ -11054,11 +11123,15 @@
 
                 <div class="grid grid-3 mb-2">
                   <div>
-                    <label>العملة</label>
-                    <select id="adj-ent-currency" onchange="updateAdjustingPreview()">
+                    <label class="text-xs">العملة</label>
+                    <select id="adj-ent-currency" class="hidden" onchange="updateAdjustingPreview()">
                       <option value="USD">دولار أمريكي (USD)</option>
                       <option value="SYP">ليرة سورية (SYP)</option>
                     </select>
+                    <div id="adj-ent-curr-tabs" class="sq-tabs" style="margin-bottom:0;">
+                      <button type="button" class="sq-tab-btn is-active" data-val="USD" onclick="setAcctFormCurrency('adj-ent-currency','adj-ent-curr-tabs','USD',updateAdjustingPreview)">دولار $</button>
+                      <button type="button" class="sq-tab-btn" data-val="SYP" onclick="setAcctFormCurrency('adj-ent-currency','adj-ent-curr-tabs','SYP',updateAdjustingPreview)">ل.س</button>
+                    </div>
                   </div>
                   <div>
                     <label>المبلغ</label>
@@ -11095,11 +11168,15 @@
                     <select id="cbadj-branch" onchange="onCashboxAdjTargetChange()"></select>
                   </div>
                   <div>
-                    <label>العملة</label>
-                    <select id="cbadj-currency" onchange="onCashboxAdjTargetChange()">
+                    <label class="text-xs">العملة</label>
+                    <select id="cbadj-currency" class="hidden" onchange="onCashboxAdjTargetChange()">
                       <option value="SYP">ليرة سورية (SYP)</option>
                       <option value="USD">دولار أمريكي (USD)</option>
                     </select>
+                    <div id="cbadj-curr-tabs" class="sq-tabs" style="margin-bottom:0;">
+                      <button type="button" class="sq-tab-btn is-active" data-val="SYP" onclick="setAcctFormCurrency('cbadj-currency','cbadj-curr-tabs','SYP',onCashboxAdjTargetChange)">ل.س</button>
+                      <button type="button" class="sq-tab-btn" data-val="USD" onclick="setAcctFormCurrency('cbadj-currency','cbadj-curr-tabs','USD',onCashboxAdjTargetChange)">دولار $</button>
+                    </div>
                   </div>
                   <div>
                     <label>تاريخ التسوية</label>
@@ -11201,11 +11278,15 @@
 
                 <div class="grid grid-3 mb-2">
                   <div>
-                    <label>العملة</label>
-                    <select id="opn-currency">
+                    <label class="text-xs">العملة</label>
+                    <select id="opn-currency" class="hidden">
                       <option value="USD">دولار أمريكي (USD)</option>
                       <option value="SYP">ليرة سورية (SYP)</option>
                     </select>
+                    <div id="opn-curr-tabs" class="sq-tabs" style="margin-bottom:0;">
+                      <button type="button" class="sq-tab-btn is-active" data-val="USD" onclick="setAcctFormCurrency('opn-currency','opn-curr-tabs','USD')">دولار $</button>
+                      <button type="button" class="sq-tab-btn" data-val="SYP" onclick="setAcctFormCurrency('opn-currency','opn-curr-tabs','SYP')">ل.س</button>
+                    </div>
                   </div>
                   <div>
                     <label>المبلغ</label>
@@ -11224,9 +11305,14 @@
             <!-- Tab 6.2b: SYP FX Revaluation (إعادة تقييم أرصدة الليرة السورية) -->
             <div id="adj-tab-fx-reval" class="adj-sub-tab hidden">
               <div class="card" style="border:1.5px solid var(--primary);">
-                <div class="card-title">
-                  <span>💱 إعادة تقييم أرصدة الليرة السورية (الصناديق • الذمم • بالطريق)</span>
-                  <span class="badge badge-info">لا يغيّر رصيد الليرة الفعلي</span>
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                  <div>
+                    <div class="font-bold" style="font-size:15px;color:var(--secondary);">إعادة تقييم أرصدة الليرة السورية (FXR)</div>
+                    <div class="text-xs text-muted">الصناديق • الذمم • النقدية بالطريق — لا يغيّر رصيد الليرة الفعلي</div>
+                  </div>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" class="btn-secondary btn-sm" onclick="exportFxRevalPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  </div>
                 </div>
                 <div class="grid grid-3 mb-2" style="align-items:end;">
                   <div>
@@ -11257,7 +11343,8 @@
                   </div>
                 </div>
 
-                <div class="table-wrap mb-2">
+                <div id="fxr-mobile-feed" class="sq-feed wa-mobile-only mb-2"></div>
+                <div class="table-wrap wa-desktop-only mb-2">
                   <table>
                     <thead>
                       <tr>
@@ -11333,11 +11420,15 @@
                   <input type="date" id="mje-date" />
                 </div>
                 <div>
-                  <label>عملة القيد</label>
-                  <select id="mje-currency" onchange="onMjeCurrencyChange()">
+                  <label class="text-xs">عملة القيد</label>
+                  <select id="mje-currency" class="hidden" onchange="onMjeCurrencyChange()">
                     <option value="SYP">ليرة سورية (SYP)</option>
                     <option value="USD">دولار أمريكي (USD)</option>
                   </select>
+                  <div id="mje-curr-tabs" class="sq-tabs" style="margin-bottom:0;">
+                    <button type="button" class="sq-tab-btn is-active" data-val="SYP" onclick="setAcctFormCurrency('mje-currency','mje-curr-tabs','SYP',onMjeCurrencyChange)">ل.س</button>
+                    <button type="button" class="sq-tab-btn" data-val="USD" onclick="setAcctFormCurrency('mje-currency','mje-curr-tabs','USD',onMjeCurrencyChange)">دولار $</button>
+                  </div>
                 </div>
                 <div>
                   <label>سعر الصرف بالقيد (ل.س / $)</label>
@@ -11382,6 +11473,7 @@
                 <div class="je-kpi-box is-ok" id="mje-diff-box">
                   <span class="je-kpi-lbl">حالة التوازن</span>
                   <span class="je-kpi-val" id="mje-diff-val">أدخل المبالغ</span>
+                  <button type="button" id="btn-mje-autobalance" class="mje-autobal-btn hidden" onclick="autoBalanceManualJournal()">⚖️ موازنة تلقائية</button>
                 </div>
               </div>
 
@@ -11393,15 +11485,18 @@
             </div>
           </div>
 
-          <!-- Panel 7: General Journal Viewer (دفتر اليومية العام — v107.1 Modern ERP) -->
+          <!-- Panel 7 (v184): General Journal Viewer (دفتر اليومية العام) -->
           <div id="rep-panel-journal" class="rep-sub-panel admin-only hidden">
-            <div class="card">
-              <div class="card-title">
-                <span>📖 دفتر اليومية العام</span>
+            <div class="card" style="padding:12px 13px;">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="font-bold" style="font-size:15.5px;color:var(--secondary);">دفتر اليومية العام</div>
+                  <div class="text-xs text-muted">مراجعة وتدقيق القيود المزدوجة — اضغط على أي حساب داخل القيد لفتح أستاذه</div>
+                </div>
                 <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="fetchJournalEntries()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> تحديث</button>
-                  <button type="button" class="btn-secondary btn-sm" onclick="exportJournalEntriesPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> تصدير PDF</button>
-                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('journal')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel</button>
+                  <button type="button" class="btn-primary btn-sm" onclick="exportJournalEntriesPdf()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> PDF / واتساب</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('journal')"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchJournalEntries()" title="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
                 </div>
               </div>
 
@@ -11448,10 +11543,20 @@
                     <option value="reversal">قيود عكسية</option>
                   </select>
                 </div>
+                <div id="je-source-pills" class="sq-pills-row" style="margin-bottom:4px;">
+                  <button type="button" class="sq-pill is-active" data-je-src="all" onclick="setJournalQuickSource('all')">الكل</button>
+                  <button type="button" class="sq-pill" data-je-src="invoice" onclick="setJournalQuickSource('invoice')">فواتير</button>
+                  <button type="button" class="sq-pill" data-je-src="voucher" onclick="setJournalQuickSource('voucher')">سندات</button>
+                  <button type="button" class="sq-pill" data-je-src="adjusting_entry" onclick="setJournalQuickSource('adjusting_entry')">تسوية / يدوي</button>
+                  <button type="button" class="sq-pill" data-je-src="transfer_send" onclick="setJournalQuickSource('transfer_send')">تحويل مرسل</button>
+                  <button type="button" class="sq-pill" data-je-src="manufacturing" onclick="setJournalQuickSource('manufacturing')">تصنيع</button>
+                  <button type="button" class="sq-pill" data-je-src="payroll" onclick="setJournalQuickSource('payroll')">رواتب</button>
+                  <button type="button" class="sq-pill" data-je-src="fx_revaluation" onclick="setJournalQuickSource('fx_revaluation')">تقييم FXR</button>
+                </div>
                 <div class="je-toolbar-row2">
-                  <select id="je-currency" onchange="renderJournalEntriesList()" style="min-height:36px;padding:4px 10px;font-size:12.5px;width:auto;">
-                    <option value="USD">عرض بالدولار ($ USD)</option>
-                    <option value="SYP">عرض بالليرة (ل.س)</option>
+                  <select id="je-currency" class="hidden" onchange="renderJournalEntriesList()">
+                    <option value="USD">USD</option>
+                    <option value="SYP">SYP</option>
                   </select>
                   <button type="button" id="btn-je-hide-rev" class="je-toggle-chip" onclick="toggleJournalHideReversed()">👁️ إخفاء المعكوسة</button>
                   <button type="button" id="btn-je-expand-all" class="je-toggle-chip" onclick="toggleJournalExpandAll()">⬇️ توسيع الكل</button>
@@ -12232,7 +12337,7 @@
                   <input type="text" id="set-maint-msg" placeholder="النظام قيد التحديث والصيانة حالياً..." />
                 </div>
                 <div>
-                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v183</strong>)</label>
+                  <label>أدنى إصدار مسموح (<strong class="num" id="set-cur-ver-lbl">v184</strong>)</label>
                   <div class="flex gap-1">
                     <input type="number" id="set-min-app-ver" min="1" step="1" dir="ltr" />
                     <button type="button" id="btn-set-cur-ver" class="btn-outline btn-sm" style="white-space:nowrap;" onclick="setMinVersionToCurrent()"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg> ضبط على v130</button>
@@ -14287,8 +14392,8 @@
     };
   </script>
 
-  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v183) -->
-  <script src="app.js?v=183.2" onerror="window.__posSmartAppLoadErr = true;"></script>
+  <!-- UNIFIED APPLICATION ENGINE (Core + Reports + Pricing/Owner — v184) -->
+  <script src="app.js?v=184" onerror="window.__posSmartAppLoadErr = true;"></script>
 
   <!-- Guarded AutoBoot (ES5 Load Guard + Safe typeof Checks — v129) -->
   <script>

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v199 — CORE ENGINE (Minimalist Update Modal + Stale/Cancelled Central Expense Smart Refresh)
+// POS SMART ERP v200 — CORE ENGINE (Accounting Reversal Date Guard: Default to Original Entry Date + Cross-Month Profit Warning)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 199;
-    const APP_VERSION_LABEL = 'v199';
+    const APP_VERSION_NUM = 200;
+    const APP_VERSION_LABEL = 'v200';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -540,7 +540,7 @@
     }
     function getCompanyName() { return getCompanyProfile().name; }
 
-    function openAppDialog({ title = 'تأكيد', message = '', messageHtml = null, dangerTheme = false, requireInput = false, optionalInput = false, defaultValue = '', showDate = false, defaultDate = '', minDate = '', dateLabel = 'تاريخ القيد العكسي (افتراضياً اليوم)', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger', cancelText = 'إلغاء', cancelClass = 'btn-outline' }) {
+    function openAppDialog({ title = 'تأكيد', message = '', messageHtml = null, dangerTheme = false, requireInput = false, optionalInput = false, defaultValue = '', showDate = false, defaultDate = '', minDate = '', origDate = '', origLocked = false, lockDate = '', dateLabel = 'تاريخ القيد العكسي', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger', cancelText = 'إلغاء', cancelClass = 'btn-outline' }) {
       return new Promise((resolve) => {
         const backdrop = document.getElementById('custom-modal-backdrop');
         const cardEl = backdrop?.querySelector('.custom-modal-card');
@@ -550,6 +550,7 @@
         const inputEl = document.getElementById('cmodal-input');
         const dateWrap = document.getElementById('cmodal-date-wrap');
         const dateEl = document.getElementById('cmodal-date');
+        const dateWarnEl = document.getElementById('cmodal-date-warn');
         const okBtn = document.getElementById('cmodal-ok-btn');
         const cancelBtn = document.getElementById('cmodal-cancel-btn');
 
@@ -571,9 +572,47 @@
         dateWrap.classList.toggle('hidden', !showDate);
         const dateLblEl = document.getElementById('cmodal-date-lbl');
         if (dateLblEl) dateLblEl.textContent = dateLabel;
+
+        const updateDateWarn = () => {
+          if (!dateWarnEl) return;
+          if (!showDate || !origDate) {
+            dateWarnEl.innerHTML = '';
+            dateWarnEl.classList.add('hidden');
+            return;
+          }
+          const picked = String(dateEl.value || '').slice(0, 10);
+          if (origLocked && lockDate) {
+            dateWarnEl.innerHTML = `<div>⚠️ تاريخ القيد الأصلي (<span class="num font-bold">${escapeHtmlText(origDate)}</span>) ضمن فترة مقفلة حتى <span class="num font-bold">${escapeHtmlText(lockDate)}</span> — سيُرحَّل العكس في فترة مفتوحة وقد يؤثّر على أرباحها.</div>`;
+            dateWarnEl.classList.remove('hidden');
+            return;
+          }
+          if (picked && picked.slice(0, 7) !== origDate.slice(0, 7)) {
+            dateWarnEl.innerHTML = `
+              <div>⚠️ <strong>تنبيه محاسبي:</strong> تاريخ القيد الأصلي (<span class="num font-bold">${escapeHtmlText(origDate)}</span>) في شهر مختلف عن (<span class="num font-bold">${escapeHtmlText(picked)}</span>) — تنفيذ العكس في شهر آخر سيؤثّر على صافي ربح الفترتين.</div>
+              <div style="margin-top:6px;">
+                <button type="button" id="cmodal-date-snap-btn" class="btn-outline btn-sm" style="min-height:28px;padding:2px 10px;font-size:11.5px;border-radius:8px;">↺ إعادة لتاريخ القيد الأصلي (${escapeHtmlText(origDate)})</button>
+              </div>`;
+            dateWarnEl.classList.remove('hidden');
+            const snapBtn = document.getElementById('cmodal-date-snap-btn');
+            if (snapBtn) {
+              snapBtn.onclick = () => {
+                dateEl.value = origDate;
+                updateDateWarn();
+              };
+            }
+          } else {
+            dateWarnEl.innerHTML = '';
+            dateWarnEl.classList.add('hidden');
+          }
+        };
+
         if (showDate) {
           dateEl.value = defaultDate || getLocalIsoDate(new Date().toISOString());
           if (minDate) dateEl.min = minDate; else dateEl.removeAttribute('min');
+          updateDateWarn();
+        } else if (dateWarnEl) {
+          dateWarnEl.innerHTML = '';
+          dateWarnEl.classList.add('hidden');
         }
         backdrop.classList.remove('hidden');
         if (showInput) setTimeout(() => { inputEl.focus(); if (inputEl.value) inputEl.select?.(); }, 40);
@@ -581,13 +620,21 @@
         const cleanup = (res) => {
           backdrop.classList.add('hidden');
           if (cardEl) cardEl.classList.remove('is-danger-alert');
+          if (dateWarnEl) { dateWarnEl.innerHTML = ''; dateWarnEl.classList.add('hidden'); }
           cancelBtn.textContent = 'إلغاء';
           cancelBtn.className = 'btn-outline btn-sm';
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
+          dateEl?.removeEventListener('change', updateDateWarn);
+          dateEl?.removeEventListener('input', updateDateWarn);
           resolve(res);
         };
         const onOk = () => {
+          if (showDate && minDate && dateEl.value && dateEl.value < minDate) {
+            toast(`تاريخ القيد العكسي لا يمكن أن يسبق (${minDate})`, 'error');
+            dateEl.focus();
+            return;
+          }
           if (showInput) {
             const val = inputEl.value.trim();
             if (requireInput && !val) { toast('يرجى إدخال السبب أولاً', 'error'); inputEl.focus(); return; }
@@ -597,6 +644,10 @@
         const onCancel = () => cleanup(showInput ? null : false);
         okBtn.addEventListener('click', onOk);
         cancelBtn.addEventListener('click', onCancel);
+        if (showDate) {
+          dateEl?.addEventListener('change', updateDateWarn);
+          dateEl?.addEventListener('input', updateDateWarn);
+        }
       });
     }
     async function uiConfirm(msg, title = 'تأكيد', okText = 'تأكيد') {
@@ -620,16 +671,46 @@
     async function uiPromptReason(msg, title = 'إدخال السبب', placeholder = 'اكتب السبب...', okText = 'تأكيد') {
       return openAppDialog({ title, message: msg, requireInput: true, placeholder, okText, okClass: 'btn-primary' });
     }
-    async function uiPromptReversal(msg, title = 'تأكيد القيد العكسي', minDate = '') {
+    async function uiPromptReversal(msg, title = 'تأكيد القيد العكسي', origDateRaw = '') {
       const isAdmin = userProfile?.role === 'admin';
       const today = getLocalIsoDate(new Date().toISOString());
+      const cleanOrig = /^\d{4}-\d{2}-\d{2}$/.test(String(origDateRaw || '').trim().slice(0, 10))
+        ? String(origDateRaw).trim().slice(0, 10)
+        : '';
+      const lockRaw = String(state.settings?.lock_date || '').trim().slice(0, 10);
+      const lockDate = /^\d{4}-\d{2}-\d{2}$/.test(lockRaw) ? lockRaw : '';
+      const origLocked = Boolean(cleanOrig && lockDate && cleanOrig <= lockDate);
+
+      // v200: Default reversal date to original entry date (unless its period is locked) to prevent distorting next period profit
+      let defaultDate = today;
+      let effectiveMinDate = cleanOrig || '';
+      let dateLabel = 'تاريخ القيد العكسي (افتراضياً اليوم)';
+      if (cleanOrig) {
+        if (!origLocked) {
+          defaultDate = cleanOrig;
+          effectiveMinDate = cleanOrig;
+          dateLabel = `تاريخ القيد العكسي (افتراضياً تاريخ القيد الأصلي: ${cleanOrig})`;
+        } else {
+          const dt = new Date(lockDate + 'T12:00:00Z');
+          dt.setUTCDate(dt.getUTCDate() + 1);
+          const nextOpen = dt.toISOString().slice(0, 10);
+          effectiveMinDate = nextOpen;
+          defaultDate = today >= nextOpen ? today : nextOpen;
+          dateLabel = 'تاريخ القيد العكسي (الفترة الأصلية مقفلة)';
+        }
+      }
+
       return openAppDialog({
         title: isAdmin ? title : 'تأكيد الإلغاء',
         message: msg,
         requireInput: true,
         showDate: isAdmin,
-        defaultDate: today,
-        minDate: minDate || '',
+        defaultDate,
+        minDate: effectiveMinDate,
+        origDate: cleanOrig,
+        origLocked,
+        lockDate,
+        dateLabel,
         placeholder: isAdmin ? 'اكتب سبب الإلغاء العكسي...' : 'اكتب سبب الإلغاء...',
         okText: isAdmin ? 'تنفيذ القيد العكسي' : 'تأكيد الإلغاء',
         okClass: 'btn-danger'
@@ -13852,8 +13933,12 @@
       }
     }
 
-    async function cancelVoucher(id, docNo) {
-      const res = await uiPromptReversal(isNonAdminFriendlyUI() ? `هل تريد إلغاء السند (${docNo})؟ اكتب سبب الإلغاء:` : `إلغاء عكسي للسند ${docNo}. اكتب سبب الإلغاء:`, isNonAdminFriendlyUI() ? 'إلغاء السند' : 'إلغاء السند بالقيد العكسي');
+    async function cancelVoucher(id, docNo, origDate = '') {
+      const res = await uiPromptReversal(
+        isNonAdminFriendlyUI() ? `هل تريد إلغاء السند (${docNo})؟ اكتب سبب الإلغاء:` : `إلغاء عكسي للسند ${docNo}. اكتب سبب الإلغاء:`,
+        isNonAdminFriendlyUI() ? 'إلغاء السند' : 'إلغاء السند بالقيد العكسي',
+        origDate || ''
+      );
       if (!res) return;
       const { error } = await sb.rpc('rpc_cancel_voucher', {
         p_voucher_id: id,
@@ -14004,7 +14089,7 @@
           <td class="num font-bold" style="color:#15803d;">${r.amt_in > 0 ? '+' + fmt(r.amt_in, dec) : '—'}</td>
           <td class="num font-bold" style="color:#b91c1c;">${r.amt_out > 0 ? '−' + fmt(r.amt_out, dec) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance, dec)}</td>
-          <td><div class="flex gap-1 flex-wrap">${canOpen ? `<button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation();${openCall}" title="معاينة المستند / واتساب">${uiIcon('file')} معاينة</button>` : ''}${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="event.stopPropagation();cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : (!canOpen ? '—' : '')}</div></td>
+          <td><div class="flex gap-1 flex-wrap">${canOpen ? `<button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation();${openCall}" title="معاينة المستند / واتساب">${uiIcon('file')} معاينة</button>` : ''}${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" data-date="${escapeHtmlText(String(r.entry_date || '').slice(0, 10))}" onclick="event.stopPropagation();cancelVoucher(${r.voucher_id}, this.dataset.doc, this.dataset.date)">${cancelLbl}</button>` : (!canOpen ? '—' : '')}</div></td>
         </tr>`;
         },
         renderCard: r => {
@@ -14037,7 +14122,7 @@
                 </div>
                 <div class="flex items-center gap-1">
                   ${canOpen ? `<span class="sq-tx-open-pill">معاينة ◂</span>` : ''}
-                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" onclick="event.stopPropagation();cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" data-date="${escapeHtmlText(String(r.entry_date || '').slice(0, 10))}" onclick="event.stopPropagation();cancelVoucher(${r.voucher_id}, this.dataset.doc, this.dataset.date)">${cancelLbl}</button>` : ''}
                 </div>
               </div>
             </div>`;
@@ -14347,7 +14432,7 @@
               <td>
                 <div class="flex gap-1 flex-wrap">
                   <button type="button" class="btn-secondary btn-sm" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">${uiIcon('pdf')} PDF</button>
-                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" data-date="${escapeHtmlText(String(r.voucher_date || '').slice(0, 10))}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc, this.dataset.date)">${cancelLbl}</button>` : ''}
                 </div>
               </td>
             </tr>`;
@@ -14384,7 +14469,7 @@
                 </div>
                 <div class="flex items-center gap-1">
                   <span class="sq-tx-open-pill">إيصال ◂</span>
-                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" onclick="event.stopPropagation();cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" data-date="${escapeHtmlText(String(r.voucher_date || '').slice(0, 10))}" onclick="event.stopPropagation();cancelVoucher(${r.voucher_id}, this.dataset.doc, this.dataset.date)">${cancelLbl}</button>` : ''}
                 </div>
               </div>
             </div>`;
@@ -14999,7 +15084,7 @@
               <td>
                 <div class="flex gap-1 flex-wrap">
                   ${r.voucher_id ? `<button type="button" class="btn-secondary btn-sm" onclick="openVoucherPdfById(${r.voucher_id})" title="إيصال PDF / واتساب">${uiIcon('pdf')} PDF</button>` : ''}
-                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : (!r.voucher_id ? '—' : '')}
+                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" data-doc="${escapeHtmlText(docDisp)}" data-date="${escapeHtmlText(String(r.entry_date || '').slice(0, 10))}" onclick="cancelVoucher(${r.voucher_id}, this.dataset.doc, this.dataset.date)">${cancelLbl}</button>` : (!r.voucher_id ? '—' : '')}
                 </div>
               </td>
             </tr>`;
@@ -15031,7 +15116,7 @@
                 </div>
                 <div class="flex items-center gap-1">
                   ${r.voucher_id ? `<span class="sq-tx-open-pill">إيصال ◂</span>` : ''}
-                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" onclick="event.stopPropagation();cancelVoucher(${r.voucher_id}, this.dataset.doc)">${cancelLbl}</button>` : ''}
+                  ${(r.can_cancel_voucher && myBranchPerm('allow_same_day_cancel', true)) ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11px;" data-doc="${escapeHtmlText(docDisp)}" data-date="${escapeHtmlText(String(r.entry_date || '').slice(0, 10))}" onclick="event.stopPropagation();cancelVoucher(${r.voucher_id}, this.dataset.doc, this.dataset.date)">${cancelLbl}</button>` : ''}
                 </div>
               </div>
             </div>`;
@@ -24643,7 +24728,7 @@ ${parts.join(' • ')}
           const bal = Number(r.balance_syp || 0);
           const balDir = bal > 0 ? 'له' : (bal < 0 ? 'عليه' : '');
           const revBtn = r.can_reverse
-            ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="reverseEmployeeTx(${r.id}, '${escapeHtmlText(r.doc_no || '')}')">إلغاء</button>`
+            ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="reverseEmployeeTx(${r.id}, '${escapeHtmlText(r.doc_no || '')}', '${escapeHtmlText(String(r.tx_date || '').slice(0, 10))}')">إلغاء</button>`
             : '<span class="text-xs text-muted">—</span>';
           return `
             <tr class="${r.is_virtual ? 'emp-virtual-row' : ''}">
@@ -24667,7 +24752,7 @@ ${parts.join(' • ')}
           const bal = Number(r.balance_syp || 0);
           const balDir = bal > 0 ? 'له' : (bal < 0 ? 'عليه' : 'خالص');
           const revBtn = r.can_reverse
-            ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 9px;font-size:11.5px;" onclick="reverseEmployeeTx(${r.id}, '${escapeHtmlText(r.doc_no || '')}')">إلغاء</button>`
+            ? `<button type="button" class="btn-danger btn-sm" style="min-height:28px;padding:2px 9px;font-size:11.5px;" onclick="reverseEmployeeTx(${r.id}, '${escapeHtmlText(r.doc_no || '')}', '${escapeHtmlText(String(r.tx_date || '').slice(0, 10))}')">إلغاء</button>`
             : '';
           const acc = r.is_virtual ? 'accent-sky' : (isCr ? 'accent-green' : 'accent-red');
           return `
@@ -25237,12 +25322,14 @@ ${parts.join(' • ')}
       }
     }
 
-    async function reverseEmployeeTx(txId, docNo = '') {
+    async function reverseEmployeeTx(txId, docNo = '', txDate = '') {
       const isAdmin = userProfile?.role === 'admin';
+      const origTx = (cachedEmployeeStmt?.rows || []).find(x => Number(x.id) === Number(txId));
+      const origDate = String(txDate || origTx?.tx_date || '').slice(0, 10);
       const promptMsg = isAdmin
         ? `إلغاء حركة العامل (${docNo || '#' + txId}):`
         : `إلغاء حركة اليوم (${docNo || '#' + txId}):`;
-      const res = await uiPromptReversal(promptMsg, isAdmin ? 'إلغاء حركة عامل' : 'إلغاء حركة اليوم');
+      const res = await uiPromptReversal(promptMsg, isAdmin ? 'إلغاء حركة عامل' : 'إلغاء حركة اليوم', origDate);
       if (!res) return;
       const reason = (typeof res === 'string' ? res : res.reason || '').trim();
       const revDate = isAdmin ? (typeof res === 'string' ? null : (res.date || null)) : null;

@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v200 — CORE ENGINE (Accounting Reversal Date Guard: Default to Original Entry Date + Cross-Month Profit Warning)
+// POS SMART ERP v201 — CORE ENGINE (Audit-65 Fixes: Party Stmt Reversal UI + Locked Period Policy + Strict Legacy-HTML Guard + Network-Safe Boot)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 200;
-    const APP_VERSION_LABEL = 'v200';
+    const APP_VERSION_NUM = 201;
+    const APP_VERSION_LABEL = 'v201';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -540,7 +540,7 @@
     }
     function getCompanyName() { return getCompanyProfile().name; }
 
-    function openAppDialog({ title = 'تأكيد', message = '', messageHtml = null, dangerTheme = false, requireInput = false, optionalInput = false, defaultValue = '', showDate = false, defaultDate = '', minDate = '', origDate = '', origLocked = false, lockDate = '', dateLabel = 'تاريخ القيد العكسي', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger', cancelText = 'إلغاء', cancelClass = 'btn-outline' }) {
+    function openAppDialog({ title = 'تأكيد', message = '', messageHtml = null, dangerTheme = false, requireInput = false, optionalInput = false, defaultValue = '', showDate = false, defaultDate = '', minDate = '', origDate = '', origLocked = false, lockDate = '', dateLabel = 'تاريخ القيد العكسي', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger', cancelText = 'إلغاء', cancelClass = 'btn-outline', hideCancel = false }) {
       return new Promise((resolve) => {
         const backdrop = document.getElementById('custom-modal-backdrop');
         const cardEl = backdrop?.querySelector('.custom-modal-card');
@@ -565,6 +565,7 @@
         okBtn.className = `${okClass} btn-sm`;
         cancelBtn.textContent = cancelText;
         cancelBtn.className = `${cancelClass} btn-sm`;
+        cancelBtn.classList.toggle('hidden', Boolean(hideCancel));
         const showInput = requireInput || optionalInput;
         inputWrap.classList.toggle('hidden', !showInput);
         inputEl.value = defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : '';
@@ -623,6 +624,7 @@
           if (dateWarnEl) { dateWarnEl.innerHTML = ''; dateWarnEl.classList.add('hidden'); }
           cancelBtn.textContent = 'إلغاء';
           cancelBtn.className = 'btn-outline btn-sm';
+          cancelBtn.classList.remove('hidden');
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
           dateEl?.removeEventListener('change', updateDateWarn);
@@ -681,24 +683,26 @@
       const lockDate = /^\d{4}-\d{2}-\d{2}$/.test(lockRaw) ? lockRaw : '';
       const origLocked = Boolean(cleanOrig && lockDate && cleanOrig <= lockDate);
 
-      // v200: Default reversal date to original entry date (unless its period is locked) to prevent distorting next period profit
-      let defaultDate = today;
-      let effectiveMinDate = cleanOrig || '';
-      let dateLabel = 'تاريخ القيد العكسي (افتراضياً اليوم)';
-      if (cleanOrig) {
-        if (!origLocked) {
-          defaultDate = cleanOrig;
-          effectiveMinDate = cleanOrig;
-          dateLabel = `تاريخ القيد العكسي (افتراضياً تاريخ القيد الأصلي: ${cleanOrig})`;
-        } else {
-          const dt = new Date(lockDate + 'T12:00:00Z');
-          dt.setUTCDate(dt.getUTCDate() + 1);
-          const nextOpen = dt.toISOString().slice(0, 10);
-          effectiveMinDate = nextOpen;
-          defaultDate = today >= nextOpen ? today : nextOpen;
-          dateLabel = 'تاريخ القيد العكسي (الفترة الأصلية مقفلة)';
-        }
+      // v201 (Audit-65 م2): Align UI strictly with DB guard (fn_reverse_journal_entry_internal blocks reversing entries in locked periods)
+      if (origLocked) {
+        await openAppDialog({
+          title: '🔒 الفترة المحاسبية مقفلة',
+          message: `تاريخ المستند الأصلي (${cleanOrig}) يقع ضمن فترة محاسبية مقفلة حتى (${lockDate})، ولا يسمح النظام بعكس مستندات الفترات المقفلة حفاظاً على الإقفال وسلامة المخزون.\n\nللتصحيح: سجّل قيد تسوية محاسبي في الفترة المفتوحة، أو افتح قفل الفترة مؤقتاً من الإعدادات ثم أعد الإقفال بعد المعالجة.`,
+          requireInput: false,
+          showDate: false,
+          okText: 'فهمت',
+          okClass: 'btn-primary',
+          hideCancel: true
+        });
+        return null;
       }
+
+      // v200/v201: Default reversal date to original entry date (open period) to prevent distorting next period profit
+      const defaultDate = cleanOrig || today;
+      const effectiveMinDate = cleanOrig || '';
+      const dateLabel = cleanOrig
+        ? `تاريخ القيد العكسي (افتراضياً تاريخ القيد الأصلي: ${cleanOrig})`
+        : 'تاريخ القيد العكسي (افتراضياً اليوم)';
 
       return openAppDialog({
         title: isAdmin ? title : 'تأكيد الإلغاء',
@@ -708,7 +712,7 @@
         defaultDate,
         minDate: effectiveMinDate,
         origDate: cleanOrig,
-        origLocked,
+        origLocked: false,
         lockDate,
         dateLabel,
         placeholder: isAdmin ? 'اكتب سبب الإلغاء العكسي...' : 'اكتب سبب الإلغاء...',
@@ -3808,16 +3812,23 @@
     }
 
     function showAppVersionMismatchGuard(detailsText, targetVer = APP_VERSION_NUM) {
-      if (typeof window.__posSmartShowVersionMismatchGuard === 'function') {
+      // v201 (Audit-65 و1): NEVER delegate to an older cached index.html helper (e.g. v189 had a dismissible "لاحقاً" button).
+      // Only trust the page helper when BOTH HTML version & Guard API version strictly match this build.
+      const trustedPageHelper = typeof window.__posSmartShowVersionMismatchGuard === 'function'
+        && Number(window.__posSmartHtmlVersion || 0) === APP_VERSION_NUM
+        && Number(window.__posSmartGuardApiVersion || 0) >= 201;
+      if (trustedPageHelper) {
         window.__posSmartShowVersionMismatchGuard(detailsText, targetVer);
         return;
       }
-      // Strict non-dismissible fallback when an older cached index.html loaded newer app.js
+      // Strict non-dismissible lock rendered directly by app.js (and neutralize any legacy helper on window)
       window.__posSmartVersionMismatchLocked = true;
+      window.__posSmartShowVersionMismatchGuard = showAppVersionMismatchGuard;
       const saveRes = saveAllActiveDraftsSafe();
       document.documentElement.classList.remove('boot-checking');
       const overlay = document.getElementById('system-lock-overlay');
       if (overlay) {
+        overlay.onclick = null;
         const ico = document.getElementById('sys-lock-ico');
         const ttl = document.getElementById('sys-lock-title');
         const msg = document.getElementById('sys-lock-msg');
@@ -4006,10 +4017,26 @@
       if (bootAppInProgress) return;
       bootAppInProgress = true;
       try {
+      // v201 (Audit-65 و1): Strict HTML/JS version alignment FIRST — before touching screens or querying profile
+      if (typeof window.__posSmartHtmlVersion !== 'number' || Number(window.__posSmartHtmlVersion) !== APP_VERSION_NUM) {
+        showAppVersionMismatchGuard(`HTML v${window.__posSmartHtmlVersion || 'قديم'} ≠ JS v${APP_VERSION_NUM}`, APP_VERSION_NUM);
+        return;
+      }
       clearInvoice51();
       currentUser = user;
       const { data: prof, error } = await sb.from('user_profiles').select('*').eq('id', user.id).single();
-      if (error || !prof || !prof.is_active) {
+      if (error) {
+        const isNotFound = String(error.code || '') === 'PGRST116';
+        if (!isNotFound && (isTransientNetworkError(error) || error.name === 'TimeoutError' || !navigator.onLine)) {
+          toast('تأخّر الاتصال بالخادم أثناء تحميل بيانات الحساب — تحقّق من الشبكة وأعد المحاولة', 'warning');
+          return;
+        }
+        if (!isNotFound) {
+          toast('تعذّر قراءة بيانات الحساب مؤقتاً: ' + (error.message || 'خطأ في الاتصال'), 'error');
+          return;
+        }
+      }
+      if (!prof || !prof.is_active) {
         toast('هذا الحساب موقوف حالياً من قِبل الإدارة أو غير مفعّل', 'error');
         try { await sb.auth.signOut(); } catch {}
         return;
@@ -4024,11 +4051,6 @@
       const isPurch = role === 'purchasing';
       const isBranch = role === 'branch';
       const isOwner = role === 'owner';
-      // v190 (M3): Strict HTML/JS version alignment — halt boot immediately if files are mixed
-      if (typeof window.__posSmartHtmlVersion !== 'number' || Number(window.__posSmartHtmlVersion) !== APP_VERSION_NUM) {
-        showAppVersionMismatchGuard(`HTML v${window.__posSmartHtmlVersion || 'قديم'} ≠ JS v${APP_VERSION_NUM}`, APP_VERSION_NUM);
-        return;
-      }
       // v189: Non-blocking background preload of app-reports.js for Admin & Owner (never delays boot)
       if (isAdmin || isOwner) ensureReportsModuleLoaded(true);
 
@@ -21815,23 +21837,24 @@
       if (st === 'bad_debt' || /إعدام دين معدوم/.test(raw)) {
         return /عكس|إلغاء/.test(raw) ? 'إلغاء إعدام دين معدوم' : 'إعدام دين معدوم';
       }
-      // 3) رصيد افتتاحي
-      if (st === 'opening' || /افتتاحي/.test(raw)) {
-        return 'رصيد افتتاحي';
-      }
-      // 4) قيود الإلغاء العكسي
-      if (st === 'reversal' || code?.prefix === 'REV' || /^عكس|^إلغاء/.test(raw)) {
+      // 3) قيود الإلغاء العكسي (تُفحص قبل الافتتاحي كي يُعرض عكس OPN-xxx كـ «إلغاء رصيد افتتاحي» بدقة)
+      if (st === 'reversal' || code?.prefix === 'REV' || /^(?:قيد عكسي|عكس|إلغاء)(?:\s|:|$)/.test(raw)) {
         const inner = invCodeInDesc || code;
         const innerNum = inner?.num || '';
         const numSuffix = innerNum ? ` رقم ${innerNum}` : '';
+        if (/افتتاحي|\bOPN-\d+/i.test(raw)) return `إلغاء رصيد افتتاحي${numSuffix}`;
         if (isPurchaseReturnHint(r.doc_no, raw, psHint)) return `إلغاء مرتجع مشتريات${numSuffix}`;
-        if (/مرتجع\s*(?:بيع|مبيعات)|SR-\d+/i.test(raw)) return `إلغاء مرتجع مبيعات${numSuffix}`;
-        if (/مشتريات|شراء|(?:PU|PUR|PR)-\d+/i.test(raw)) return `إلغاء فاتورة مشتريات${numSuffix}`;
-        if (/مبيعات|بيع|SL-\d+/i.test(raw)) return `إلغاء فاتورة مبيعات${numSuffix}`;
+        if (/مرتجع\s*(?:بيع|مبيعات)|\bSR-\d+/i.test(raw)) return `إلغاء مرتجع مبيعات${numSuffix}`;
+        if (/مشتريات|شراء|\b(?:PU|PUR|PR)-\d+/i.test(raw)) return `إلغاء فاتورة مشتريات${numSuffix}`;
+        if (/مبيعات|بيع|\bSL-\d+/i.test(raw)) return `إلغاء فاتورة مبيعات${numSuffix}`;
         if (/سند|قبض|دفع|\b(?:VCH|RC|PC|PY)-\d+/i.test(raw)) {
           return (isSupp || /\bPC-\d+|دفع عن/i.test(raw)) ? `إلغاء سند دفع${numSuffix}` : `إلغاء دفعة نقدية من الزبون${numSuffix}`;
         }
         return `إلغاء حركة${numSuffix}`;
+      }
+      // 4) رصيد افتتاحي
+      if (st === 'opening' || /افتتاحي/.test(raw)) {
+        return 'رصيد افتتاحي';
       }
       // 5A-0) أجور شحن مدفوعة عن الزبون ومُقيّدة على حسابه ضمن فاتورة البيع
       if (r.is_customer_freight === true) {
@@ -22081,6 +22104,7 @@
     }
 
     function resolvePartyStmtSourceTarget(r) {
+      if (String(r?.source_type || '').toLowerCase() === 'reversal') return null;
       const invKey = getPartyStmtInvoiceKey(r);
       if (invKey) return { kind: 'invoice', id: Number(r.source_id || 0), docNo: invKey };
       const code = extractRealDocCode(r.doc_no, r.description);
@@ -22191,7 +22215,10 @@
         const rawDesc = String(r.description || '');
         const isDiscRow = /حسم\s+(?:مسموح|مكتسب)\s+.*عند السداد/.test(rawDesc);
         const isBdRow = r.source_type === 'bad_debt' || /إعدام دين معدوم/.test(rawDesc);
-        const tagHtml = isBdRow
+        const isRevRow = String(r.source_type || '').toLowerCase() === 'reversal';
+        const tagHtml = isRevRow
+          ? '<span class="badge badge-danger">إلغاء عكسي</span>'
+          : (isBdRow
           ? '<span class="badge badge-danger">دين معدوم</span>'
           : (isCustFreight
             ? '<span class="badge badge-warning">🚚 أجور شحن</span>'
@@ -22201,7 +22228,7 @@
                 ? ((r.payment_is_freight === true || /أجور\s*(?:نقل|شحن)/.test(rawDesc))
                     ? '<span class="badge badge-warning">🚚 أجور نقل/شحن</span>'
                     : `<span class="badge ${r.is_fully_cash_invoice ? 'badge-success' : 'badge-info'}">${r.is_fully_cash_invoice ? 'سداد فوري' : 'دفعة فاتورة'}</span>`)
-                : (r.is_fully_cash_invoice ? '<span class="badge badge-gray">نقدي</span>' : ''))));
+                : (r.is_fully_cash_invoice ? '<span class="badge badge-gray">نقدي</span>' : '')))));
         const invKey = (isDetailed && r.source_type === 'invoice' && !isInvPay && !isCustFreight) ? getPartyStmtInvoiceKey(r) : null;
         const det = invKey ? cachedPartyStmtInvMap[invKey] : null;
         return { isInvPay, isCustFreight, docDisp, descDisp, descSub, isDiscRow, isBdRow, tagHtml, det };

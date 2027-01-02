@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v201 — CORE ENGINE (Audit-65 Fixes: Party Stmt Reversal UI + Locked Period Policy + Strict Legacy-HTML Guard + Network-Safe Boot)
+// POS SMART ERP v202 — CORE ENGINE (Local-First supabase.js v2.49.1 Hosting with Automatic Multi-CDN Safety Fallback)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 201;
-    const APP_VERSION_LABEL = 'v201';
+    const APP_VERSION_NUM = 202;
+    const APP_VERSION_LABEL = 'v202';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -3545,7 +3545,8 @@
       if (window.supabase && typeof window.supabase.createClient === 'function') return Promise.resolve(true);
       if (!sbSdkLoadPromise) {
         const urls = [
-          'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1',
+          'supabase.js?v=2.49.1',
+          'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js',
           'https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.js',
           'https://cdnjs.cloudflare.com/ajax/libs/supabase/2.49.1/supabase.min.js'
         ];
@@ -10183,9 +10184,12 @@
             try { sc.remove(); } catch {}
             tryNext();
           };
-          sc.src = urls[idx++];
+          const nextUrl = urls[idx++];
+          sc.src = nextUrl;
           sc.async = true;
-          sc.crossOrigin = 'anonymous';
+          if (/^https?:\/\//i.test(String(nextUrl || ''))) {
+            sc.crossOrigin = 'anonymous';
+          }
           sc.onload = () => {
             if (settled) return;
             settled = true;

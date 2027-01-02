@@ -1,5 +1,5 @@
 // =========================================================================
-// POS SMART ERP v202 — CORE ENGINE (Local-First supabase.js v2.49.1 Hosting with Automatic Multi-CDN Safety Fallback)
+// POS SMART ERP v203 — CORE ENGINE (Non-Blocking Aux Boot Hydration + Instant Legacy-HTML Guard Override + Complete SDK Source Tracking)
 // MODULE 1: Core Engine, Auth, Invoices, Cashbox, Warehouse, Parties & Payroll
 // =========================================================================
 // =========================================================================
@@ -8,8 +8,8 @@
     const DEFAULT_SB_URL = 'https://pos-smart-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_KEY = 'sb_publishable_1Zs-ZvOtcV1zoeHMRvKx1g_OSuSI7S1';
     const DEFAULT_COMPANY_NAME = 'العباس لتجارة الأعلاف';
-    const APP_VERSION_NUM = 202;
-    const APP_VERSION_LABEL = 'v202';
+    const APP_VERSION_NUM = 203;
+    const APP_VERSION_LABEL = 'v203';
     const FX_MAX_DEV_PCT = 15;
     const FX_MAX_DEV_RATIO = FX_MAX_DEV_PCT / 100;
     const UI_OUTLINE_PATHS = {
@@ -3554,6 +3554,9 @@
           ? loadScriptWithFallback(urls, () => Boolean(window.supabase && typeof window.supabase.createClient === 'function'), 9000)
           : Promise.resolve(false)
         ).then((ok) => {
+          if (ok && !window.__posSmartSbSource) {
+            window.__posSmartSbSource = 'fallback-dynamic';
+          }
           if (!ok) sbSdkLoadPromise = null;
           return ok;
         });
@@ -3816,6 +3819,7 @@
       // v201 (Audit-65 و1): NEVER delegate to an older cached index.html helper (e.g. v189 had a dismissible "لاحقاً" button).
       // Only trust the page helper when BOTH HTML version & Guard API version strictly match this build.
       const trustedPageHelper = typeof window.__posSmartShowVersionMismatchGuard === 'function'
+        && window.__posSmartShowVersionMismatchGuard !== showAppVersionMismatchGuard
         && Number(window.__posSmartHtmlVersion || 0) === APP_VERSION_NUM
         && Number(window.__posSmartGuardApiVersion || 0) >= 201;
       if (trustedPageHelper) {
@@ -3846,6 +3850,12 @@
       } else if (typeof toast === 'function') {
         toast('يتوفر تحديث جديد — يرجى تحديث الصفحة الآن', 'info');
       }
+    }
+
+    // v203 (Audit-66): Immediately neutralize any legacy cached index.html mismatch helper (e.g. v189 with dismissible "لاحقاً")
+    // at script-load time, BEFORE the legacy page's DOMContentLoaded listener can invoke window.__posSmartShowVersionMismatchGuard.
+    if (typeof window !== 'undefined' && (Number(window.__posSmartHtmlVersion || 0) !== APP_VERSION_NUM || Number(window.__posSmartGuardApiVersion || 0) < 201)) {
+      window.__posSmartShowVersionMismatchGuard = showAppVersionMismatchGuard;
     }
 
     function clearReportsGateUI(hostId = null) {
@@ -4554,26 +4564,40 @@
     let lastDataSyncAt = 0;
     let silentSyncInProgress = false;
 
+    let refreshAllDataSeq = 0;
+
     async function refreshAllData(silent = false) {
+      const myRefreshSeq = ++refreshAllDataSeq;
       try {
         const isAdmin = userProfile.role === 'admin';
         const isOwner = userProfile.role === 'owner';
         const isPurch = userProfile.role === 'purchasing';
         const needLogo = !state.settings?.company_logo;
         const canSeePlSnaps = isAdmin || isPurch || isOwner;
-        const [bootRes, polRes, myPwdRes, allPwdRes, brPhoneRes, plSnapRes] = await Promise.all([
+
+        // v203 (Audit-66 د2): Fire auxiliary queries in parallel WITHOUT blocking core boot rendering.
+        // Core security/permissions (boot_payload, settings policies, own must_change_password) stay strictly awaited.
+        const brPhoneP = Promise.resolve(sb.from('branches').select('id, phone')).catch(() => ({ data: null, error: true }));
+        const allPwdP = isAdmin
+          ? Promise.resolve(sb.from('user_profiles').select('id, must_change_password')).catch(() => ({ data: null, error: true }))
+          : null;
+        const plSnapP = canSeePlSnaps
+          ? Promise.resolve(sb.from('price_list_snapshots').select('list_type, snapshot, exchange_rate, saved_at')).catch(() => ({ data: null, error: true }))
+          : null;
+
+        const [bootRes, polRes, myPwdRes] = await Promise.all([
           sb.rpc('rpc_get_boot_payload', { p_include_logo: needLogo }),
           sb.from('settings').select('allow_branch_price_edit, branch_max_discount_pct, wholesale_rounding_step, rounding_mode, pricing_exchange_rate').eq('id', 1).single(),
-          currentUser?.id ? sb.from('user_profiles').select('must_change_password').eq('id', currentUser.id).single() : Promise.resolve({ data: null }),
-          isAdmin ? sb.from('user_profiles').select('id, must_change_password') : Promise.resolve({ data: null }),
-          sb.from('branches').select('id, phone'),
-          canSeePlSnaps ? sb.from('price_list_snapshots').select('list_type, snapshot, exchange_rate, saved_at') : Promise.resolve({ data: [] })
+          currentUser?.id ? sb.from('user_profiles').select('must_change_password').eq('id', currentUser.id).single() : Promise.resolve({ data: null })
         ]);
         const { data: bootData, error: bootErr } = bootRes;
 
         let bootPendingBadDebts = null;
         if (!bootErr && bootData && bootData.settings) {
           const prevLogo = state.settings?.company_logo || '';
+          const prevBrPhones = new Map((state.branches || []).filter(b => b && b.phone).map(b => [Number(b.id), b.phone]));
+          const prevProfPwds = new Map((state.profiles || []).filter(p => p && typeof p.must_change_password === 'boolean').map(p => [p.id, p.must_change_password]));
+
           state.settings = bootData.settings;
           if (!polRes?.error && polRes?.data) {
             state.settings.allow_branch_price_edit = polRes.data.allow_branch_price_edit === true;
@@ -4590,10 +4614,9 @@
             userProfile.must_change_password = myPwdRes.data.must_change_password === true;
           }
           state.branches = bootData.branches || [];
-          if (!brPhoneRes?.error && Array.isArray(brPhoneRes?.data)) {
-            const phMap = new Map(brPhoneRes.data.map(r => [Number(r.id), r.phone || '']));
-            state.branches.forEach(b => { if (phMap.has(Number(b.id))) b.phone = phMap.get(Number(b.id)); });
-          }
+          state.branches.forEach(b => {
+            if (!b.phone && prevBrPhones.has(Number(b.id))) b.phone = prevBrPhones.get(Number(b.id));
+          });
           state.cashboxes = bootData.cashboxes || [];
           state.categories = bootData.categories || [];
           state.units = bootData.units || [];
@@ -4602,9 +4625,12 @@
           state.parties = bootData.parties || [];
           state.accounts = bootData.accounts || [];
           state.profiles = bootData.profiles || [];
-          if (isAdmin && !allPwdRes?.error && Array.isArray(allPwdRes?.data)) {
-            const pwdMap = new Map(allPwdRes.data.map(r => [r.id, r.must_change_password === true]));
-            state.profiles.forEach(p => { if (pwdMap.has(p.id)) p.must_change_password = pwdMap.get(p.id); });
+          if (isAdmin) {
+            state.profiles.forEach(p => {
+              if (typeof p.must_change_password !== 'boolean' && prevProfPwds.has(p.id)) {
+                p.must_change_password = prevProfPwds.get(p.id);
+              }
+            });
           }
           bootPendingBadDebts = Number(bootData.pending_bad_debts || 0);
           if (bootData.alerts && typeof applyActionAlerts === 'function') {
@@ -4612,7 +4638,53 @@
           } else if (typeof updateStockRequestAlertBadges === 'function') {
             updateStockRequestAlertBadges(Number(bootData.pending_stock_requests || 0));
           }
-          applyLoadedPriceListSnapshots(plSnapRes);
+          if (canSeePlSnaps && (!state.priceListSnapshots || !Object.keys(state.priceListSnapshots).length)) {
+            state.priceListSnapshots = loadLocalPriceListSnapshotCache();
+            if (typeof syncPriceListPinnedUI === 'function') syncPriceListPinnedUI();
+          }
+
+          // Background non-blocking hydration of auxiliary data (never stalls initial boot or POS screen)
+          brPhoneP.then(brPhoneRes => {
+            if (myRefreshSeq !== refreshAllDataSeq || brPhoneRes?.error || !Array.isArray(brPhoneRes?.data)) return;
+            const phMap = new Map(brPhoneRes.data.map(r => [Number(r.id), r.phone || '']));
+            let changed = false;
+            (state.branches || []).forEach(b => {
+              if (phMap.has(Number(b.id))) {
+                const nextPh = phMap.get(Number(b.id));
+                if (b.phone !== nextPh) { b.phone = nextPh; changed = true; }
+              }
+            });
+            if (changed) {
+              stateMaps.branches = new Map((state.branches || []).map(b => [Number(b.id), b]));
+              if (isPanelVisible('sec-branches') && typeof renderBranchesAndUsersTables === 'function') {
+                renderBranchesAndUsersTables();
+              }
+            }
+          }).catch(() => {});
+
+          if (allPwdP) {
+            allPwdP.then(allPwdRes => {
+              if (myRefreshSeq !== refreshAllDataSeq || allPwdRes?.error || !Array.isArray(allPwdRes?.data)) return;
+              const pwdMap = new Map(allPwdRes.data.map(r => [r.id, r.must_change_password === true]));
+              let changed = false;
+              (state.profiles || []).forEach(p => {
+                if (pwdMap.has(p.id)) {
+                  const nextFlag = pwdMap.get(p.id);
+                  if (p.must_change_password !== nextFlag) { p.must_change_password = nextFlag; changed = true; }
+                }
+              });
+              if (changed && isPanelVisible('sec-branches') && typeof renderBranchesAndUsersTables === 'function') {
+                renderBranchesAndUsersTables();
+              }
+            }).catch(() => {});
+          }
+
+          if (plSnapP) {
+            plSnapP.then(plSnapRes => {
+              if (myRefreshSeq !== refreshAllDataSeq) return;
+              applyLoadedPriceListSnapshots(plSnapRes);
+            }).catch(() => {});
+          }
           if (!document.getElementById('wh-mfg')?.classList.contains('hidden')) await ensureLazyLoaded('mfg', true);
           if (!document.getElementById('cb-transfers')?.classList.contains('hidden') || !document.getElementById('wh-transfer')?.classList.contains('hidden')) await ensureLazyLoaded('transfers', true);
           if (isAdmin && !document.getElementById('wh-adjust')?.classList.contains('hidden')) await ensureLazyLoaded('adjustments', true);
